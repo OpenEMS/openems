@@ -4,6 +4,7 @@ import { ChannelAddress } from "../../shared";
 import { TEnumKeys } from "../../type/utility";
 import { WidgetFactory } from "../../type/widget";
 import { Widgets } from "../../type/widgets";
+import { ArrayUtils } from "../../utils/array/array.utils";
 import { ObjectUtils } from "../../utils/object/object-utils";
 import { Edge } from "./edge";
 
@@ -891,6 +892,13 @@ export class EdgeConfig {
 
                 // Complete 'factories' map
                 factory.componentIds.push(componentId);
+            }
+
+            for (const factory of Object.values(this.factories)) {
+                ArrayUtils.sortAlphabetically(
+                    factory.componentIds,
+                    (componentId) => this.components[componentId].alias,
+                );
             }
         }
 
