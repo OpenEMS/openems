@@ -10,8 +10,6 @@
 
 This page in English: xref:user/schedule/weather.adoc[OpenEMS: Weather]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 OpenEMS holt Wetterdaten vom Dienst **Open-Meteo**. Sie werden vor allem für die xref:user/de/schedule/forecasts.adoc[Prognose des Solarertrags] gebraucht. Außerdem zeigt die Weboberfläche damit das aktuelle Wetter und eine Vorhersage an.
 
 [#sec-einrichtung]

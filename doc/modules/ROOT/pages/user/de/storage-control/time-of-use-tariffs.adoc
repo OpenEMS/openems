@@ -10,8 +10,6 @@
 
 This page in English: xref:user/storage-control/time-of-use-tariffs.adoc[OpenEMS: Time-of-use tariffs]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Bei einem dynamischen (zeitvariablen) Stromtarif ändert sich der Preis im Tagesverlauf, meist jede Viertelstunde, gekoppelt an den Börsenstrompreis. OpenEMS kann den Speicher danach ausrichten: **teuren Netzstrom vermeiden, günstigen nutzen**.
 
 [#sec-was-openems-dabei-tut]

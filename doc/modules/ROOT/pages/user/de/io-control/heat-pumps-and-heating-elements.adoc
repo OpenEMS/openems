@@ -10,8 +10,6 @@
 
 This page in English: xref:user/io-control/heat-pumps-and-heating-elements.adoc[OpenEMS: Controlling heat pumps and heating elements]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Wärmepumpen und Heizstäbe sind gute Abnehmer für Solarstrom: Wärme lässt sich im Pufferspeicher oder Warmwasser „aufheben“. OpenEMS bietet dafür mehrere Steuerungen. Welche passt, hängt vom Gerät ab:
 
 [cols="3*",options="header"]

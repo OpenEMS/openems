@@ -10,8 +10,6 @@
 
 This page in English: xref:user/data/export.adoc[OpenEMS: Exporting data]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Diese Seite beschreibt, welche Daten der **Excel-Export** der Weboberfläche enthält, wie er vom gewählten Zeitraum abhängt und welche anderen Wege es gibt, Daten als Datei oder Text aus OpenEMS herauszuholen.
 
 [#sec-der-excel-export]

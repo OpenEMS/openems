@@ -10,8 +10,6 @@
 
 This page in English: xref:user/devices/controllable-inverters.adoc[OpenEMS: Controllable inverters]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 OpenEMS bindet viele Wechselrichter ein. Bei manchen werden nur Messwerte **abgefragt** (Leistung, Energie, Ladezustand). Bei anderen kann OpenEMS das Gerät auch **steuern**: Es gibt dem Speicher Lade- und Entladeleistungen vor oder begrenzt die Leistung eines PV-Wechselrichters.
 
 Diese Seite zeigt, welche Wechselrichter im OpenEMS-Code steuerbar sind, getrennt nach Gerätearten. Grundlage ist eine Durchsicht des Codes. Mit echten Geräten wurde nicht getestet.

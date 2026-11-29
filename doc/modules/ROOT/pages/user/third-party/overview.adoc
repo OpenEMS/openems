@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/third-party/overview.adoc[OpenEMS: Fremdsysteme an OpenEMS]
 
-__As of: 2026-11-01 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 This page compares three widely used systems that work together with OpenEMS: **Home Assistant**, **evcc** and **openWB**. All three are independent projects and not part of OpenEMS. Details are on the pages xref:user/third-party/home-assistant.adoc[Home Assistant], xref:user/third-party/evcc.adoc[evcc] and xref:user/third-party/openwb.adoc[openWB]. The basis in each case is their source code and the OpenEMS source code; none of this has been tried out.
 
 [#sec-at-a-glance]

@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/data/history-rrd4j.adoc[OpenEMS: Speicherung der Historie (rrd4j)]
 
-__As of: 2026-10-30 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 OpenEMS stores measured values directly on the device so that the web interface can display histories and energy amounts: power curves, “purchased today”, monthly and annual values. The storage is handled by **rrd4j**, a database with a fixed size. In addition, the history can also be kept in an InfluxDB or in the backend. This page deals with the local storage on the device.
 
 The second part explains **why energy values in the history are sometimes wrong** (negative values, huge outliers, zero values). It is based on the source code.

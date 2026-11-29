@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/third-party/evcc.adoc[OpenEMS: evcc]
 
-__As of: 2026-11-01 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 evcc is software for PV surplus charging of electric cars. It controls wallboxes itself and needs grid, PV and storage values for this. For OpenEMS (and FENECON FEMS), evcc comes with **two templates** for meters: one via the REST interface, one via Modbus/TCP. With both, evcc can additionally **control the OpenEMS storage to a certain extent**.
 
 There is no connection in the opposite direction (OpenEMS reads or controls evcc) in the OpenEMS code.

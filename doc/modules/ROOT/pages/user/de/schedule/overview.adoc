@@ -10,8 +10,6 @@
 
 This page in English: xref:user/schedule/overview.adoc[OpenEMS: Schedule]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 **OpenEMS hat einen Fahrplan.** Er zeigt, was das System für den heutigen und den nächsten Tag plant, in Viertelstunden:
 
 * welcher **Strompreis** gilt,

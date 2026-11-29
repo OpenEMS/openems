@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/schedule/weather.adoc[OpenEMS: Wetter]
 
-__As of: 2026-10-30 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 OpenEMS gets weather data from the **Open-Meteo** service. The data is mainly needed for the xref:user/schedule/forecasts.adoc[solar yield forecast]. The web interface also uses it to show the current weather and a forecast.
 
 [#sec-setup]

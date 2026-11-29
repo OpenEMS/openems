@@ -10,8 +10,6 @@
 
 This page in English: xref:user/devices/cluster.adoc[OpenEMS: Cluster]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Ein **Cluster** fasst mehrere gleichartige Geräte zu **einem** Gerät zusammen. Die Regelfunktionen sehen dann zum Beispiel nicht drei Speicher, sondern einen großen Speicher mit der Summe der Leistungen und Kapazitäten. Der Cluster verteilt die Vorgaben anschließend auf die einzelnen Geräte.
 
 Diese Seite beschreibt, welche Cluster es in OpenEMS gibt, was sie voraussetzen und wo ihre Grenzen liegen. Grundlage ist eine Durchsicht des Codes. Mit echten Anlagen wurde nicht getestet.

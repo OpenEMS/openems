@@ -10,8 +10,6 @@
 
 This page in English: xref:user/systems/fenecon-home-battery.adoc[OpenEMS: FENECON Home battery]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Diese Seite beschreibt, was der **OpenEMS-Quellcode** über die Batterie des FENECON Home enthält: wie OpenEMS mit dem Batteriemanagement (BMS) spricht, wann die Batterie als voll oder leer gilt, wie Laden und Entladen begrenzt und gesteuert werden, wie die Batterie gestartet und abgeschaltet wird und welche Werte und Meldungen es gibt. Aufbau, Modelle und Wechselrichter des FENECON Home stehen auf der Seite xref:user/de/systems/fenecon-home.adoc[FENECON Home]. Auf FENECON-Geräten läuft das herstellereigene FEMS; einzelne Werte können dort abweichen.
 
 Alle Zahlen stammen aus dem Code. Was das BMS intern macht (z. B. wie es den Ladezustand berechnet), steht nicht im OpenEMS-Code und ist hier nicht beschrieben.

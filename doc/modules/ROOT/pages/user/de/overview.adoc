@@ -10,8 +10,6 @@
 
 This page in English: xref:user/overview.adoc[OpenEMS: Overview]
 
-__Stand: 02.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Diese Seiten geben Einblick, **wie ausgewählte Funktionen von OpenEMS arbeiten**: was sie bewirken, wann sie eingreifen, was man einstellen kann und worauf man achten sollte. Sie richten sich an Anwender und Betreiber, nicht an Entwickler. Grundlage ist der aktuelle OpenEMS-Quellcode (Stand Ende Oktober 2026).
 
 [#sec-seiten]

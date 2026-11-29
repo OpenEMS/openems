@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/troubleshooting/log-entries.adoc[OpenEMS: Log-Einträge verstehen]
 
-__As of: 2026-11-02 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 The log of the system contains a great many entries, most of them harmless. This page explains how to read an entry, which types of entries exist and how to tell whether you need to do something. The examples come from logs of several systems; the list is not complete, but covers the frequent entries. A few messages depend on the language of the system; they are given here in their English version.
 
 [#sec-where-to-see-the-log]

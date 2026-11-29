@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/devices/controllable-inverters.adoc[OpenEMS: Steuerbare Wechselrichter]
 
-__As of: 2026-10-30 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 OpenEMS integrates many inverters. For some, only measured values are **queried** (power, energy, state of charge). For others, OpenEMS can also **control** the device: it specifies charging and discharging power to the storage or limits the power of a PV inverter.
 
 This page shows which inverters can be controlled in the OpenEMS code, separated by device type. It is based on a review of the code. No tests were carried out with real devices.

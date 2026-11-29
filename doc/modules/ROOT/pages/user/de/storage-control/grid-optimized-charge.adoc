@@ -10,8 +10,6 @@
 
 This page in English: xref:user/storage-control/grid-optimized-charge.adoc[OpenEMS: Grid-optimized charge]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Die netzdienliche Beladung entscheidet, **wann und wie stark der Speicher mit Solarstrom geladen wird**. Sie verfolgt zwei Ziele:
 
 . **Einspeisegrenze einhalten:** Viele Anlagen dürfen nur einen Teil ihrer Leistung ins Netz einspeisen (z. B. 60 % oder 70 %). Was mittags darüber hinausgeht, wird in den Speicher geladen statt abgeregelt.

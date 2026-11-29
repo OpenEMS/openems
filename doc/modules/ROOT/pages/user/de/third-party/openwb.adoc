@@ -10,8 +10,6 @@
 
 This page in English: xref:user/third-party/openwb.adoc[OpenEMS: openWB]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 openWB ist eine Wallbox mit eigener Lade-Steuerung (Software „openWB 2“). Zwischen openWB und OpenEMS gibt es **zwei voneinander unabhängige Anbindungen**, eine in jede Richtung:
 
 [cols="4*",options="header"]

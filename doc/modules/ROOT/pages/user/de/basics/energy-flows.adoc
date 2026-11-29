@@ -10,8 +10,6 @@
 
 This page in English: xref:user/basics/energy-flows.adoc[OpenEMS: Production, consumption, grid and storage]
 
-__Stand: 01.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Diese Seite erklärt die Grundbegriffe, die in der Weboberfläche und in der Historie überall vorkommen, und woher die Werte kommen: **Was wird gemessen, was rechnet OpenEMS aus?** Das hilft vor allem dann, wenn Werte unplausibel erscheinen.
 
 [#sec-die-grundbegriffe]

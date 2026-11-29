@@ -10,8 +10,6 @@
 
 This page in English: xref:user/troubleshooting/log-entries.adoc[OpenEMS: Understanding log entries]
 
-__Stand: 02.11.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Das Log der Anlage enthält sehr viele Einträge, die meisten davon harmlos. Diese Seite erklärt, wie man einen Eintrag liest, welche Arten von Einträgen es gibt und woran man erkennt, ob man etwas tun muss. Die Beispiele stammen aus Logs mehrerer Anlagen; die Liste ist nicht vollständig, deckt aber die häufigen Einträge ab.
 
 [#sec-wo-man-das-log-sieht]

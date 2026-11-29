@@ -10,8 +10,6 @@
 
 This page in English: xref:user/external-interfaces/rest-control.adoc[OpenEMS: Control via REST/JSON]
 
-__Stand: 30.10.2026 · OpenEMS-Version 2026.11.0-SNAPSHOT (Entwicklungsstand, Branch develop)__
-
 Über die REST-Schnittstelle können Fremdsysteme wie eine Hausautomation (Home Assistant, ioBroker, Node-RED …) oder eigene Skripte **Werte aus OpenEMS lesen und die Anlage steuern**. Es genügen einfache HTTP-Aufrufe.
 
 [#sec-einrichten]

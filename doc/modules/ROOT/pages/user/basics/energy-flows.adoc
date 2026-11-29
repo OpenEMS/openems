@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/basics/energy-flows.adoc[OpenEMS: Erzeugung, Verbrauch, Netz und Speicher]
 
-__As of: 2026-11-01 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 This page explains the basic terms that appear everywhere in the web interface and in the history, and where the values come from: **What is measured and what does OpenEMS calculate?** This is particularly helpful when values seem implausible.
 
 [#sec-the-basic-terms]

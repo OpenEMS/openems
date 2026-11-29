@@ -8,8 +8,6 @@
 
 Diese Seite auf Deutsch: xref:user/de/cloud-interfaces/backend-data-transfer.adoc[OpenEMS: Datenübertragung zum Backend]
 
-__As of: 2026-10-30 · OpenEMS version 2026.11.0-SNAPSHOT (development version, branch develop)__
-
 The **backend** is a central server to which systems can connect. It provides online monitoring on the move, the long-term history and remote access. This page describes **what the system sends to the backend and when**, and what it receives from there.
 
 Whether anything is sent at all depends on the setup: without a backend connection, all data remains on the device. With plain OpenEMS, you operate the backend yourself or use that of a provider.
