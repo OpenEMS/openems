@@ -106,7 +106,7 @@ Measurements are only taken at a few points:
 | Power and energy of these individual consumers
 |===
 
-**Important:** Whether a device measures its meter readings (energy) itself or whether OpenEMS calculates them from the power depends on the device or its connection. Many storage systems and some meters only supply power. OpenEMS then counts up the energy itself. These self-counted values are prone to jumps on restart (see xref:user/data/history-rrd4j.adoc[History]).
+**Important:** Whether a device measures its meter readings (energy) itself or whether OpenEMS calculates them from the power depends on the device or its connection. Many storage systems and some meters only supply power. OpenEMS then counts up the energy itself.
 
 [#sec-what-is-never-measured-consumption]
 === What is never measured: consumption

@@ -1,12 +1,11 @@
 = OpenEMS: Overview
 :sectanchors:
-:toc:
 :toclevels: 3
 :experimental:
 :icons: font
 :page-lang: en
 
-These pages give insight into **how selected OpenEMS functions work**: what they do, when they intervene, what can be set and what to watch out for. They are aimed at users and operators, not at developers. They are based on the current OpenEMS source code (as of the end of October 2026).
+These pages give insight into **how selected OpenEMS functions work**: what they do, when they intervene, what can be set and what to watch out for. They are aimed at users and operators, not at developers.
 
 [#sec-pages]
 == Pages

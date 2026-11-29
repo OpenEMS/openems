@@ -1,6 +1,5 @@
 = OpenEMS: Grid-optimized charge
 :sectanchors:
-:toc:
 :toclevels: 3
 :experimental:
 :icons: font

@@ -1,6 +1,5 @@
 = OpenEMS: Weather
 :sectanchors:
-:toc:
 :toclevels: 3
 :experimental:
 :icons: font

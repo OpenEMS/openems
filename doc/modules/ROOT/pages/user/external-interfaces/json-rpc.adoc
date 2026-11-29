@@ -1,6 +1,5 @@
 = OpenEMS: JSON-RPC
 :sectanchors:
-:toc:
 :toclevels: 3
 :experimental:
 :icons: font

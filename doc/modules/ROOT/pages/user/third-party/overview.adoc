@@ -1,6 +1,5 @@
 = OpenEMS: Third-party systems on OpenEMS
 :sectanchors:
-:toc:
 :toclevels: 3
 :experimental:
 :icons: font
