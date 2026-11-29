@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/schedule/overview.adoc[OpenEMS: Schedule]
-
 **OpenEMS hat einen Fahrplan.** Er zeigt, was das System für den heutigen und den nächsten Tag plant, in Viertelstunden:
 
 * welcher **Strompreis** gilt,

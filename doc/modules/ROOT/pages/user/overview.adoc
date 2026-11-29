@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/overview.adoc[OpenEMS: Übersicht]
-
 These pages give insight into **how selected OpenEMS functions work**: what they do, when they intervene, what can be set and what to watch out for. They are aimed at users and operators, not at developers. They are based on the current OpenEMS source code (as of the end of October 2026).
 
 [#sec-pages]

@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/third-party/home-assistant.adoc[OpenEMS: Home Assistant integration]
-
 Diese Seite beschreibt die Home-Assistant-Integration **„Fenecon FEMS & OpenEMS“** (ha_openems, Version 1.8.0, Installation über HACS, mindestens Home Assistant 2026.8.0). Sie ist ein Projekt eines Dritten und **nicht** Teil von OpenEMS oder von FENECON. Grundlage ist der Quellcode der Integration und der OpenEMS-Quellcode; ausprobiert wurde sie hier nicht.
 
 Einen Vergleich mit evcc und openWB gibt die Seite xref:user/de/third-party/overview.adoc[Fremdsysteme an OpenEMS].

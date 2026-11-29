@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/storage-control/ripple-control-receiver.adoc[OpenEMS: Ripple control receiver]
-
 Mit einem **Rundsteuerempfänger** (RSE) kann der Netzbetreiber die Einspeisung einer PV-Anlage aus der Ferne begrenzen, z. B. bei Netzüberlastung. Üblich sind die Stufen **0 %, 30 % und 60 %** der Anlagenleistung (sowie 100 % = keine Begrenzung). Der Empfänger schaltet dafür Kontakte, die das Energiemanagement auswertet.
 
 Der Rundsteuerempfänger ist nicht dasselbe wie die xref:user/de/storage-control/section-14a-enwg.adoc[§14a-Steuerung]: Der RSE begrenzt die **Einspeisung**, §14a den **Netzbezug** (beim Speicher: die Ladeleistung).

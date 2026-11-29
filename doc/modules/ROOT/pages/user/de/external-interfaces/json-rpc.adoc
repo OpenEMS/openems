@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/external-interfaces/json-rpc.adoc[OpenEMS: JSON-RPC]
-
 JSON-RPC ist die **gemeinsame „Sprache“**, in der sich die Teile von OpenEMS unterhalten: die Weboberfläche mit der Anlage, die Anlage mit dem Backend und Fremdsysteme (z. B. eine Hausautomation) mit der Anlage. Wer OpenEMS nur über die Weboberfläche bedient, kommt damit nicht in Berührung. Interessant wird es, wenn man Werte aus eigenen Programmen abfragen oder die Anlage steuern möchte.
 
 [#sec-das-prinzip]

@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/schedule/forecasts.adoc[OpenEMS: Prognosen für Verbrauch und Erzeugung]
-
 Several functions need a look into the future: xref:user/storage-control/grid-optimized-charge.adoc[Grid-optimized charge] wants to know when the solar surplus ends. xref:user/storage-control/time-of-use-tariffs.adoc[Price control] wants to know how much electricity is needed in the expensive hours. For this purpose, OpenEMS creates **forecasts for solar yield and consumption**, in quarter hours for today and tomorrow.
 
 [#sec-the-available-forecasting-methods]

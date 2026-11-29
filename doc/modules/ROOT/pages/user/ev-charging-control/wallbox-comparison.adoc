@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/ev-charging-control/wallbox-comparison.adoc[OpenEMS: Wallbox-Steuerung im Vergleich (OpenEMS, evcc, openWB)]
-
 This page compares how **OpenEMS**, **evcc** and **openWB 2** charge electric cars: which wallboxes they control, what charging modes there are, how they take the home storage into account and how load management works. The basis in each case is the source code (OpenEMS develop, evcc development version “master”, openWB 2 “core” master). None of this has been tried out. How the three systems exchange data **with each other** is on xref:user/third-party/overview.adoc[Third-party systems on OpenEMS].
 
 Note on evcc: In the development version and in the published version 0.318.2 (latest version on 2026-11-01), the previous modes “PV” and “Min{plus}PV” are combined into one mode **“Smart”**. The old names are still accepted and converted to “Smart”.

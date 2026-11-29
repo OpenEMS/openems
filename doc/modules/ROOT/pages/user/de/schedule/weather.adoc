@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/schedule/weather.adoc[OpenEMS: Weather]
-
 OpenEMS holt Wetterdaten vom Dienst **Open-Meteo**. Sie werden vor allem für die xref:user/de/schedule/forecasts.adoc[Prognose des Solarertrags] gebraucht. Außerdem zeigt die Weboberfläche damit das aktuelle Wetter und eine Vorhersage an.
 
 [#sec-einrichtung]

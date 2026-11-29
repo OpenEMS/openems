@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/schedule/forecasts.adoc[OpenEMS: Forecasts for consumption and production]
-
 Mehrere Funktionen brauchen einen Blick in die Zukunft: Die xref:user/de/storage-control/grid-optimized-charge.adoc[netzdienliche Beladung] will wissen, wann der Solarüberschuss endet. Die xref:user/de/storage-control/time-of-use-tariffs.adoc[Preissteuerung] will wissen, wie viel Strom in den teuren Stunden gebraucht wird. Dafür erstellt OpenEMS **Prognosen für Solarertrag und Verbrauch**, jeweils in Viertelstunden für heute und morgen.
 
 [#sec-die-verfuegbaren-prognoseverfahren]

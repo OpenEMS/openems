@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/third-party/openwb.adoc[OpenEMS: openWB]
-
 openWB ist eine Wallbox mit eigener Lade-Steuerung (Software „openWB 2“). Zwischen openWB und OpenEMS gibt es **zwei voneinander unabhängige Anbindungen**, eine in jede Richtung:
 
 [cols="4*",options="header"]

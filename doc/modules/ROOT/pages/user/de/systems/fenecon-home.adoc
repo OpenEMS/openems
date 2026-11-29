@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/systems/fenecon-home.adoc[OpenEMS: FENECON Home]
-
 Das FENECON Home ist ein Heimspeichersystem aus Hybrid-Wechselrichter, Batterie und Energiemanagement. Diese Seite fasst zusammen, was der **OpenEMS-Quellcode** über das FENECON Home enthält: Aufbau, Einstellungen, Schutzfunktionen und Zusatzfunktionen. Auf FENECON-Geräten läuft das herstellereigene FEMS; einzelne Funktionen können dort abweichen oder früher verfügbar sein.
 
 [#sec-modelle]

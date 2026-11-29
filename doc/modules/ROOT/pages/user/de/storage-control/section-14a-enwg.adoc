@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/storage-control/section-14a-enwg.adoc[OpenEMS: § 14a EnWG]
-
 § 14a des Energiewirtschaftsgesetzes (EnWG) regelt in Deutschland „steuerbare Verbrauchseinrichtungen“: Wärmepumpen, Wallboxen, Klimageräte und auch Stromspeicher, die aus dem Netz laden können. Der Netzbetreiber darf ihren Netzbezug bei drohender Überlastung vorübergehend begrenzen. Im Gegenzug gibt es reduzierte Netzentgelte; bei „Modul 3“ sind sie zeitvariabel.
 
 In OpenEMS gibt es dazu zwei Bausteine:

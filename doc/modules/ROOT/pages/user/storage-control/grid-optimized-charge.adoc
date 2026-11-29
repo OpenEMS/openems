@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/storage-control/grid-optimized-charge.adoc[OpenEMS: Netzdienliche Beladung]
-
 Grid-optimized charge decides **when and how strongly the storage is charged with solar power**. It has two goals:
 
 . **Complying with the feed-in limit:** Many systems may only feed part of their power into the grid (e.g. 60 % or 70 %). Whatever exceeds this at midday is charged into the storage instead of being curtailed.

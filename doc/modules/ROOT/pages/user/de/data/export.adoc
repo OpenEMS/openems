@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/data/export.adoc[OpenEMS: Exporting data]
-
 Diese Seite beschreibt, welche Daten der **Excel-Export** der Weboberfläche enthält, wie er vom gewählten Zeitraum abhängt und welche anderen Wege es gibt, Daten als Datei oder Text aus OpenEMS herauszuholen.
 
 [#sec-der-excel-export]

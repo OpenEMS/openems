@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/storage-control/time-of-use-tariffs.adoc[OpenEMS: Dynamische Stromtarife]
-
 With a time-variable (dynamic) electricity tariff, the price changes over the day, usually every quarter of an hour, linked to the exchange electricity price. OpenEMS can align the storage accordingly: **avoid expensive grid power, use cheap power**.
 
 [#sec-what-openems-does]

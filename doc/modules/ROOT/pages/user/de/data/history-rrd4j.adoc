@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/data/history-rrd4j.adoc[OpenEMS: Storing the history (rrd4j)]
-
 OpenEMS speichert Messwerte direkt auf dem Gerät, damit die Weboberfläche Verläufe und Energiemengen anzeigen kann: Leistungskurven, „heute bezogen“, Monats- und Jahreswerte. Die Speicherung übernimmt **rrd4j**, eine Datenbank mit fester Größe. Daneben kann die Historie auch in einer InfluxDB oder im Backend liegen. Diese Seite behandelt den lokalen Speicher auf dem Gerät.
 
 Der zweite Teil erklärt, **warum Energiewerte in der Historie manchmal nicht stimmen** (negative Werte, riesige Ausreißer, Nullwerte). Er beruht auf dem Quellcode.

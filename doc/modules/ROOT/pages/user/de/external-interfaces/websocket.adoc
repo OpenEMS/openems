@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/external-interfaces/websocket.adoc[OpenEMS: Websocket]
-
 Der Websocket ist die Verbindung, über die die **Weboberfläche** mit der Anlage spricht. Anders als bei einzelnen Abfragen bleibt die Verbindung offen. Die Anlage schickt **jede Sekunde** die aktuellen Werte, und die Anzeige ist dadurch immer live.
 
 [#sec-einrichtung]

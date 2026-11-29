@@ -6,8 +6,6 @@
 :icons: font
 :page-lang: en
 
-Diese Seite auf Deutsch: xref:user/de/third-party/openwb.adoc[OpenEMS: openWB]
-
 openWB is a wallbox with its own charging control (software “openWB 2”). There are **two independent connections** between openWB and OpenEMS, one in each direction:
 
 [cols="4*",options="header"]

@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/third-party/evcc.adoc[OpenEMS: evcc]
-
 evcc ist eine Software für PV-Überschussladen von Elektroautos. Sie steuert Wallboxen selbst und braucht dafür Netz-, PV- und Speicherwerte. Für OpenEMS (und FENECON FEMS) bringt evcc **zwei Vorlagen** für Zähler mit: eine über die REST-Schnittstelle, eine über Modbus/TCP. Mit beiden kann evcc den Speicher von OpenEMS zusätzlich **in gewissem Umfang steuern**.
 
 Eine Anbindung in die Gegenrichtung (OpenEMS liest oder steuert evcc) gibt es im OpenEMS-Code nicht.

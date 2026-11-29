@@ -8,8 +8,6 @@
 :toc-title: Inhalt
 :table-caption: Tabelle
 
-This page in English: xref:user/ev-charging-control/surplus-charging.adoc[OpenEMS: Surplus charging and phase switching (EVSE)]
-
 Mit dem Überschussladen lädt das Elektroauto möglichst mit **Solarstrom, der sonst ins Netz eingespeist würde**. Damit das auch bei wenig Sonne klappt, kann die Wallbox zwischen **einphasigem und dreiphasigem Laden umschalten**. Diese Seite erklärt, wie OpenEMS dabei vorgeht. Sie beschreibt die neue Ladepunkt-Steuerung „EVSE“ (Funktionen **Evse.Controller.Single** je Ladepunkt und **Evse.Controller.Cluster** für alle Ladepunkte gemeinsam).
 
 [#sec-die-lademodi]
