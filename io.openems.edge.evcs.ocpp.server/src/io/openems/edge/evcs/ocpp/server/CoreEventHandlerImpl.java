@@ -109,7 +109,8 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 				// value.getLocation(); Not needed
 				var phases = value.getPhase();
 				var unitString = value.getUnit();
-				var unit = Unit.valueOf(unitString.toUpperCase());
+				// "unit" is optional in OCPP 1.6
+				var unit = unitString == null ? null : Unit.valueOf(unitString.toUpperCase());
 				var val = value.getValue();
 				var measurandString = value.getMeasurand();
 
@@ -142,14 +143,14 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 						case CORE_METER_VALUES_ENERGY_ACTIVE_EXPORT_REGISTER:
 						case CORE_METER_VALUES_ENERGY_ACTIVE_IMPORT_INTERVAL:
 						case CORE_METER_VALUES_ENERGY_ACTIVE_EXPORT_INTERVAL:
-							if (unit.equals(Unit.KWH)) {
+							if (unit == Unit.KWH) {
 								val = multipliedByThousand(val);
 							}
 							correctValue = Double.valueOf(val);
 							break;
 
 						case CORE_METER_VALUES_ENERGY_ACTIVE_IMPORT_REGISTER:
-							if (unit.equals(Unit.KWH)) {
+							if (unit == Unit.KWH) {
 								val = multipliedByThousand(val);
 							}
 							correctValue = Double.valueOf(val);
@@ -186,7 +187,7 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 						case CORE_METER_VALUES_ENERGY_REACTIVE_IMPORT_REGISTER:
 						case CORE_METER_VALUES_ENERGY_REACTIVE_EXPORT_INTERVAL:
 						case CORE_METER_VALUES_ENERGY_REACTIVE_IMPORT_INTERVAL:
-							if (unit.equals(Unit.KVARH)) {
+							if (unit == Unit.KVARH) {
 								val = multipliedByThousand(val);
 							}
 							correctValue = Double.valueOf(val);
@@ -195,7 +196,7 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 						case CORE_METER_VALUES_POWER_ACTIVE_EXPORT:
 						case CORE_METER_VALUES_POWER_ACTIVE_IMPORT:
 						case CORE_METER_VALUES_POWER_OFFERED:
-							if (unit.equals(Unit.KW)) {
+							if (unit == Unit.KW) {
 								val = multipliedByThousand(val);
 							}
 							correctValue = (int) Math.round(Double.parseDouble(val));
@@ -224,21 +225,29 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 
 						case CORE_METER_VALUES_POWER_REACTIVE_EXPORT:
 						case CORE_METER_VALUES_POWER_REACTIVE_IMPORT:
-							if (unit.equals(Unit.KVAR)) {
+							if (unit == Unit.KVAR) {
 								val = multipliedByThousand(val);
 							}
 							correctValue = (int) Math.round(Double.parseDouble(val));
 							break;
 
 						case CORE_METER_VALUES_VOLTAGE:
+							// Channel unit is millivolt
+							correctValue = (int) Math.round(Double.parseDouble(val) * 1000);
+							break;
+
 						case CORE_METER_VALUES_SOC:
 							correctValue = (int) Math.round(Double.parseDouble(val));
+							break;
+
+						case CORE_METER_VALUES_FREQUENCY:
+							// Channel unit is millihertz
+							correctValue = (int) Math.round(Double.parseDouble(val) * 1000);
 							break;
 
 						case CORE_METER_VALUES_RPM:
 						case CORE_METER_VALUES_TEMPERATURE:
 						case CORE_METER_VALUES_POWER_FACTOR:
-						case CORE_METER_VALUES_FREQUENCY:
 							break;
 						}
 						evcs.channel(measurand.getChannelId()).setNextValue(correctValue);
@@ -350,7 +359,9 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 		} else {
 			evcs = this.getEvcsBySessionIndexAndConnector(sessionIndex, request.getTransactionId());
 		}
-		evcs._setStatus(Status.CHARGING_REJECTED);
+		if (evcs != null) {
+			evcs._setStatus(Status.CHARGING_REJECTED);
+		}
 
 		var response = new StopTransactionConfirmation();
 		response.setIdTagInfo(tag);
@@ -453,7 +464,11 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 	 */
 	private int calculateActivePower(ChargingProperty lastMeterValue, double currentEnergy, ZonedDateTime timestamp) {
 
-		double diffseconds = Duration.between(timestamp, lastMeterValue.getTimestamp()).getSeconds();
+		double diffseconds = Duration.between(lastMeterValue.getTimestamp(), timestamp).getSeconds();
+		if (diffseconds <= 0) {
+			// Repeated or out-of-order meter value
+			return lastMeterValue.getChargePower();
+		}
 
 		var lastEnergy = lastMeterValue.getTotalMeterEnergy();
 
