@@ -1,5 +1,7 @@
 package io.openems.edge.evcs.ocpp.server;
 
+import static io.openems.common.utils.EnumUtils.toEnum;
+
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -108,9 +110,10 @@ public class CoreEventHandlerImpl implements ServerCoreEventHandler {
 
 				// value.getLocation(); Not needed
 				var phases = value.getPhase();
+				// "unit" is optional in OCPP 1.6; a missing unit means the value is in the
+				// base unit, so unit stays null
 				var unitString = value.getUnit();
-				// "unit" is optional in OCPP 1.6
-				var unit = unitString == null ? null : Unit.valueOf(unitString.toUpperCase());
+				var unit = toEnum(Unit.class, unitString);
 				var val = value.getValue();
 				var measurandString = value.getMeasurand();
 
