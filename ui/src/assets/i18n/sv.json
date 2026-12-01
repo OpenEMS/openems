@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Du har inte lagt till någon {{edgeShortName}} ännu.",
         "NO_EDGE_FOR_USER": "Tyvärr har ingen {{ edgeShortName }} kopplats till ditt konto ännu.",
         "OFFLINE_SINCE": "Offline sedan",
+        "REMOVE_ALL": "Ta bort alla",
         "TO_ENERGYMONITOR": "Till energimonitorn...",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "När din {{ edgeShortName }} har tagits i drift av en installatör visas den på denna plats."
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "Åtkomstnivå",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Instrumentpanel",
         "EDGE_SETTINGS": "Inställningar",
         "EDGE_SYSTEM_SETTINGS": "Systeminställningar",
         "FAVORITES": "Favoriter",

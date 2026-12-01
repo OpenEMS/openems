@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "まだ{{edgeShortName}}が追加されていません。",
         "NO_EDGE_FOR_USER": "申し訳ありません。お客様のアカウントにはまだ{{ edgeShortName }}が紐付けられていません。",
         "OFFLINE_SINCE": "オフライン開始",
+        "REMOVE_ALL": "すべて削除",
         "TO_ENERGYMONITOR": "Energymonitorに...",
         "TYPE": "タイプ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "お使いの{{ edgeShortName }}が設置業者によって稼働開始されると、ここに表示されます。"
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "アクセスレベル",
         "CHANGELOG": "Changelog",
         "COCKPIT": "コックピット",
+        "DASHBOARD": "ダッシュボード",
         "EDGE_SETTINGS": "OpenEMS設定",
         "EDGE_SYSTEM_SETTINGS": "システム設定",
         "FAVORITES": "お気に入り",

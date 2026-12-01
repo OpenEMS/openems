@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Es wurde noch kein {{edgeShortName}} hinzugefügt.",
         "NO_EDGE_FOR_USER": "Leider wurde noch kein {{edgeShortName}} mit deinem Account verknüpft.",
         "OFFLINE_SINCE": "Offline seit",
+        "REMOVE_ALL": "Alle entfernen",
         "TO_ENERGYMONITOR": "Zum Energiemonitor...",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nachdem das {{edgeShortName}} durch einen Installateur in Betrieb genommen wurde, kannst du es an dieser Stelle sehen."
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "Zugriffslevel",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "Einstellungen",
         "EDGE_SYSTEM_SETTINGS": "Systemeinstellungen",
         "FAVORITES": "Favoriten",

@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Zatím jste nepřidali žádný {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Bohužel, s vaším účtem zatím není spojen žádný {{ edgeShortName }}.",
         "OFFLINE_SINCE": "Offline od",
+        "REMOVE_ALL": "Odebrat vše",
         "TO_ENERGYMONITOR": "Do Monitoringu energetických toků…",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Po uvedení vašeho {{ edgeShortName }} do provozu instalatérem jej uvidíte na tomto místě."
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "Úroveň přístupu",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Kokpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "Předvolby",
         "EDGE_SYSTEM_SETTINGS": "Nastavení systému",
         "FAVORITES": "Oblíbené",

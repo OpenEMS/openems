@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "U heeft nog geen {{edgeShortName}} toegevoegd.",
         "NO_EDGE_FOR_USER": "Helaas is er nog geen {{ edgeShortName }} gekoppeld aan uw account.",
         "OFFLINE_SINCE": "Offline sinds",
+        "REMOVE_ALL": "Alles verwijderen",
         "TO_ENERGYMONITOR": "Naar Energiemonitor...",
         "TYPE": "Type",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nadat uw {{ edgeShortName }} door een installateur in bedrijf is gesteld, ziet u deze op deze plek."
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "Toegangsniveau",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "instellingen",
         "EDGE_SYSTEM_SETTINGS": "Systeeminstellingen",
         "FAVORITES": "Favorieten",

@@ -95,13 +95,20 @@
           </ion-item>
         }
 
-        <!-- Show Link to Overview if more than one Edge is accessible or the globalRole is at least installer -->
+        <!-- Overview -->
         @if (service.metadata | async; as service) {
           @if (isUserAllowedToSeeOverview) {
             <ion-item button lines="full" routerLinkActive="active" routerLink="/overview" (click)="menu.close()">
               <ion-label>{{ "MENU.OVERVIEW" | translate }}</ion-label>
             </ion-item>
           }
+        }
+
+        <!-- Dashboard -->
+        @if (isUserAllowedToSeeDashboard) {
+          <ion-item button lines="full" routerLinkActive="active" routerLink="/dashboard" (click)="menu.close()">
+            <ion-label>{{ "MENU.DASHBOARD" | translate }}</ion-label>
+          </ion-item>
         }
 
         @if (service.currentEdge(); as edge) {

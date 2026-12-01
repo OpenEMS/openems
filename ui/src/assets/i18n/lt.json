@@ -876,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Dar nepridėjote nė vieno {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Deja, su jūsų paskyra kol kas nėra susietas joks {{ edgeShortName }}.",
         "OFFLINE_SINCE": "Neprisijungęs nuo",
+        "REMOVE_ALL": "Pašalinti visus",
         "TO_ENERGYMONITOR": "Į energijos monitorių...",
         "TYPE": "Tipas",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Kai montuotojas sukonfigūruos ir paleis jūsų {{ edgeShortName }}, matysite jį čia."
@@ -914,6 +915,7 @@
         "ACCESS_LEVEL": "Prieigos lygis",
         "CHANGELOG": "Pakeitimų sąrašas",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Valdymo skydas",
         "EDGE_SETTINGS": "Nustatymai",
         "EDGE_SYSTEM_SETTINGS": "Sistemos nustatymai",
         "FAVORITES": "Parankiniai",
