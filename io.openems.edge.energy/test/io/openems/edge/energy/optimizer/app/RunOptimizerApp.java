@@ -30,16 +30,13 @@ public class RunOptimizerApp {
 			.add("eshs", buildJsonArray() //
 					// Electric Vehicle Charging Equipment (EVSE)
 
-					.add(TestConfig.Controller.EVSE_CLUSTER_TWO)
+					// .add(TestConfig.Controller.EVSE_CLUSTER_TWO)
 
 					// Energy Storage System (ESS)
 
+					.add(TestConfig.Controller.ESS_SINGLE)
 					// .add(TestConfig.Controller.ESS_FIX_ACTIVE_POWER)
 					// .add(TestConfig.Controller.ESS_LIMIT_TOTAL_DISCHARGE)
-					// .add(TestConfig.Controller.ESS_EMERGENCY_CAPACITY_RESERVE)
-					// .add(TestConfig.Controller.ESS_GRID_OPTIMIZED_CHARGE_MANUAL)
-					// .add(TestConfig.Controller.ESS_GRID_OPTIMIZED_CHARGE_AUTOMATIC)
-					.add(TestConfig.Controller.ESS_TIME_OF_USE_TARIFF)
 
 					// Heat
 

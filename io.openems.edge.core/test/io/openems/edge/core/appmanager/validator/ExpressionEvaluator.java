@@ -164,11 +164,11 @@ public class ExpressionEvaluator {
 
 	private static boolean isTruthy(Object value) {
 		return switch (value) {
-			case Boolean bool -> bool;
-			case Number number -> number.doubleValue() != 0;
-			case String string -> !string.isEmpty();
-			case null -> false;
-			default -> true;
+		case Boolean bool -> bool;
+		case Number number -> number.doubleValue() != 0;
+		case String string -> !string.isEmpty();
+		case null -> false;
+		default -> true;
 		};
 	}
 

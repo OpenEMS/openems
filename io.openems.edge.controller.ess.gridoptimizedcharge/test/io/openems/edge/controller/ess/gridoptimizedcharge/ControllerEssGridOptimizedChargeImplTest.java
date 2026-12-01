@@ -8,10 +8,13 @@ import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGr
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.PREDICTED_TARGET_MINUTE_ADJUSTED;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.RAW_DELAY_CHARGE_MAXIMUM_CHARGE_LIMIT;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.RAW_SELL_TO_GRID_LIMIT_CHARGE_LIMIT;
+import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.RUN_ENABLED;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.SELL_TO_GRID_LIMIT_MINIMUM_CHARGE_LIMIT;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.SELL_TO_GRID_LIMIT_STATE;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.START_EPOCH_SECONDS;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.TARGET_MINUTE;
+import static io.openems.edge.energy.api.test.DummyGlobalOptimizationContext.CLOCK;
+import static io.openems.edge.energy.api.test.DummyGlobalOptimizationContext.TIME;
 import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.SET_ACTIVE_POWER_LESS_OR_EQUALS;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.CAPACITY;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.MAX_APPARENT_POWER;
@@ -19,11 +22,18 @@ import static io.openems.edge.ess.api.SymmetricEss.ChannelId.SOC;
 import static io.openems.edge.predictor.api.prediction.Prediction.EMPTY_PREDICTION;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import java.awt.Color;
 import java.io.File;
 import java.io.IOException;
+import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -34,10 +44,15 @@ import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.function.ThrowingRunnable;
@@ -54,7 +69,11 @@ import io.openems.edge.common.test.Plot.AxisFormat;
 import io.openems.edge.common.test.Plot.Data;
 import io.openems.edge.controller.ess.ripplecontrolreceiver.test.DummyRippleControlReceiver;
 import io.openems.edge.controller.test.ControllerTest;
+import io.openems.edge.energy.api.test.DummyGlobalOptimizationContext;
 import io.openems.edge.ess.api.SymmetricEss;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.SurplusChargeTarget;
 import io.openems.edge.ess.test.DummyHybridEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.api.ElectricityMeter;
@@ -64,6 +83,103 @@ import io.openems.edge.predictor.api.test.DummyPredictor;
 import io.openems.edge.predictor.api.test.DummyPredictorManager;
 
 public class ControllerEssGridOptimizedChargeImplTest {
+
+	@Nested
+	class EssControllerTest {
+
+		private final ControllerEssGridOptimizedChargeImpl sut = new ControllerEssGridOptimizedChargeImpl();
+		private final DummyManagedSymmetricEss ess = spy(
+				new DummyManagedSymmetricEss("ess0").withActivePower(0).withCapacity(20000).withSoc(50));
+		private final DummySum sum = new DummySum().withGridActivePower(-6000).withProductionActivePower(6000);
+		private final EssControllerOptimizationContext context = new EssControllerOptimizationContext(
+				DummyGlobalOptimizationContext.fromHandlers(),
+				new SurplusChargeTarget(Map.of(), -1, Map.of(TIME.toLocalDateTime(), 19)));
+		private ControllerTest test;
+		private MyConfig.Builder config;
+
+		@BeforeEach
+		void activate() throws Exception {
+			this.config = MyConfig.create()//
+					.setId("ctrlGridOptimizedCharge0")//
+					.setEssId("ess0")//
+					.setMeterId("meter0")//
+					.setMode(Mode.AUTOMATIC)//
+					.setManualTargetTime("17:00")//
+					.setDelayChargeRiskLevel(DelayChargeRiskLevel.MEDIUM);
+			this.test = new ControllerTest(this.sut)//
+					.addReference("meta", ControllerEssGridOptimizedChargeImplTest.this.meta)//
+					.addReference("predictorManager", new DummyPredictorManager())//
+					.addReference("componentManager", new DummyComponentManager(CLOCK))//
+					.addReference("cm", new DummyConfigurationAdmin())//
+					.addReference("ess", this.ess)//
+					.addReference("meter", new DummyElectricityMeter("meter0"))//
+					.addReference("sum", this.sum)//
+					.activate(this.config.build());
+			this.sut.disableRun();
+			this.sut.setRunEnabledByTimeOfUse(false);
+		}
+
+		@ParameterizedTest
+		@EnumSource(Mode.class)
+		void testGetEssModes_shouldOfferLimitChargeOnlyWhenOn(Mode mode) throws Exception {
+			this.test.modified(this.config.setMode(mode).build());
+
+			assertEquals(mode == Mode.OFF ? Set.of() : Set.of(EssMode.LIMIT_CHARGE), this.sut.getEssModes());
+			assertEquals(mode == Mode.OFF ? null : -2000, this.sut.getSetPoint(EssMode.LIMIT_CHARGE, this.context));
+		}
+
+		@ParameterizedTest
+		@CsvSource({ //
+				"-6000, 50, -2000", //
+				"-1000, 50, -1000", //
+				"2000, 50, 2000", //
+				"-6000, 60, 0", //
+				"-6000, 100, -6000" //
+		})
+		void testGetSetPoint_shouldLimitSurplusChargingWithoutForcingGridCharging(int gridPower, int soc,
+				int expectedPower) throws Exception {
+			this.sum.withGridActivePower(gridPower);
+			this.ess.withSoc(soc);
+
+			assertEquals(expectedPower, this.sut.getSetPoint(EssMode.LIMIT_CHARGE, this.context));
+			this.test.next(new TestCase()//
+					.output(RUN_ENABLED, false));
+			verify(this.ess, never()).setActivePowerEqualsWithFilter(anyInt());
+			verify(this.ess, never()).setActivePowerGreaterOrEquals(anyInt());
+			verify(this.ess, never()).setActivePowerLessOrEquals(anyInt());
+		}
+
+		@ParameterizedTest
+		@CsvSource({ //
+				"-2000, 4000, 2000", //
+				"0, 1000, 0", //
+				"2000, 0, 2000" //
+		})
+		void testGetSetPoint_shouldAccountForDcCharging_whenHybridEss(int gridPower, int dcProduction,
+				int expectedPower) throws Exception {
+			this.sum.withGridActivePower(gridPower);
+			this.test.addReference("ess", new DummyHybridEss("ess0").withActivePower(0)
+					.withDcDischargePower(-dcProduction).withCapacity(20000).withSoc(50));
+
+			assertEquals(expectedPower, this.sut.getSetPoint(EssMode.LIMIT_CHARGE, this.context));
+		}
+
+		@Test
+		void testGetSetPoint_shouldUseCurrentTimeWithinSharedChargingTarget() throws Exception {
+			this.test.addReference("componentManager",
+					new DummyComponentManager(Clock.offset(CLOCK, Duration.ofSeconds(450))));
+
+			assertEquals(-2052, this.sut.getSetPoint(EssMode.LIMIT_CHARGE, this.context));
+		}
+
+		@Test
+		void testGetSetPoint_shouldReturnNull_whenScheduleContextOrMeasurementsAreMissing() throws Exception {
+			assertNull(this.sut.getSetPoint(EssMode.LIMIT_CHARGE, null));
+			assertNull(this.sut.getSetPoint(EssMode.DELAY_CHARGE, this.context));
+			this.test.addReference("sum", new DummySum());
+			assertNull(this.sut.getSetPoint(EssMode.LIMIT_CHARGE, this.context));
+		}
+	}
 
 	// Components
 	private static final DummyRippleControlReceiver RCR = new DummyRippleControlReceiver("rcr0");
@@ -1924,4 +2040,68 @@ public class ControllerEssGridOptimizedChargeImplTest {
 						.output(NO_VALID_PRODUCTION_PREDICTION, false)) //
 				.deactivate();
 	}
+
+	@Test
+	public void testRun_shouldNotTouchEss_untilBothExecutionGatesAllowIt() throws Exception {
+		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
+		final var cm = new DummyComponentManager(clock);
+		final var predictorManager = new DummyPredictorManager(
+				new DummyPredictor("predictor0", cm, EMPTY_PREDICTION, SUM_PRODUCTION_ACTIVE_POWER), //
+				new DummyPredictor("predictor0", cm, EMPTY_PREDICTION, SUM_CONSUMPTION_ACTIVE_POWER));
+
+		final var essSpy = spy(new DummyManagedSymmetricEss("ess0"));
+		final var sut = new ControllerEssGridOptimizedChargeImpl();
+		sut.disableRun();
+		sut.setRunEnabledByTimeOfUse(false);
+
+		final var test = new ControllerTest(sut)//
+				.addReference("meta", this.meta)//
+				.addReference("predictorManager", predictorManager)//
+				.addReference("componentManager", cm)//
+				.addReference("cm", new DummyConfigurationAdmin())//
+				.addReference("ess", essSpy)//
+				.addReference("meter", METER)//
+				.addReference("sum", new DummySum())//
+				.addReference("rcr", RCR)//
+				.activate(MyConfig.create()//
+						.setEssId("ess0")//
+						.setId("ctrlGridOptimizedCharge0")//
+						.setMeta(this.meta)//
+						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION)//
+						.setMeterId("meter0")//
+						.setDelayChargeRiskLevel(DelayChargeRiskLevel.MEDIUM)//
+						.setMode(Mode.AUTOMATIC)//
+						.setSellToGridLimitEnabled(true)//
+						.setSellToGridLimitRampPercentage(5)//
+						.setManualTargetTime("")//
+						.build())//
+				.next(new TestCase()//
+						.input(SUM_PRODUCTION_ACTIVE_POWER, 5000)//
+						.input("meter0", ElectricityMeter.ChannelId.ACTIVE_POWER, -7500)//
+						.input("ess0", CAPACITY, 10_000)//
+						.input("ess0", SOC, 20)//
+						.input("ess0", MAX_APPARENT_POWER, 10_000)//
+						.input("ess0", SymmetricEss.ChannelId.ACTIVE_POWER, 0)//
+						.output(RUN_ENABLED, false)//
+						.output(NO_VALID_PRODUCTION_PREDICTION, false))//
+				.next(new TestCase()//
+						.onAfterProcessImage(() -> sut.setRunEnabledByTimeOfUse(true))//
+						.output(RUN_ENABLED, false))//
+				.next(new TestCase()//
+						.onAfterProcessImage(() -> {
+							sut.setRunEnabledByTimeOfUse(false);
+							sut.enableRun();
+						})//
+						.output(RUN_ENABLED, false));
+
+		verify(essSpy, never()).setActivePowerLessOrEquals(anyInt());
+		verify(essSpy, never()).setActivePowerGreaterOrEquals(anyInt());
+		verify(essSpy, never()).setActivePowerEqualsWithFilter(anyInt());
+
+		test.next(new TestCase()//
+				.onAfterProcessImage(() -> sut.setRunEnabledByTimeOfUse(true))//
+				.output(RUN_ENABLED, true))//
+				.deactivate();
+	}
+
 }

@@ -6,13 +6,14 @@ import static io.openems.common.utils.DateUtils.toQuarterIndex;
 import static io.openems.common.utils.JsonUtils.buildJsonArray;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonUtils.toJsonArray;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.BALANCING;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.CHARGE_GRID;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_CHARGE;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_DISCHARGE;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHARGE_CONSUMPTION;
-import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.LIMIT_CHARGE;
 import static io.openems.edge.energy.optimizer.app.AppUtils.period;
+import static io.openems.edge.ess.controller.api.EssMode.CHARGE_FROM_GRID_100;
+import static io.openems.edge.ess.controller.api.EssMode.CHARGE_FROM_GRID_25;
+import static io.openems.edge.ess.controller.api.EssMode.CHARGE_FROM_GRID_50;
+import static io.openems.edge.ess.controller.api.EssMode.CHARGE_FROM_GRID_75;
+import static io.openems.edge.ess.controller.api.EssMode.DELAY_CHARGE;
+import static io.openems.edge.ess.controller.api.EssMode.DELAY_DISCHARGE;
+import static io.openems.edge.ess.controller.api.EssMode.DISCHARGE_CONSUMPTION;
 
 import java.time.LocalTime;
 import java.util.stream.IntStream;
@@ -24,8 +25,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.utils.JsonUtils;
-import io.openems.edge.controller.ess.timeofusetariff.StateMachine;
 import io.openems.edge.energy.EnergySchedulerTestUtils;
+import io.openems.edge.ess.controller.api.EssMode;
 import io.openems.edge.heat.askoma.Mode;
 
 public class TestConfig {
@@ -72,6 +73,54 @@ public class TestConfig {
 
 	public static class Controller {
 
+		protected static final JsonObject ESS_SINGLE = buildJsonObject() //
+				.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.ESS_SINGLE.factoryPid) //
+				.addProperty("id", "ctrlEssSingle0") //
+				.add("source", buildJsonObject() //
+						.addProperty("surplusChargeObjectiveEnabled", true) //
+						.add("limitControllers", buildJsonArray() //
+								.add(buildJsonObject() //
+										.addProperty("factoryPid", "Controller.Ess.EmergencyCapacityReserve") //
+										.addProperty("componentId", "ctrlEmergencyCapacityReserve0") //
+										.addProperty("minSoc", 30) //
+										.addProperty("isEssChargeFromGridAllowed", true) //
+										.build()) //
+								.build()) //
+						.add("setPointControllers", buildJsonArray() //
+								.add(buildJsonObject() //
+										.addProperty("factoryPid", "Controller.Symmetric.Balancing") //
+										.addProperty("componentId", "ctrlBalancing0") //
+										.build()) //
+								.add(buildJsonObject() //
+										.addProperty("factoryPid", "Controller.Ess.GridOptimizedCharge") //
+										.addProperty("componentId", "ctrlGridOptimizedCharge0") //
+										.add("modes", buildJsonArray() //
+												.add(EssMode.LIMIT_CHARGE.name()) //
+												.build()) //
+										.build()) //
+								.add(buildJsonObject() //
+										.addProperty("factoryPid", "Controller.Ess.Time-Of-Use-Tariff") //
+										.addProperty("componentId", "ctrlTimeOfUseTariff0") //
+										.add("modes", Stream.of(//
+												DELAY_DISCHARGE, //
+												CHARGE_FROM_GRID_25, //
+												CHARGE_FROM_GRID_50, //
+												CHARGE_FROM_GRID_75, //
+												CHARGE_FROM_GRID_100) //
+												.map(EssMode::name) //
+												.map(JsonPrimitive::new) //
+												.collect(toJsonArray())) //
+										.build()) //
+								.build()) //
+						.add("internalModesForOptimization", Stream.of(//
+								DELAY_CHARGE, //
+								DISCHARGE_CONSUMPTION)//
+								.map(EssMode::name)//
+								.map(JsonPrimitive::new)//
+								.collect(toJsonArray())) //
+						.build()) //
+				.build();
+
 		protected static final JsonObject ESS_FIX_ACTIVE_POWER = buildJsonObject() //
 				.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.ESS_FIX_ACTIVE_POWER.factoryPid) //
 				.addProperty("id", "ctrlFixActivePower0") //
@@ -87,33 +136,6 @@ public class TestConfig {
 				.addProperty("id", "ctrlLimitTotalDischarge0") //
 				.add("source", buildJsonObject() //
 						.addProperty("minSoc", 10) //
-						.build()) //
-				.build();
-
-		protected static final JsonObject ESS_EMERGENCY_CAPACITY_RESERVE = buildJsonObject() //
-				.addProperty("factoryPid",
-						EnergySchedulerTestUtils.Controller.ESS_EMERGENCY_CAPACITY_RESERVE.factoryPid) //
-				.addProperty("id", "ctrlEmergencyCapacityReserve0") //
-				.add("source", buildJsonObject() //
-						.addProperty("minSoc", 100) //
-						.build()) //
-				.build();
-
-		protected static final JsonObject ESS_TIME_OF_USE_TARIFF = buildJsonObject() //
-				.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.ESS_TIME_OF_USE_TARIFF.factoryPid) //
-				.addProperty("id", "ctrlEssTimeOfUseTariff0") //
-				.add("source", buildJsonObject() //
-						.add("activeModes", Stream.of(//
-								BALANCING, //
-								DELAY_DISCHARGE, //
-								CHARGE_GRID, //
-								DELAY_CHARGE, //
-								LIMIT_CHARGE, //
-								DISCHARGE_CONSUMPTION)//
-								.map(StateMachine::name)//
-								.map(JsonPrimitive::new)//
-								.collect(toJsonArray())) //
-						.addProperty("targetSocBuffer", 0.1)//
 						.build()) //
 				.build();
 

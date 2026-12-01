@@ -112,13 +112,13 @@ public class Periods {
 
 		for (var period : this.periods) {
 			switch (period) {
-			case Period.Hour(int index, ZonedDateTime time, Integer gridBuySoftLimit, PeriodData data, ImmutableList<Period.Quarter> quarterPeriods) -> {
+			case Period.Hour(int _, ZonedDateTime _, Integer _, PeriodData _, ImmutableList<Period.Quarter> quarterPeriods) -> {
 				for (var quarterPeriod : quarterPeriods) {
 					result.add(new ScheduleBuilder.PeriodInfo(quarterPeriod.index(),
 							TimeSpan.startAt(quarterPeriod.time().toInstant(), quarterPeriod.duration().duration)));
 				}
 			}
-			case Period.Quarter(int index, ZonedDateTime time, Integer gridBuySoftLimit, PeriodData data) -> {
+			case Period.Quarter(int index, ZonedDateTime time, Integer _, PeriodData _) -> {
 				result.add(new ScheduleBuilder.PeriodInfo(index,
 						TimeSpan.startAt(time.toInstant(), period.duration().duration)));
 			}

@@ -1,16 +1,18 @@
 package io.openems.edge.energy;
 
+import static io.openems.common.jsonrpc.serialization.JsonSerializerUtil.jsonObjectSerializer;
 import static io.openems.common.test.TestUtils.createDummyClock;
 
 import java.time.Clock;
-import java.time.LocalTime;
-import java.util.List;
+import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
@@ -18,11 +20,15 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.ess.fixactivepower.EnergyScheduler;
-import io.openems.edge.controller.ess.timeofusetariff.StateMachine;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
 import io.openems.edge.controller.evse.single.Params;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.test.DummyEnergySchedulable;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.LimitControllerEnergyScheduleHandler;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
 import io.openems.edge.heat.askoma.HeatAskomaImpl;
 
 public class EnergySchedulerTestUtils {
@@ -33,10 +39,18 @@ public class EnergySchedulerTestUtils {
 	private static final Clock CLOCK = createDummyClock();
 
 	public static enum Controller {
-		ESS_EMERGENCY_CAPACITY_RESERVE("Controller.Ess.EmergencyCapacityReserve", //
+		ESS_SINGLE("Ess.Controller.Single", //
 				new Factory<>(//
-						io.openems.edge.controller.ess.emergencycapacityreserve.EnergyScheduler::buildEnergyScheduleHandler,
-						io.openems.edge.controller.ess.emergencycapacityreserve.EnergyScheduler.Config.serializer())),
+						(comp, configSupplier) -> io.openems.edge.controller.ess.single.EnergyScheduler
+								.buildEnergyScheduleHandler(comp, context -> {
+									final var config = configSupplier.get();
+									return new io.openems.edge.controller.ess.single.EnergyScheduler.Config(//
+											buildEssLimitControllerEshs(config, context), //
+											buildEssSetPointControllerEshs(config, context), //
+											config.internalModesForOptimization(), //
+											config.surplusChargeObjectiveEnabled());
+								}), //
+						EssSingleEshConfig.serializer())),
 		ESS_LIMIT_TOTAL_DISCHARGE("Controller.Ess.LimitTotalDischarge", //
 				new Factory<>(//
 						io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler::buildEnergyScheduleHandler,
@@ -45,10 +59,6 @@ public class EnergySchedulerTestUtils {
 				new Factory<>(//
 						EnergyScheduler::buildEnergyScheduleHandler,
 						io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config.serializer())),
-		ESS_TIME_OF_USE_TARIFF("Controller.Ess.Time-Of-Use-Tariff", //
-				new Factory<>(//
-						io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler::buildEnergyScheduleHandler,
-						io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config.serializer())),
 		EVSE_CLUSTER("Evse.Controller.Cluster", //
 				new Factory<>(//
 						(comp, conf) -> io.openems.edge.controller.evse.cluster.EnergyScheduler
@@ -148,20 +158,35 @@ public class EnergySchedulerTestUtils {
 	}
 
 	/**
-	 * Builds a {@link DummyEnergySchedulable} of
-	 * Controller.Ess.EmergencyCapacityReserve.
-	 * 
-	 * @param componentId the Component-ID
-	 * @param reserveSoc  the configured Reserve-Soc
+	 * Builds a {@link DummyEnergySchedulable} of Ess.Controller.Single.
+	 *
+	 * @param componentId                  the Component-ID
+	 * @param limitControllers             the limit {@link EssControllerEshConfig
+	 *                                     EssControllerEshConfigs}
+	 * @param setPointControllers          the set-point
+	 *                                     {@link EssControllerEshConfig
+	 *                                     EssControllerEshConfigs}
+	 * @param internalModesForOptimization the internal {@link EssMode EssModes} for
+	 *                                     optimization
 	 * @return the {@link DummyEnergySchedulable}
 	 */
-	protected static DummyEnergySchedulable<? extends EnergyScheduleHandler> dummyEssEmergencyCapacityReserve(
-			String componentId, int reserveSoc) {
-		return create(Controller.ESS_EMERGENCY_CAPACITY_RESERVE, componentId,
-				cmp -> io.openems.edge.controller.ess.emergencycapacityreserve. //
-						EnergyScheduler.buildEnergyScheduleHandler(cmp,
-								() -> new io.openems.edge.controller.ess.emergencycapacityreserve. //
-										EnergyScheduler.Config(reserveSoc)));
+	public static DummyEnergySchedulable<? extends EnergyScheduleHandler> dummyEssSingle(//
+			String componentId, //
+			ImmutableList<EssControllerEshConfig> limitControllers, //
+			ImmutableList<EssControllerEshConfig> setPointControllers, //
+			ImmutableSet<EssMode> internalModesForOptimization) {
+		return create(Controller.ESS_SINGLE, componentId,
+				component -> io.openems.edge.controller.ess.single.EnergyScheduler.buildEnergyScheduleHandler(component,
+						context -> {
+							final var essSingleEshConfig = new EssSingleEshConfig(//
+									limitControllers, //
+									setPointControllers, //
+									internalModesForOptimization, false);
+							return new io.openems.edge.controller.ess.single.EnergyScheduler.Config(//
+									buildEssLimitControllerEshs(essSingleEshConfig, context), //
+									buildEssSetPointControllerEshs(essSingleEshConfig, context), //
+									internalModesForOptimization, false);
+						}));
 	}
 
 	/**
@@ -203,28 +228,6 @@ public class EnergySchedulerTestUtils {
 	}
 
 	/**
-	 * Builds a {@link DummyEnergySchedulable} of Controller.Ess.Time-Of-Use-Tariff.
-	 *
-	 * @param componentId      the Component-ID
-	 * @param activeModes      the active {@link StateMachine} modes
-	 * @param targetSocBuffer  the target SoC buffer for
-	 *                         {@link io.openems.edge.controller.ess.gridoptimizedcharge.Mode#AUTOMATIC}
-	 *                         mode (used by GridOptimizedCharge)
-	 * @param manualTargetTime the manual target time for
-	 *                         {@link io.openems.edge.controller.ess.gridoptimizedcharge.Mode#MANUAL}
-	 *                         mode (used by GridOptimizedCharge), or null for
-	 *                         automatic calculation
-	 * @return the {@link DummyEnergySchedulable}
-	 */
-	public static DummyEnergySchedulable<? extends EnergyScheduleHandler> dummyEssTimeOfUseTariff(String componentId,
-			List<StateMachine> activeModes, Double targetSocBuffer, LocalTime manualTargetTime) {
-		return create(Controller.ESS_TIME_OF_USE_TARIFF, componentId,
-				cmp -> io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler //
-						.buildEnergyScheduleHandler(cmp, () -> new io.openems.edge.controller.ess.timeofusetariff. //
-								EnergyScheduler.Config(activeModes, targetSocBuffer, manualTargetTime)));
-	}
-
-	/**
 	 * Builds a {@link DummyEnergySchedulable} of Evse.Controller.Cluster.
 	 *
 	 * @param componentId          the Component-ID
@@ -238,5 +241,93 @@ public class EnergySchedulerTestUtils {
 				cmp -> io.openems.edge.controller.evse.cluster.EnergyScheduler //
 						.buildEnergyScheduleHandler(cmp, () -> CLOCK, () -> new io.openems.edge.controller.evse.cluster. //
 								EnergyScheduler.ClusterEshConfig(distributionStrategy, singleParams)));
+	}
+
+	private static ImmutableMap<String, LimitControllerEnergyScheduleHandler<?, ?>> buildEssLimitControllerEshs(//
+			EssSingleEshConfig config, //
+			EssControllerOptimizationContext context) {
+		final var result = ImmutableMap.<String, LimitControllerEnergyScheduleHandler<?, ?>>builder();
+		for (var ctrl : config.limitControllerEshs()) {
+			result.put(ctrl.componentId(),
+					(LimitControllerEnergyScheduleHandler<?, ?>) ctrl.buildEssControllerEnergyScheduleHandler(context));
+		}
+		return result.build();
+	}
+
+	private static ImmutableMap<String, SetPointControllerEnergyScheduleHandler<?, ?>> buildEssSetPointControllerEshs(//
+			EssSingleEshConfig config, //
+			EssControllerOptimizationContext context) {
+		final var result = ImmutableMap.<String, SetPointControllerEnergyScheduleHandler<?, ?>>builder();
+		for (var ctrl : config.setPointControllerEshs()) {
+			result.put(ctrl.componentId(), (SetPointControllerEnergyScheduleHandler<?, ?>) ctrl
+					.buildEssControllerEnergyScheduleHandler(context));
+		}
+		return result.build();
+	}
+
+	private record EssSingleEshConfig(//
+			ImmutableList<EssControllerEshConfig> limitControllerEshs, //
+			ImmutableList<EssControllerEshConfig> setPointControllerEshs, //
+			ImmutableSet<EssMode> internalModesForOptimization, //
+			boolean surplusChargeObjectiveEnabled) {
+
+		static JsonSerializer<EssSingleEshConfig> serializer() {
+			final var serializer = EssControllerEshConfig.serializer();
+			return jsonObjectSerializer(json -> new EssSingleEshConfig(//
+					json.getImmutableList("limitControllers", serializer), //
+					json.getImmutableList("setPointControllers", serializer), //
+					ImmutableSet.copyOf(
+							json.getImmutableList("internalModesForOptimization", e -> e.getAsEnum(EssMode.class))), //
+					json.getOptionalBoolean("surplusChargeObjectiveEnabled").orElse(true)), //
+					_ -> {
+						throw new UnsupportedOperationException(
+								"Serialization is not supported for EssSingleEshConfig");
+					});
+		}
+	}
+
+	public record EssControllerEshConfig(String factoryPid, String componentId, Object config) {
+
+		EssControllerEnergyScheduleHandler<?, ?> buildEssControllerEnergyScheduleHandler(
+				EssControllerOptimizationContext context) {
+			return switch (this.factoryPid) {
+			case "Controller.Ess.EmergencyCapacityReserve" -> io.openems.edge.controller.ess.emergencycapacityreserve.//
+					EnergyScheduler.buildEssControllerEnergyScheduleHandler(context.goc(),
+							(io.openems.edge.controller.ess.emergencycapacityreserve.EnergyScheduler.Config) this.config);
+			case "Controller.Symmetric.Balancing" -> io.openems.edge.controller.ess.balancing.//
+					EnergyScheduler.buildEssControllerEnergyScheduleHandler();
+			case "Controller.Ess.Time-Of-Use-Tariff" -> io.openems.edge.controller.ess.timeofusetariff.//
+					EnergyScheduler.buildSetPointControllerEnergyScheduleHandler(((Set<?>) this.config).stream()
+							.map(EssMode.class::cast).collect(ImmutableSet.toImmutableSet()));
+			case "Controller.Ess.GridOptimizedCharge" -> io.openems.edge.controller.ess.gridoptimizedcharge.//
+					EnergyScheduler.buildSetPointControllerEnergyScheduleHandler(context, ((Set<?>) this.config)
+							.stream().map(EssMode.class::cast).collect(ImmutableSet.toImmutableSet()));
+			default -> throw new IllegalArgumentException("Unknown ESS controller with factoryPid: " + this.factoryPid);
+			};
+		}
+
+		private static JsonSerializer<EssControllerEshConfig> serializer() {
+			return jsonObjectSerializer(json -> new EssControllerEshConfig(//
+					json.getString("factoryPid"), //
+					json.getString("componentId"), //
+					parseSource(json)), //
+					_ -> {
+						throw new UnsupportedOperationException(
+								"Serialization is not supported for EssControllerEshConfig");
+					});
+		}
+
+		private static Object parseSource(io.openems.common.jsonrpc.serialization.JsonObjectPath json) {
+			final var factoryPid = json.getString("factoryPid");
+			return switch (factoryPid) {
+			case "Controller.Ess.EmergencyCapacityReserve" ->
+				io.openems.edge.controller.ess.emergencycapacityreserve.EnergyScheduler.Config.serializer()
+						.deserialize(json.get());
+			case "Controller.Symmetric.Balancing" -> null;
+			case "Controller.Ess.Time-Of-Use-Tariff", "Controller.Ess.GridOptimizedCharge" ->
+				ImmutableSet.copyOf(json.getImmutableList("modes", e -> e.getAsEnum(EssMode.class)));
+			default -> throw new IllegalArgumentException("Unknown ESS controller with factoryPid: " + factoryPid);
+			};
+		}
 	}
 }

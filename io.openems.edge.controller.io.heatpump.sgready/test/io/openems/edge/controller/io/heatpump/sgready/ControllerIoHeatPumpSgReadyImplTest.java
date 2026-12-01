@@ -17,7 +17,6 @@ import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.Test;
 
-import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -619,7 +618,6 @@ public class ControllerIoHeatPumpSgReadyImplTest {
 
 	private ControllerTest createDefaultControllerTest(TimeLeapClock clock) throws Exception {
 		return new ControllerTest(new ControllerIoHeatPumpSgReadyImpl())//
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", clock == null //
 						? new DummyComponentManager() //
 						: new DummyComponentManager(clock)) //

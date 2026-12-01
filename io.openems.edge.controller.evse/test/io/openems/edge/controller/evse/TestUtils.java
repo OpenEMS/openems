@@ -10,7 +10,6 @@ import java.util.function.Consumer;
 
 import io.openems.common.exceptions.OpenemsRuntimeException;
 import io.openems.common.jscalendar.JSCalendar;
-import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
@@ -129,7 +128,6 @@ public class TestUtils {
 		try {
 			final var test = new ControllerTest(ctrlSingle) //
 					.addReference("componentManager", new DummyComponentManager(clock)) //
-					.addReference("cm", new DummyConfigurationAdmin()) //
 					.addReference("chargePoint", chargePoint) //
 					.addReference("electricVehicle", electricVehicle) //
 					.activate(myConfig.build());

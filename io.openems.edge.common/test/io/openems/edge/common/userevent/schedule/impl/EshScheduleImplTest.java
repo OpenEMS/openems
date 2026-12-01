@@ -118,7 +118,7 @@ class EshScheduleImplTest {
 	}
 
 	private static ScheduleBuilder.EventFactory<Void, Void, TestContext> factory(TestKey key, int priority) {
-		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, data -> new TestEvent(key));
+		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, _ -> new TestEvent(key));
 	}
 
 	private static TestEvent getEventByKey(List<ScheduledUserEvent<Void, Void>> events, TestKey key) {

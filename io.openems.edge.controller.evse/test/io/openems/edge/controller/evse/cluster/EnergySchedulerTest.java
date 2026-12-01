@@ -76,7 +76,7 @@ public class EnergySchedulerTest {
 		{
 			// esh0: FORCE (2760); esh1: SURPLUS (0); esh2: SURPLUS (0);
 			// esh3: MINIMUM (1035); esh4: ZERO (not ready)
-			var sp = t.simulatePeriodIndex(0, 0);
+			var sp = t.simulatePeriodIndex(0);
 			assertEquals(2760, sp.ef().getManagedConsumption(CTRL_FORCE));
 			assertEquals(1035, sp.ef().getManagedConsumption(CTRL_MINIMUM));
 			assertEquals(3795, sp.ef().getManagedConsumption());
@@ -84,7 +84,7 @@ public class EnergySchedulerTest {
 		{
 			// esh0: FORCE (2760); esh1: SURPLUS (0); esh2: SURPLUS (0);
 			// esh3: MINIMUM (965, energy limit); esh4: ZERO (not ready)
-			var sp = t.simulatePeriodIndex(1, 0);
+			var sp = t.simulatePeriodIndex(1);
 			assertEquals(2760, sp.ef().getManagedConsumption(CTRL_FORCE));
 			assertEquals(965, sp.ef().getManagedConsumption(CTRL_MINIMUM));
 			assertEquals(3725, sp.ef().getManagedConsumption());
@@ -92,38 +92,38 @@ public class EnergySchedulerTest {
 		{
 			// esh0: FORCE (2760); esh1: SURPLUS (0); esh2: SURPLUS (0)
 			// esh3: MINIMUM (0); esh4: ZERO (not ready)
-			var sp = t.simulatePeriodIndex(2, 0);
+			var sp = t.simulatePeriodIndex(2);
 			assertEquals(2760, sp.ef().getManagedConsumption(CTRL_FORCE));
 			assertEquals(0, sp.ef().getManagedConsumption(CTRL_MINIMUM));
 			assertEquals(2760, sp.ef().getManagedConsumption());
 		}
 		{
 			// esh0: FORCE (1720, energy limit); esh1: SURPLUS (0); esh2: SURPLUS (0)
-			var sp = t.simulatePeriodIndex(3, 0);
+			var sp = t.simulatePeriodIndex(3);
 			assertEquals(1720, sp.ef().getManagedConsumption(CTRL_FORCE));
 			assertEquals(1720, sp.ef().getManagedConsumption());
 		}
 		{
 			// esh0: FORCE (0); esh1: SURPLUS (0); esh2: SURPLUS (0)
-			var sp = t.simulatePeriodIndex(4, 0);
+			var sp = t.simulatePeriodIndex(4);
 			assertEquals(0, sp.ef().getManagedConsumption());
 		}
 		{
 			// esh2: Manual Task FORCE
-			var sp = t.simulatePeriod(5, 0);
+			var sp = t.simulatePeriodIndex(5);
 			assertEquals(2760, sp.ef().getManagedConsumption(CTRL_SURPLUS1));
 			assertEquals(2760, sp.ef().getManagedConsumption());
 		}
 		{
 			// esh2: No more Manual Task
-			var sp = t.simulatePeriod(6, 0);
+			var sp = t.simulatePeriodIndex(6);
 			assertEquals(0, sp.ef().getManagedConsumption(CTRL_SURPLUS1));
 			assertEquals(0, sp.ef().getManagedConsumption());
 		}
 		// ...
 		{
 			// esh0: FORCE (0); esh1: SURPLUS (5953); esh2: SURPLUS (5953)
-			var sp = t.simulatePeriodIndex(30, 0);
+			var sp = t.simulatePeriodIndex(30);
 			assertEquals(5953, sp.ef().getManagedConsumption(CTRL_SURPLUS0));
 			assertEquals(5953, sp.ef().getManagedConsumption(CTRL_SURPLUS1));
 			assertEquals(11906, sp.ef().getManagedConsumption());

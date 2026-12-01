@@ -4,6 +4,8 @@ import static io.openems.common.utils.IntUtils.minInt;
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge.ChannelId.RUN_ENABLED;
 import static io.openems.edge.controller.ess.gridoptimizedcharge.DelayCharge.parseTime;
+import static java.lang.Math.max;
+import static java.lang.Math.round;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MANDATORY;
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
@@ -15,6 +17,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoField;
 import java.util.ArrayList;
 import java.util.OptionalDouble;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -47,7 +50,14 @@ import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.ess.ripplecontrolreceiver.ControllerEssRippleControlReceiver;
+import io.openems.edge.ess.api.HybridEss;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.EssRunControl;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.predictor.api.manager.PredictorManager;
 import io.openems.edge.timedata.api.Timedata;
@@ -61,8 +71,10 @@ import io.openems.edge.timedata.api.utils.CalculateActiveTime;
 		configurationPolicy = ConfigurationPolicy.REQUIRE //
 )
 @GenerateTargetsFromReferences({ "ess", "meter" })
-public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsComponent implements
-		ControllerEssGridOptimizedCharge, Controller, OpenemsComponent, TimedataProvider, ComponentManagerProvider {
+public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsComponent
+		implements ControllerEssGridOptimizedCharge,
+		EssController.WithSetPoint<EssControllerOptimizationContext, EmptyScheduleContext>, EssRunControl, Controller,
+		OpenemsComponent, TimedataProvider, ComponentManagerProvider {
 
 	/**
 	 * Buffer in watt taken into account in the calculation of the first and last
@@ -95,7 +107,8 @@ public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsCompone
 			ControllerEssGridOptimizedCharge.ChannelId.NO_LIMITATION_TIME);
 
 	protected Config config = null;
-	private boolean isRunEnabled = true;
+	private volatile boolean isRunEnabled = true;
+	private volatile boolean isRunEnabledByTimeOfUse = true;
 
 	/** Delay Charge logic. */
 	private DelayCharge delayCharge;
@@ -170,8 +183,54 @@ public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsCompone
 	}
 
 	@Override
+	public Set<EssMode> getEssModes() {
+		return this.config == null || !this.isEnabled() || this.config.mode() == Mode.OFF //
+				? Set.of() //
+				: Set.of(EssMode.LIMIT_CHARGE);
+	}
+
+	@Override
+	public SetPointControllerEnergyScheduleHandler<EssControllerOptimizationContext, EmptyScheduleContext> buildSetPointControllerEnergyScheduleHandler(
+			EssControllerOptimizationContext context) {
+		return EnergyScheduler.buildSetPointControllerEnergyScheduleHandler(context, this.getEssModes());
+	}
+
+	@Override
+	public Integer getSetPoint(EssMode mode, EssControllerOptimizationContext optimizationContext) {
+		if (!this.getEssModes().contains(mode) || optimizationContext == null) {
+			return null;
+		}
+
+		final var gridActivePower = this.sum.getGridActivePower().get();
+		final var essActivePower = this.ess.getActivePower().get();
+		final var capacity = this.ess.getCapacity().get();
+		final var soc = this.ess.getSoc().get();
+		if (gridActivePower == null || essActivePower == null || capacity == null || soc == null) {
+			return null;
+		}
+
+		final int balancingSetPoint = gridActivePower + essActivePower;
+		final var chargePower = optimizationContext.surplusChargeTarget().chargePowerLimit(
+				LocalDateTime.now(this.componentManager.getClock()), capacity, (int) round(capacity * (soc / 100.0)));
+		if (chargePower == null) {
+			return balancingSetPoint;
+		}
+
+		final Integer limitedSetPoint = switch (this.ess) {
+		case HybridEss e -> {
+			final var dcDischargePower = e.getDcDischargePower().get();
+			yield dcDischargePower == null ? null : max(0, essActivePower - dcDischargePower) - chargePower;
+		}
+		default -> -chargePower;
+		};
+
+		return limitedSetPoint == null ? null : max(balancingSetPoint, limitedSetPoint);
+	}
+
+	@Override
 	public void run() throws OpenemsNamedException {
-		setValue(this, RUN_ENABLED, this.isRunEnabled);
+		final boolean runEnabled = this.isRunEnabled && this.isRunEnabledByTimeOfUse;
+		setValue(this, RUN_ENABLED, runEnabled);
 
 		this.updateMaximumSellToGridPower();
 		if (!this.ess.isManaged() && this.config.mode() != Mode.OFF) {
@@ -186,7 +245,7 @@ public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsCompone
 		}
 		this._setNoValidProductionPredictionChannel(false);
 
-		if (!this.isRunEnabled) {
+		if (!runEnabled) {
 			return;
 		}
 
@@ -550,6 +609,16 @@ public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsCompone
 	@Override
 	public void disableRun() {
 		this.isRunEnabled = false;
+	}
+
+	@Override
+	public void setRunEnabledByTimeOfUse(boolean enabled) {
+		this.isRunEnabledByTimeOfUse = enabled;
+	}
+
+	@Override
+	public String getEssId() {
+		return this.config.ess_id();
 	}
 
 	@Override

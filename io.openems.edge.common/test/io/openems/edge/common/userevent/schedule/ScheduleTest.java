@@ -116,7 +116,7 @@ class ScheduleTest {
 
 	private static ScheduleBuilder.EventFactory<Void, Void, TestContext> factory(int priority,
 			java.util.function.Supplier<TestEvent> eventSupplier) {
-		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, data -> eventSupplier.get());
+		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, _ -> eventSupplier.get());
 	}
 
 	private static record TestKey(UUID storedEventId) implements ScheduledUserEvent.Key {

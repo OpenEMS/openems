@@ -147,6 +147,7 @@ class UserEventManagerTest {
 	}
 
 	private static class TestRunContext {
+		@SuppressWarnings("unused")
 		private int runExecutions = 0;
 	}
 

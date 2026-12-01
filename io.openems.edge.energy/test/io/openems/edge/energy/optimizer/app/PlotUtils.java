@@ -54,15 +54,19 @@ public class PlotUtils {
 	private static final Color COLOR_PROD = new Color(54, 174, 209);
 	private static final Color COLOR_CONS = new Color(255, 206, 0);
 
-	private static final Map<String, Color> ESS_MODE_COLORS = Map.of(//
-			"BALANCING", new Color(18, 184, 224), //
-			"CHARGE_GRID", new Color(0, 107, 82), //
-			"PEAK_SHAVING", new Color(233, 120, 47), //
-			"DELAY_DISCHARGE", new Color(168, 50, 71), //
-			"DELAY_CHARGE", new Color(73, 194, 168), //
-			"LIMIT_CHARGE", new Color(0, 153, 120), //
-			"AVOID_GRID_SELL_LIMIT", new Color(107, 77, 255), //
-			"DISCHARGE_CONSUMPTION", new Color(230, 69, 107));
+	private static final Map<String, Color> ESS_MODE_COLORS = Map.ofEntries(//
+			Map.entry("EMERGENCY_CAPACITY_RESERVE", new Color(255, 98, 63)), //
+			Map.entry("BALANCING", new Color(18, 184, 224)), //
+			Map.entry("CHARGE_FROM_GRID_25", new Color(0, 197, 151)), //
+			Map.entry("CHARGE_FROM_GRID_50", new Color(0, 167, 128)), //
+			Map.entry("CHARGE_FROM_GRID_75", new Color(0, 137, 105)), //
+			Map.entry("CHARGE_FROM_GRID_100", new Color(0, 107, 82)), //
+			Map.entry("GRID_BUY_LIMIT", new Color(233, 120, 47)), //
+			Map.entry("DELAY_DISCHARGE", new Color(168, 50, 71)), //
+			Map.entry("DELAY_CHARGE", new Color(73, 194, 168)), //
+			Map.entry("LIMIT_CHARGE", new Color(0, 153, 120)), //
+			Map.entry("GRID_SELL_LIMIT", new Color(107, 77, 255)), //
+			Map.entry("DISCHARGE_CONSUMPTION", new Color(230, 69, 107)));
 
 	// private static final Map<String, Color> HEAT_MODE_COLORS = Map.of(//
 	// "OFF", new Color(128, 128, 128), //
