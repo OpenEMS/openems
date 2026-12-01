@@ -126,11 +126,14 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
             {
                 type: "info-line",
                 html: translate.instant("EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING", {
-                    environment: environment.edgeLongName,
+                    edgeShortName: environment.edgeShortName,
+                    edgeLongName: environment.edgeLongName,
                     link: DocsUtils.replaceDocsLanguage(
                         environment.links.REDIRECT.EVCS_KEBA_HELP,
                         Language.getDocsLang(translate.getCurrentLang()),
                     ),
+                    automaticMode: translate.instant("GENERAL.AUTOMATIC"),
+                    minChargingOption: translate.instant("EDGE.INDEX.WIDGETS.EVCS.OPTIMIZED_CHARGE_MODE.MIN_CHARGING"),
                 }),
                 customClass: "ion-border-danger ion-font-color-danger ion-font-size-larger",
                 hide: (el) => SHOW_WARNING_MIN_GUARANTEE(el) || ctrl == null || component.factoryId !== "Evcs.Keba.P40",

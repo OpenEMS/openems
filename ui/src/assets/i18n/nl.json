@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "3-fase",
                     "HYSTERESIS": "Minimale omschakeltijd van het laadstation actief",
                     "HYSTERESIS_INFO": "Om laadonderbrekingen als gevolg van te vaak starten/pauzeren van het laadproces te voorkomen, wordt de huidige laadmodus nog enkele minuten voortgezet.",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er momenteel een fout optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „Automatisch“ met „Minimale lading garanderen“ te activeren. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „{{ automaticMode }}“ met „{{ minChargingOption }}“ te activeren. KEBA werkt intensief aan het oplossen van het probleem. Een bijbehorende firmwareversie wordt binnenkort verwacht. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "MAX_ENERGY_RESTRICTION": "Beperk de maximale energie per lading",
                     "MINIMUM": "PV-overschot met gegarandeerde lading",
                     "NOT_AUTHORIZED": "Geen bevoegdheid",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Basismodus",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er een fout optreden in combinatie met de KEBA P40. Wij adviseren deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „PV-overschot met gegarandeerde lading“ of „Snel laden“ te gebruiken. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „{{ minimumMode }}“ of „{{ forceChargeMode }}“ te gebruiken. KEBA werkt intensief aan het oplossen van het probleem. Een bijbehorende firmwareversie wordt binnenkort verwacht. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Taak toevoegen",
                         "SCHEDULE": "Tijdschema"
