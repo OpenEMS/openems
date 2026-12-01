@@ -32,7 +32,7 @@ public final class LimitControllerEnergyScheduleHandler<//
 		 * @return a simulator that performs no operation
 		 */
 		static <OPTIMIZATION_CONTEXT extends EssController.OptimizationContext, SCHEDULE_CONTEXT extends ScheduleContext> //
-		LimitSimulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> doNothing() {
+				LimitSimulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> doNothing() {
 			return (_, _, _, _, _) -> {
 			};
 		}
@@ -63,7 +63,7 @@ public final class LimitControllerEnergyScheduleHandler<//
 	public static <//
 			OPTIMIZATION_CONTEXT extends EssController.OptimizationContext, //
 			SCHEDULE_CONTEXT extends ScheduleContext> //
-	Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> create() {
+					Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> create() {
 		return new Builder<>();
 	}
 

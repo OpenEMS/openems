@@ -88,7 +88,7 @@ public final class SetPointControllerEnergyScheduleHandler<//
 	public static <//
 			OPTIMIZATION_CONTEXT extends EssController.OptimizationContext, //
 			SCHEDULE_CONTEXT extends ScheduleContext> //
-	Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> create() {
+					Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> create() {
 		return new Builder<>();
 	}
 

@@ -190,8 +190,7 @@ public class ManualRelayControl extends
 		RelayProps.addShellyFilter(filters, user, CheckRelayCountFilters::shelly);
 
 		return ValidatorConfig.create() //
-				.setInstallableCheckableConfigs(
-						checkRelayCount(1, filters.toArray(InjectableComponentConfig[]::new)));
+				.setInstallableCheckableConfigs(checkRelayCount(1, filters.toArray(InjectableComponentConfig[]::new)));
 	}
 
 	@Override

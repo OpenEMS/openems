@@ -94,8 +94,7 @@ public class GetApps implements EndpointRequestType<EmptyObject, Response> {
 		 */
 		public static Response newInstance(List<OpenemsApp> availableApps, List<OpenemsAppInstance> instantiatedApps,
 				User user, Validator validator, List<String> freeApps) {
-			return new Response(
-					createAppsArray(availableApps, instantiatedApps, user, validator, freeApps));
+			return new Response(createAppsArray(availableApps, instantiatedApps, user, validator, freeApps));
 		}
 
 		/**

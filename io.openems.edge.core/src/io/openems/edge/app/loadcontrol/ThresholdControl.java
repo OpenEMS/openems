@@ -194,8 +194,7 @@ public class ThresholdControl extends AbstractOpenemsAppWithProps<ThresholdContr
 		RelayProps.addShellyFilter(filters, user, CheckRelayCountFilters::shelly);
 
 		return ValidatorConfig.create() //
-				.setInstallableCheckableConfigs(
-						checkRelayCount(1, filters.toArray(InjectableComponentConfig[]::new)));
+				.setInstallableCheckableConfigs(checkRelayCount(1, filters.toArray(InjectableComponentConfig[]::new)));
 	}
 
 	@Override

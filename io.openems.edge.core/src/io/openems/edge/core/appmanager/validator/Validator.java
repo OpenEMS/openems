@@ -118,8 +118,7 @@ public interface Validator {
 	 * @param user       the current {@link User}; can be null
 	 * @throws OpenemsNamedException on status error
 	 */
-	public default void checkStatus(OpenemsApp openemsApp, Language language, User user)
-			throws OpenemsNamedException {
+	public default void checkStatus(OpenemsApp openemsApp, Language language, User user) throws OpenemsNamedException {
 		var validatorConfig = openemsApp.getValidatorConfig(user);
 
 		final var compatibleExceptions = this.getCompatibleOpenemsExceptions(validatorConfig, language);

@@ -58,8 +58,7 @@ class ResolveEssSingleControllerTest {
 		assertEquals(AppEssSingle.APP_ID, instance.appId);
 		assertEquals("ess0", instance.properties.get(AppEssSingle.Property.ESS_ID.name()).getAsString());
 
-		final var component = this.appManagerTestBundle.componentManger.getEdgeConfig()
-				.getComponent("ctrlEssSingle0");
+		final var component = this.appManagerTestBundle.componentManger.getEdgeConfig().getComponent("ctrlEssSingle0");
 		assertTrue(component.isPresent());
 		assertEquals("ess0", component.get().getProperty("ess.id").orElseThrow().getAsString());
 		assertTrue(this.appManagerTestBundle.componentUtil.getSchedulerIds().contains("ctrlEssSingle0"));
