@@ -4,10 +4,10 @@ import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { EditTaskComponent } from "src/app/shared/components/schedule/edit/edit-task.component";
-import { TaskFormComponent } from "src/app/shared/components/schedule/form/task-form.component";
 import { JsCalendarEditTaskComponent } from "src/app/shared/components/schedule/js-calendar-edit-task";
+import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { DataService } from "src/app/shared/components/shared/dataservice";
-import { TSignalValue } from "src/app/shared/type/utility";
 
 @Component({
     selector: "oe-common-grid-schedule-edit",
@@ -24,8 +24,9 @@ import { TSignalValue } from "src/app/shared/type/utility";
     ],
 })
 export class CommonGridEditTaskComponent extends JsCalendarEditTaskComponent {
-    public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>(["daily"]);
+    public allowedPeriods: JsCalendar.Types.RecurrenceRule["frequency"][] = ["daily"];
     public payload = model<GridLimitPayload>(new GridLimitPayload());
+    protected payloadFactory = new SinglePayloadFactory(() => new GridLimitPayload(), "Manual");
 
     protected setPower(event: CustomEvent<{ value: string | number | null }>): void {
         this.payload.update((el) => {

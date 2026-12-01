@@ -3,8 +3,8 @@ import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
-import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
-import { ScheduleComponent } from "src/app/shared/components/schedule/schedule.component";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
+import { ScheduleComponent, ScheduleVM } from "src/app/shared/components/schedule/schedule.component";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { SharedSchedulerJsCalendar } from "../shared-scheduler-js-calendar";
 
@@ -16,8 +16,9 @@ import { SharedSchedulerJsCalendar } from "../shared-scheduler-js-calendar";
     imports: [ScheduleComponent, ComponentsBaseModule, CommonUiModule],
 })
 export class ScheduleJsCalendarComponent extends AbstractModal {
-    protected schedule = model<JsCalendar.ScheduleVM[]>([]);
-    protected payload = model<SharedSchedulerJsCalendar.SchedulerJsCalendarPayload>(
-        new SharedSchedulerJsCalendar.SchedulerJsCalendarPayload(),
+    protected schedule = model<ScheduleVM[]>([]);
+    protected payloadFactory = new SinglePayloadFactory(
+        () => new SharedSchedulerJsCalendar.SchedulerJsCalendarPayload(),
+        "Manual",
     );
 }

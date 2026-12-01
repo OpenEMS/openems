@@ -1,6 +1,3 @@
-@if (sectionTitle() !== null) {
-  <h2 class="ion-margin-start ion-margin-bottom">{{ sectionTitle() }}</h2>
-}
 <ion-grid>
   <ion-row>
     @for (task of schedule(); track task.uid; let last = $last) {

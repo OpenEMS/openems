@@ -15,8 +15,11 @@ This directory contains the Angular/Ionic frontend for OpenEMS/FEMS.
 
 - Follow `.editorconfig` and `eslint.config.mjs`.
 - Use Angular control-flow syntax (`@if`, `@for`, `@switch`) in templates; do not add new `*ngIf`, `*ngFor`, or `*ngSwitch` structural directives.
+- For new components, `changeDetection: ChangeDetectionStrategy.OnPush` is recommended (with signals/inputs driving template updates).
 - Format every file you change with Prettier (`npx prettier --write <file>`); changed files must be Prettier-clean (`npx prettier --check <file>`), even if that reformats pre-existing lines in the file.
 - New TypeScript and template code must be written so it compiles cleanly under Angular's `strictTemplates` template type checking and under the `typescript-strict-plugin` strict mode. `strictTemplates` is currently disabled globally in `tsconfig.json` for legacy files — do not rely on that; do not add or widen `// @ts-strict-ignore` scopes to make new code compile.
+- Never use `any`; use concrete types, generics, or `unknown` with type narrowing instead.
+- Do not leave class fields uninitialized or mark them optional with `?` (e.g. avoid `payloadFactory?: EvsePayloadFactory;`). Initialize fields explicitly at declaration (or in the constructor), using `T | null = null` only when an absent value is genuinely part of the state.
 - Keep member scope as small as possible: default to `private`. Members referenced only from the component's own template stay `private` — Angular templates can access private members, so do not widen visibility for the template's sake. Enforce this for existing members in files you touch.
 - Avoid redundant code; prefer shared utility functions over duplicated inline logic.
 - Prefer guard clauses (early returns) over deeply nested `if` blocks.

@@ -1,5 +1,5 @@
 import { DatePipe } from "@angular/common";
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, effect, Inject, inject, input, model, output, TemplateRef, } from "@angular/core";
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ContentChild, effect, inject, Inject, Injector, input, Input, model, TemplateRef, } from "@angular/core";
 import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { ModalController } from "@ionic/angular";
@@ -9,7 +9,9 @@ import { v4 as uuidv4 } from "uuid";
 
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
+import { PayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { DataService } from "src/app/shared/components/shared/dataservice";
+import { WeekDayFormatter, WeekDayOption } from "src/app/shared/components/weekday-select/weekday-select";
 import { EdgeConfig, Service, Websocket } from "src/app/shared/shared";
 import { CommonUiModule } from "../../common-ui.module";
 import { PipeComponentsModule } from "../../pipe/pipe.module";
@@ -30,6 +32,16 @@ import { JsCalendar } from "./js-calendar-task";
 import { TimeOrDatePipe } from "./pipe/timeOrDay";
 import { TaskService } from "./task-service";
 
+export interface ScheduleVM {
+    uid: string;
+    start: string | null;
+    end: string | null;
+    durationText: string;
+    recurrenceText: string;
+    payloadText?: string;
+    recurrenceRules: JsCalendar.Types.RecurrenceRule[];
+}
+
 @Component({
     selector: "oe-components-scheduler",
     templateUrl: "./schedule.component.html",
@@ -45,18 +57,18 @@ import { TaskService } from "./task-service";
     providers: [{ provide: DataService, useClass: LiveDataService }, DatePipe],
 })
 export class ScheduleComponent extends AbstractModal {
-    @ContentChild(TemplateRef) public content!: TemplateRef<any>;
+    @ContentChild(TemplateRef) public content!: TemplateRef<unknown>;
+    @Input({ required: true }) public payloadFactory!: PayloadFactory;
     public readonly componentId = input<string | null>(null);
-    protected tasks = output<JsCalendar.Task[]>();
-    protected sectionTitle = input<string | null>(null);
-    protected taskFilter = input<(task: JsCalendar.Task) => boolean>(() => true);
-    protected payload = model(new JsCalendar.BaseOpenEMSPayload());
-    protected schedule = model<JsCalendar.ScheduleVM[]>([]);
+    public readonly taskFilter = input<(task: JsCalendar.Task) => boolean>(() => true);
+
+    public schedule = model<ScheduleVM[]>([]);
     protected spinnerId: string = uuidv4();
     protected canWrite: boolean = false;
 
     protected readonly taskService = inject(TaskService);
     private readonly routeService = inject(RouteService);
+    private readonly injector = inject(Injector);
 
     constructor(
         @Inject(Websocket) protected override websocket: Websocket,
@@ -97,13 +109,12 @@ export class ScheduleComponent extends AbstractModal {
             if (config == null || this.isInitialized == false || this.component == null) {
                 return;
             }
-            void this.updateComponent(config);
-            this.onIsInitialized();
+            void this.updateComponent(config).then(() => this.onIsInitialized());
         });
     }
 
     public static translateRecurrence(
-        recurrenceRule: JsCalendar.Task["recurrenceRules"],
+        recurrenceRule: JsCalendar.Types.RecurrenceRule[],
         translate: TranslateService,
     ): string {
         return recurrenceRule
@@ -111,8 +122,17 @@ export class ScheduleComponent extends AbstractModal {
                 switch (el.frequency) {
                     case "daily":
                         return translate.instant("JS_SCHEDULE.FREQ.DAILY");
-                    case "weekly":
-                        return translate.instant("JS_SCHEDULE.FREQ.WEEKLY");
+                    case "weekly": {
+                        const formatter = new WeekDayFormatter(
+                            JsCalendar.WeekDays.getWeekDays(translate).map(
+                                (x) => <WeekDayOption>{ key: x.key, displayName: x.displayName },
+                            ),
+                        );
+                        const days = formatter.calculateDisplayTextForMultiple(el.byDay ?? []);
+                        const weeklyLabel = translate.instant("JS_SCHEDULE.FREQ.WEEKLY");
+
+                        return days ? `${weeklyLabel} (${days})` : weeklyLabel;
+                    }
                     case "monthly":
                         return translate.instant("JS_SCHEDULE.FREQ.MONTHLY");
                     case "yearly":
@@ -130,8 +150,7 @@ export class ScheduleComponent extends AbstractModal {
     }
 
     public override onIsInitialized(): void {
-        const payload = this.payload();
-        this.canWrite = payload.canWrite(this.edge);
+        this.canWrite = this.payloadFactory.canWrite(this.edge);
 
         if (this.component?.id == null) {
             console.error("Can't load jscalendar tasks: Missing component id");
@@ -139,32 +158,30 @@ export class ScheduleComponent extends AbstractModal {
         }
 
         this.service.startSpinner(this.spinnerId);
-
         this.taskService
             .fetchTasks(this.component.id)
             .then((tasks) => {
-                this.tasks.emit(tasks);
                 const newSchedule = tasks
                     .filter((el) => this.taskFilter()(el))
-                    .map((item) => {
+                    .map((item): ScheduleVM => {
+                        const payload = this.payloadFactory.decodePayloadFromTask(item);
+
+                        const start = JsCalendar.Utils.normalizeDateString(item.start);
                         return {
-                            uid: item.uid,
-                            start: item.start,
-                            end: JsCalendar.Utils.calculateEndTimeFromDuration(
-                                item?.start ?? null,
-                                item?.duration ?? null,
-                            ),
+                            uid: item.uid ?? "",
+                            start: payload == null || payload.hasStartDate() ? start : null,
+                            end: JsCalendar.Utils.calculateEndTimeFromDuration(start, item?.duration ?? null),
                             durationText: "",
                             recurrenceText: this.parseRecurrence(item),
                             recurrenceRules: item.recurrenceRules ?? [],
-                            payloadText: payload.toPayloadText(this.translate)(item),
-                        } as JsCalendar.ScheduleVM;
+                            payloadText: payload?.toPayloadText(this.injector) ?? undefined,
+                        };
                     });
-
+                this.canWrite = this.payloadFactory.canWrite(this.edge);
                 this.schedule.set(newSchedule);
             })
-            .catch((error: unknown) => {
-                console.error("Error fetching schedule tasks:", error);
+            .catch((err: unknown) => {
+                console.error("Error fetching schedule tasks:", err);
             })
             .finally(() => {
                 this.service.stopSpinner(this.spinnerId);

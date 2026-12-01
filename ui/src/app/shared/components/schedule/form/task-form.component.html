@@ -1,35 +1,40 @@
 <ion-list>
-    <ng-content (payload)="payload"></ng-content>
+  <ng-content></ng-content>
+  @if (payload().uiFormComponent; as formComponent) {
+    <ng-container *ngComponentOutlet="formComponent; inputs: { payload: payload }"></ng-container>
+  }
 
-    @if(allowedPeriods().length > 0){
-        <ion-item>
-            <ion-select interface="popover" #selectedPeriod [label]="'JS_SCHEDULE.FREQUENCY' | translate"
-                [value]="recurrenceRuleByDay()?.frequency" [interfaceOptions]="{cssClass: 'custom-ion-popover'}"
-                (ionChange)="setRecurrenceRuleByDay($event)">
-                @for(period of allowedPeriods(); track period){
-                    <ion-select-option [value]="period">
-                        @switch(period){
-                            @case("daily"){
-                                {{"JS_SCHEDULE.FREQ.DAILY" | translate}}
-                            }
-                            @case("weekly"){
-                                {{"JS_SCHEDULE.FREQ.WEEKLY" | translate}}
-                            }
-                            @case("monthly"){
-                                {{"JS_SCHEDULE.FREQ.MONTHLY" | translate}}
-                            }
-                        }
-                    </ion-select-option>
-                }
-            </ion-select>
-        </ion-item>
-    }
-    <oe-schedule-task-form-daily [(startTime)]="startTime" [(endTime)]="endTime"></oe-schedule-task-form-daily>
-    @if(recurrenceRuleByDay()?.frequency === "weekly"){
-        <oe-schedule-task-form-weekly [(recurrenceRuleByDay)]="recurrenceRuleByDay"></oe-schedule-task-form-weekly>
-    }
-    @if(recurrenceRuleByDay()?.frequency === "monthly"){
-        <oe-schedule-task-form-monthly [(recurrenceRuleByDay)]="recurrenceRuleByDay"></oe-schedule-task-form-monthly>
-    }
+  @if (allowedPeriods && allowedPeriods.length > 0) {
+    <ion-item>
+      <ion-select interface="popover" #selectedPeriod [label]="'JS_SCHEDULE.FREQUENCY' | translate" [value]="recurrenceRuleByDay()?.frequency" [interfaceOptions]="{ cssClass: 'custom-ion-popover' }" (ionChange)="setRecurrenceRuleByDay($event)">
+        @for (period of allowedPeriods; track period) {
+          <ion-select-option [value]="period">
+            @switch (period) {
+              @case ("daily") {
+                {{ "JS_SCHEDULE.FREQ.DAILY" | translate }}
+              }
+              @case ("weekly") {
+                {{ "JS_SCHEDULE.FREQ.WEEKLY" | translate }}
+              }
+              @case ("monthly") {
+                {{ "JS_SCHEDULE.FREQ.MONTHLY" | translate }}
+              }
+            }
+          </ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+  }
 
+  @if (payload()?.hasStartDate() ?? true) {
+    <oe-schedule-task-timepicker-line [(ngModel)]="startTime" [label]="'JS_SCHEDULE.START' | translate" [restrictTo15min]="true"></oe-schedule-task-timepicker-line>
+  }
+  <oe-schedule-task-timepicker-line [(ngModel)]="endTime" [label]="'JS_SCHEDULE.END' | translate" [restrictTo15min]="true"></oe-schedule-task-timepicker-line>
+
+  @if (recurrenceRuleByDay()?.frequency === "weekly") {
+    <oe-schedule-task-form-weekly [(recurrenceRuleByDay)]="recurrenceRuleByDay"></oe-schedule-task-form-weekly>
+  }
+  @if (recurrenceRuleByDay()?.frequency === "monthly") {
+    <oe-schedule-task-form-monthly [(recurrenceRuleByDay)]="recurrenceRuleByDay"></oe-schedule-task-form-monthly>
+  }
 </ion-list>

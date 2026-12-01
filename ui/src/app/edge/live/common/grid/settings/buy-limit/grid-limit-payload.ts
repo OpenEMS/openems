@@ -1,3 +1,4 @@
+import { Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
 import { Converter } from "src/app/shared/components/shared/converter";
@@ -14,15 +15,16 @@ export class GridLimitPayload extends JsCalendar.OpenEMSPayload<{
 }> {
     public override toOneTasks<T extends { power?: number | null }>(
         task: OneTask<T>,
-        translate: TranslateService,
+        injector: Injector,
     ): string | null {
+        const translateService = injector.get(TranslateService);
         const payload = task?.payload;
 
         if (payload?.power == null) {
             return null;
         }
 
-        return this.toLabel(payload.power, translate);
+        return this.toLabel(payload.power, translateService);
     }
 
     public override toOpenEMSPayload(): {} {
@@ -31,34 +33,23 @@ export class GridLimitPayload extends JsCalendar.OpenEMSPayload<{
         };
     }
 
-    public override update(
-        payload: JsCalendar.OpenEMSPayload<{ power: number; type: "SOFT" | "SOFT_FALLBACK" | "HARD" }>,
-        task: JsCalendar.Task<ReturnType<typeof this.toOpenEMSPayload>>,
-    ) {
+    public override update(task: JsCalendar.Task) {
         const taskPayload = "openems.io:payload" in task ? (task["openems.io:payload"] as { power: number }) : null;
-
         if (taskPayload?.power != null) {
-            payload.setValue({
+            this.setValue({
                 power: taskPayload.power,
                 type: "SOFT",
             });
         }
-
-        return payload;
     }
 
-    public override toPayloadText<T extends { power?: number | null }>(
-        translate: TranslateService,
-    ): JsCalendar.Types.TaskParser<T> {
-        return (value: JsCalendar.Task<T>) => {
-            const payload = value?.["openems.io:payload"];
+    public override toPayloadText(injector: Injector): string | null {
+        const translateService = injector.get(TranslateService);
+        if (this.value?.power == null) {
+            return null;
+        }
 
-            if (payload?.power == null) {
-                return null;
-            }
-
-            return this.toLabel(payload.power, translate);
-        };
+        return this.toLabel(this.value.power, translateService);
     }
 
     private toLabel(power: number, translate: TranslateService): string {
