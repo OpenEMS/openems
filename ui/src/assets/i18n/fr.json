@@ -1083,5 +1083,23 @@
             "UPDATE_TIME": "(Cela peut prendre jusqu'à {{minutes}} minutes)",
             "WARNING": "Le logiciel redémarrera après la mise à jour du système. Pendant ce temps, aucune donnée n'est enregistrée et aucun composant n'est piloté. Veuillez vous assurer que l'ensemble du système est dans un état sûr."
         }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
+        }
     }
 }

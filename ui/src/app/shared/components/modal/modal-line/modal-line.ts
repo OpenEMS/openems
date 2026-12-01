@@ -67,7 +67,7 @@ export class ModalLineComponent extends AbstractModalLine {
     /** Toggle */
     protected toggleOnEnter(event: KeyboardEvent, controlName: string) {
         const control = this.formGroup.get(controlName);
-        if (control) {
+        if (control != null && control.disabled === false) {
             control.setValue(!control.value);
             event.preventDefault();
         }

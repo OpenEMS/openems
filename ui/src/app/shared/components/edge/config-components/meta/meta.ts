@@ -1,10 +1,14 @@
 import { EdgeConfig } from "../../edgeconfig";
 
-export class MetaComponent extends EdgeConfig.Component {
+export type MetaEnvironment = "STABLE" | "BETA";
+export type MetaEnvironmentStatus = "STABLE" | "BETA_MANUAL" | "BETA_ENFORCED";
 
+export class MetaComponent extends EdgeConfig.Component {
     private longitude: number | null = null;
     private latitude: number | null = null;
     private currency: string | null = null;
+    private environment: MetaEnvironment | null = null;
+    private environmentStatus: MetaEnvironmentStatus | null = null;
 
     constructor(
         config: EdgeConfig | null,
@@ -14,6 +18,8 @@ export class MetaComponent extends EdgeConfig.Component {
         this.longitude = this.getPropertyFromComponent<number>("longitude");
         this.latitude = this.getPropertyFromComponent<number>("latitude");
         this.currency = this.getPropertyFromComponent<string>("currency");
+        this.environment = this.getPropertyFromComponent<MetaEnvironment>("environment");
+        this.environmentStatus = this.getPropertyFromComponent<MetaEnvironmentStatus>("environmentStatus");
     }
 
     public getCoordinates(): { longitude: number | null, latitude: number | null } {
@@ -28,5 +34,13 @@ export class MetaComponent extends EdgeConfig.Component {
 
     public getCurrency(): string | null {
         return this.currency;
+    }
+
+    public getEnvironment(): MetaEnvironment | null {
+        return this.environment;
+    }
+
+    public getEnvironmentStatus(): MetaEnvironmentStatus | null {
+        return this.environmentStatus;
     }
 }

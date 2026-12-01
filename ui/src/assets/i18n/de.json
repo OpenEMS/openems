@@ -1084,5 +1084,23 @@
             "UPDATE_TIME": "(Dies kann bis zu {{minutes}} min dauern)",
             "WARNING": "Im Rahmen des Systemupdates wird {{system}} neu gestartet und dabei die Kommunikation unterbrochen. In dieser Zeit werden keine Daten aufgezeichnet oder Komponenten angesteuert. Bitte stelle sicher, dass sich das Gesamtsystem in einem sicheren Zustand befindet."
         }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Eigenverbrauchsoptimierung",
+                "CHARGE_FROM_GRID": "Beladung aus dem Netz",
+                "DELAY_CHARGE": "Verzögerte Beladung",
+                "DELAY_DISCHARGE": "Verzögerte Entladung",
+                "DISCHARGE_CONSUMPTION": "Entladung für den Eigenverbrauch",
+                "DISCHARGE_TO_GRID": "Entladung ins Netz",
+                "EMERGENCY_CAPACITY_RESERVE": "Notstromvorhaltung",
+                "GRID_BUY_LIMIT": "Lastspitzenkappung",
+                "GRID_SELL_LIMIT": "Einspeisebegrenzung vermeiden",
+                "LIMIT_CHARGE": "Netzdienliche Beladung",
+                "UNDEFINED": "Unbekannter Modus",
+                "ZERO": "Keine Beladung oder Entladung"
+            }
+        }
     }
 }

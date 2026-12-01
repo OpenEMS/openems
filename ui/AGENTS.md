@@ -19,6 +19,10 @@ This directory contains the Angular/Ionic frontend for OpenEMS/FEMS.
 - New TypeScript and template code must be written so it compiles cleanly under Angular's `strictTemplates` template type checking and under the `typescript-strict-plugin` strict mode. `strictTemplates` is currently disabled globally in `tsconfig.json` for legacy files — do not rely on that; do not add or widen `// @ts-strict-ignore` scopes to make new code compile.
 - Keep member scope as small as possible: default to `private`. Members referenced only from the component's own template stay `private` — Angular templates can access private members, so do not widen visibility for the template's sake. Enforce this for existing members in files you touch.
 - Avoid redundant code; prefer shared utility functions over duplicated inline logic.
+- Prefer guard clauses (early returns) over deeply nested `if` blocks.
+- Use `MetaComponent` (with typed getters/string unions) for `_meta` properties instead of raw `config.getComponentSafely("_meta")` lookups.
+- Use `FormUtils.findFormControlSafely(formGroup, controlName)` instead of `formGroup.get(controlName)`.
+- Pass translation key literals directly to `translate.instant("...")` at the definition site (not via string maps/variables) so i18n Ally detects them.
 - Never use `delete` to remove object properties; rebuild the object instead (e.g. `Object.fromEntries(Object.entries(obj).filter(...))`).
 - Reuse existing shared components, services, pipes, and utilities before adding new abstractions.
 - Keep theme-specific behavior and branding in the relevant theme directory instead of hardcoding it in generic application code.
