@@ -30,6 +30,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ion
 ## Java / Edge / Backend
 
 - Bundles are top-level directories. Components use OSGi annotations such as `@Component`, `@Activate`, `@Reference`, `@Designate`, and config via `@ObjectClassDefinition`.
+- When adding or changing component `@ObjectClassDefinition` properties that non-ADMIN users (e.g. OWNER/INSTALLER) edit via `updateComponentConfig` from the UI, also update the allowlist in `ComponentConfigGuard.UPDATABLE_PROPERTIES` (`io.openems.edge.common`).
 - Device capabilities are expressed through natures like `ManagedSymmetricEss`, `ElectricityMeter`, and `EssDcCharger`.
 - Implementation classes must explicitly list all parent interfaces of child natures; otherwise OpenEMS nature detection does not work.
 - Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants.

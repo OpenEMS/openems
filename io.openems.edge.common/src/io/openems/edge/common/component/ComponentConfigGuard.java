@@ -134,6 +134,9 @@ public final class ComponentConfigGuard {
 			// (Heat.MyPv.AcThor9s has no 'mode' Property)
 			.add(Set.of("Heat.Askoma", "Heat.MyPv"), //
 					"mode", "jsCalendar") //
+			// ui/src/app/edge/live/common/storage/settings/settings.ts
+			.add("Ess.Controller.Single", //
+					"gridSellOptimization") //
 			// ui/src/app/edge/live/Controller/Evse/pages/home.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/chargemode/chargemode.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/phase-switching/phase-switching.ts
