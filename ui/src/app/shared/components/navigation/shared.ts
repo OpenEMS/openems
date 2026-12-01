@@ -640,6 +640,7 @@ export namespace NavigationConstants {
             translate: TranslateService,
             componentId: string,
             showOrder: NavigationTree["showOrder"] = "LOW",
+            children: NavigationTree["children"] = [],
         ) {
             return new NavigationTree(
                 componentId + "-settings",
@@ -647,7 +648,7 @@ export namespace NavigationConstants {
                 { name: "settings-outline", color: "medium" },
                 translate.instant("MENU.SETTINGS"),
                 "label",
-                [],
+                children,
                 null,
                 { showOrder, hideFavorite: true },
             );

@@ -140,7 +140,9 @@ public class AppShellyMeter
 				final var mdns = this.getObject(p, l, Property.DEVICE, MdnsValueMeter.serializer());
 				shellyType = mdns.type();
 				props.addProperty("mdnsName", mdns.name());
-				props.addProperty("ip", "");
+				if (t != ConfigurationTarget.VALIDATE) {
+					props.addProperty("ip", mdns.ip());
+				}
 			}
 			case STATIC -> {
 				final var ip = this.getString(p, Property.IP);

@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Trifazis",
                     "HYSTERESIS": "Aktyvus minimalus krovimo stotelės perjungimo laikas",
                     "HYSTERESIS_INFO": "Siekiant išvengti krovimo pertraukimų dėl dažno krovimo proceso paleidimo ir pristabdymo, šiuo metu pasirinktas krovimo režimas tęsiamas dar kelias minutes.",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą kartu su KEBA P40 šiuo metu gali įvykti klaida. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „Automatinis“ su įjungta parinktimi „Garantuoti minimalų įkrovimą“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „{{ automaticMode }}“ su įjungta parinktimi „{{ minChargingOption }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
                     "MAX_ENERGY_RESTRICTION": "Riboti maksimalią energiją vienam krovimui",
                     "MINIMUM": "PV perteklius su garantuotu įkrovimu",
                     "NOT_AUTHORIZED": "Neautorizuota",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Pagrindinis režimas",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą kartu su KEBA P40 gali įvykti klaida. Todėl rekomenduojame šio režimo šiuo metu nenaudoti ir vietoj to laikinai naudoti režimą „PV perteklius su garantuotu įkrovimu“ arba „Greitas įkrovimas“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo kol kas nenaudoti ir vietoj to laikinai naudoti režimą „{{ minimumMode }}“ arba „{{ forceChargeMode }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Pridėti užduotį",
                         "SCHEDULE": "Grafikas"
@@ -735,6 +735,7 @@
         "GRID": "Tinklas",
         "GRID_BUY": "Pirkimas iš tinklo",
         "GRID_BUY_ADVANCED": "Pirkimas",
+        "GRID_BUY_LIMIT": "Pirkimo iš tinklo limitas",
         "GRID_BUY_PRICE": "Elektros kaina",
         "GRID_SELL": "Pardavimas į tinklą",
         "GRID_SELL_ADVANCED": "Pardavimas",
@@ -875,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Dar nepridėjote nė vieno {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Deja, su jūsų paskyra kol kas nėra susietas joks {{ edgeShortName }}.",
         "OFFLINE_SINCE": "Neprisijungęs nuo",
+        "REMOVE_ALL": "Pašalinti visus",
         "TO_ENERGYMONITOR": "Į energijos monitorių...",
         "TYPE": "Tipas",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Kai montuotojas sukonfigūruos ir paleis jūsų {{ edgeShortName }}, matysite jį čia."
@@ -913,6 +915,7 @@
         "ACCESS_LEVEL": "Prieigos lygis",
         "CHANGELOG": "Pakeitimų sąrašas",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Valdymo skydas",
         "EDGE_SETTINGS": "Nustatymai",
         "EDGE_SYSTEM_SETTINGS": "Sistemos nustatymai",
         "FAVORITES": "Parankiniai",
@@ -1082,6 +1085,24 @@
             "UPDATE_SEARCH": "Tikrinama, ar yra atnaujinimų...",
             "UPDATE_TIME": "(Tai gali užtrukti iki {{minutes}} minučių)",
             "WARNING": "Po sistemos atnaujinimo programinė įranga bus paleista iš naujo. Šiuo metu duomenys nėra įrašomi, o komponentai nevaldomi. Įsitikinkite, kad visa sistema yra saugioje būsenoje."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

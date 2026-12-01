@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 
@@ -41,5 +42,9 @@ public class TimeSpanTests {
 		final var ranged = TimeSpan.rangeByTimeSpans(List.of(span1, span2, span3, span4, span5, span6));
 		assertEquals(span1.getStartInclusive(), ranged.getStartInclusive());
 		assertEquals(span5.getEndExclusive(), ranged.getEndExclusive());
+
+		final var startAt = TimeSpan.startAt(Instant.parse("2026-02-03T12:00:00Z"), Duration.ofMinutes(15));
+		assertEquals(Instant.parse("2026-02-03T12:00:00Z"), startAt.getStartInclusive());
+		assertEquals(Instant.parse("2026-02-03T12:15:00Z"), startAt.getEndExclusive());
 	}
 }

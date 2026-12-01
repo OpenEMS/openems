@@ -1,0 +1,7 @@
+<ion-select [multiple]="multiple()" class="ion-padding-left ion-background-transparent" [disabled]="disabled()" [placeholder]="placeholder()" interface="popover" [value]="value()" [selectedText]="displayText()" (ionChange)="onValueChange($event)">
+  @for (option of dayOptions(); track option.key) {
+    <ion-select-option class="ion-full-width" [value]="option.key" labelPlacement="end" justify="start">
+      {{ option.displayName }}
+    </ion-select-option>
+  }
+</ion-select>

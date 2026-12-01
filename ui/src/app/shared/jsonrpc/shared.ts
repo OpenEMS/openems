@@ -23,13 +23,17 @@ export type Edges = [
 ];
 
 export enum UserSettings {
-    JSON_RPC_TEST = "jsonrpcTest",
-    THEME = "theme",
-    CAPACITOR_TEST = "capacitorTest",
-    USE_NEW_UI = "useNewUI",
     ANNUAL_REVIEW = "annualReview",
+    CAPACITOR_TEST = "capacitorTest",
+    HAS_PORTAL_ACCESS = "hasPortalAccess",
     IS_DEVELOPER = "isDeveloper",
+    IS_MY_FENECON_TEST_USER = "isMyFeneconTestUser",
+    IS_SERVICE_USER = "isServiceUser",
+    JSON_RPC_TEST = "jsonrpcTest",
+    SHOW_ASSISTANT = "showAssistant",
+    THEME = "theme",
     TUTORIAL_STATE = "tutorialState",
+    USE_NEW_UI = "useNewUI",
 }
 
 /** Stored result of the guided navigation tour. */
@@ -40,13 +44,17 @@ export interface TutorialState {
 }
 
 export interface UserSettingsMap {
-    jsonrpcTest: string | number | boolean | string[];
-    theme: string | number | boolean | string[];
-    capacitorTest: string | number | boolean | string[];
-    useNewUI: boolean;
     annualReview: string[];
+    capacitorTest: string | number | boolean | string[];
+    hasPortalAccess: boolean;
     isDeveloper: boolean;
+    isMyFeneconTestUser: boolean;
+    isServiceUser: boolean;
+    jsonrpcTest: string | number | boolean | string[];
+    showAssistant: boolean;
+    theme: string | number | boolean | string[];
     tutorialState: TutorialState;
+    useNewUI: boolean;
 }
 
 export class User {

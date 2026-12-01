@@ -7,25 +7,43 @@ import static io.openems.edge.controller.ess.emergencycapacityreserve.Controller
 import static io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve.ChannelId.DEBUG_TARGET_POWER;
 import static io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve.ChannelId.RANGE_OF_RESERVE_SOC_OUTSIDE_ALLOWED_VALUE;
 import static io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve.ChannelId.STATE_MACHINE;
+import static io.openems.edge.energy.api.handler.RescheduleMode.OPTIMIZE_CURRENT_PERIOD;
 import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.SET_ACTIVE_POWER_LESS_OR_EQUALS;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.MAX_APPARENT_POWER;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.SOC;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import io.openems.common.function.ThrowingRunnable;
+import io.openems.edge.common.meta.types.Environment;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 import io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.StateMachine.State;
 import io.openems.edge.controller.test.ControllerTest;
+import io.openems.edge.energy.api.handler.AbstractEnergyScheduleHandler;
+import io.openems.edge.energy.api.test.EnergyScheduleTester;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.test.EssControllerTestContext;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ControllerEssEmergencyCapacityReserveImplTest {
+class ControllerEssEmergencyCapacityReserveImplTest {
 
 	@Test
-	public void testReserveSocRange() throws Exception {
+	void testReserveSocRange() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -103,7 +121,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testReachTargetPower() throws Exception {
+	void testReachTargetPower() throws Exception {
 		var controllerTest = new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -146,7 +164,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testAllStates() throws Exception {
+	void testAllStates() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -190,7 +208,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testIncreaseRampByNoLimitState() throws Exception {
+	void testIncreaseRampByNoLimitState() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -216,7 +234,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testDecreaseRampByAboveReserveSocState() throws Exception {
+	void testDecreaseRampByAboveReserveSocState() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -284,7 +302,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testDecreaseRampByAtReserveSocState() throws Exception {
+	void testDecreaseRampByAtReserveSocState() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -328,7 +346,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testDecreaseRampByUnderReserveSocState() throws Exception {
+	void testDecreaseRampByUnderReserveSocState() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -377,7 +395,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testDecreaseRampByForceStartChargeState() throws Exception {
+	void testDecreaseRampByForceStartChargeState() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -442,7 +460,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testUndefinedSoc() throws Exception {
+	void testUndefinedSoc() throws Exception {
 		// Sleep between every TestCase to make sure that the Channel Values are added
 		// to the pastValues Map. This is required because the Channel Value timestamp
 		// does not consider the mocked Clock.
@@ -479,7 +497,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testIncreaseRampToMaxApparentPower() throws Exception {
+	void testIncreaseRampToMaxApparentPower() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -544,7 +562,7 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 	}
 
 	@Test
-	public void testGridChargingOn() throws Exception {
+	void testGridChargingOn() throws Exception {
 		new ControllerTest(new ControllerEssEmergencyCapacityReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("sum", new DummySum()) //
@@ -636,5 +654,326 @@ public class ControllerEssEmergencyCapacityReserveImplTest {
 						.input("ess0", SOC, 19)//
 						.output(STATE_MACHINE, State.FORCE_CHARGE_GRID) //
 				);
+	}
+
+	@ParameterizedTest
+	@EnumSource(Environment.class)
+	void shouldScheduleIndependentlyUntilSingleControllerTakesOver(Environment environment) throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta().withEnvironment(environment)) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		final var handler = sut.getEnergyScheduleHandler();
+		final var reschedules = new AtomicInteger();
+		((AbstractEnergyScheduleHandler<?, ?>) handler).setOnRescheduleCallback((_, mode) -> {
+			assertSame(OPTIMIZE_CURRENT_PERIOD, mode);
+			reschedules.incrementAndGet();
+		});
+
+		assertTrue(sut.isEnergySchedulingEnabled());
+		assertEquals(600, EnergyScheduleTester.from(handler).simulatePeriod().ef().commitEss(4000));
+
+		sut.disableRun();
+		assertFalse(sut.isEnergySchedulingEnabled());
+		assertSame(handler, sut.getEnergyScheduleHandler());
+		assertEquals(0, reschedules.get());
+
+		test.modified(MyConfig.create() //
+				.setId("ctrl0") //
+				.setEssId("ess0") //
+				.setReserveSoc(20) //
+				.setReserveSocEnabled(true) //
+				.build());
+		assertEquals(0, reschedules.get());
+
+		sut.enableRun();
+		assertTrue(sut.isEnergySchedulingEnabled());
+		assertEquals(600, EnergyScheduleTester.from(handler).simulatePeriod().ef().commitEss(4000));
+		assertEquals(0, reschedules.get());
+
+		test.modified(MyConfig.create() //
+				.setId("ctrl0") //
+				.setEssId("ess0") //
+				.setReserveSoc(20) //
+				.setReserveSocEnabled(false) //
+				.build());
+
+		assertSame(handler, sut.getEnergyScheduleHandler());
+		assertEquals(4000, EnergyScheduleTester.from(handler).simulatePeriod().ef().commitEss(4000));
+		assertEquals(1, reschedules.get());
+		test.deactivate();
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "true, -1600", "false, 0" })
+	void shouldUseMetaPermission_whenBuildingReserveScheduleHandlers(boolean chargeFromGridAllowed, int expectedEss)
+			throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		final var meta = new DummyMeta().withGridLimit(l -> l.setEssChargeFromGridAllowed(chargeFromGridAllowed));
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", meta) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(30) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		final var standalone = EnergyScheduleTester.from(sut.getEnergyScheduleHandler());
+		final var context = EssControllerTestContext.builder(0, 0).withEssEnergy(5000, 22000).build();
+		final var single = sut
+				.buildLimitControllerEnergyScheduleHandler(EssControllerOptimizationContext.from(context.goc()));
+
+		single.simulate(context.period(), context.gsc(), single.createScheduleContext(), context.ef(),
+				EssMode.UNDEFINED);
+
+		assertEquals(expectedEss, standalone.simulatePeriod().ef().solve().getEss());
+		assertEquals(expectedEss, context.ef().solve().getEss());
+
+		final var reschedules = new AtomicInteger();
+		((AbstractEnergyScheduleHandler<?, ?>) sut.getEnergyScheduleHandler())
+				.setOnRescheduleCallback((_, _) -> reschedules.incrementAndGet());
+		test.addReference("updatedMeta",
+				meta.withGridLimit(l -> l.setEssChargeFromGridAllowed(!chargeFromGridAllowed)));
+		assertEquals(1, reschedules.get());
+		test.deactivate();
+	}
+
+	@Test
+	public void testGetLimit_shouldReturnNull_whenReserveSocDisabled() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta()) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(false) //
+						.build()) //
+				.next(new TestCase() //
+						.input("ess0", SOC, 22) //
+						.input("ess0", MAX_APPARENT_POWER, 10000));
+
+		assertNull(sut.getLimit());
+	}
+
+	@Test
+	public void testGetLimit_shouldDecreaseRampByAboveReserveSocState() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta()) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		test.next(new TestCase() //
+				.input("ess0", SOC, 22) //
+				.input("ess0", MAX_APPARENT_POWER, 10000));
+		sut.getLimit(); // UNDEFINED -> initialize ramp
+
+		test.next(new TestCase().input("ess0", SOC, 21));
+		assertNull(sut.getLimit()); // NO_LIMIT
+
+		test.next(new TestCase().input("ess0", SOC, 21).input(PRODUCTION_DC_ACTUAL_POWER, 0));
+		assertEquals(9900, activePowerValue(sut.getLimit())); // ABOVE_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 21));
+		assertEquals(9800, activePowerValue(sut.getLimit()));
+
+		test.next(new TestCase().input("ess0", SOC, 21));
+		assertEquals(9700, activePowerValue(sut.getLimit()));
+	}
+
+	@Test
+	public void testGetLimit_shouldDecreaseRampByAtReserveSocState() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta()) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		test.next(new TestCase() //
+				.input("ess0", SOC, 22) //
+				.input("ess0", MAX_APPARENT_POWER, 10000));
+		sut.getLimit(); // UNDEFINED
+
+		test.next(new TestCase().input("ess0", SOC, 20));
+		assertNull(sut.getLimit()); // NO_LIMIT
+
+		test.next(new TestCase().input("ess0", SOC, 20));
+		assertEquals(9900, activePowerValue(sut.getLimit())); // ABOVE_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 20).input(PRODUCTION_DC_ACTUAL_POWER, 0));
+		assertEquals(9800, activePowerValue(sut.getLimit())); // AT_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 20));
+		assertEquals(9700, activePowerValue(sut.getLimit()));
+
+		test.next(new TestCase().input("ess0", SOC, 20));
+		assertEquals(9600, activePowerValue(sut.getLimit()));
+	}
+
+	@Test
+	public void testGetLimit_shouldDecreaseRampByUnderReserveSocState() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta()) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		test.next(new TestCase() //
+				.input("ess0", SOC, 22) //
+				.input("ess0", MAX_APPARENT_POWER, 10000));
+		sut.getLimit(); // UNDEFINED
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertNull(sut.getLimit()); // NO_LIMIT
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9900, activePowerValue(sut.getLimit())); // ABOVE_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9800, activePowerValue(sut.getLimit())); // AT_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9300, activePowerValue(sut.getLimit())); // BELOW_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9200, activePowerValue(sut.getLimit())); // FORCE_CHARGE_PV
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9100, activePowerValue(sut.getLimit()));
+	}
+
+	@Test
+	public void testGetLimit_shouldReachTargetPower() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta()) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		test.next(new TestCase() //
+				.input("ess0", SOC, 22) //
+				.input("ess0", MAX_APPARENT_POWER, 10000));
+		sut.getLimit(); // UNDEFINED
+
+		test.next(new TestCase().input("ess0", SOC, 21));
+		assertNull(sut.getLimit()); // NO_LIMIT
+
+		final var maxApparentPower = 10000;
+		final Integer targetPower = maxApparentPower / 2;
+		final var rampPower = maxApparentPower * 0.01;
+
+		var result = (double) maxApparentPower;
+		for (var i = 0; i < 100; i++) {
+			if (result > targetPower) {
+				result -= rampPower;
+			}
+
+			test.next(new TestCase().input("ess0", SOC, 21).input(PRODUCTION_DC_ACTUAL_POWER, 0));
+			assertEquals((int) result, activePowerValue(sut.getLimit()));
+		}
+	}
+
+	@Test
+	public void testGetLimit_shouldGridChargingOn() throws Exception {
+		final var sut = new ControllerEssEmergencyCapacityReserveImpl();
+		sut.disableRun();
+		final var test = new ControllerTest(sut) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("sum", new DummySum()) //
+				.addReference("meta", new DummyMeta() //
+						.withGridLimit(l -> l.setEssChargeFromGridAllowed(true))) //
+				.addReference("ess", new DummyManagedSymmetricEss("ess0") //
+						.withMaxApparentPower(10000)) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setEssId("ess0") //
+						.setReserveSoc(20) //
+						.setReserveSocEnabled(true) //
+						.build());
+
+		// From Above
+		test.next(new TestCase() //
+				.input("ess0", SOC, 22) //
+				.input("ess0", MAX_APPARENT_POWER, 10000));
+		sut.getLimit(); // UNDEFINED
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertNull(sut.getLimit()); // NO_LIMIT
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9900, activePowerValue(sut.getLimit())); // ABOVE_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9800, activePowerValue(sut.getLimit())); // AT_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 19));
+		assertEquals(9300, activePowerValue(sut.getLimit())); // BELOW_RESERVE_SOC
+
+		test.next(new TestCase().input("ess0", SOC, 18));
+		assertEquals(9200, activePowerValue(sut.getLimit())); // FORCE_CHARGE_PV
+
+		test.next(new TestCase().input("ess0", SOC, 18));
+		assertEquals(-1000, activePowerValue(sut.getLimit())); // FORCE_CHARGE_GRID
+
+		test.next(new TestCase().input("ess0", SOC, 18));
+		assertEquals(-1000, activePowerValue(sut.getLimit()));
+
+		// From Below
+		test.next(new TestCase().input("ess0", SOC, 15));
+		assertEquals(-1100, activePowerValue(sut.getLimit()));
+	}
+
+	private static int activePowerValue(EssController.Limit limit) {
+		return ((EssController.Limit.LessOrEquals) limit).value();
 	}
 }

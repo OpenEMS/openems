@@ -12,7 +12,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -73,9 +72,6 @@ public class ControllerBraiinsSingleImpl extends AbstractOpenemsComponent implem
 
 	@Reference
 	private ComponentManager componentManager;
-
-	@Reference
-	private ConfigurationAdmin configurationAdmin;
 
 	private BraiinsApi braiinsApi;
 	private final Supplier<BraiinsApi> braiinsApiSupplier;
@@ -276,7 +272,6 @@ public class ControllerBraiinsSingleImpl extends AbstractOpenemsComponent implem
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, Payload.serializer(), //
 				() -> this.tasks, //
-				() -> new JSCalendarApi.UpdateJsCalendarRecord(this.configurationAdmin, this.componentManager,
-						this.servicePid(), "jsCalendar"));
+				new JSCalendarApi.OsgiEventStoreHandler<Payload>(this.componentManager, this.id(), "jsCalendar"));
 	}
 }

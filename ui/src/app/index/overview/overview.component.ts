@@ -21,7 +21,7 @@ import { SUM_STATES } from "../shared/sumState";
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
 })
-export class OverViewComponent implements OnDestroy, OnInit {
+export class OverviewComponent implements OnDestroy, OnInit {
     public environment = environment;
     /** True, if there is no access to any Edge. */
     public noEdges: boolean = false;

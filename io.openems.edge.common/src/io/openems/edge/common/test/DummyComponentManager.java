@@ -142,6 +142,15 @@ public class DummyComponentManager implements ComponentManager, ComponentJsonApi
 	}
 
 	@Override
+	public String resolveFactoryPid(String componentId) {
+		return this.components.stream() //
+				.filter(x -> x.id().equals(componentId)) //
+				.findFirst() //
+				.map(OpenemsComponent::serviceFactoryPid) //
+				.orElse(null);
+	}
+
+	@Override
 	public String id() {
 		return ComponentManager.SINGLETON_COMPONENT_ID;
 	}

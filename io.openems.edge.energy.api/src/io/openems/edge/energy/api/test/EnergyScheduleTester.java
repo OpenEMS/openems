@@ -67,7 +67,7 @@ public class EnergyScheduleTester {
 
 	/**
 	 * Test next Period.
-	 * 
+	 *
 	 * @param fitness the {@link Fitness.Builder} result
 	 * @param modes   simulated Modes
 	 * @return a {@link SimulatedPeriod} record
@@ -78,7 +78,8 @@ public class EnergyScheduleTester {
 		var period = this.goc.periods().get(index);
 
 		final var ef = EnergyFlow.Model.from(gsc, period);
-		// Penalize unmet predicted consumption even though the model clamps it to available supply.
+		// Penalize unmet predicted consumption even though the model clamps it to
+		// available supply.
 		final int predictedConsumption = period.data().consumption() //
 				.map(PeriodData.Prediction::riskAdjusted) //
 				.orElse(0);
@@ -86,28 +87,13 @@ public class EnergyScheduleTester {
 			fitness.addHardConstraintViolation();
 		}
 
-		var eshIndex = 0;
-		for (var esh : this.goc.eshs()) {
-			var csc = this.cscs.get(esh);
-			switch (esh) {
-			case EnergyScheduleHandler.WithDifferentModes e -> {
-				final var modeIndex = !e.modes().hasForOptimizer() //
-						? -1 // none available
-						: modes[eshIndex++];
-				final var preProcessedMode = e.preProcessPeriod(period, gsc, modeIndex);
-				e.simulate(period, gsc, csc, ef, preProcessedMode, fitness, false);
-			}
-			case EnergyScheduleHandler.WithOnlyOneMode e //
-				-> e.simulate(period, gsc, csc, ef, fitness);
-			}
-		}
-
+		this.simulate(period, gsc, ef, fitness, modes);
 		return new SimulatedPeriod(period, gsc, ef, fitness);
 	}
 
 	/**
 	 * Test next Period.
-	 * 
+	 *
 	 * @param modes simulated Modes
 	 * @return a {@link SimulatedPeriod} record
 	 */
@@ -118,7 +104,7 @@ public class EnergyScheduleTester {
 
 	/**
 	 * Test Period with given index.
-	 * 
+	 *
 	 * @param index the index of the period
 	 * @param modes simulated Modes
 	 * @return a {@link SimulatedPeriod} record
@@ -129,7 +115,7 @@ public class EnergyScheduleTester {
 
 	/**
 	 * Test Period with given index.
-	 * 
+	 *
 	 * @param index   the index of the period
 	 * @param fitness the {@link Fitness.Builder} result
 	 * @param modes   simulated Modes
@@ -138,6 +124,116 @@ public class EnergyScheduleTester {
 	public SimulatedPeriod simulatePeriodIndex(int index, Fitness.Builder fitness, int... modes) {
 		this.nextPeriod = index;
 		return this.simulatePeriod(fitness, modes);
+	}
+
+	private void simulate(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc, EnergyFlow.Model ef,
+			Fitness.Builder fitness, int... modes) {
+		var eshIndex = 0;
+		for (var esh : this.goc.eshs()) {
+			var csc = this.cscs.get(esh);
+			switch (esh) {
+			case EnergyScheduleHandler.WithDifferentModes e -> {
+				final var modeIndex = modes.length > eshIndex //
+						? modes[eshIndex++] //
+						: -1;
+				final var preProcessedMode = e.preProcessPeriod(period, gsc, modeIndex);
+				e.simulate(period, gsc, csc, ef, preProcessedMode, fitness, false);
+			}
+			case EnergyScheduleHandler.WithOnlyOneMode e //
+				-> e.simulate(period, gsc, csc, ef, fitness);
+			}
+		}
+	}
+
+	/**
+	 * Test next Period and include simulateBeforeControllers in lifecycle.
+	 *
+	 * @param fitness the {@link Fitness.Builder} result
+	 * @param modes   simulated Modes
+	 * @return a {@link SimulatedPeriod} record
+	 */
+	public SimulatedPeriod simulatePeriodWithBeforeControllers(Fitness.Builder fitness, int... modes) {
+		var index = this.nextPeriod++;
+		var gsc = GlobalScheduleContext.from(this.goc);
+		var period = this.goc.periods().get(index);
+
+		final var ef = EnergyFlow.Model.from(gsc, period);
+		// Penalize unmet predicted consumption even though the model clamps it to
+		// available supply.
+		final int predictedConsumption = period.data().consumption() //
+				.map(PeriodData.Prediction::riskAdjusted) //
+				.orElse(0);
+		if (predictedConsumption > ef.getConsumption()) {
+			fitness.addHardConstraintViolation();
+		}
+
+		this.simulateBeforeControllers(period, gsc, ef, fitness, modes);
+		this.simulate(period, gsc, ef, fitness, modes);
+		return new SimulatedPeriod(period, gsc, ef, fitness);
+	}
+
+	/**
+	 * Test next Period and include simulateBeforeControllers in lifecycle.
+	 *
+	 * @param modes simulated Modes
+	 * @return a {@link SimulatedPeriod} record
+	 */
+	public SimulatedPeriod simulatePeriodWithBeforeControllers(int... modes) {
+		return this.simulatePeriodWithBeforeControllers(Fitness.builder(), modes);
+	}
+
+	/**
+	 * Runs simulateBeforeControllers for all handlers for the given period.
+	 *
+	 * @param period  the period to simulate
+	 * @param gsc     the global schedule context
+	 * @param ef      the mutable energy flow model
+	 * @param fitness the {@link Fitness.Builder} result
+	 * @param modes   simulated Modes
+	 */
+	public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+			EnergyFlow.Model ef, Fitness.Builder fitness, int... modes) {
+		var eshIndex = 0;
+		for (var esh : this.goc.eshs()) {
+			var csc = this.cscs.get(esh);
+			switch (esh) {
+			case EnergyScheduleHandler.WithDifferentModes e -> {
+				final var modeIndex = modes.length > eshIndex //
+						? modes[eshIndex++] //
+						: -1;
+				final var preProcessedMode = e.preProcessPeriod(period, gsc, modeIndex);
+				e.simulateBeforeControllers(period, gsc, csc, ef, preProcessedMode, fitness);
+			}
+			case EnergyScheduleHandler.WithOnlyOneMode e -> e.simulateBeforeControllers(period, gsc, csc, ef, fitness);
+			}
+		}
+	}
+
+	/**
+	 * Evaluates all handlers for a previously simulated period.
+	 *
+	 * @param simulatedPeriod the simulated period result
+	 * @param fitness         the {@link Fitness.Builder} to update
+	 * @param modes           simulated Modes
+	 */
+	public void evaluatePeriod(SimulatedPeriod simulatedPeriod, Fitness.Builder fitness, int... modes) {
+		final var ef = simulatedPeriod.ef().solve();
+		var eshIndex = 0;
+		for (var esh : this.goc.eshs()) {
+			var csc = this.cscs.get(esh);
+			switch (esh) {
+			case EnergyScheduleHandler.WithDifferentModes e -> {
+				final var modeIndex = modes.length > eshIndex //
+						? modes[eshIndex++] //
+						: -1;
+				final var preProcessedMode = e.preProcessPeriod(simulatedPeriod.period(), simulatedPeriod.gsc(),
+						modeIndex);
+				e.evaluate(simulatedPeriod.period(), simulatedPeriod.gsc(), csc, ef, preProcessedMode, fitness, false);
+			}
+			case EnergyScheduleHandler.WithOnlyOneMode e ->
+				e.evaluate(simulatedPeriod.period(), simulatedPeriod.gsc(), csc, ef, fitness);
+			}
+		}
 	}
 
 	@Override

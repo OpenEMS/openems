@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Triphasé",
                     "HYSTERESIS": "Temps minimal de commutation de la borne de recharge actif",
                     "HYSTERESIS_INFO": "Pour éviter les interruptions de charge dues à des démarrages/pauses trop fréquents du processus de charge, le mode de charge actuellement sélectionné se poursuivra pendant les prochaines minutes.",
-                    "KEBA_WARNING": "Remarque : Actuellement, une erreur peut survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode temporairement et de choisir plutôt le mode « Automatique » avec l'option « Garantir une charge minimale » activée. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode temporairement et de choisir plutôt le mode « {{ automaticMode }} » avec l'option « {{ minChargingOption }} » activée. KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
                     "MAX_ENERGY_RESTRICTION": "Energie maximum par recharge",
                     "MINIMUM": "Surplus photovoltaïque avec charge garantie",
                     "NOT_AUTHORIZED": "Pas Authorisé",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Mode de base",
-                    "KEBA_WARNING": "Remarque : Une erreur peut survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode pour le moment et d'utiliser temporairement le mode « Surplus photovoltaïque avec charge garantie » ou « Charge rapide ». <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode pour le moment et d'utiliser temporairement le mode « {{ minimumMode }} » ou « {{ forceChargeMode }} ». KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Ajouter une tâche",
                         "SCHEDULE": "Planification"
@@ -735,6 +735,7 @@
         "GRID": "Réseau",
         "GRID_BUY": "Acheté sur le réseau",
         "GRID_BUY_ADVANCED": "Achete",
+        "GRID_BUY_LIMIT": "Limite d'achat sur le réseau",
         "GRID_BUY_PRICE": "Prix de l'électricité",
         "GRID_SELL": "Vendu sur le réseau",
         "GRID_SELL_ADVANCED": "Vends",
@@ -875,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Vous n'avez encore ajouté aucun {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Désolé, aucun {{ edgeShortName }} n'a encore été associé à votre compte.",
         "OFFLINE_SINCE": "Hors ligne depuis",
+        "REMOVE_ALL": "Tout supprimer",
         "TO_ENERGYMONITOR": "Vers le moniteur d'énergie...",
         "TYPE": "Type",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Une fois que votre {{ edgeShortName }} aura été mis en service par un installateur, il apparaîtra à cet endroit."
@@ -913,6 +915,7 @@
         "ACCESS_LEVEL": "Niveau d'accès",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Tableau de bord",
         "EDGE_SETTINGS": "Réglages",
         "EDGE_SYSTEM_SETTINGS": "Paramètres système",
         "FAVORITES": "Favoris",
@@ -1081,6 +1084,24 @@
             "UPDATE_SEARCH": "Recherche de mises à jour...",
             "UPDATE_TIME": "(Cela peut prendre jusqu'à {{minutes}} minutes)",
             "WARNING": "Le logiciel redémarrera après la mise à jour du système. Pendant ce temps, aucune donnée n'est enregistrée et aucun composant n'est piloté. Veuillez vous assurer que l'ensemble du système est dans un état sûr."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ import { SharedProduction } from "src/app/edge/live/common/production/shared/sha
 import { SharedStorage } from "src/app/edge/live/common/storage/shared/shared";
 import { SharedWeather } from "src/app/edge/live/common/weather/shared/shared";
 import { EnergyJourneyShared } from "src/app/edge/settings/energy-journey/shared/shared";
-import { OverViewComponent } from "src/app/index/overview/overview.component";
+import { OverviewComponent } from "src/app/index/overview/overview.component";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { Service } from "src/app/shared/shared";
 import { Widgets } from "src/app/shared/type/widgets";
@@ -24,7 +24,7 @@ export namespace SharedBottomNavigationBar {
         user: User,
     ): NavigationTree[] {
         return [
-            OverViewComponent.getNavigationTree(user, translate, service),
+            OverviewComponent.getNavigationTree(user, translate, service),
             getCockpitNavigationTree(edge, config, translate),
             getScheduleNavigationTree(translate, edge, config),
             getFavoritesNavigationTree(edge, translate),

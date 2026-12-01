@@ -89,7 +89,7 @@
 
                     <!-- OeFormlyField.HorizontalLine -->
                     @case ("horizontal-line") {
-                      <oe-modal-horizontal-line></oe-modal-horizontal-line>
+                      <oe-modal-horizontal-line [class]="line.cssClass"></oe-modal-horizontal-line>
                     }
 
                     @case ("value-from-channels-line") {
@@ -141,7 +141,7 @@
                     }
 
                     @case ("input-line") {
-                      <oe-modal-line [lineStyle]="line.style" [name]="line.name" [controlName]="line.controlName" [control]="{ type: 'INPUT', properties: line.properties }" [formGroup]="form" leftColumnWidth="50"></oe-modal-line>
+                      <oe-modal-line [lineStyle]="line.style" [name]="line.name" [controlName]="line.controlName" [control]="{ type: 'INPUT', properties: line.properties }" [formGroup]="form" leftColumnWidth="50" [class]="line.cssClass"></oe-modal-line>
                     }
 
                     @case ("select-line") {

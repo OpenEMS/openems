@@ -1,7 +1,10 @@
-import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, input, Input, Output, Renderer2, } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, ElementRef, EventEmitter, input, Input, Output, Renderer2, } from "@angular/core";
+import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup } from "@angular/forms";
 import { ModalController } from "@ionic/angular";
+import { of, switchMap } from "rxjs";
 import { EdgeConfig, Service } from "../../../shared";
+import { FormUtils } from "../../../utils/form/form.utils";
 import { HelpButtonComponent } from "../../modal/help-button/help-button";
 import { NavigationService } from "../service/navigation.service";
 
@@ -41,10 +44,23 @@ export enum Status {
 export class NavigationPageComponent {
     @Output() public emitForm: EventEmitter<FormGroup | null> = new EventEmitter();
     @Input() protected component: EdgeConfig.Component | null = null;
-    @Input() protected formGroup: FormGroup | null = null;
-
+    protected formGroup = input<FormGroup | null>(null);
     protected helpKey = input<HelpButtonComponent["key"]>();
     protected forceFavorite = input<boolean>(false);
+
+    /** Only the outermost navigation view shows a back button, so that at most one exists in the DOM */
+    protected showBackButton: boolean = true;
+
+    protected readonly showSubmitButton = computed(() => {
+        this.formValueChanges();
+        const fg = this.formGroup();
+        return fg != null && FormUtils.hasDirtyNonIgnoredControls(fg);
+    });
+
+    private readonly formValueChanges = toSignal(
+        toObservable(this.formGroup).pipe(switchMap((fg) => fg?.valueChanges ?? of(null))),
+        { initialValue: null },
+    );
 
     constructor(
         public modalController: ModalController,
@@ -55,10 +71,11 @@ export class NavigationPageComponent {
     ) {
         const hostElement = el.nativeElement;
         this.renderer.addClass(hostElement, "ion-page");
+        this.showBackButton = hostElement.parentElement?.closest("oe-navigation-view") == null;
     }
     // Changes applied together
     public applyChanges() {
-        this.emitForm.emit(this.formGroup ?? null);
+        this.emitForm.emit(this.formGroup() ?? null);
         return;
     }
 }

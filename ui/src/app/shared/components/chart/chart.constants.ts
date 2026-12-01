@@ -575,15 +575,16 @@ export namespace ChartConstants {
 
         export const DEFAULT_PHASES_COLORS: string[] = ["rgb(255,127,80)", "rgb(91, 92, 214)", "rgb(128,128,0)"];
 
-        export const ESS_MODE_DELAY_DISCHARGE: string = "rgb(168, 50, 71)";
+        export const ESS_MODE_DELAY_DISCHARGE: string = "rgb(192, 100, 106)";
         export const ESS_MODE_BALANCING: string = LIGHT_SKY_BLUE;
-        export const ESS_MODE_CHARGE_GRID: string = "rgb(0, 107, 82)";
-        export const ESS_MODE_PEAK_SHAVING: string = "rgb(233, 120, 47)";
-        export const ESS_MODE_DELAY_CHARGE: string = "rgb(73, 194, 168)";
-        export const ESS_MODE_LIMIT_CHARGE: string = "rgb(0, 153, 120)";
-        export const ESS_MODE_AVOID_FEED_IN_LIMIT: string = "rgb(107, 77, 255)";
-        export const ESS_MODE_DISCHARGE_CONSUMPTION: string = "rgb(230, 69, 107)";
-        export const ESS_MODE_DISCHARGE_GRID: string = RED;
+        export const ESS_MODE_EMERGENCY_CAPACITY_RESERVE: string = "rgb(95, 123, 208)";
+        export const ESS_MODE_CHARGE_FROM_GRID: string = "rgb(11, 174, 77)";
+        export const ESS_MODE_GRID_BUY_LIMIT: string = "rgb(234, 126, 38)";
+        export const ESS_MODE_DELAY_CHARGE: string = "rgb(125, 176, 149)";
+        export const ESS_MODE_LIMIT_CHARGE: string = "rgb(46, 158, 94)";
+        export const ESS_MODE_GRID_SELL_LIMIT: string = "rgb(183, 102, 224)";
+        export const ESS_MODE_DISCHARGE_CONSUMPTION: string = "rgb(217, 88, 92)";
+        export const ESS_MODE_DISCHARGE_TO_GRID: string = "rgb(240, 58, 54)";
     }
 
     export class NumberFormat {
