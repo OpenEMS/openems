@@ -120,7 +120,9 @@ public class AppShellyMeterDiy extends
 				final var mdns = this.getObject(p, l, Property.DEVICE, MdnsValueDiy.serializer());
 				factoryId = mdns.type().getFactoryId();
 				props.addProperty("mdnsName", mdns.name());
-				props.addProperty("ip", mdns.ip());
+				if (t != ConfigurationTarget.VALIDATE) {
+					props.addProperty("ip", mdns.ip());
+				}
 			}
 			case STATIC -> {
 				final var ip = this.getString(p, Property.IP);
