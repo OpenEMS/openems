@@ -7,6 +7,7 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.types.CurrencyConfig.EUR;
 import static io.openems.common.utils.JsonUtils.buildJsonArray;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
+import static io.openems.edge.common.test.DummyUser.DUMMY_GUEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 
@@ -26,6 +27,7 @@ import io.openems.common.oem.DummyOpenemsEdgeOem;
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.jsonapi.Call;
+import io.openems.edge.common.jsonapi.EdgeKeys;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.types.Environment;
@@ -458,6 +460,7 @@ class MetaImplTest {
 		sut.buildJsonApiRoutes(routes);
 		final var allCall = new Call<JsonrpcRequest, JsonrpcResponse>(
 				new GenericJsonrpcRequest("getAllTasks", buildJsonObject().build()));
+		allCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
 		routes.handle(allCall);
 		final var all = GetAllTasks.Response.serializer(GridLimit.Power.serializer()) //
 				.deserialize(allCall.getResponse().toJsonObject().get("result"));

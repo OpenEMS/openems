@@ -19,9 +19,9 @@ import io.openems.edge.common.user.User;
  * <ul>
  * <li>'createComponentConfig' for ADMIN only
  * <li>'deleteComponentConfig' for ADMIN only
- * <li>'updateComponentConfig' allowed for ADMIN, for alias-only requests, or for
- * Properties in {@link #UPDATABLE_PROPERTIES}; surplus Properties are removed with a
- * log entry.
+ * <li>'updateComponentConfig' allowed for ADMIN, for alias-only requests, or
+ * for Properties in {@link #UPDATABLE_PROPERTIES}; surplus Properties are
+ * removed with a log entry.
  * </ul>
  * 
  * <p>
@@ -45,7 +45,7 @@ public final class ComponentConfigGuard {
 			// ui/src/app/shared/components/system-location-validator/system-location-validator.component.ts
 			.add("Core.Meta", //
 					"isEssChargeFromGridAllowed", "isEssDischargeToGridAllowed", "placeName", "postcode", "latitude",
-					"longitude", "timezone", "subdivisionCode") //
+					"longitude", "timezone", "subdivisionCode", "gridBuySoftLimit") //
 			// ui/src/app/edge/settings/systemlog/systemlog.component.ts
 			.add("Controller.Debug.Log", //
 					"condensedOutput") //
@@ -121,29 +121,35 @@ public final class ComponentConfigGuard {
 					"mode", "manualState", "baseMode", "automaticRecommendationCtrlEnabled",
 					"automaticRecommendationSurplusPower", "automaticForceOnCtrlEnabled",
 					"automaticForceOnSurplusPower", "automaticForceOnSoc", "automaticLockCtrlEnabled",
-					"automaticLockGridBuyPower", "automaticLockSoc", "minimumSwitchingTime") //
+					"automaticLockGridBuyPower", "automaticLockSoc", "minimumSwitchingTime", "jsCalendar") //
 			// ui/src/app/edge/live/Controller/Io/Braiins/pages/mode/mode.ts
 			.add("Controller.BraiinsOS.Single", //
-					"mode") //
+					"mode", "jsCalendar") //
 			// ui/src/app/edge/live/Controller/Io/HeatingRoom/pages/mode/mode.ts
 			// ui/src/app/edge/live/Controller/Io/HeatingRoom/new-navigation/new-navigation.ts
 			.add("Controller.IO.Heating.Room", //
-					"mode") //
+					"mode", "schedule") //
 			// ui/src/app/edge/live/Controller/Heat/shared/shared.ts
 			// ui/src/app/edge/live/Controller/Heat/settings/settings.ts
 			// (Heat.MyPv.AcThor9s has no 'mode' Property)
 			.add(Set.of("Heat.Askoma", "Heat.MyPv"), //
-					"mode") //
+					"mode", "jsCalendar") //
 			// ui/src/app/edge/live/Controller/Evse/pages/home.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/chargemode/chargemode.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/phase-switching/phase-switching.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/energy-limit/energy-limit.ts
 			.add("Evse.Controller.Single", //
-					"mode", "phaseSwitching", "manualEnergySessionLimit") //
+					"mode", "phaseSwitching", "manualEnergySessionLimit", "jsCalendar") //
 			// ui/src/app/edge/live/Multiple/evcs-api-cluster/modal/modal.ts
 			// ui/src/app/edge/live/Multiple/evcs-api-cluster/new-navigation/new-navigation.ts
 			.add("Evcs.Cluster.PeakShaving", //
 					"evcs.ids") //
+
+			// No UI
+			.add("Scheduler.JSCalendar", //
+					"jsCalendar") //
+			.add("System.Fenecon.Industrial.L", //
+					"jsCalendar") //
 			.build();
 
 	private ComponentConfigGuard() {
@@ -214,8 +220,10 @@ public final class ComponentConfigGuard {
 		final var allowedProperties = UPDATABLE_PROPERTIES.get(factoryPid);
 		if (allowedProperties == null) {
 			// Factory-PID not allowlisted at all -> deny
-			LOG.warn("Denied [{}] for User [{}: {}, Role: {}] on Component-ID [{}], Factory-PID [{}] (Factory-PID "
-					+ "not allowlisted)", method, user.getId(), user.getName(), user.getRole(), componentId, factoryPid);
+			LOG.warn(
+					"Denied [{}] for User [{}: {}, Role: {}] on Component-ID [{}], Factory-PID [{}] (Factory-PID "
+							+ "not allowlisted)",
+					method, user.getId(), user.getName(), user.getRole(), componentId, factoryPid);
 			throw OpenemsError.COMMON_ROLE_ACCESS_DENIED.exception(method, user.getRole().toString());
 		}
 

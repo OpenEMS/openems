@@ -7,7 +7,6 @@ import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_BEFORE
 import java.time.Instant;
 import java.util.function.BiConsumer;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -31,7 +30,6 @@ import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.evse.single.Types.History;
@@ -63,9 +61,6 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 
 	@Reference
 	private ComponentManager componentManager;
-
-	@Reference
-	private ConfigurationAdmin cm;
 
 	@Reference(target = "(&(id=${config.chargePoint_id})(enabled=true))")
 	private EvseChargePoint chargePoint;
@@ -237,6 +232,7 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, Payload.serializer(), //
 				() -> this.tasks, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(), "jsCalendar"));
+				new JSCalendarApi.OsgiEventStoreHandler<Payload>(this.componentManager, this.servicePid(),
+						"jsCalendar"));
 	}
 }

@@ -200,6 +200,7 @@ public class SimulatorTest {
 	@Test
 	void testPeriods_shouldHaveCorrectIndexes_whenGlobalOptimizationContextIsCreated() {
 		final var periods = GOC.periods();
+		int expectedIndex = 0;
 
 		for (var i = 0; i < periods.size(); i++) {
 			final var period = periods.get(i);
@@ -208,7 +209,7 @@ public class SimulatorTest {
 
 			if (i < 24) {
 				assertInstanceOf(Period.Quarter.class, period);
-
+				expectedIndex++;
 			} else {
 				assertInstanceOf(Period.Hour.class, period);
 
@@ -216,8 +217,9 @@ public class SimulatorTest {
 
 				for (var j = 0; j < 4; j++) {
 					final var quarterPeriod = quarterPeriods.get(j);
-
-					assertEquals(j, quarterPeriod.index(), "Index is not set correctly");
+					assertInstanceOf(Period.Quarter.class, quarterPeriod);
+					assertEquals(expectedIndex, quarterPeriod.index(), "Index is not set correctly");
+					expectedIndex++;
 				}
 			}
 		}
