@@ -50,9 +50,11 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 import io.openems.edge.controller.ess.fixactivepower.enums.Mode;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
+import io.openems.edge.controller.evse.single.ChargeSession;
 import io.openems.edge.controller.evse.single.CombinedAbilities;
 import io.openems.edge.controller.evse.single.EvseSingleState;
 import io.openems.edge.controller.evse.single.Params;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.energy.EnergySchedulerTestUtils.EssControllerEshConfig;
 import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.energy.api.handler.OneMode;
@@ -182,24 +184,28 @@ public class EnergySchedulerImplTest {
 				.addReference("addSchedulable",
 						dummyEvseCluster("ctrlEvseCluster0", DistributionStrategy.EQUAL_POWER,
 								ImmutableMap.<String, Params>builder() //
-										.put("ctrlEvseSingle0", new Params("ctrlEvseSingle0", "evse0",
-												io.openems.edge.controller.evse.single.Mode.FORCE, null, 0, null,
-												new io.openems.edge.controller.evse.single.Types.History(),
-												EvseSingleState.UNDEFINED, null, //
-												CombinedAbilities.createFrom(//
-														ChargePointAbilities.create().build(),
-														ElectricVehicleAbilities.create().build()) //
-														.build(),
-												JSCalendar.Tasks.empty()))
-										.put("ctrlEvseSingle1", new Params("ctrlEvseSingle1", "evse1",
-												io.openems.edge.controller.evse.single.Mode.FORCE, null, 0, null,
-												new io.openems.edge.controller.evse.single.Types.History(),
-												EvseSingleState.UNDEFINED, null, //
-												CombinedAbilities.createFrom(//
-														ChargePointAbilities.create().build(),
-														ElectricVehicleAbilities.create().build()) //
-														.build(),
-												JSCalendar.Tasks.empty()))
+										.put("ctrlEvseSingle0",
+												new Params("ctrlEvseSingle0", "evse0",
+														io.openems.edge.controller.evse.single.Mode.FORCE, null,
+														ChargeSession.create(clock), null,
+														new io.openems.edge.controller.evse.single.Types.History(),
+														EvseSingleState.UNDEFINED, null, //
+														CombinedAbilities.createFrom(//
+																ChargePointAbilities.create().build(),
+																ElectricVehicleAbilities.create().build()) //
+																.build(),
+														EvseUserEventManager.empty()))
+										.put("ctrlEvseSingle1",
+												new Params("ctrlEvseSingle1", "evse1",
+														io.openems.edge.controller.evse.single.Mode.FORCE, null,
+														ChargeSession.create(clock), null,
+														new io.openems.edge.controller.evse.single.Types.History(),
+														EvseSingleState.UNDEFINED, null, //
+														CombinedAbilities.createFrom(//
+																ChargePointAbilities.create().build(),
+																ElectricVehicleAbilities.create().build()) //
+																.build(),
+														EvseUserEventManager.empty()))
 										.build())) //
 				.addReference("sum", sum) //
 				.activate(MyConfig.create() //

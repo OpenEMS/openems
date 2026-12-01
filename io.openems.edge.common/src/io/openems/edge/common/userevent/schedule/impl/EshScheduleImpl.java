@@ -3,6 +3,7 @@ package io.openems.edge.common.userevent.schedule.impl;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.openems.common.types.IndexRange;
 import io.openems.edge.common.userevent.ScheduledUserEvent;
 import io.openems.edge.common.userevent.schedule.EshSchedule;
 
@@ -46,6 +47,12 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 		if (eventState.completedPeriodIndex == null || completedPeriodIndex < eventState.completedPeriodIndex) {
 			eventState.completedPeriodIndex = completedPeriodIndex;
 		}
+	}
+
+	@Override
+	public void markEventAsCompleted(IndexRange completedPeriodIndex,
+			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+		this.markEventAsCompleted(completedPeriodIndex.from(), event);
 	}
 
 	@Override

@@ -8,6 +8,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,6 +16,8 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.ImmutableList;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 
+import io.openems.common.event.EventEmitter;
+import io.openems.common.event.Subscribable;
 import io.openems.common.function.Disposable;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.utils.TimeSpan;
@@ -33,8 +36,10 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 
 	protected final Clock clock;
 	private final List<UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> eventDefinitions;
+	private final AtomicBoolean isScheduleUpdatePending = new AtomicBoolean(true);
 	private ExecutorService scheduleUpdateExecutor;
 
+	private final EventEmitter<Schedule<RUN_CONTEXT, ESH_CONTEXT>> onUpdatedSchedule = new EventEmitter<>();
 	private final Map<ScheduledUserEvent.Key, Instant> eventCompletions = new ConcurrentHashMap<>();
 	private List<StoredUserEvent> storedEvents = List.of();
 	private ActiveData active;
@@ -58,8 +63,15 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 			return CompletableFuture.failedFuture(new IllegalStateException("UserEventManager is disposed"));
 		}
 
+		this.isScheduleUpdatePending.set(true);
+
 		var future = new CompletableFuture<Void>();
 		this.scheduleUpdateExecutor.execute(() -> {
+			if (!this.isScheduleUpdatePending.compareAndSet(true, false)) {
+				future.complete(null);
+				return;
+			}
+
 			try {
 				this.executeScheduleUpdate();
 				future.complete(null);
@@ -81,6 +93,10 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	public Schedule<RUN_CONTEXT, ESH_CONTEXT> getActiveSchedule() {
 		var active = this.active;
 		return (active != null) ? active.schedule : null;
+	}
+
+	public Subscribable<Schedule<RUN_CONTEXT, ESH_CONTEXT>> getOnUpdatedSchedule() {
+		return this.onUpdatedSchedule;
 	}
 
 	/**
@@ -141,7 +157,9 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	}
 
 	protected void executeScheduleUpdate() {
-		this.active = this.buildSchedule(this.buildTimeSpan(), this.buildScheduleContext());
+		var newData = this.buildSchedule(this.buildTimeSpan(), this.buildScheduleContext());
+		this.active = newData;
+		this.onUpdatedSchedule.emit(newData.schedule);
 	}
 
 	private ActiveData buildSchedule(TimeSpan timeSpan, SCHEDULE_CONTEXT scheduleContext) {

@@ -20,18 +20,25 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.energy.EnergySchedulerTestUtils;
 import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.evse.api.common.ApplyPhaseSwitch;
 import io.openems.edge.heat.askoma.Mode;
 
 public class TestConfig {
 
 	public static class Grid {
+
+		protected static final JsonObject STANDARD = buildJsonObject() //
+				.addProperty("maxBuyPower", 100000) //
+				.addProperty("maxSellPower", 100000) //
+				.addProperty("maxSellPowerWithBuffer", 100000) //
+				.add("gridBuySoftLimit", buildJsonArray().build()) //
+				.build();
 
 		protected static final JsonObject WITH_DYNAMIC_GRID_LIMIT = buildJsonObject() //
 				.addProperty("maxBuyPower", 100000) //
@@ -139,131 +146,28 @@ public class TestConfig {
 						.build()) //
 				.build();
 
-		protected static final JsonObject EVSE_CLUSTER_TWO = buildJsonObject() //
-				.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.EVSE_CLUSTER.factoryPid) //
-				.addProperty("id", "ctrlEvseCluster0") //
-				.add("source", buildJsonObject() //
-						.addProperty("distributionStrategy", "EQUAL_POWER") //
-						.add("params", buildJsonArray() //
-								.add(buildJsonObject() //
-										.addProperty("componentId", "ctrlEvseSingle0") //
-										.addProperty("mode", "SURPLUS") //
-										.addProperty("activePower", 0) //
-										.addProperty("sessionEnergy", 0) //
-										.addProperty("sessionEnergyLimit", 10000) //
-										.addProperty("history", "") //
-										.addProperty("phaseSwitching", "DISABLE") //
-										.add("combinedAbilities", buildJsonObject() //
-												.add("chargePointAbilities", buildJsonObject() //
-														.add("applySetPoint", buildJsonObject() //
-																.addProperty("class", "MilliAmpere") //
-																.addProperty("phase", "THREE_PHASE") //
-																.addProperty("min", 6000) //
-																.addProperty("max", 16000) //
-																.build()) //
-														.add("phaseSwitch", JsonNull.INSTANCE) //
-														.addProperty("isEvConnected", true) //
-														.addProperty("isReadyForCharging", true) //
-														.build()) //
-												.add("electricVehicleAbilities", buildJsonObject() //
-														.add("singlePhaseLimit", buildJsonObject() //
-																.addProperty("class", "Watt") //
-																.addProperty("phase", "SINGLE_PHASE") //
-																.addProperty("min", 1380) //
-																.addProperty("max", 7360) //
-																.addProperty("step", 1) //
-																.build()) //
-														.add("threePhaseLimit", buildJsonObject() //
-																.addProperty("class", "Watt") //
-																.addProperty("phase", "THREE_PHASE") //
-																.addProperty("min", 4140) //
-																.addProperty("max", 11040) //
-																.addProperty("step", 1) //
-																.build()) //
-														.addProperty("capacity", 64000) //
-														.addProperty("canInterrupt", true) //
-														.build()) //
-												.addProperty("isReadyForCharging", true) //
-												.add("applySetPoint", buildJsonObject() //
-														.addProperty("class", "Watt") //
-														.addProperty("phase", "THREE_PHASE") //
-														.addProperty("min", 4140) //
-														.addProperty("max", 11040) //
-														.addProperty("step", 1) //
-														.build()) //
-												.add("phaseSwitch", JsonNull.INSTANCE) //
-												.build()) //
-										.add("tasks", buildJsonArray() //
-												.build()) //
-										.build()) //
-								.add(buildJsonObject() //
-										.addProperty("componentId", "ctrlEvseSingle1") //
-										.addProperty("mode", "ZERO") //
-										.addProperty("activePower", 0) //
-										.addProperty("sessionEnergy", 0) //
-										.addProperty("sessionEnergyLimit", 0) //
-										.addProperty("history", "") //
-										.addProperty("phaseSwitching", "DISABLE") //
-										.add("combinedAbilities", buildJsonObject() //
-												.add("chargePointAbilities", buildJsonObject() //
-														.add("applySetPoint", buildJsonObject() //
-																.addProperty("class", "MilliAmpere") //
-																.addProperty("phase", "THREE_PHASE") //
-																.addProperty("min", 6000) //
-																.addProperty("max", 16000) //
-																.build()) //
-														.add("phaseSwitch", JsonNull.INSTANCE) //
-														.addProperty("isEvConnected", true) //
-														.addProperty("isReadyForCharging", true) //
-														.build()) //
-												.add("electricVehicleAbilities", buildJsonObject() //
-														.add("singlePhaseLimit", buildJsonObject() //
-																.addProperty("class", "Watt") //
-																.addProperty("phase", "SINGLE_PHASE") //
-																.addProperty("min", 1380) //
-																.addProperty("max", 7360) //
-																.addProperty("step", 1) //
-																.build()) //
-														.add("threePhaseLimit", buildJsonObject() //
-																.addProperty("class", "Watt") //
-																.addProperty("phase", "THREE_PHASE") //
-																.addProperty("min", 4140) //
-																.addProperty("max", 11040) //
-																.addProperty("step", 1) //
-																.build()) //
-														.addProperty("capacity", 50000) //
-														.addProperty("canInterrupt", true) //
-														.build()) //
-												.addProperty("isReadyForCharging", true) //
-												.add("applySetPoint", buildJsonObject() //
-														.addProperty("class", "Watt") //
-														.addProperty("phase", "THREE_PHASE") //
-														.addProperty("min", 4140) //
-														.addProperty("max", 11040) //
-														.addProperty("step", 1) //
-														.build()) //
-												.add("phaseSwitch", JsonNull.INSTANCE) //
-												.build()) //
-										.add("tasks", buildJsonArray() //
-												.add(buildJsonObject() //
-														.addProperty("@type", "Task") //
-														.addProperty("start", "13:00:00") //
-														.addProperty("duration", "PT2H") //
-														.add("recurrenceRules", buildJsonArray() //
-																.add(buildJsonObject() //
-																		.addProperty("frequency", "daily") //
-																		.build())
-																.build())
-														.add("openems.io:payload", buildJsonObject() //
-																.addProperty("class", "Manual") //
-																.addProperty("mode", "FORCE") //
-																.build())
-														.build())
-												.build()) //
-										.build()) //
-								.build()) //
+		protected static final JsonObject EVSE_PHASE_SWITCH_MANUAL = buildJsonObject() //
+				.addProperty("direction", ApplyPhaseSwitch.PhaseSwitchDirection.TO_THREE_PHASE) //
+				.add("phaseSwitchAbility", buildJsonObject() //
+						.addProperty("class", "Manual") //
 						.build()) //
 				.build();
+
+		protected static JsonObject buildEvseCluster(EvseParamsBuilder... paramsBuilders) {
+			var paramsAsJson = buildJsonArray();
+			for (var paramsBuilder : paramsBuilders) {
+				paramsAsJson.add(paramsBuilder.build());
+			}
+
+			return buildJsonObject() //
+					.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.EVSE_CLUSTER.factoryPid) //
+					.addProperty("id", "ctrlEvseCluster0") //
+					.add("source", buildJsonObject() //
+							.addProperty("distributionStrategy", "EQUAL_POWER") //
+							.add("params", paramsAsJson.build()) //
+							.build()) //
+					.build();
+		}
 
 		protected static final JsonObject HEAT_ASKOMA = buildJsonObject() //
 				.addProperty("factoryPid", EnergySchedulerTestUtils.Controller.HEAT_ASKOMA.factoryPid) //
@@ -324,9 +228,9 @@ public class TestConfig {
 
 		protected static JsonArray getTestData() {
 			var startTimeDayOne = LocalTime.of(0, 0);
-			var prodDayOne = ProductionTestData.PRODUCTION_SUMMER_CLEAR;
+			var prodDayOne = ProductionTestData.PRODUCTION_WINTER_SNOW;
 			var consDayOne = ConsumptionTestData.CONSUMPTION;
-			var gridBuyPricesDayOne = GridBuyPricesTestData.PRICES_TIBBER_SUMMER_CLEAR;
+			var gridBuyPricesDayOne = GridBuyPricesTestData.PRICES_TIBBER_DUNKELFLAUTE;
 			var gridSellPricesDayOne = GridSellPricesTestData.PRICES_CONSTANT;
 
 			var endTimeDayTwo = LocalTime.of(23, 45);

@@ -135,8 +135,9 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 
 			createdEvents.put(event.getKey(), event);
 
-			final var end = DateUtils.min(task.end().toInstant(), completedDate);
-			for (var time = task.start().toInstant(); time.isBefore(end); time = time.plus(duration.getDuration())) {
+			final var end = DateUtils.min(task.end().toInstant(), timeSpan.getEndExclusive(), completedDate);
+			final var start = DateUtils.max(task.start().toInstant(), timeSpan.getStartInclusive());
+			for (var time = start; time.isBefore(end); time = time.plus(duration.getDuration())) {
 				if (valuesBuilder.getByTime(time) == null) {
 					valuesBuilder.setByTime(time, event);
 				}

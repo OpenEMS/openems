@@ -612,7 +612,8 @@ public interface OpenemsComponent {
 	 * @param value    New configuration value
 	 * @return true if the property was updated successfully; false otherwise
 	 */
-	public static boolean updateConfigurationProperty(ConfigurationAdmin cm, String pid, String property, Object value) {
+	public static boolean updateConfigurationProperty(ConfigurationAdmin cm, String pid, String property,
+			Object value) {
 		try {
 			final var c = cm.getConfiguration(pid, "?");
 			final var properties = c.getProperties();

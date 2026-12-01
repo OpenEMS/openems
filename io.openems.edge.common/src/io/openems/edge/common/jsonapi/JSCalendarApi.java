@@ -33,7 +33,7 @@ public class JSCalendarApi {
 	/**
 	 * Adds Request Handlers to {@link JsonApiBuilder} for {@link JSCalendar}
 	 * operations.
-	 * 
+	 *
 	 * @param <PAYLOAD>         the type of the Payload
 	 * @param builder           the {@link JsonApiBuilder}
 	 * @param payloadSerializer a {@link JsonSerializer} for the Payload
@@ -42,6 +42,23 @@ public class JSCalendarApi {
 	 */
 	public static <PAYLOAD> void buildJsonApiRoutes(JsonApiBuilder builder, JsonSerializer<PAYLOAD> payloadSerializer,
 			Supplier<JSCalendar.Tasks<PAYLOAD>> tasksSupplier, EventStoreHandler<PAYLOAD> storeHandler) {
+		buildJsonApiRoutes(builder, payloadSerializer, tasksSupplier, storeHandler, true);
+	}
+
+	/**
+	 * Adds Request Handlers to {@link JsonApiBuilder} for {@link JSCalendar}
+	 * operations.
+	 * 
+	 * @param <PAYLOAD>         the type of the Payload
+	 * @param builder           the {@link JsonApiBuilder}
+	 * @param payloadSerializer a {@link JsonSerializer} for the Payload
+	 * @param tasksSupplier     a {@link Supplier} for {@link JSCalendar.Tasks}
+	 * @param storeHandler      a {@link EventStoreHandler} for storing events
+	 * @param addGetOneTasks    whether to add the GetOneTasks handler
+	 */
+	public static <PAYLOAD> void buildJsonApiRoutes(JsonApiBuilder builder, JsonSerializer<PAYLOAD> payloadSerializer,
+			Supplier<JSCalendar.Tasks<PAYLOAD>> tasksSupplier, EventStoreHandler<PAYLOAD> storeHandler,
+			boolean addGetOneTasks) {
 		builder.handleRequest(new AddTask<PAYLOAD>(payloadSerializer), def -> {
 			def.setGuards(EdgeGuards.roleIsAtleast(Role.OWNER));
 		}, call -> {
@@ -91,14 +108,16 @@ public class JSCalendarApi {
 			return new GetAllTasks.Response<PAYLOAD>(tasksSupplier.get().tasks);
 		});
 
-		builder.handleRequest(new GetOneTasks<PAYLOAD>(payloadSerializer), def -> {
-			def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
-		}, call -> {
-			var from = call.getRequest().from();
-			var to = call.getRequest().to();
-			var oneTasks = tasksSupplier.get().getOneTasksBetween(from, to);
-			return new GetOneTasks.Response<PAYLOAD>(oneTasks);
-		});
+		if (addGetOneTasks) {
+			builder.handleRequest(new GetOneTasks<PAYLOAD>(payloadSerializer), def -> {
+				def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
+			}, call -> {
+				var from = call.getRequest().from();
+				var to = call.getRequest().to();
+				var oneTasks = tasksSupplier.get().getOneTasksBetween(from, to);
+				return new GetOneTasks.Response<PAYLOAD>(oneTasks);
+			});
+		}
 	}
 
 	/**

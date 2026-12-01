@@ -634,6 +634,16 @@ public class JSCalendar<PAYLOAD> {
 		}
 
 		/**
+		 * Creates an empty {@link OneTasks} object.
+		 *
+		 * @param <PAYLOAD> the type of the Payload
+		 * @return the {@link OneTasks} object
+		 */
+		public static <PAYLOAD> OneTasks<PAYLOAD> empty() {
+			return new OneTasks<>(ImmutableSortedSet.of());
+		}
+
+		/**
 		 * Creates a {@link OneTasks} object from a {@link Collection} of
 		 * {@link OneTask}s.
 		 *

@@ -5,7 +5,6 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 
 import java.time.Clock;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
@@ -19,8 +18,9 @@ import com.google.gson.JsonObject;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.edge.common.component.OpenemsComponent;
-import io.openems.edge.controller.ess.fixactivepower.EnergyScheduler;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
+import io.openems.edge.controller.evse.cluster.LogVerbosity;
+import io.openems.edge.controller.evse.scheduler.EvseEnergyScheduler;
 import io.openems.edge.controller.evse.single.Params;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.test.DummyEnergySchedulable;
@@ -36,44 +36,119 @@ public class EnergySchedulerTestUtils {
 	private EnergySchedulerTestUtils() {
 	}
 
-	private static final Clock CLOCK = createDummyClock();
-
 	public static enum Controller {
 		ESS_SINGLE("Ess.Controller.Single", //
-				new Factory<>(//
-						(comp, configSupplier) -> io.openems.edge.controller.ess.single.EnergyScheduler
-								.buildEnergyScheduleHandler(comp, context -> {
+				new Factory<EssSingleEshConfig>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<EssSingleEshConfig> configSupplier, Clock clock) {
+						return io.openems.edge.controller.ess.single.EnergyScheduler.buildEnergyScheduleHandler(parent,
+								context -> {
 									final var config = configSupplier.get();
 									return new io.openems.edge.controller.ess.single.EnergyScheduler.Config(//
 											buildEssLimitControllerEshs(config, context), //
 											buildEssSetPointControllerEshs(config, context), //
 											config.internalModesForOptimization(), //
 											config.surplusChargeObjectiveEnabled());
-								}), //
-						EssSingleEshConfig.serializer())),
+								});
+					}
+
+					@Override
+					public JsonSerializer<EssSingleEshConfig> getSerializer(Clock clock) {
+						return EssSingleEshConfig.serializer();
+					}
+				}),
 		ESS_LIMIT_TOTAL_DISCHARGE("Controller.Ess.LimitTotalDischarge", //
-				new Factory<>(//
-						io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler::buildEnergyScheduleHandler,
-						io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler.Config.serializer())),
+				new Factory<io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler.Config>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler.Config> configSupplier,
+							Clock clock) {
+						return io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler
+								.buildEnergyScheduleHandler(parent, configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler.Config> getSerializer(
+							Clock clock) {
+						return io.openems.edge.controller.ess.limittotaldischarge.EnergyScheduler.Config.serializer();
+					}
+				}),
 		ESS_FIX_ACTIVE_POWER("Controller.Ess.FixActivePower", //
-				new Factory<>(//
-						EnergyScheduler::buildEnergyScheduleHandler,
-						io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config.serializer())),
+				new Factory<io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config> configSupplier,
+							Clock clock) {
+						return io.openems.edge.controller.ess.fixactivepower.EnergyScheduler
+								.buildEnergyScheduleHandler(parent, configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config> getSerializer(
+							Clock clock) {
+						return io.openems.edge.controller.ess.fixactivepower.EnergyScheduler.Config.serializer();
+					}
+				}),
+
+		ESS_TIME_OF_USE_TARIFF("Controller.Ess.Time-Of-Use-Tariff", //
+				new Factory<io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config> configSupplier,
+							Clock clock) {
+						return io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler
+								.buildEnergyScheduleHandler(parent, configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config> getSerializer(
+							Clock clock) {
+						return io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config.serializer();
+					}
+				}),
 		EVSE_CLUSTER("Evse.Controller.Cluster", //
-				new Factory<>(//
-						(comp, conf) -> io.openems.edge.controller.evse.cluster.EnergyScheduler
-								.buildEnergyScheduleHandler(comp, () -> CLOCK, conf),
-						io.openems.edge.controller.evse.cluster.EnergyScheduler.ClusterEshConfig.serializer(CLOCK))),
+				new Factory<EvseEnergyScheduler.ClusterEshConfig>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<EvseEnergyScheduler.ClusterEshConfig> configSupplier, Clock clock) {
+						return EvseEnergyScheduler.buildEnergyScheduleHandler(parent, () -> clock, configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<EvseEnergyScheduler.ClusterEshConfig> getSerializer(Clock clock) {
+						return EvseEnergyScheduler.ClusterEshConfig.serializer(clock);
+					}
+				}),
 		HEAT_ASKOMA(HeatAskomaImpl.FACTORY_ID, //
-				new Factory<>(//
-						(comp, conf) -> io.openems.edge.heat.askoma.EnergyScheduler.buildEnergyScheduleHandler(comp,
-								() -> CLOCK, conf),
-						io.openems.edge.heat.askoma.EnergyScheduler.Config.serializer(CLOCK))),
+				new Factory<io.openems.edge.heat.askoma.EnergyScheduler.Config>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<io.openems.edge.heat.askoma.EnergyScheduler.Config> configSupplier, Clock clock) {
+						return io.openems.edge.heat.askoma.EnergyScheduler.buildEnergyScheduleHandler(parent,
+								() -> clock, configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<io.openems.edge.heat.askoma.EnergyScheduler.Config> getSerializer(
+							Clock clock) {
+						return io.openems.edge.heat.askoma.EnergyScheduler.Config.serializer(clock);
+					}
+				}),
 		BRAIINS_SINGLE("Controller.BraiinsOS.Single", //
-				new Factory<>(//
-						(comp, conf) -> io.openems.edge.braiinsos.EnergyScheduler.buildEnergyScheduleHandler(comp,
-								() -> CLOCK, conf),
-						io.openems.edge.braiinsos.EnergyScheduler.Config.serializer(CLOCK)));
+				new Factory<io.openems.edge.braiinsos.EnergyScheduler.Config>() {
+					@Override
+					public EnergyScheduleHandler getFactory(OpenemsComponent parent,
+							Supplier<io.openems.edge.braiinsos.EnergyScheduler.Config> configSupplier, Clock clock) {
+						return io.openems.edge.braiinsos.EnergyScheduler.buildEnergyScheduleHandler(parent, () -> clock,
+								configSupplier);
+					}
+
+					@Override
+					public JsonSerializer<io.openems.edge.braiinsos.EnergyScheduler.Config> getSerializer(Clock clock) {
+						return io.openems.edge.braiinsos.EnergyScheduler.Config.serializer(clock);
+					}
+				});
 
 		public final String factoryPid;
 		public final Factory<?> factory;
@@ -98,16 +173,56 @@ public class EnergySchedulerTestUtils {
 		}
 	}
 
-	private record Factory<CONFIG>(
-			BiFunction<OpenemsComponent, Supplier<CONFIG>, ? extends EnergyScheduleHandler> factory,
-			JsonSerializer<CONFIG> serializer) {
+	public interface Factory<CONFIG> {
+		/**
+		 * Creates a new {@link EnergyScheduleHandler} for the given parent component
+		 * and configuration supplier.
+		 *
+		 * @param parent         the parent {@link OpenemsComponent}
+		 * @param configSupplier a supplier for the configuration
+		 * @param clock          the clock used by the handler
+		 * @return a new {@link EnergyScheduleHandler}
+		 */
+		EnergyScheduleHandler getFactory(OpenemsComponent parent, Supplier<CONFIG> configSupplier, Clock clock);
 
-		@SuppressWarnings("unchecked")
-		public <ESH> Function<OpenemsComponent, ESH> getEshFactory(JsonElement source) {
-			return parent -> (ESH) this.factory.apply(parent, //
-					() -> source == null || source.isJsonNull() //
-							? null //
-							: this.serializer.deserialize(source));
+		/**
+		 * Gets a {@link JsonSerializer} for the configuration type.
+		 *
+		 * @param clock the clock used by the serializer
+		 * @return a {@link JsonSerializer} for the configuration type
+		 */
+		JsonSerializer<CONFIG> getSerializer(Clock clock);
+
+		/**
+		 * Creates a factory function for an {@link EnergyScheduleHandler} based on the
+		 * given JSON source and clock.
+		 *
+		 * @param source the source {@link JsonElement} containing the configuration
+		 * @param clock  the clock used by the handler and configuration serializer
+		 * @return a factory function that takes an {@link OpenemsComponent} and returns
+		 *         an {@link EnergyScheduleHandler}
+		 */
+		public default Function<OpenemsComponent, EnergyScheduleHandler> getEshFactory(JsonElement source,
+				Clock clock) {
+			return parent -> this.getFactory(parent, () -> this.deserializeConfig(source, clock), clock);
+		}
+
+		/**
+		 * Deserializes the configuration from the given JSON source using the provided
+		 * clock.
+		 *
+		 * @param source the source {@link JsonElement} containing the configuration
+		 * @param clock  the clock used by the handler and configuration serializer
+		 * @return the deserialized configuration, or null if the source is null or
+		 *         empty
+		 */
+		public default CONFIG deserializeConfig(JsonElement source, Clock clock) {
+			if (source == null || source.isJsonNull()) {
+				return null;
+			}
+
+			final var serializer = this.getSerializer(clock);
+			return serializer.deserialize(source);
 		}
 	}
 
@@ -117,13 +232,15 @@ public class EnergySchedulerTestUtils {
 	 * @param parentFactoryPid  the Factory-PID
 	 * @param parentComponentId the Component-ID
 	 * @param source            the source {@link JsonElement}
+	 * @param clock             the clock used by the handler and configuration
+	 *                          serializer
 	 * @return a new {@link DummyEnergySchedulable}
 	 * @throws IllegalArgumentException on error
 	 */
 	public static DummyEnergySchedulable<? extends EnergyScheduleHandler> createFromJson(String parentFactoryPid,
-			String parentComponentId, JsonElement source) throws IllegalArgumentException {
+			String parentComponentId, JsonElement source, Clock clock) throws IllegalArgumentException {
 		try {
-			return createFromJson(Controller.fromFactoryPid(parentFactoryPid), parentComponentId, source);
+			return createFromJson(Controller.fromFactoryPid(parentFactoryPid), parentComponentId, source, clock);
 		} catch (OpenemsNamedException e) {
 			throw new IllegalArgumentException(e.getMessage(), e);
 		}
@@ -135,13 +252,15 @@ public class EnergySchedulerTestUtils {
 	 * @param controller        the {@link Controller}
 	 * @param parentComponentId the Component-ID
 	 * @param source            the source {@link JsonElement}
+	 * @param clock             the clock used by the handler and configuration
+	 *                          serializer
 	 * @return a new {@link DummyEnergySchedulable}
 	 * @throws OpenemsNamedException on error
 	 */
 	public static DummyEnergySchedulable<? extends EnergyScheduleHandler> createFromJson(Controller controller,
-			String parentComponentId, JsonElement source) throws OpenemsNamedException {
+			String parentComponentId, JsonElement source, Clock clock) throws OpenemsNamedException {
 		return new DummyEnergySchedulable<>(controller.factoryPid, parentComponentId,
-				controller.factory.getEshFactory(source));
+				controller.factory.getEshFactory(source, clock));
 	}
 
 	/**
@@ -237,10 +356,11 @@ public class EnergySchedulerTestUtils {
 	 */
 	public static DummyEnergySchedulable<? extends EnergyScheduleHandler> dummyEvseCluster(String componentId,
 			DistributionStrategy distributionStrategy, ImmutableMap<String, Params> singleParams) {
-		return create(Controller.EVSE_CLUSTER, componentId,
-				cmp -> io.openems.edge.controller.evse.cluster.EnergyScheduler //
-						.buildEnergyScheduleHandler(cmp, () -> CLOCK, () -> new io.openems.edge.controller.evse.cluster. //
-								EnergyScheduler.ClusterEshConfig(distributionStrategy, singleParams)));
+		final var clock = createDummyClock();
+		return create(Controller.EVSE_CLUSTER, componentId, cmp -> EvseEnergyScheduler //
+				.buildEnergyScheduleHandler(cmp, () -> clock,
+						() -> new EvseEnergyScheduler.ClusterEshConfig(distributionStrategy, LogVerbosity.TRACE,
+								singleParams)));
 	}
 
 	private static ImmutableMap<String, LimitControllerEnergyScheduleHandler<?, ?>> buildEssLimitControllerEshs(//

@@ -39,6 +39,16 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	void markEventAsCompleted(int completedPeriodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event);
 
 	/**
+	 * Marks all occurrences of the given event instance as completed, starting at
+	 * the given period and including all later periods.
+	 *
+	 * @param completedPeriodIndex the first period to mark as completed
+	 * @param event                the event instance to mark as completed
+	 * @throws IndexOutOfBoundsException if the period index is outside the schedule
+	 */
+	void markEventAsCompleted(IndexRange completedPeriodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event);
+
+	/**
 	 * Gets the completion state of the given event instance in a period.
 	 *
 	 * @param periodIndex the period to inspect
