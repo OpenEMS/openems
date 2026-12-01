@@ -735,6 +735,7 @@
         "GRID": "Net",
         "GRID_BUY": "Netafname",
         "GRID_BUY_ADVANCED": "Netafname",
+        "GRID_BUY_LIMIT": "Netafname limiet",
         "GRID_BUY_PRICE": "Stroomprijs",
         "GRID_SELL": "Netteruglevering",
         "GRID_SELL_ADVANCED": "Netteruglevering",

@@ -735,6 +735,7 @@
         "GRID": "Réseau",
         "GRID_BUY": "Acheté sur le réseau",
         "GRID_BUY_ADVANCED": "Achete",
+        "GRID_BUY_LIMIT": "Limite d'achat sur le réseau",
         "GRID_BUY_PRICE": "Prix de l'électricité",
         "GRID_SELL": "Vendu sur le réseau",
         "GRID_SELL_ADVANCED": "Vends",

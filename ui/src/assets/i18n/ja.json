@@ -735,6 +735,7 @@
         "GRID": "グリッド",
         "GRID_BUY": "買電",
         "GRID_BUY_ADVANCED": "買電",
+        "GRID_BUY_LIMIT": "買電制限",
         "GRID_BUY_PRICE": "電気料金",
         "GRID_SELL": "売電",
         "GRID_SELL_ADVANCED": "売電",

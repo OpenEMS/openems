@@ -735,6 +735,7 @@
         "GRID": "Grid",
         "GRID_BUY": "Buy from grid",
         "GRID_BUY_ADVANCED": "Buy",
+        "GRID_BUY_LIMIT": "Grid buy limit",
         "GRID_BUY_PRICE": "Electricity price",
         "GRID_SELL": "Sell to grid",
         "GRID_SELL_ADVANCED": "Sell",

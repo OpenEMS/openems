@@ -1,5 +1,5 @@
 import { Location } from "@angular/common";
-import { Component, inject, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, model } from "@angular/core";
 import { v4 as uuidv4 } from "uuid";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
@@ -33,6 +33,7 @@ import { JsCalendar } from "../js-calendar-task";
     ],
 })
 export class EditTaskComponent extends JsCalendarEditTaskComponent {
+    public readonly componentId = input<string | null>(null);
     public payload = model<JsCalendar.OpenEMSPayload<string> | null>(null);
     public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>([]);
     public recurrenceRuleByDay = model<JsCalendar.Types.UpdateTask["recurrenceRules"][number] | null>(null);
@@ -40,7 +41,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
     public endTime = model<string | null>(null);
 
     protected readonly spinnerId: string = uuidv4();
-    protected componentId: string | null = null;
+    protected resolvedComponentId: string | null = null;
     protected uid: string | null = null;
 
     private location: Location = inject(Location);
@@ -51,10 +52,9 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.resolvedComponentId;
         const taskId = this.routeService.getQueryParam<string>("taskId");
 
-        this.componentId = componentId;
         this.uid = taskId;
 
         if (this.edge === null) {
@@ -93,7 +93,8 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
     }
 
     protected override updateComponent(config: EdgeConfig): void {
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.componentId() ?? this.routeService.getRouteParam<string>("componentId");
+        this.resolvedComponentId = componentId;
         if (componentId == null) {
             return;
         }
@@ -144,7 +145,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.resolvedComponentId;
 
         if (this.edge === null || componentId === null) {
             return;
@@ -174,7 +175,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        if (this.componentId === null || this.uid === null) {
+        if (this.resolvedComponentId === null || this.uid === null) {
             return;
         }
 
@@ -182,7 +183,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             this.edge.sendRequest(
                 this.websocket,
                 new ComponentJsonApiRequest({
-                    componentId: this.componentId,
+                    componentId: this.resolvedComponentId,
                     payload: new DeleteTask.Request({ uid: this.uid }),
                 }),
             ),

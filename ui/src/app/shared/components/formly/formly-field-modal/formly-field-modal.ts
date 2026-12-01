@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnIni
 import { FieldWrapper } from "@ngx-formly/core";
 import { Subject, takeUntil } from "rxjs";
 import { Service } from "src/app/shared/shared";
+import { FormUtils } from "src/app/shared/utils/form/form.utils";
 
 @Component({
     selector: "formly-field-modal",
@@ -10,7 +11,6 @@ import { Service } from "src/app/shared/shared";
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FormlyFieldModalComponent extends FieldWrapper implements OnInit, OnDestroy {
-
     private destroy$ = new Subject<void>();
 
     constructor(
@@ -26,14 +26,16 @@ export class FormlyFieldModalComponent extends FieldWrapper implements OnInit, O
     }
 
     ngOnInit() {
-        this.form.valueChanges
-            .pipe(takeUntil(this.destroy$))
-            .subscribe((f) => {
-                this.cdRef.markForCheck();
-            });
+        this.form.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((f) => {
+            this.cdRef.markForCheck();
+        });
     }
 
     protected onSubmit(): void {
         this.field!.props!.onSubmit(this.form);
+    }
+
+    protected shouldShowSubmitButton(): boolean {
+        return FormUtils.hasDirtyNonIgnoredControls(this.form);
     }
 }

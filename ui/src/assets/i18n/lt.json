@@ -735,6 +735,7 @@
         "GRID": "Tinklas",
         "GRID_BUY": "Pirkimas iš tinklo",
         "GRID_BUY_ADVANCED": "Pirkimas",
+        "GRID_BUY_LIMIT": "Pirkimo iš tinklo limitas",
         "GRID_BUY_PRICE": "Elektros kaina",
         "GRID_SELL": "Pardavimas į tinklą",
         "GRID_SELL_ADVANCED": "Pardavimas",

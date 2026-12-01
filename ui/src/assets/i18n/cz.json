@@ -735,6 +735,7 @@
         "GRID": "Síť",
         "GRID_BUY": "Nákup ze sítě",
         "GRID_BUY_ADVANCED": "Nákup",
+        "GRID_BUY_LIMIT": "Limit nákupu ze sítě",
         "GRID_BUY_PRICE": "Cena elektřiny",
         "GRID_SELL": "Prodej do sítě",
         "GRID_SELL_ADVANCED": "Prodej",

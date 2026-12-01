@@ -735,6 +735,7 @@
         "GRID": "Red",
         "GRID_BUY": "Relación",
         "GRID_BUY_ADVANCED": "Relación",
+        "GRID_BUY_LIMIT": "Límite de compra de red",
         "GRID_BUY_PRICE": "Precio de la electricidad",
         "GRID_SELL": "Fuente de alimentación",
         "GRID_SELL_ADVANCED": "Fuente de alimentación",

@@ -7,7 +7,7 @@
 
       <ion-datetime-button slot="end" [datetime]="spinnerId + timeField.id" color="medium" class="datetime-button" displayFormat="HH:mm">
         <span slot="time-target" [style.opacity]="timeField.signal() === null ? 'var(--ion-placeholder-opacity)' : 'inherit'">
-          {{ timeField.signal() === null ? ("JS_SCHEDULE.PLEASE_CHOOSE" | translate) : (timeField.signal() | date: "HH:mm") }}
+          {{ timeField.signal() === null ? ("JS_SCHEDULE.PLEASE_CHOOSE" | translate) : (timeField.signal() | timeOrDate: "HH:mm") }}
         </span>
       </ion-datetime-button>
 

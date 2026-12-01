@@ -24,8 +24,8 @@
           <!-- 'Input' Line, name and changeable value -->
           @if (control.type === "INPUT") {
             <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" class="align_right" [formGroup]="formGroup">
-              <ion-item>
-                <ion-input class="regularFont" type="control?.properties?.unit ?? number" style="text-align: right" tabindex="0" [formControlName]="controlName" label-placement="floating" [value]="formGroup.controls[controlName].value" label="&nbsp;{{ control?.properties?.unit ?? 'W' }}&nbsp;" labelPlacement="end"> </ion-input>
+              <ion-item lines="none">
+                <ion-input type="number" [errorText]="inputErrorText()" class="regularFont" [type]="control?.properties?.type ?? 'number'" style="text-align: right" tabindex="0" [formControlName]="controlName" label-placement="floating" [value]="formGroup.controls[controlName].value" label="&nbsp;{{ control?.properties?.unit ?? 'W' }}&nbsp;" labelPlacement="end"> </ion-input>
               </ion-item>
             </td>
           }
@@ -58,17 +58,6 @@
           }
           @if (control.type === "BUTTON") {
             <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" [formGroup]="formGroup" class="align_right">
-              @if (control.button?.icon) {
-                <ion-button slot="end" button (click)="control.button.callback()">
-                  {{ control.button.name }}
-                  <ion-icon slot="start" [name]="control.button.icon.name"></ion-icon>
-                </ion-button>
-              }
-            </td>
-          }
-        } @else if (control) {
-          @if (control.type === "BUTTON") {
-            <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" class="align_right">
               @if (control.button?.icon) {
                 <ion-button slot="end" button (click)="control.button.callback()">
                   {{ control.button.name }}

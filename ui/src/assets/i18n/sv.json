@@ -735,6 +735,7 @@
         "GRID": "Nät",
         "GRID_BUY": "Köp från nätet",
         "GRID_BUY_ADVANCED": "Köp",
+        "GRID_BUY_LIMIT": "Köpgräns från nätet",
         "GRID_BUY_PRICE": "Elpris",
         "GRID_SELL": "Sälj till nätet",
         "GRID_SELL_ADVANCED": "Sälj",

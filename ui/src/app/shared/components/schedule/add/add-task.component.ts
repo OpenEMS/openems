@@ -1,5 +1,5 @@
 import { Location } from "@angular/common";
-import { Component, inject, model, ChangeDetectionStrategy } from "@angular/core";
+import { Component, inject, input, model, ChangeDetectionStrategy } from "@angular/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { JsonRpcUtils } from "src/app/shared/jsonrpc/jsonrpcutils";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
@@ -19,6 +19,7 @@ import { JsCalendar } from "../js-calendar-task";
     imports: [CommonUiModule, TaskFormComponent, ComponentsBaseModule],
 })
 export class AddTaskComponent extends JsCalendarAddTaskComponent {
+    public readonly componentId = input<string | null>(null);
     public payload = model<JsCalendar.OpenEMSPayload<any>>(new JsCalendar.BaseOpenEMSPayload());
     public allowedPeriods = model<JsCalendar.Task["recurrenceRules"][number]["frequency"][]>([]);
     public startTime = model<string | null>(null);
@@ -27,7 +28,7 @@ export class AddTaskComponent extends JsCalendarAddTaskComponent {
     private location: Location = inject(Location);
 
     protected override updateComponent(config: EdgeConfig): void {
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.componentId() ?? this.routeService.getRouteParam<string>("componentId");
         this.component = config.getComponentSafely(componentId);
     }
 

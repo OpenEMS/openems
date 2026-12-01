@@ -49,6 +49,7 @@ export enum WidgetFactory {
     "Controller.Symmetric.PeakShaving",
     "Controller.TimeslotPeakshaving",
     "Core.Sum",
+    "Core.Meta",
     "Edge2Edge.Websocket.Ess",
     "Ess.Generic.ManagedSymmetric",
     "Evcs.Cluster.PeakShaving",
