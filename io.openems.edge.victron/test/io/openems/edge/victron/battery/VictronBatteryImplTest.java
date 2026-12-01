@@ -278,7 +278,6 @@ public class VictronBatteryImplTest {
 	@Test
 	public void testConstants() {
 		assertEquals(225, VictronBatteryImpl.DEFAULT_UNIT_ID);
-		assertEquals(48, VictronBatteryImpl.BATTERY_VOLTAGE);
 	}
 
 }

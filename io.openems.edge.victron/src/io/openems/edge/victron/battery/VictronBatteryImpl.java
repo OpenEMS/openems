@@ -61,7 +61,6 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 		implements Battery, VictronBattery, ModbusComponent, OpenemsComponent, ModbusSlave {
 
 	public static final int DEFAULT_UNIT_ID = 225;
-	public static final int BATTERY_VOLTAGE = 48;
 
 	private int minSocPercentage;
 
@@ -106,9 +105,8 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 		if (config.nominalBatteryVoltage() <= 0) {
 			throw new IllegalArgumentException("Nominal battery voltage must be greater than zero.");
 		}
-		if (config.batterySource() == BatterySource.DBUS_AGGREGATOR
-				&& (!Double.isFinite(config.dischargeMinVoltage()) || config.dischargeMinVoltage() <= 0
-						|| config.dischargeMinVoltage() > Integer.MAX_VALUE)) {
+		if (config.batterySource() == BatterySource.DBUS_AGGREGATOR && (!Double.isFinite(config.dischargeMinVoltage())
+				|| config.dischargeMinVoltage() <= 0 || config.dischargeMinVoltage() > Integer.MAX_VALUE)) {
 			throw new IllegalArgumentException(
 					"Minimum discharge voltage must be a positive, finite value within the supported range for the D-Bus battery aggregator.");
 		}
@@ -169,8 +167,8 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 	}
 
 	private void installListener() {
-		this.getCapacityInAmphoursChannel().onUpdate(value -> this.updateCapacityAndUsableSoc());
-		this.getSocChannel().onUpdate(value -> this.updateCapacityAndUsableSoc());
+		this.getCapacityInAmphoursChannel().onUpdate(_ -> this.updateCapacityAndUsableSoc());
+		this.getSocChannel().onUpdate(_ -> this.updateCapacityAndUsableSoc());
 	}
 
 	private void updateCapacityAndUsableSoc() {
@@ -231,8 +229,7 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 						this.m(Battery.ChannelId.VOLTAGE, new UnsignedWordElement(259), SCALE_FACTOR_MINUS_2)),
 				new FC3ReadRegistersTask(261, Priority.HIGH,
 						this.m(Battery.ChannelId.CURRENT, new SignedWordElement(261), SCALE_FACTOR_MINUS_1),
-						this.m(VictronBattery.ChannelId.TEMPERATURE, new SignedWordElement(262),
-								SCALE_FACTOR_MINUS_1)),
+						this.m(VictronBattery.ChannelId.TEMPERATURE, new SignedWordElement(262), SCALE_FACTOR_MINUS_1)),
 				new FC3ReadRegistersTask(266, Priority.HIGH,
 						this.m(Battery.ChannelId.SOC, new UnsignedWordElement(266), SCALE_FACTOR_MINUS_1)),
 				new FC3ReadRegistersTask(305, Priority.HIGH,
@@ -246,12 +243,9 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 						this.m(VictronBattery.ChannelId.CAPACITY_IN_AMPHOURS, new UnsignedWordElement(309),
 								SCALE_FACTOR_MINUS_1)),
 				new FC3ReadRegistersTask(1289, Priority.HIGH,
-						this.m(VictronBattery.ChannelId.NUMBER_OF_CELLS_PER_BATTERY,
-								new UnsignedWordElement(1289)),
-						this.m(Battery.ChannelId.MIN_CELL_VOLTAGE, new UnsignedWordElement(1290),
-								SCALE_FACTOR_1),
-						this.m(Battery.ChannelId.MAX_CELL_VOLTAGE, new UnsignedWordElement(1291),
-								SCALE_FACTOR_1)),
+						this.m(VictronBattery.ChannelId.NUMBER_OF_CELLS_PER_BATTERY, new UnsignedWordElement(1289)),
+						this.m(Battery.ChannelId.MIN_CELL_VOLTAGE, new UnsignedWordElement(1290), SCALE_FACTOR_1),
+						this.m(Battery.ChannelId.MAX_CELL_VOLTAGE, new UnsignedWordElement(1291), SCALE_FACTOR_1)),
 				new FC3ReadRegistersTask(1297, Priority.HIGH,
 						this.m(VictronBattery.ChannelId.ALLOW_TO_CHARGE, new UnsignedWordElement(1297)),
 						this.m(VictronBattery.ChannelId.ALLOW_TO_DISCHARGE, new UnsignedWordElement(1298))));
