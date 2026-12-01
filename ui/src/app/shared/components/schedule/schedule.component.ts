@@ -15,7 +15,6 @@ import { CommonUiModule } from "../../common-ui.module";
 import { PipeComponentsModule } from "../../pipe/pipe.module";
 import { RouteService } from "../../service/route/route.service";
 import { Language } from "../../type/language";
-import { AssertionUtils } from "../../utils/assertions/assertions.utils";
 import { ComponentsBaseModule } from "../components.module";
 import { FlatWidgetButtonComponent } from "../flat/flat-widget-button/flat-widget-button";
 import cz from "./i18n/cz.json";
@@ -98,6 +97,7 @@ export class ScheduleComponent extends AbstractModal {
             if (config == null || this.isInitialized == false || this.component == null) {
                 return;
             }
+            void this.updateComponent(config);
             this.onIsInitialized();
         });
     }
@@ -130,19 +130,18 @@ export class ScheduleComponent extends AbstractModal {
     }
 
     public override onIsInitialized(): void {
-        const componentId = this.componentId();
-        AssertionUtils.assertIsDefined(this.component);
         const payload = this.payload();
         this.canWrite = payload.canWrite(this.edge);
-        this.service.startSpinner(this.spinnerId);
 
-        if (componentId == null) {
-            this.service.stopSpinner(this.spinnerId);
+        if (this.component?.id == null) {
+            console.error("Can't load jscalendar tasks: Missing component id");
             return;
         }
 
+        this.service.startSpinner(this.spinnerId);
+
         this.taskService
-            .fetchTasks(componentId)
+            .fetchTasks(this.component.id)
             .then((tasks) => {
                 this.tasks.emit(tasks);
                 const newSchedule = tasks
