@@ -126,11 +126,7 @@ export class StorageSectionComponent extends AbstractSection implements OnInit, 
 
             if (this.square) {
                 this.square.image.image = this.getImagePath();
-                if (environment.theme == "FENECON") {
-                    this.svgStyle = "storage-fenecon-" + Utils.getFeneconStorageSocSegment(sum.storage.soc);
-                } else {
-                    this.svgStyle = "storage-" + Utils.getStorageSocSegment(sum.storage.soc);
-                }
+                this.svgStyle = "storage-" + Utils.getStorageSocSegment(sum.storage.soc);
             }
         });
     }
