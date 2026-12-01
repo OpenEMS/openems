@@ -61,7 +61,8 @@ public class AppMeta extends AbstractOpenemsAppWithProps<AppMeta, Property, Para
 	private static final String COMPONENT_ID = "_meta";
 
 	public enum Property implements Type<Property, AppMeta, Parameter.BundleParameter> {
-		ALIAS(AppDef.copyOfGeneric(alias())), //
+		ALIAS(AppDef.copyOfGeneric(alias())//
+				.setRequired(false)), //
 
 		CURRENCY(AppDef.copyOfGeneric(defaultDef(), def -> def//
 				.setTranslatedLabelWithAppPrefix(".currency.label")
