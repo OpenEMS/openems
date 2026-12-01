@@ -131,6 +131,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 					.thenByFactoryId("Controller.Symmetric.PeakShaving") //
 					.thenByFactoryId("Controller.Asymmetric.PeakShaving") //
 					.thenByFactoryId("Controller.Symmetric.Balancing") //
+					.thenByFactoryId("Ess.Controller.Single") //
 			;
 		}
 

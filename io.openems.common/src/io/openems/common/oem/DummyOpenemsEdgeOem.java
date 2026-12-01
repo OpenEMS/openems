@@ -558,6 +558,10 @@ public class DummyOpenemsEdgeOem implements OpenemsEdgeOem {
 					.emptyLink(Language.DE) //
 					.emptyLink(Language.EN) //
 			) //
+			.put("App.Ess.Single", AppLink.create() //
+					.emptyLink(Language.DE) //
+					.emptyLink(Language.EN) //
+			) //
 			.put("App.Prediction.Default", AppLink.create() //
 					.emptyLink(Language.DE) //
 					.emptyLink(Language.EN) //

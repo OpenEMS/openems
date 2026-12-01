@@ -32,6 +32,7 @@ import io.openems.edge.app.api.RestJsonApiReadOnly;
 import io.openems.edge.app.api.RestJsonApiReadWrite;
 import io.openems.edge.app.api.TimedataInfluxDb;
 import io.openems.edge.app.core.AppMeta;
+import io.openems.edge.app.ess.AppEssSingle;
 import io.openems.edge.app.ess.AppSohCycle;
 import io.openems.edge.app.ess.FixActivePower;
 import io.openems.edge.app.ess.FixReactivePower;
@@ -1403,6 +1404,16 @@ public final class Apps {
 	 */
 	public static final Limiter14a limiter14a(AppManagerTestBundle t) {
 		return app(t, Limiter14a::new, "App.Ess.Limiter14a");
+	}
+
+	/**
+	 * Test method for creating a {@link AppEssSingle}.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppEssSingle essSingle(AppManagerTestBundle t) {
+		return app(t, AppEssSingle::new, AppEssSingle.APP_ID);
 	}
 
 	/**

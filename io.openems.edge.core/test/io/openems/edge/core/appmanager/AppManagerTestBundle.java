@@ -259,6 +259,10 @@ public class AppManagerTestBundle {
 		return this.checkCardinality;
 	}
 
+	public CheckableFactory getCheckableFactory() {
+		return this.checkableFactory;
+	}
+
 	/**
 	 * Calls the modified method.
 	 * 
