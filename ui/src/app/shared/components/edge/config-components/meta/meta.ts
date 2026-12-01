@@ -1,9 +1,10 @@
-import { EdgeConfig } from "../../edgeconfig";
+import { EdgeComponent } from "../../edge-component";
+import type { EdgeConfig } from "../../edgeconfig";
 
 export type MetaEnvironment = "STABLE" | "BETA";
 export type MetaEnvironmentStatus = "STABLE" | "BETA_MANUAL" | "BETA_ENFORCED";
 
-export class MetaComponent extends EdgeConfig.Component {
+export class MetaComponent extends EdgeComponent {
     private longitude: number | null = null;
     private latitude: number | null = null;
     private currency: string | null = null;
@@ -11,7 +12,7 @@ export class MetaComponent extends EdgeConfig.Component {
     private environmentStatus: MetaEnvironmentStatus | null = null;
 
     constructor(config: EdgeConfig | null) {
-        const component = config?.getComponentSafelyOrDefault("_meta") ?? new EdgeConfig.Component();
+        const component = config?.getComponentSafelyOrDefault("_meta") ?? new EdgeComponent();
         super(
             component.id,
             component.alias,
