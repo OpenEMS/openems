@@ -132,12 +132,12 @@ public class JSCalendarApi {
 	 */
 	public static class OsgiEventStoreHandler<PAYLOAD> implements EventStoreHandler<PAYLOAD> {
 		private final ComponentManager componentManager;
-		private final String servicePid;
+		private final String componentId;
 		private final String propertyKey;
 
-		public OsgiEventStoreHandler(ComponentManager componentManager, String servicePid, String propertyKey) {
+		public OsgiEventStoreHandler(ComponentManager componentManager, String componentId, String propertyKey) {
 			this.componentManager = componentManager;
-			this.servicePid = servicePid;
+			this.componentId = componentId;
 			this.propertyKey = propertyKey;
 		}
 
@@ -147,7 +147,7 @@ public class JSCalendarApi {
 			final var property = new UpdateComponentConfigRequest.Property(this.propertyKey,
 					tasks.toJson(payloadSerializer).toString());
 			this.componentManager.handleUpdateComponentConfigRequestGuarded(user,
-					new UpdateComponentConfig.Request(this.servicePid, List.of(property)));
+					new UpdateComponentConfig.Request(this.componentId, List.of(property)));
 		}
 	}
 
@@ -166,8 +166,8 @@ public class JSCalendarApi {
 		private final UserEventManager<?, ?, ?> eventManager;
 
 		public EventManagerStoreHandler(UserEventManager<?, ?, ?> eventManager, ComponentManager componentManager,
-				String servicePid, String propertyKey) {
-			super(componentManager, servicePid, propertyKey);
+				String componentId, String propertyKey) {
+			super(componentManager, componentId, propertyKey);
 			this.eventManager = eventManager;
 		}
 

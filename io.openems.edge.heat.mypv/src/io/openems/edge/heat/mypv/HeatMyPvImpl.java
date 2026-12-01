@@ -256,7 +256,7 @@ public class HeatMyPvImpl extends AbstractOpenemsModbusComponent implements Heat
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatMyPvPayload.serializer(), //
 				() -> this.tasks, //
-				new JSCalendarApi.OsgiEventStoreHandler<HeatMyPvPayload>(this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatMyPvPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
 	}
 

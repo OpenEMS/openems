@@ -447,6 +447,6 @@ public class ControllerIoRoomHeatingImpl extends AbstractOpenemsComponent implem
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, JSCalendar.VOID_SERIALIZER, //
 				() -> this.schedule, //
-				new JSCalendarApi.OsgiEventStoreHandler<Void>(this.componentManager, this.servicePid(), "schedule"));
+				new JSCalendarApi.OsgiEventStoreHandler<Void>(this.componentManager, this.id(), "schedule"));
 	}
 }

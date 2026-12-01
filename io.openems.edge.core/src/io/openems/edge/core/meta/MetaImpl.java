@@ -236,7 +236,7 @@ public class MetaImpl extends AbstractOpenemsComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, GridLimit.Power.serializer(), //
 				() -> this.configuredGridBuySoftLimit, //
-				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.id(),
 						"gridBuySoftLimit"));
 
 		builder.handleRequest(new GeocodeJsonRpcEndpoint(), endpoint -> {

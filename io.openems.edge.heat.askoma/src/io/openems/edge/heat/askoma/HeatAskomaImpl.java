@@ -305,7 +305,7 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatAskomaPayload.serializer(), //
 				() -> this.tasks, //
-				new JSCalendarApi.OsgiEventStoreHandler<HeatAskomaPayload>(this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatAskomaPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
 	}
 

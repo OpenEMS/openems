@@ -465,6 +465,13 @@ public class ComponentManagerImpl extends AbstractOpenemsComponent
 	}
 
 	@Override
+	public String resolveFactoryPid(String componentId) {
+		return this.getEdgeConfig().getComponent(componentId) //
+				.map(EdgeConfig.Component::getFactoryId) //
+				.orElse(null);
+	}
+
+	@Override
 	public void configurationEvent(ConfigurationEvent event) {
 		for (ComponentManagerWorker worker : this.workers) {
 			worker.configurationEvent(event);

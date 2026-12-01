@@ -272,7 +272,6 @@ public class ControllerBraiinsSingleImpl extends AbstractOpenemsComponent implem
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, Payload.serializer(), //
 				() -> this.tasks, //
-				new JSCalendarApi.OsgiEventStoreHandler<Payload>(this.componentManager, this.servicePid(),
-						"jsCalendar"));
+				new JSCalendarApi.OsgiEventStoreHandler<Payload>(this.componentManager, this.id(), "jsCalendar"));
 	}
 }

@@ -149,7 +149,7 @@ public final class ComponentConfigGuard {
 			.add("Scheduler.JSCalendar", //
 					"jsCalendar") //
 			.add("System.Fenecon.Industrial.L", //
-					"jsCalendar") //
+					"restartTasks") //
 			.build();
 
 	private ComponentConfigGuard() {

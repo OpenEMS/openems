@@ -386,7 +386,7 @@ public class ControllerIoHeatPumpSgReadyImpl extends AbstractOpenemsComponent im
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatPumpPayload.serializer(), //
 				() -> this.tasks, //
-				new JSCalendarApi.OsgiEventStoreHandler<HeatPumpPayload>(this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatPumpPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
 	}
 }
