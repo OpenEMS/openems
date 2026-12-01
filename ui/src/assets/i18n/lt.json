@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Trifazis",
                     "HYSTERESIS": "Aktyvus minimalus krovimo stotelės perjungimo laikas",
                     "HYSTERESIS_INFO": "Siekiant išvengti krovimo pertraukimų dėl dažno krovimo proceso paleidimo ir pristabdymo, šiuo metu pasirinktas krovimo režimas tęsiamas dar kelias minutes.",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „{{ automaticMode }}“ su įjungta parinktimi „{{ minChargingOption }}“. KEBA intensyviai dirba, kad išspręstų problemą. Atitinkamos programinės aparatinės įrangos versijos tikimasi artimiausiu metu. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „{{ automaticMode }}“ su įjungta parinktimi „{{ minChargingOption }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
                     "MAX_ENERGY_RESTRICTION": "Riboti maksimalią energiją vienam krovimui",
                     "MINIMUM": "PV perteklius su garantuotu įkrovimu",
                     "NOT_AUTHORIZED": "Neautorizuota",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Pagrindinis režimas",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo kol kas nenaudoti ir vietoj to laikinai naudoti režimą „{{ minimumMode }}“ arba „{{ forceChargeMode }}“. KEBA intensyviai dirba, kad išspręstų problemą. Atitinkamos programinės aparatinės įrangos versijos tikimasi artimiausiu metu. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo kol kas nenaudoti ir vietoj to laikinai naudoti režimą „{{ minimumMode }}“ arba „{{ forceChargeMode }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Pridėti užduotį",
                         "SCHEDULE": "Grafikas"

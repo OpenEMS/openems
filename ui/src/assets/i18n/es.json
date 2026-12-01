@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Trifásico",
                     "HYSTERESIS": "Tiempo mínimo de conmutación de la estación de carga activo",
                     "HYSTERESIS_INFO": "Para evitar interrupciones de carga debido a arranques/pausas demasiado frecuentes del proceso de carga, el modo de carga seleccionado actualmente continuará durante los próximos minutos.",
-                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo temporalmente y elegir en su lugar el modo „{{ automaticMode }}“ con la opción „{{ minChargingOption }}“ activada. KEBA está trabajando intensamente para solucionar el problema. Se espera una versión de firmware correspondiente en breve. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo temporalmente y elegir en su lugar el modo „{{ automaticMode }}“ con la opción „{{ minChargingOption }}“ activada. KEBA ha publicado la versión 1.5.4 del firmware, que posiblemente solucione el problema. Esta versión se encuentra actualmente bajo observación. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
                     "MAX_ENERGY_RESTRICTION": "Limite la energía máxima por carga",
                     "MINIMUM": "Excedente fotovoltaico con carga garantizada",
                     "NOT_AUTHORIZED": "No autorizado",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Modo básico",
-                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo por ahora y utilizar temporalmente el modo „{{ minimumMode }}“ o „{{ forceChargeMode }}“. KEBA está trabajando intensamente para solucionar el problema. Se espera una versión de firmware correspondiente en breve. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo por ahora y utilizar temporalmente el modo „{{ minimumMode }}“ o „{{ forceChargeMode }}“. KEBA ha publicado la versión 1.5.4 del firmware, que posiblemente solucione el problema. Esta versión se encuentra actualmente bajo observación. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Añadir tarea",
                         "SCHEDULE": "Programación"
