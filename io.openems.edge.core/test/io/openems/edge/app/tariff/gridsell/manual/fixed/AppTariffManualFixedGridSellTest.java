@@ -1,6 +1,7 @@
 package io.openems.edge.app.tariff.gridsell.manual.fixed;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
+import static io.openems.edge.common.test.DummyUser.DUMMY_GUEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -121,12 +122,17 @@ class AppTariffManualFixedGridSellTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "EUR, Cent/kWh", "CHF, Rappen/kWh", "SEK, Öre/kWh", "UNDEFINED, Currency/kWh" })
+	@CsvSource({ //
+			"EUR, Cent/kWh", //
+			"CHF, Rappen/kWh", //
+			"SEK, Öre/kWh", //
+			"UNDEFINED, Currency/kWh" })
 	void showsConfiguredCurrencySubunit(Currency currency, String expectedUnit) {
 		this.bundle.meta.withCurrency(currency);
 		final var property = AppTariffManualFixedGridSell.Property.FIXED_GRID_SELL_PRICE;
 		final var field = property.def().getField().get(this.sell, property, Language.DEFAULT,
-				property.getParamter().apply(new GetParameterValues<>(this.sell, Language.DEFAULT))).build();
+				property.getParamter().apply(new GetParameterValues<>(this.sell, Language.DEFAULT, DUMMY_GUEST)))
+				.build();
 		assertEquals(expectedUnit, field.getAsJsonObject("templateOptions").get("unit").getAsString());
 	}
 }

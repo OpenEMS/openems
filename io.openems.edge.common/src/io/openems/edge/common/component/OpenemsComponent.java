@@ -610,16 +610,21 @@ public interface OpenemsComponent {
 	 *                 '(String)prop.get(Constants.SERVICE_PID)'
 	 * @param property Name of the configuration property
 	 * @param value    New configuration value
+	 * @return true if the property was updated successfully; false otherwise
 	 */
-	public static void updateConfigurationProperty(ConfigurationAdmin cm, String pid, String property, Object value) {
-		Configuration c;
+	public static boolean updateConfigurationProperty(ConfigurationAdmin cm, String pid, String property, Object value) {
 		try {
-			c = cm.getConfiguration(pid, "?");
-			var properties = c.getProperties();
+			final var c = cm.getConfiguration(pid, "?");
+			final var properties = c.getProperties();
+			if (properties == null) {
+				return false;
+			}
 			properties.put(property, value);
 			c.update(properties);
-		} catch (IOException | SecurityException e) {
-			_LOGGER.error("ERROR: {}", e.getMessage());
+			return true;
+		} catch (Exception e) {
+			_LOGGER.error("ERROR updating property [{}] of [{}]: {}", property, pid, e.getMessage());
+			return false;
 		}
 	}
 

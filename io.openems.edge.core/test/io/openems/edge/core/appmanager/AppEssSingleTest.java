@@ -17,15 +17,17 @@ import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 class AppEssSingleTest {
 
 	private AppManagerTestBundle appManagerTestBundle;
+	@SuppressWarnings("unused")
 	private AppEssSingle appEssSingle;
 
 	@BeforeEach
 	void setUp() throws Exception {
-		this.appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
-			return ImmutableList.of(//
-					this.appEssSingle = Apps.essSingle(t) //
-			);
-		}, null, new AppManagerTestBundle.PseudoComponentManagerFactory());
+		this.appManagerTestBundle = new AppManagerTestBundle(null, null, //
+				t -> {
+					return ImmutableList.of(//
+							this.appEssSingle = Apps.essSingle(t) //
+					);
+				}, null, new AppManagerTestBundle.PseudoComponentManagerFactory());
 		final var componentTask = this.appManagerTestBundle.addComponentAggregateTask();
 		this.appManagerTestBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 	}

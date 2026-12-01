@@ -602,7 +602,7 @@ public class AppManagerImpl extends AbstractOpenemsComponent implements AppManag
 			// initial check if the app can even be installed
 			final var language = user == null ? Language.DEFAULT : user.getLanguage();
 			openemsApp.getAppConfiguration(ConfigurationTarget.ADD, request.properties(), language);
-			this.validator.checkStatus(openemsApp, language);
+			this.validator.checkStatus(openemsApp, language, user);
 
 			List<String> warnings = new ArrayList<>();
 			var instance = new OpenemsAppInstance(openemsApp.getAppId(), request.alias(), UUID.randomUUID(),
@@ -808,7 +808,7 @@ public class AppManagerImpl extends AbstractOpenemsComponent implements AppManag
 
 		final var freeApps = this.getFreeApps();
 
-		return GetApp.Response.newInstance(app, instances, user.getLanguage(), this.validator, freeApps);
+		return GetApp.Response.newInstance(app, instances, user, this.validator, freeApps);
 	}
 
 	private List<String> getFreeApps() {
@@ -834,8 +834,8 @@ public class AppManagerImpl extends AbstractOpenemsComponent implements AppManag
 	 * @throws OpenemsNamedException on error
 	 */
 	private GetApps.Response handleGetAppsRequest(User user) throws OpenemsNamedException {
-		return GetApps.Response.newInstance(this.availableApps, this.instantiatedApps, user.getRole(),
-				user.getLanguage(), this.validator, this.getFreeApps());
+		return GetApps.Response.newInstance(this.availableApps, this.instantiatedApps, user, this.validator,
+				this.getFreeApps());
 	}
 
 	@Override

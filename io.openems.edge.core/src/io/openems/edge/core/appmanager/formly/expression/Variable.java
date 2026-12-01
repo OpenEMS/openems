@@ -113,6 +113,28 @@ public record Variable(String variable) {
 	}
 
 	/**
+	 * Splits the current value of the variable into an {@link ArrayExpression} by
+	 * the given delimiter.
+	 *
+	 * @param delimiter the delimiter to split on
+	 * @return the created {@link ArrayExpression}
+	 */
+	public ArrayExpression split(String delimiter) {
+		return new ArrayExpression(this.variable + ".split('" + delimiter + "')");
+	}
+
+	/**
+	 * Uses the given fallback {@link Variable} if the current value is falsy (e.g.
+	 * null or empty).
+	 *
+	 * @param fallback the {@link Variable} to use as fallback
+	 * @return the created {@link Variable}
+	 */
+	public Variable orElse(Variable fallback) {
+		return new Variable("(" + this.variable + " || " + fallback.variable() + ")");
+	}
+
+	/**
 	 * Checks if the current value of the variable is not null.
 	 * 
 	 * @return the created {@link BooleanExpression}

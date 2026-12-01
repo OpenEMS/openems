@@ -1,6 +1,7 @@
 package io.openems.edge.app.timeofusetariff.manual.fixed.gridbuy;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
+import static io.openems.edge.common.test.DummyUser.DUMMY_GUEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -119,12 +120,18 @@ class AppTariffManualFixedGridBuyTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "EUR, Cent/kWh", "CHF, Rappen/kWh", "SEK, Öre/kWh", "UNDEFINED, Currency/kWh" })
+	@CsvSource({ //
+			"EUR, Cent/kWh", //
+			"CHF, Rappen/kWh", //
+			"SEK, Öre/kWh", //
+			"UNDEFINED, Currency/kWh" })
 	void showsConfiguredCurrencySubunit(Currency currency, String expectedUnit) {
 		this.bundle.meta.withCurrency(currency);
 		final var property = AppTariffManualFixedGridBuy.Property.FIXED_GRID_BUY_PRICE;
-		final var field = property.def().getField().get(this.buy, property, Language.DEFAULT,
-				property.getParamter().apply(new GetParameterValues<>(this.buy, Language.DEFAULT))).build();
+		final var field = property.def().getField()
+				.get(this.buy, property, Language.DEFAULT,
+						property.getParamter().apply(new GetParameterValues<>(this.buy, Language.DEFAULT, DUMMY_GUEST)))
+				.build();
 		assertEquals(expectedUnit, field.getAsJsonObject("templateOptions").get("unit").getAsString());
 	}
 }
