@@ -131,6 +131,7 @@ import io.openems.edge.app.pvinverter.SmaPvInverter;
 import io.openems.edge.app.pvinverter.SolarEdgePvInverter;
 import io.openems.edge.app.pvselfconsumption.GridOptimizedCharge;
 import io.openems.edge.app.pvselfconsumption.SelfConsumptionOptimization;
+import io.openems.edge.app.tariff.gridsell.manual.fixed.AppTariffManualFixedGridSell;
 import io.openems.edge.app.timeofusetariff.AncillaryCosts;
 import io.openems.edge.app.timeofusetariff.AppLuoxEnergy;
 import io.openems.edge.app.timeofusetariff.AwattarHourly;
@@ -145,6 +146,7 @@ import io.openems.edge.app.timeofusetariff.Swisspower;
 import io.openems.edge.app.timeofusetariff.Tibber;
 import io.openems.edge.app.timeofusetariff.manual.OctopusGo;
 import io.openems.edge.app.timeofusetariff.manual.OctopusHeat;
+import io.openems.edge.app.timeofusetariff.manual.fixed.gridbuy.AppTariffManualFixedGridBuy;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.host.Host;
 import io.openems.edge.common.meta.Meta;
@@ -362,6 +364,26 @@ public final class Apps {
 	 */
 	public static final AncillaryCosts ancillaryCosts(AppManagerTestBundle t) {
 		return app(t, AncillaryCosts::new, "App.TimeOfUseTariff.AncillaryCosts");
+	}
+
+	/**
+	 * Creates a fixed grid-buy tariff app.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppTariffManualFixedGridBuy fixedGridBuyTariff(AppManagerTestBundle t) {
+		return app(t, AppTariffManualFixedGridBuy::new, "App.Tariff.Manual.Fixed.GridBuy");
+	}
+
+	/**
+	 * Creates a fixed grid-sell tariff app.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppTariffManualFixedGridSell fixedGridSellTariff(AppManagerTestBundle t) {
+		return app(t, AppTariffManualFixedGridSell::new, "App.Tariff.Manual.Fixed.GridSell");
 	}
 
 	/**

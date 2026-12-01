@@ -110,6 +110,12 @@ class TestTranslations {
 					.addProperty("FIXED_ELECTRICITY_TARIFF", 0.0) //
 					.addProperty("GERMAN_DSO", GermanDSO.BAYERNWERK) //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridBuyTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_BUY_PRICE", 30.0) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridSellTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_SELL_PRICE", 8.0) //
+					.build()));
 			this.apps.add(new TestTranslation(Apps.luoxEnergy(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.awattarHourly(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.entsoE(t), true, JsonUtils.buildJsonObject() //
