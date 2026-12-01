@@ -23,7 +23,6 @@ import io.openems.common.jsonrpc.type.DeleteComponentConfig;
 import io.openems.common.jsonrpc.type.UpdateComponentConfig;
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.DummyConfigurationAdmin.DummyConfiguration;
-import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyEventAdmin;
