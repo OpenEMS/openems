@@ -23,6 +23,7 @@ import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
 import io.openems.common.jsonrpc.type.ScheduleUpdate;
@@ -95,7 +96,9 @@ public class EnergySchedulerImpl extends AbstractOpenemsComponent
 							reason, //
 							rescheduleMode.optimizeCurrentPeriod()));
 		}
-		this.optimizer.restartOptimization("EnergySchedulerImpl::addSchedulable() " + schedulable.id(), false);
+		if (schedulable.isEnergySchedulingEnabled()) {
+			this.optimizer.restartOptimization("EnergySchedulerImpl::addSchedulable() " + schedulable.id(), false);
+		}
 	}
 
 	@SuppressWarnings("unused")
@@ -120,26 +123,30 @@ public class EnergySchedulerImpl extends AbstractOpenemsComponent
 
 		this.optimizer = new Optimizer(//
 				() -> this.config.logVerbosity(), //
-				() -> {
-					// Sort Schedulables by the order in the Scheduler
-					var schedulables = sortByScheduler(this.scheduler, this.schedulables);
-					var eshs = schedulables.stream() //
-							.map(EnergySchedulable::getEnergyScheduleHandler) //
-							.filter(Objects::nonNull) //
-							.collect(toImmutableList());
-					return GlobalOptimizationContext.builder() //
-							.setComponentManager(this.componentManager) //
-							.setMeta(this.meta) //
-							.setEnvironment(this.config.environment()) //
-							.setEnergyScheduleHandlers(eshs) //
-							.setSum(this.sum) //
-							.setPredictorManager(this.predictorManager) //
-							.setTariffManager(this.tariffManager) //
-							.build();
-				}, //
+				this::buildGlobalOptimizationContext, //
 				this.channel(EnergyScheduler.ChannelId.SIMULATIONS_PER_QUARTER), //
 				this.channel(EnergyScheduler.ChannelId.GENERATIONS_PER_QUARTER), //
 				this::onScheduleUpdate);
+	}
+
+	@VisibleForTesting
+	GlobalOptimizationContext buildGlobalOptimizationContext() {
+		// Sort Schedulables by the order in the Scheduler
+		var schedulables = sortByScheduler(this.scheduler, this.schedulables);
+		var eshs = schedulables.stream() //
+				.filter(EnergySchedulable::isEnergySchedulingEnabled) //
+				.map(EnergySchedulable::getEnergyScheduleHandler) //
+				.filter(Objects::nonNull) //
+				.collect(toImmutableList());
+		return GlobalOptimizationContext.builder() //
+				.setComponentManager(this.componentManager) //
+				.setMeta(this.meta) //
+				.setEnvironment(this.config.environment()) //
+				.setEnergyScheduleHandlers(eshs) //
+				.setSum(this.sum) //
+				.setPredictorManager(this.predictorManager) //
+				.setTariffManager(this.tariffManager) //
+				.build();
 	}
 
 	@Activate
@@ -243,14 +250,11 @@ public class EnergySchedulerImpl extends AbstractOpenemsComponent
 			OptimizationState state) {
 
 		return switch (state) {
-		case OptimizationState.ReoptimizingCurrent ignored //
-		-> ScheduleUpdate.OptimizationStatus.REOPTIMIZING_CURRENT;
+		case OptimizationState.ReoptimizingCurrent _ -> ScheduleUpdate.OptimizationStatus.REOPTIMIZING_CURRENT;
 
-		case OptimizationState.OptimizingFuture ignored //
-		-> ScheduleUpdate.OptimizationStatus.OPTIMIZING_FUTURE;
+		case OptimizationState.OptimizingFuture _ -> ScheduleUpdate.OptimizationStatus.OPTIMIZING_FUTURE;
 
-		case OptimizationState.Optimized ignored //
-		-> ScheduleUpdate.OptimizationStatus.OPTIMIZED;
+		case OptimizationState.Optimized _ -> ScheduleUpdate.OptimizationStatus.OPTIMIZED;
 		};
 	}
 

@@ -75,7 +75,7 @@ public class TimeRangeValues<T> {
 	 * @return New builder
 	 */
 	public static <T> TimeRangeValuesBuilder<T> builder(Instant from, Instant to, DurationUnit unit,
-			Class<T> valueClazz) {
+			Class<? super T> valueClazz) {
 		return new TimeRangeValuesBuilder<T>(from, to, unit, valueClazz);
 	}
 
@@ -88,7 +88,8 @@ public class TimeRangeValues<T> {
 	 * @param <T>        Value type
 	 * @return New builder
 	 */
-	public static <T> TimeRangeValuesBuilder<T> builder(TimeSpan timeSpan, DurationUnit unit, Class<T> valueClazz) {
+	public static <T> TimeRangeValuesBuilder<T> builder(TimeSpan timeSpan, DurationUnit unit,
+			Class<? super T> valueClazz) {
 		return new TimeRangeValuesBuilder<T>(timeSpan.getStartInclusive(), timeSpan.getEndExclusive(), unit,
 				valueClazz);
 	}
@@ -500,7 +501,7 @@ public class TimeRangeValues<T> {
 		private final T[] values;
 
 		@SuppressWarnings("unchecked")
-		private TimeRangeValuesBuilder(Instant from, Instant to, DurationUnit resolution, Class<T> valueClazz) {
+		private TimeRangeValuesBuilder(Instant from, Instant to, DurationUnit resolution, Class<? super T> valueClazz) {
 			from = roundDownToUnit(from, resolution);
 			to = roundUpToUnit(to, resolution);
 
@@ -510,11 +511,7 @@ public class TimeRangeValues<T> {
 		}
 
 		public TimeRangeValuesBuilder<T> setByPosition(int position, T value) {
-			if (position < 0 || position >= this.values.length) {
-				throw new IndexOutOfBoundsException("Position %d is out of range, only %d positions can be set."
-						.formatted(position, this.values.length));
-			}
-
+			this.ensureCorrectPosition(position);
 			this.values[position] = value;
 			return this;
 		}
@@ -528,6 +525,29 @@ public class TimeRangeValues<T> {
 
 			var position = (int) this.resolution.between(this.startTime, roundedTime);
 			return this.setByPosition(position, value);
+		}
+
+		/**
+		 * Gets the value at the given position.
+		 * 
+		 * @param position Position of the value
+		 * @return the value; or null
+		 * @throws IndexOutOfBoundsException when position is out of range
+		 */
+		public T getByPosition(int position) {
+			this.ensureCorrectPosition(position);
+			return this.values[position];
+		}
+
+		/**
+		 * Gets the value at the given {@link Instant} - rounded down to unit.
+		 *
+		 * @param time the {@link Instant}
+		 * @return the value; or null
+		 */
+		public T getByTime(Instant time) {
+			var position = this.findPositionByTime(time);
+			return this.getByPosition(position);
 		}
 
 		public int getPositionsAmount() {
@@ -587,6 +607,23 @@ public class TimeRangeValues<T> {
 
 		public TimeRangeValues<T> build() {
 			return TimeRangeValues.createByValuesArray(this.startTime, this.resolution, this.values);
+		}
+
+		private void ensureCorrectPosition(int position) {
+			if (position < 0 || position >= this.values.length) {
+				throw new IndexOutOfBoundsException("Position %d is out of range, only %d positions can be set."
+						.formatted(position, this.values.length));
+			}
+		}
+
+		private int findPositionByTime(Instant time) {
+			var roundedTime = roundDownToUnit(time, this.resolution);
+			if (roundedTime.isBefore(this.startTime)) {
+				throw new IllegalArgumentException(
+						"Time %s is before start time of %s".formatted(time, this.startTime));
+			}
+
+			return (int) this.resolution.between(this.startTime, roundedTime);
 		}
 
 		private static class DataCloneReader<T> {

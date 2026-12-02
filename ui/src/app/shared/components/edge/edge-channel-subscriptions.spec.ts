@@ -11,7 +11,7 @@ describe("Edge channel subscriptions", () => {
     /** Channels of all SubscribeChannelsRequests sent so far (after the 100 ms debounce). */
     const flush = async (): Promise<string[][]> => {
         await new Promise((resolve) => setTimeout(resolve, 150));
-        return [...websocket.sendRequest.calls.allArgs(), ...websocket.sendStateFullRequest.calls.allArgs()].map(
+        return [...websocket.sendRequest.calls.allArgs(), ...websocket.sendStatefulRequest.calls.allArgs()].map(
             (args) => {
                 const request = args[0] as unknown as EdgeRpcRequest;
                 return (request.params.payload.params as { channels: string[] }).channels;
@@ -20,9 +20,9 @@ describe("Edge channel subscriptions", () => {
     };
 
     beforeEach(() => {
-        websocket = jasmine.createSpyObj<Websocket>("Websocket", ["sendRequest", "sendStateFullRequest"]);
+        websocket = jasmine.createSpyObj<Websocket>("Websocket", ["sendRequest", "sendStatefulRequest"]);
         websocket.sendRequest.and.resolveTo({ id: 0, jsonrpc: "2.0", result: {} } as never);
-        websocket.sendStateFullRequest.and.resolveTo({ id: 0, jsonrpc: "2.0", result: {} } as never);
+        websocket.sendStatefulRequest.and.resolveTo({ id: 0, jsonrpc: "2.0", result: {} } as never);
         edge = DummyConfig.dummyEdge({});
     });
 

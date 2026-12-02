@@ -1,9 +1,11 @@
-import { Component, effect, inject, OnDestroy, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, inject, input, OnDestroy } from "@angular/core";
 import { IonicModule, IonIcon, ModalController } from "@ionic/angular";
 import { filter } from "rxjs";
 import { v4 as uuidv4 } from "uuid";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
-import { ChannelAddress, Edge, Service, Websocket } from "src/app/shared/shared";
+import { Edge, Service, Websocket } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
+import { ChannelAddress } from "src/app/shared/type/channeladdress";
 import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
 import { environment } from "src/environments";
 import { DataService } from "../../shared/dataservice";
@@ -24,10 +26,13 @@ export class SystemStatusComponent implements OnDestroy {
     private static readonly SELECTOR = "oe-system-status";
 
     public environment = environment;
-    public edge: Edge | null = null;
 
+    public readonly edgeInput = input<Edge | undefined>(undefined);
     protected icon: { color: IonIcon["color"]; name: IonIcon["name"]; style: Colors } | null = null;
 
+    private readonly tutorialTargetId = TutorialTargetId;
+
+    private edge: Edge = this.service.currentEdge();
     private subscribed = false;
     private liveDataService = inject(DataService);
 
@@ -37,17 +42,14 @@ export class SystemStatusComponent implements OnDestroy {
         private websocket: Websocket,
     ) {
         effect(() => {
-            const edge = this.service.currentEdge();
-            if (edge == null || this.subscribed) {
+            this.edge = this.edgeInput() ?? this.service.currentEdge();
+            if (this.edge == null || this.subscribed) {
                 return;
             }
 
-            this.subscribed = true;
-            this.edge = edge;
+            this.liveDataService.subscribeChannels([SystemStatusComponent.SUM_STATE_CHANNEL], this.edge, uuidv4());
 
-            this.liveDataService.subscribeChannels([SystemStatusComponent.SUM_STATE_CHANNEL], edge, uuidv4());
-
-            edge.currentData
+            this.edge.currentData
                 .pipe(
                     filter(
                         (currentData) => currentData !== null && !ObjectUtils.isObjectNullOrEmpty(currentData.channel),
@@ -56,8 +58,10 @@ export class SystemStatusComponent implements OnDestroy {
                 .subscribe((currentData) => {
                     const channelValue: number =
                         currentData.channel[SystemStatusComponent.SUM_STATE_CHANNEL.toString()];
-                    this.setChannelValueToSumState(channelValue, edge);
+                    this.setChannelValueToSumState(channelValue, this.edge);
                 });
+
+            this.subscribed = true;
         });
     }
 
@@ -70,6 +74,7 @@ export class SystemStatusComponent implements OnDestroy {
     async presentSingleStatusModal() {
         const modal = await this.modalCtrl.create({
             component: StatusSingleComponent,
+            componentProps: { edgeInput: this.edgeInput() },
         });
         return await modal.present();
     }

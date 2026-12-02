@@ -22,14 +22,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.ImmutableSortedSet;
 
 import io.jenetics.util.RandomRegistry;
 import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.OptionsEnum;
-import io.openems.edge.controller.ess.timeofusetariff.ControlMode;
-import io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler;
-import io.openems.edge.controller.ess.timeofusetariff.StateMachine;
 import io.openems.edge.controller.evse.single.ControllerEvseSingle;
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.energy.api.Environment;
@@ -47,6 +45,7 @@ import io.openems.edge.energy.api.simulation.GlobalOptimizationContext.Period;
 import io.openems.edge.energy.api.simulation.periods.Periods;
 import io.openems.edge.energy.api.test.DummyGlobalOptimizationContext;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssMode;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.api.ElectricityMeter;
 
@@ -55,7 +54,7 @@ public class SimulatorTest {
 	public static final EnergyScheduleHandler.WithOnlyOneMode ESH0 = //
 			new OneMode.Builder<Integer, Void>("Controller.Dummy", "esh0") //
 					.setOptimizationContext(goc -> goc.ess().totalEnergy()) //
-					.setSimulator((id, period, gsc, coc, csc, ef, fitness) -> {
+					.setSimulator((_, _, gsc, _, _, ef, _) -> {
 						var minEnergy = socToEnergy(gsc.goc.ess().totalEnergy(), 10 /* [%] */);
 						ef.setEssLessOrEquals(Math.max(0, gsc.ess.getInitialEnergy() - minEnergy));
 					}) //
@@ -67,14 +66,24 @@ public class SimulatorTest {
 			.withAllowedDischargePower(8_000) //
 			.withCapacity(22_000);
 
-	public static final EshWithDifferentModes<StateMachine, EnergyScheduler.OptimizationContext, Void> ESH_TIME_OF_USE_TARIFF_CTRL = //
-			io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler //
-					.buildEnergyScheduleHandler(//
-							new DummyController("ctrlEssTimeOfUseTariff0"), //
-							() -> new io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.Config(//
-									ControlMode.CHARGE_CONSUMPTION.modes, //
-									null, //
-									null));
+	public static final EshWithDifferentModes<//
+			EssMode, //
+			io.openems.edge.controller.ess.single.EnergyScheduler.OptimizationContext, //
+			io.openems.edge.controller.ess.single.EnergyScheduler.ScheduleContext> //
+	ESH_ESS_SINGLE_CTRL = //
+			io.openems.edge.controller.ess.single.EnergyScheduler //
+					.buildEnergyScheduleHandler(new DummyController("ctrlEssSingle0"), //
+							_ -> new io.openems.edge.controller.ess.single.EnergyScheduler.Config(//
+									ImmutableMap.of(), //
+									ImmutableMap.of(//
+											"ctrlBalancing0",
+											io.openems.edge.controller.ess.balancing.EnergyScheduler
+													.buildEssControllerEnergyScheduleHandler(), //
+											"ctrlTimeOfUseTariff0",
+											io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler
+													.buildSetPointControllerEnergyScheduleHandler(ImmutableSet
+															.of(EssMode.DELAY_DISCHARGE, EssMode.CHARGE_FROM_GRID_25))), //
+									ImmutableSet.of(), false));
 
 	protected static enum Esh2State implements OptionsEnum {
 		FOO(1, "Foo"), //
@@ -107,7 +116,7 @@ public class SimulatorTest {
 	public static final EshWithDifferentModes<Esh2State, Void, Void> ESH2 = //
 			new DifferentModes.Builder<Esh2State, Void, Void>("Controller.Dummy", "esh2") //
 					.setModes(() -> new SingleModes<Esh2State>(null, Esh2State.values())) //
-					.setInitialPopulationsProvider((goc, coc, modes) -> {
+					.setInitialPopulationsProvider((goc, _, _) -> {
 						return ImmutableSortedSet.of(//
 								new InitialPopulation<Esh2State>(goc.periods().stream() //
 										.map(p -> p.index() % 3 == 0 //
@@ -148,12 +157,8 @@ public class SimulatorTest {
 											null)))) //
 					.build();
 
-	public static final GlobalOptimizationContext GOC = //
-			DummyGlobalOptimizationContext.fromHandlers(//
-					ESH0, //
-					ESH_TIME_OF_USE_TARIFF_CTRL, //
-					ESH2, //
-					ESH_EVSE_CLUSTER);
+	public static final GlobalOptimizationContext GOC = DummyGlobalOptimizationContext.fromHandlers(ESH0,
+			ESH_ESS_SINGLE_CTRL, ESH2, ESH_EVSE_CLUSTER);
 
 	public static final Simulator DUMMY_SIMULATOR = //
 			new Simulator(GOC);
@@ -200,6 +205,7 @@ public class SimulatorTest {
 	@Test
 	void testPeriods_shouldHaveCorrectIndexes_whenGlobalOptimizationContextIsCreated() {
 		final var periods = GOC.periods();
+		int expectedIndex = 0;
 
 		for (var i = 0; i < periods.size(); i++) {
 			final var period = periods.get(i);
@@ -208,7 +214,7 @@ public class SimulatorTest {
 
 			if (i < 24) {
 				assertInstanceOf(Period.Quarter.class, period);
-
+				expectedIndex++;
 			} else {
 				assertInstanceOf(Period.Hour.class, period);
 
@@ -216,8 +222,9 @@ public class SimulatorTest {
 
 				for (var j = 0; j < 4; j++) {
 					final var quarterPeriod = quarterPeriods.get(j);
-
-					assertEquals(j, quarterPeriod.index(), "Index is not set correctly");
+					assertInstanceOf(Period.Quarter.class, quarterPeriod);
+					assertEquals(expectedIndex, quarterPeriod.index(), "Index is not set correctly");
+					expectedIndex++;
 				}
 			}
 		}
@@ -263,16 +270,9 @@ public class SimulatorTest {
 		simulationResult.schedules() //
 				.forEach(EnergyScheduleHandler.WithDifferentModes::applySchedule);
 
-		assertEquals(//
-				"BALANCING", //
-				ESH_TIME_OF_USE_TARIFF_CTRL.getCurrentPeriod().mode().toString());
-
-		assertEquals(//
-				"FOO", //
-				ESH2.getCurrentPeriod().mode().toString());
-
-		assertEquals(//
-				"ctrlEvseSingle0:FORCE+ctrlEvseSingle1:SURPLUS", //
+		assertEquals("BALANCING", ESH_ESS_SINGLE_CTRL.getCurrentPeriod().mode().toString());
+		assertEquals("FOO", ESH2.getCurrentPeriod().mode().toString());
+		assertEquals("ctrlEvseSingle0:FORCE+ctrlEvseSingle1:SURPLUS",
 				ESH_EVSE_CLUSTER.getCurrentPeriod().mode().toString());
 	}
 
@@ -319,11 +319,8 @@ public class SimulatorTest {
 		final var goc = createSinglePeriodContextWithGridBuyPrice(-50.0);
 		final var modeCombinations = ModeCombinations.fromGlobalOptimizationContext(goc);
 
-		final int balancingModeIndex = //
-				findModeCombinationIndex(modeCombinations, "BALANCING");
-
-		final int chargeGridModeIndex = //
-				findModeCombinationIndex(modeCombinations, "CHARGE_GRID");
+		final int balancingModeIndex = findModeCombinationIndex(modeCombinations, "BALANCING");
+		final int chargeGridModeIndex = findModeCombinationIndex(modeCombinations, "CHARGE_FROM_GRID_25");
 
 		final var balancingResult = SimulationResult.fromQuarters(//
 				goc, //
@@ -353,6 +350,48 @@ public class SimulatorTest {
 						> balancingResult.fitness().gridBuyCostScore());
 	}
 
+	@Test
+	void testSimulate_shouldCallPreProcessPeriodOnlyOncePerPeriod() {
+		final var preProcessCalls = new AtomicInteger();
+		final var beforeMode = new AtomicReference<Esh2State>();
+		final var simulateMode = new AtomicReference<Esh2State>();
+		final var evaluateMode = new AtomicReference<Esh2State>();
+
+		final var esh = new DifferentModes.Builder<Esh2State, Void, Void>("Controller.Dummy", "ctrlPreProcess0") //
+				.setModes(() -> new SingleModes<Esh2State>(null, Esh2State.values())) //
+				.setPreProcessor((_, _, _) -> {
+					preProcessCalls.incrementAndGet();
+					return Esh2State.BAR;
+				}) //
+				.setSimulatorBeforeControllers((_, _, _, _, _, _, mode, _) -> beforeMode.set(mode)) //
+				.setSimulator((_, _, _, _, _, _, mode, _, _) -> {
+					simulateMode.set(mode);
+					return mode;
+				}) //
+				.setEvaluator((_, _, _, _, _, _, mode, _, _) -> evaluateMode.set(mode)) //
+				.build();
+
+		final var eshs = ImmutableList.<EnergyScheduleHandler>of(esh);
+		final var periods = Periods.builder(Environment.TEST) //
+				.addPeriodIfValid(TIME, null, 0, 1000, 100., null) //
+				.build();
+		final var goc = new GlobalOptimizationContext(//
+				CLOCK, Environment.TEST, TIME, eshs, //
+				filterEshsWithDifferentModes(eshs).collect(ImmutableList.toImmutableList()), //
+				new GlobalOptimizationContext.Grid(20_000, 20_000, 19_000,
+						io.openems.common.jscalendar.JSCalendar.Tasks.empty()), //
+				new GlobalOptimizationContext.Ess(2_200, 22_000, 16_000, 16_000), //
+				periods);
+		esh.initialize(goc);
+
+		SimulationResult.fromQuarters(goc, new int[] { 0 }, 0, 0);
+
+		assertEquals(1, preProcessCalls.get());
+		assertEquals(Esh2State.BAR, beforeMode.get());
+		assertEquals(Esh2State.BAR, simulateMode.get());
+		assertEquals(Esh2State.BAR, evaluateMode.get());
+	}
+
 	private static int findModeCombinationIndex(//
 			ModeCombinations modeCombinations, //
 			String modeName) {
@@ -365,12 +404,8 @@ public class SimulatorTest {
 						"Mode not found: " + modeName));
 	}
 
-	private static GlobalOptimizationContext createSinglePeriodContextWithGridBuyPrice(//
-			double price) {
-		final var eshs = ImmutableList.of(//
-				ESH0, //
-				ESH_TIME_OF_USE_TARIFF_CTRL);
-
+	private static GlobalOptimizationContext createSinglePeriodContextWithGridBuyPrice(double price) {
+		final var eshs = ImmutableList.<EnergyScheduleHandler>of(ESH0, ESH_ESS_SINGLE_CTRL);
 		final var periods = Periods.builder(Environment.TEST) //
 				.addPeriodIfValid(//
 						TIME, //

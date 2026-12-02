@@ -128,6 +128,27 @@ export class EdgePermission {
 
 export class UserPermission {
     /**
+     * Checks if user is allowed to see {@link Dashboard}
+     *
+     * @param user The current user
+     * @returns True if user is at least {@link Role.ADMIN} or a service user (see {@link User.settings}).
+     */
+    public static isUserAllowedToSeeDashboard(user: User): boolean {
+        return (user.isAtLeast(Role.ADMIN) || user.settings.isServiceUser) ?? false;
+    }
+
+    /**
+     * Checks if user is allowed to see {@link EnergyJourneyComponent}
+     *
+     * @param user The current user
+     * @param edge The edge
+     * @returns True, if user is at least {@link Role.OWNER}
+     */
+    public static isUserAllowedToSeeEnergyJourney(user: User): boolean {
+        return Role.isAtLeast(user.globalRole, Role.OWNER);
+    }
+
+    /**
      * Checks if user is allowed to see {@link FooterComponent}
      *
      * @param user The current user

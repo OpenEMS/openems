@@ -32,6 +32,7 @@ import io.openems.edge.app.api.RestJsonApiReadOnly;
 import io.openems.edge.app.api.RestJsonApiReadWrite;
 import io.openems.edge.app.api.TimedataInfluxDb;
 import io.openems.edge.app.core.AppMeta;
+import io.openems.edge.app.ess.AppEssSingle;
 import io.openems.edge.app.ess.AppSohCycle;
 import io.openems.edge.app.ess.FixActivePower;
 import io.openems.edge.app.ess.FixReactivePower;
@@ -77,11 +78,11 @@ import io.openems.edge.app.integratedsystem.FeneconHome30;
 import io.openems.edge.app.integratedsystem.FeneconHome6;
 import io.openems.edge.app.integratedsystem.FeneconMiniEs33;
 import io.openems.edge.app.integratedsystem.FeneconMiniEs36;
+import io.openems.edge.app.integratedsystem.FeneconPro912;
+import io.openems.edge.app.integratedsystem.FeneconPro912Cluster;
 import io.openems.edge.app.integratedsystem.FeneconProHybrid10;
 import io.openems.edge.app.integratedsystem.FeneconProHybrid910;
 import io.openems.edge.app.integratedsystem.FeneconProHybridGw;
-import io.openems.edge.app.integratedsystem.FeneconPro912;
-import io.openems.edge.app.integratedsystem.FeneconPro912Cluster;
 import io.openems.edge.app.integratedsystem.SystemFeneconHome;
 import io.openems.edge.app.integratedsystem.TestFeneconHome10;
 import io.openems.edge.app.integratedsystem.TestFeneconHome10Gen2;
@@ -92,6 +93,7 @@ import io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercial
 import io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercial92;
 import io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercial92ClusterMaster;
 import io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercial92ClusterSlave;
+import io.openems.edge.app.loadcontrol.AppBraiinsOsDiy;
 import io.openems.edge.app.loadcontrol.ManualRelayControl;
 import io.openems.edge.app.loadcontrol.ThresholdControl;
 import io.openems.edge.app.meter.CarloGavazziMeter;
@@ -129,6 +131,7 @@ import io.openems.edge.app.pvinverter.SmaPvInverter;
 import io.openems.edge.app.pvinverter.SolarEdgePvInverter;
 import io.openems.edge.app.pvselfconsumption.GridOptimizedCharge;
 import io.openems.edge.app.pvselfconsumption.SelfConsumptionOptimization;
+import io.openems.edge.app.tariff.gridsell.manual.fixed.AppTariffManualFixedGridSell;
 import io.openems.edge.app.timeofusetariff.AncillaryCosts;
 import io.openems.edge.app.timeofusetariff.AppLuoxEnergy;
 import io.openems.edge.app.timeofusetariff.AwattarHourly;
@@ -143,6 +146,7 @@ import io.openems.edge.app.timeofusetariff.Swisspower;
 import io.openems.edge.app.timeofusetariff.Tibber;
 import io.openems.edge.app.timeofusetariff.manual.OctopusGo;
 import io.openems.edge.app.timeofusetariff.manual.OctopusHeat;
+import io.openems.edge.app.timeofusetariff.manual.fixed.gridbuy.AppTariffManualFixedGridBuy;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.host.Host;
 import io.openems.edge.common.meta.Meta;
@@ -360,6 +364,26 @@ public final class Apps {
 	 */
 	public static final AncillaryCosts ancillaryCosts(AppManagerTestBundle t) {
 		return app(t, AncillaryCosts::new, "App.TimeOfUseTariff.AncillaryCosts");
+	}
+
+	/**
+	 * Creates a fixed grid-buy tariff app.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppTariffManualFixedGridBuy fixedGridBuyTariff(AppManagerTestBundle t) {
+		return app(t, AppTariffManualFixedGridBuy::new, "App.Tariff.Manual.Fixed.GridBuy");
+	}
+
+	/**
+	 * Creates a fixed grid-sell tariff app.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppTariffManualFixedGridSell fixedGridSellTariff(AppManagerTestBundle t) {
+		return app(t, AppTariffManualFixedGridSell::new, "App.Tariff.Manual.Fixed.GridSell");
 	}
 
 	/**
@@ -1106,6 +1130,16 @@ public final class Apps {
 		return app(t, ThresholdControl::new, "App.LoadControl.ThresholdControl");
 	}
 
+	/**
+	 * Test method for creating a {@link AppBraiinsOsDiy}.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppBraiinsOsDiy braiinsOsDiy(AppManagerTestBundle t) {
+		return app(t, AppBraiinsOsDiy::new, "App.LoadControl.BraiinsOs");
+	}
+
 	// Meter
 
 	/**
@@ -1392,6 +1426,16 @@ public final class Apps {
 	 */
 	public static final Limiter14a limiter14a(AppManagerTestBundle t) {
 		return app(t, Limiter14a::new, "App.Ess.Limiter14a");
+	}
+
+	/**
+	 * Test method for creating a {@link AppEssSingle}.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppEssSingle essSingle(AppManagerTestBundle t) {
+		return app(t, AppEssSingle::new, AppEssSingle.APP_ID);
 	}
 
 	/**

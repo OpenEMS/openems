@@ -5,18 +5,20 @@
   @if (forceFavorite()) {
     <oe-favorite-button></oe-favorite-button>
   }
-  <oe-navigation-back-button></oe-navigation-back-button>
+  @if (showBackButton) {
+    <oe-navigation-back-button></oe-navigation-back-button>
+  }
   <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
 
   <!-- If FromGroup is used -->
-  @if (formGroup !== null) {
-    <form [formGroup]="formGroup" style="overflow-x: hidden; width: 100%; overflow-y: hidden" class="ion-padding">
+  @if (formGroup(); as fg) {
+    <form [formGroup]="fg" style="overflow-x: hidden; width: 100%; overflow-y: hidden" class="ion-padding">
       <!-- For gap between header and content  -->
       <!-- Cant do margin-top in formGroup due to scrollbar being moved with it -->
       <oe-forward-navigation-options></oe-forward-navigation-options>
 
       <!-- Submit-Button appears when formControl values are changed, if Smartphone, button placed right bottom, else center bottom -->
-      @if (formGroup?.dirty) {
+      @if (showSubmitButton()) {
         <ion-fab vertical="bottom" [horizontal]="service.isSmartphoneResolution ? 'end' : 'center'">
           <ion-fab-button (click)="applyChanges()" class="floating-btn" id="confirmButton">
             <ion-icon size="large" name="oe-checkmark"></ion-icon>
@@ -26,7 +28,7 @@
     </form>
   }
   <!-- If FormGroup not used -->
-  @if (!formGroup) {
+  @if (!formGroup()) {
     <oe-favorite-button></oe-favorite-button>
     <ng-container *ngTemplateOutlet="contentTpl"></ng-container>
     <oe-forward-navigation-options></oe-forward-navigation-options>

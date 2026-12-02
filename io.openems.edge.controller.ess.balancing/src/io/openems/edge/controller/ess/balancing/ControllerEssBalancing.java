@@ -3,6 +3,7 @@ package io.openems.edge.controller.ess.balancing;
 import java.util.Optional;
 
 import io.openems.common.channel.AccessMode;
+import io.openems.common.channel.PersistencePriority;
 import io.openems.common.types.OpenemsType;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.Doc;
@@ -10,16 +11,25 @@ import io.openems.edge.common.channel.WriteChannel;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.Controller;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssController.EmptyOptimizationContext;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
 
-public interface ControllerEssBalancing extends Controller, OpenemsComponent {
+public interface ControllerEssBalancing extends Controller, OpenemsComponent,
+		EssController.WithSetPoint<EmptyOptimizationContext, EmptyScheduleContext> {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
-		DEBUG_SET_GRID_ACTIVE_POWER(Doc.of(OpenemsType.INTEGER) //
+		DEBUG_SET_GRID_ACTIVE_POWER(Doc.of(OpenemsType.INTEGER)//
 				.accessMode(AccessMode.READ_ONLY)), //
-		SET_GRID_ACTIVE_POWER(Doc.of(OpenemsType.INTEGER) //
-				.accessMode(AccessMode.WRITE_ONLY) //
-				.onChannelSetNextWriteMirrorToDebugChannel(DEBUG_SET_GRID_ACTIVE_POWER)) //
+
+		SET_GRID_ACTIVE_POWER(Doc.of(OpenemsType.INTEGER)//
+				.accessMode(AccessMode.WRITE_ONLY)//
+				.onChannelSetNextWriteMirrorToDebugChannel(DEBUG_SET_GRID_ACTIVE_POWER)), //
+
+		RUN_ENABLED(Doc.of(OpenemsType.BOOLEAN)//
+				.text("Enable state of the controller run execution.")//
+				.persistencePriority(PersistencePriority.HIGH)), //
 		;
 
 		private final Doc doc;

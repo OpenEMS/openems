@@ -250,6 +250,7 @@
                 "SETTINGS_LINK": "Naar de netinstellingen"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Beperkte systeemwerking - De capaciteit kan nu worden uitgebreid",
                 "EXPANSION_RUNNING": "Beperkte systeemwerking - Uitbreiding van de capaciteit wordt voorbereid",
                 "INFORMATION_FOR_INSTANT_START": "De accu wordt met maximaal vermogen geladen of gelost om zo snel mogelijk een laadtoestand van {{targetSoc}} % te bereiken voor een uitbreiding. Hierdoor kan netafname of netvoeding optreden. Deze laadtoestand wordt {{targetTimeBuffer}} minuten gehandhaafd, waarna, of na het uitbreiden van de capaciteit, het opslagsysteem terugkeert naar de normale bedrijfsstatus.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Verwacht wordt dat de accu vanaf {{targetTime}} op {{targetDate}} wordt geladen/gelost om voor de geplande uitbreiding een laadtoestand van {{targetSoc}} % te bereiken. Hierbij kan netafname of netvoeding optreden. Deze laadtoestand wordt {{targetTimeBuffer}} minuten gehandhaafd, waarna, of na de capaciteitsuitbreiding, het opslagsysteem terugkeert naar de normale bedrijfsstatus.",
@@ -342,6 +343,7 @@
                         "INFO": "In deze modus wordt het laden van de auto afgedwongen, d.w.z. het is altijd gegarandeerd dat de auto wordt opgeladen, zelfs als het laadstation toegang moet hebben tot netstroom.",
                         "MAX_CHARGING": "Maximale laadstroom",
                         "MAX_CHARGING_DETAILS": "Als de auto de ingevoerde maximale waarde niet kan laden, wordt het vermogen automatisch beperkt.",
+                        "MAX_CHARGING_PER_PHASE": "Maximaal laadvermogen per fase",
                         "NAME": "Gedwongen laden",
                         "SHORT_NAME": "handmatig"
                     },
@@ -349,7 +351,7 @@
                     "FORCE_THREE_PHASE": "3-fase",
                     "HYSTERESIS": "Minimale omschakeltijd van het laadstation actief",
                     "HYSTERESIS_INFO": "Om laadonderbrekingen als gevolg van te vaak starten/pauzeren van het laadproces te voorkomen, wordt de huidige laadmodus nog enkele minuten voortgezet.",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er momenteel een fout optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „Automatisch“ met „Minimale lading garanderen“ te activeren. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „{{ automaticMode }}“ met „{{ minChargingOption }}“ te activeren. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "MAX_ENERGY_RESTRICTION": "Beperk de maximale energie per lading",
                     "MINIMUM": "PV-overschot met gegarandeerde lading",
                     "NOT_AUTHORIZED": "Geen bevoegdheid",
@@ -391,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Basismodus",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er een fout optreden in combinatie met de KEBA P40. Wij adviseren deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „PV-overschot met gegarandeerde lading“ of „Snel laden“ te gebruiken. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „{{ minimumMode }}“ of „{{ forceChargeMode }}“ te gebruiken. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Taak toevoegen",
                         "SCHEDULE": "Tijdschema"
@@ -482,13 +484,18 @@
                     "ENDTIME": "Einde tijd",
                     "ENERGY": "Energie",
                     "ENERGY_SINCE_BEGINNING": "Energie sinds het begin",
+                    "FAST_HEAT": "Snel verwarmen",
+                    "FAST_HEAT_DESCRIPTION": "Het verwarmingselement verwarmt op de hoogst beschikbare verwarmingsstand.",
                     "GUARANTEE_HEATING": "Minimale verwarmingsenergie garanderen",
                     "GUARANTEE_MINIMUM_HEATING": "Minimale verwarming garanderen",
                     "GUARANTEE_MODE": "Garantiemodus",
                     "GUARANTEE_NONE": "Geen modus",
                     "HEATINGELEMENT": "Verwarmingselement",
                     "HEATING_POWER": "Verwarmingsvermogen",
+                    "LEVEL_FIVE": "Niveau 5",
+                    "LEVEL_FOUR": "Niveau 4",
                     "LEVEL_ONE": "Niveau 1",
+                    "LEVEL_SIX": "Niveau 6",
                     "LEVEL_THREE": "Niveau 3",
                     "LEVEL_TWO": "Niveau 2",
                     "MESSAGE_UNREACHABLE": "De energielimiet kan niet op tijd worden gehaald",
@@ -497,7 +504,9 @@
                     "MINIMUM_DURATION": "Minimale duur",
                     "MINIMUM_ENERGY": "Minimale energie",
                     "MINIMUM_RUN_TIME": "Minimale looptijd",
+                    "NO_HEATING_DESCRIPTION": "Het verwarmingselement blijft uitgeschakeld.",
                     "PRIORITY": "Prioriteit",
+                    "PV_SURPLUS_DESCRIPTION": "Het verwarmingselement past zijn verwarmingsvermogen automatisch aan het beschikbare PV-overschot aan.",
                     "SET_ENDTIME": "Eindtijd instellen",
                     "TIME": "Tijd",
                     "TIME_COUNTDOWN": "Tijd om te beginnen",
@@ -654,11 +663,24 @@
                 "STANDARD": "Standaardtarief"
             },
             "TITLE": "{{ year }} bijkomende kosten"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} is geen geldig e-mailadres.",
+            "INVALID_ZIPCODE": "Ongeldig postcodeformaat",
+            "MANDATORY_FIELD": "Dit is een verplicht veld",
+            "MAX": "Voer een waarde in die kleiner is dan {{ max }}.",
+            "MIN": "Voer een waarde in die groter is dan {{ min }}"
         }
     },
     "GENERAL": {
         "ACTIVE": "Actief",
         "ACTUAL_POWER": "e-car Laad vermogen",
+        "ADDRESS": {
+            "CITY": "Plaats",
+            "COUNTRY": "Land",
+            "STREET_ADDRESS": "Straat / huisnummer",
+            "ZIP": "Postcode"
+        },
         "ALL": "Alle",
         "APPLY": "Toepassen",
         "AUTARCHY": "Autarkie",
@@ -713,6 +735,7 @@
         "GRID": "Net",
         "GRID_BUY": "Netafname",
         "GRID_BUY_ADVANCED": "Netafname",
+        "GRID_BUY_LIMIT": "Netafname limiet",
         "GRID_BUY_PRICE": "Stroomprijs",
         "GRID_SELL": "Netteruglevering",
         "GRID_SELL_ADVANCED": "Netteruglevering",
@@ -792,7 +815,6 @@
         },
         "SUM_STATE": "Systeemstatus",
         "SURVEY": "Hier kunt u uw feedback over de bètatest met ons delen:",
-        "SURVEY_LINK": "Deelnemen aan de bètatest-enquête",
         "SYSTEM": "systeem",
         "SYSTEM_OUTAGE": "Door onderhoudswerkzaamheden is online monitoring tijdelijk niet beschikbaar. Probeer het later opnieuw. Meer informatie vindt u op",
         "SYSTEM_STATE": "Systeemstatus",
@@ -848,11 +870,13 @@
         "CONNECTION_SUCCESSFUL": "Succesvol verbonden met {{ value }}.",
         "DEVICE_OFFLINE": "Het apparaat is niet aangesloten!",
         "FIRST_SETUP_PROTOCOL": "Eerste installatie",
+        "INSTALLATION_RECOMMENDATION": "Klik hieronder op de knop „Toevoegen” als je een {{ edgeShortName }} in bedrijf wilt nemen.",
         "IS_OFFLINE": "OpenEMS is offline!",
         "LOGGED_IN_AS": "Geregistreerd als",
         "NO_EDGE_AVAILABLE": "U heeft nog geen {{edgeShortName}} toegevoegd.",
         "NO_EDGE_FOR_USER": "Helaas is er nog geen {{ edgeShortName }} gekoppeld aan uw account.",
         "OFFLINE_SINCE": "Offline sinds",
+        "REMOVE_ALL": "Alles verwijderen",
         "TO_ENERGYMONITOR": "Naar Energiemonitor...",
         "TYPE": "Type",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nadat uw {{ edgeShortName }} door een installateur in bedrijf is gesteld, ziet u deze op deze plek."
@@ -891,6 +915,7 @@
         "ACCESS_LEVEL": "Toegangsniveau",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "instellingen",
         "EDGE_SYSTEM_SETTINGS": "Systeeminstellingen",
         "FAVORITES": "Favorieten",
@@ -1059,6 +1084,24 @@
             "UPDATE_SEARCH": "Zoeken naar updates...",
             "UPDATE_TIME": "(Dit kan tot {{minutes}} minuten duren)",
             "WARNING": "Na de systeemupdate wordt de software opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

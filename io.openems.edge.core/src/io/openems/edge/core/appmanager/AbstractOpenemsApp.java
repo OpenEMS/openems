@@ -215,11 +215,16 @@ public abstract class AbstractOpenemsApp<PROPERTY extends Nameable> //
 
 	@Override
 	public final ValidatorConfig getValidatorConfig() {
+		return this.getValidatorConfig(null);
+	}
+
+	@Override
+	public final ValidatorConfig getValidatorConfig(User user) {
 		Map<String, Object> properties = new TreeMap<>();
 		properties.put("openemsApp", this);
 
 		// add check for cardinality for every app
-		var validator = this.getValidateBuilder().build();
+		var validator = this.getValidateBuilder(user).build();
 
 		validator.getInstallableCheckableConfigs()
 				.add(new ValidatorConfig.CheckableConfig(CheckCardinality.COMPONENT_NAME, properties));
@@ -229,6 +234,24 @@ public abstract class AbstractOpenemsApp<PROPERTY extends Nameable> //
 
 	protected ValidatorConfig.Builder getValidateBuilder() {
 		return ValidatorConfig.create();
+	}
+
+	/**
+	 * Gets the {@link ValidatorConfig.Builder} of this app for the given
+	 * {@link User}.
+	 *
+	 * <p>
+	 * The default implementation delegates to {@link #getValidateBuilder()}.
+	 * Apps that need the current user for their validation (e.g. role-dependent
+	 * checks) should override this method instead of the no-arg variant — but
+	 * override only one of the two.
+	 *
+	 * @param user the current {@link User}; can be null — a null user is treated
+	 *             like a user without admin role
+	 * @return the ValidatorConfig.Builder
+	 */
+	protected ValidatorConfig.Builder getValidateBuilder(User user) {
+		return this.getValidateBuilder();
 	}
 
 	/**

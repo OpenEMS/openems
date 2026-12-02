@@ -51,7 +51,8 @@ import io.openems.edge.energy.optimizer.SimulationResult.BestScheduleCollector;
 public class Simulator {
 
 	private static final Logger LOG = LoggerFactory.getLogger(Simulator.class);
-	private static final double EFFICIENCY_FACTOR = 1.17;
+	private static final double REFERENCE_C_RATE = 0.2;
+	private static final double REFERENCE_ROUND_TRIP_EFFICIENCY = 0.90;
 
 	public final GlobalOptimizationContext goc;
 	public final ModeCombinations modeCombinations;
@@ -136,7 +137,8 @@ public class Simulator {
 		final var eshs = gsc.goc.eshs();
 
 		final var ef = EnergyFlow.Model.from(gsc, period);
-		// Penalize unmet predicted consumption even though the model clamps it to available supply.
+		// Penalize unmet predicted consumption even though the model clamps it to
+		// available supply.
 		final int predictedConsumption = period.data().consumption() //
 				.map(PeriodData.Prediction::riskAdjusted) //
 				.orElse(0);
@@ -144,15 +146,44 @@ public class Simulator {
 			fitness.addHardConstraintViolation();
 		}
 
-		// Simulate period
+		if (period.gridBuySoftLimit() != null) {
+			// Try setting GridMaxBuy to GridBuySoftLimit
+			ef.setGridLessOrEquals(period.gridBuySoftLimit());
+		}
+
+		final var preProcessedModes = new int[eshs.size()];
+
+		// Simulate period before controllers
 		int modeIndex = 0;
-		for (var esh : eshs) {
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
 			try {
 				var csc = cscs.get(esh);
 				switch (esh) {
 				case EnergyScheduleHandler.WithDifferentModes e -> {
 					final int eshModeIndex = resolveModeIndex(e, modeCombination, modeIndex++);
 					final int preProcessedMode = e.preProcessPeriod(period, gsc, eshModeIndex);
+					preProcessedModes[i] = preProcessedMode;
+					e.simulateBeforeControllers(period, gsc, csc, ef, preProcessedMode, fitness);
+				}
+				case EnergyScheduleHandler.WithOnlyOneMode e //
+					-> e.simulateBeforeControllers(period, gsc, csc, ef, fitness);
+				}
+
+			} catch (RuntimeException e) {
+				throw new RuntimeException("Error during simulation before controllers of [" + esh.getParentId() + "] " //
+						+ "Period [" + period.index() + "/" + period.time() + "]: " + e.getMessage(), e);
+			}
+		}
+
+		// Simulate period
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
+			try {
+				var csc = cscs.get(esh);
+				switch (esh) {
+				case EnergyScheduleHandler.WithDifferentModes e -> {
+					final int preProcessedMode = preProcessedModes[i];
 
 					if (bsc == null) {
 						e.simulate(period, gsc, csc, ef, preProcessedMode, fitness, false);
@@ -176,16 +207,13 @@ public class Simulator {
 		final EnergyFlow energyFlow = ef.solve();
 
 		// Evaluate period
-		modeIndex = 0;
-		for (var esh : eshs) {
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
 			try {
 				var csc = cscs.get(esh);
 				switch (esh) {
-				case EnergyScheduleHandler.WithDifferentModes e -> {
-					final int eshModeIndex = resolveModeIndex(e, modeCombination, modeIndex++);
-					final var preProcessedMode = e.preProcessPeriod(period, gsc, eshModeIndex);
-					e.evaluate(period, gsc, csc, energyFlow, preProcessedMode, fitness, bsc != null);
-				}
+				case EnergyScheduleHandler.WithDifferentModes e -> //
+					e.evaluate(period, gsc, csc, energyFlow, preProcessedModes[i], fitness, bsc != null);
 				case EnergyScheduleHandler.WithOnlyOneMode e -> //
 					e.evaluate(period, gsc, csc, energyFlow, fitness);
 				}
@@ -207,22 +235,29 @@ public class Simulator {
 			final int gridToEss = Math.min(buyFromGrid, chargeEss);
 			final int gridToCons = buyFromGrid - gridToEss;
 
+			// Charging losses depend on the total ESS charging power, including
+			// production.
+			final double chargePower = //
+					period.duration().convertEnergyToPower(chargeEss);
+
+			final double efficiencyFactor = //
+					EssChargingEfficiency.calculateEfficiencyFactor(//
+							chargePower, //
+							gsc.goc.ess().totalEnergy(), //
+							REFERENCE_C_RATE, //
+							REFERENCE_ROUND_TRIP_EFFICIENCY);
+
 			period.data().gridBuyPrice().ifPresent(p -> {
 				final double shiftedGridBuyPrice = p.positiveShifted();
 
-				// Cost for direct consumption
 				final double directCost = gridToCons * shiftedGridBuyPrice;
-				// Cost for future consumption after storage
-				final double costWithStorage = gridToEss * shiftedGridBuyPrice * EFFICIENCY_FACTOR;
+
+				final double costWithStorage = gridToEss * shiftedGridBuyPrice * efficiencyFactor;
 
 				fitness.addGridBuyCostScore(directCost + costWithStorage);
 			});
 
-			fitness.addGridBuyEnergyWh(
-					// Energy for direct consumption
-					gridToCons
-							// Energy for future consumption after storage
-							+ gridToEss * EFFICIENCY_FACTOR);
+			fitness.addGridBuyEnergyWh(gridToCons + gridToEss * efficiencyFactor);
 		}
 
 		// Calculate Grid-Sell metrics
@@ -304,7 +339,7 @@ public class Simulator {
 			var stream = engine.build()//
 					.stream(generateInitialPopulation(codec))//
 					.limit(Limits.bySteadyFitness(500))//
-					.limit(result -> !Thread.currentThread().isInterrupted());
+					.limit(_ -> !Thread.currentThread().isInterrupted());
 
 			if (evolutionStreamInterceptor != null) {
 				stream = evolutionStreamInterceptor.apply(stream);

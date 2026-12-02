@@ -1,0 +1,7 @@
+<oe-components-scheduler-add-task [(payload)]="payload" [payloadFactory]="payloadFactory" [allowedPeriods]="allowedPeriods">
+  <ion-item content lines="none">
+    <ion-label>{{ "GENERAL.POWER" | translate }}</ion-label>
+    <ion-input errorText="Invalid value" class="ion-text-align-right" (ionChange)="setPower($event)" type="number" [min]="0" [max]="8000"> </ion-input>
+    <ion-text slot="end" class="ion-no-margin-left">W</ion-text>
+  </ion-item>
+</oe-components-scheduler-add-task>
