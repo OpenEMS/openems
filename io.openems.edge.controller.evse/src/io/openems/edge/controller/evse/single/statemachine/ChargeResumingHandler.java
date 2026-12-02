@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.edge.common.statemachine.StateHandler;
+import io.openems.edge.controller.evse.single.ChargeSession;
 import io.openems.edge.controller.evse.single.EvseSingleState;
 import io.openems.edge.controller.evse.single.Mode;
 
@@ -25,6 +26,8 @@ public class ChargeResumingHandler extends StateHandler<EvseSingleState, Context
 	protected void onEntry(Context context) throws OpenemsError.OpenemsNamedException {
 		super.onEntry(context);
 		this.entryTime = context.clock.instant();
+		context.chargeSessionManager.getCurrentSession()
+				.addEvent(new ChargeSession.ChargeSessionEvent.ChargeResume(context.clock.instant()));
 	}
 
 	@Override

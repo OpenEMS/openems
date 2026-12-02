@@ -7,6 +7,8 @@ import static io.openems.common.types.OpenemsType.FLOAT;
 import static io.openems.common.types.OpenemsType.INTEGER;
 
 import io.openems.common.channel.Level;
+import io.openems.common.channel.PersistencePriority;
+import io.openems.common.types.OpenemsType;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.Doc;
 import io.openems.edge.common.channel.FloatReadChannel;
@@ -16,9 +18,14 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.StateMachine;
 import io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.StateMachine.State;
+import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssRunControl;
 
-public interface ControllerEssEmergencyCapacityReserve extends Controller, OpenemsComponent {
+public interface ControllerEssEmergencyCapacityReserve extends Controller, OpenemsComponent, EssRunControl,
+		EnergySchedulable, EssController.WithLimit<EnergyScheduler.OptimizationContext, EmptyScheduleContext> {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
@@ -65,7 +72,16 @@ public interface ControllerEssEmergencyCapacityReserve extends Controller, Opene
 		ACTUAL_RESERVE_SOC(Doc.of(INTEGER)//
 				.unit(PERCENT)//
 				.text("The reserve soc value")//
-				.persistencePriority(HIGH)); //
+				.persistencePriority(HIGH)), //
+
+		/**
+		 * Enable state of the controller run execution.
+		 */
+		RUN_ENABLED(Doc.of(OpenemsType.BOOLEAN)//
+				.text("Enable state of the controller run execution.")//
+				.persistencePriority(PersistencePriority.HIGH)), //
+
+		;
 
 		private final Doc doc;
 

@@ -8,11 +8,11 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.function.IntPredicate;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +20,7 @@ import org.slf4j.LoggerFactory;
 import com.google.common.collect.ImmutableList;
 
 import io.openems.common.timedata.DurationUnit;
+import io.openems.common.utils.IntUtils;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.type.Phase;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
@@ -29,28 +30,28 @@ import io.openems.edge.controller.evse.single.ControllerEvseSingle;
 import io.openems.edge.controller.evse.single.EvseSingleState;
 import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.controller.evse.single.Params;
-import io.openems.edge.energy.api.handler.DifferentModes.Modes.JointModes;
 import io.openems.edge.evse.api.chargepoint.Profile;
 import io.openems.edge.evse.api.common.ApplyPhaseSwitch;
+import io.openems.edge.evse.api.common.ApplySetPoint;
 
 public class EvsePowerDistributionManager {
-	private final Logger log = LoggerFactory.getLogger(EvsePowerDistributionManager.class);
 
-	private final List<Params> allParams;
+	private static final Logger LOG = LoggerFactory.getLogger(EvsePowerDistributionManager.class);
+
+	private final List<RunParams> allParams;
 	private final DistributionStrategy distributionStrategy;
-	private final JointModes.JointMode<Mode> eshModes;
 	private final PowerDistributionRamp ramp;
 	private final LogVerbosity logVerbosity;
 
-	private final Sum sum;
+	private final ExcessPowerSupplier excessPowerSupplier;
 	private final Clock clock;
 
 	protected static final DurationUnit DELAY_BETWEEN_SURPLUS_CHARGE_STATE_CHANGE = DurationUnit.ofMinutes(5);
 	protected static final DurationUnit DELAY_BEFORE_CHARGE_PAUSE = DurationUnit.ofSeconds(60);
 	protected static final DurationUnit DELAY_BEFORE_CHARGE_START = DurationUnit.ofSeconds(20);
 
-	protected static final DurationUnit DURATION_TO_CHECK_FOR_INITIAL_CHARGE_SINGLE_PHASE_SWITCH = DurationUnit
-			.ofSeconds(10);
+	protected static final DurationUnit DURATION_TO_CHECK_FOR_INITIAL_CHARGE_SINGLE_PHASE_SWITCH = //
+			DurationUnit.ofSeconds(10);
 
 	/**
 	 * Max allowed change for increasing power/current. A value of 0.03 requires
@@ -58,15 +59,14 @@ public class EvsePowerDistributionManager {
 	 */
 	public static final float MAX_PERCENTAGE_CHANGE_PER_SECOND = 0.03F;
 
-	public EvsePowerDistributionManager(List<Params> params, DistributionStrategy distributionStrategy,
-			JointModes.JointMode<Mode> eshModes, PowerDistributionRamp ramp, LogVerbosity logVerbosity, Sum sum,
+	public EvsePowerDistributionManager(List<RunParams> params, DistributionStrategy distributionStrategy,
+			PowerDistributionRamp ramp, LogVerbosity logVerbosity, ExcessPowerSupplier excessPowerSupplier,
 			Clock clock) {
 		this.allParams = params;
 		this.distributionStrategy = distributionStrategy;
-		this.eshModes = eshModes;
 		this.ramp = ramp;
 		this.logVerbosity = logVerbosity;
-		this.sum = sum;
+		this.excessPowerSupplier = excessPowerSupplier;
 		this.clock = clock;
 	}
 
@@ -92,8 +92,10 @@ public class EvsePowerDistributionManager {
 	 *         calculated mode and actions to apply.
 	 */
 	public List<CalculationResult> run(List<ControllerEvseSingle> ctrls) {
-		final var distributionResults = this.runPowerDistribution().stream()
-				.collect(Collectors.toMap(x -> x.params().ctrlSingleId(), x -> x));
+		var distributionResults = new HashMap<String, PowerDistributionResult>();
+		for (var result : this.runPowerDistribution()) {
+			distributionResults.put(result.params().params().ctrlSingleId(), result);
+		}
 
 		final var resultBuilder = ImmutableList.<CalculationResult>builder();
 		for (var ctrl : ctrls) {
@@ -103,15 +105,14 @@ public class EvsePowerDistributionManager {
 			}
 
 			final var actionsBuilder = Profile.ChargePointActions
-					.from(distributionResult.params().combinedAbilities().chargePointAbilities());
+					.from(distributionResult.params().params().combinedAbilities().chargePointAbilities());
 			final var applyHelper = new EvsePowerDistributionApplyHandler(distributionResult, ctrl,
 					this.clock.instant(), actionsBuilder, this.logVerbosity);
 
 			applyHelper.applyActions();
 			applyHelper.startChargeWithPhaseChangeIfRequired(this::canStartSurplusChargingWith1Phase);
 
-			resultBuilder.add(new CalculationResult(ctrl, this.calculateMode(distributionResult.params()),
-					actionsBuilder.build()));
+			resultBuilder.add(new CalculationResult(ctrl, distributionResult.params().mode(), actionsBuilder.build()));
 		}
 
 		return resultBuilder.build();
@@ -131,8 +132,8 @@ public class EvsePowerDistributionManager {
 		final var result = ImmutableList.<PowerDistributionResult>builder();
 		for (var params : this.allParams) {
 			result.add(new PowerDistributionResult(params, //
-					setPointEntries.get(params.ctrlSingleId()).setPointInWatt, //
-					idealSetPointEntries.get(params.ctrlSingleId()).setPointInWatt //
+					setPointEntries.get(params.params().ctrlSingleId()).setPointInWatt, //
+					idealSetPointEntries.get(params.params().ctrlSingleId()).setPointInWatt //
 			));
 		}
 		return result.build();
@@ -140,24 +141,35 @@ public class EvsePowerDistributionManager {
 
 	private PowerDistributionEntries runPowerDistribution(PowerDistributionEntries entries) {
 		var powerDistribution = new PowerDistribution(entries, this.distributionStrategy,
-				this.calculateTotalExcessPower(entries));
+				this.excessPowerSupplier.getTotalExcessPower(entries.getTotalActivePower()));
 		powerDistribution.distributeSurplusPower();
 
 		return entries;
 	}
 
+	/**
+	 * Runs the configured set-point power distribution and calculates the ideal
+	 * set-point distribution for a simulation run.
+	 *
+	 * @return a map of EVSE ID to resulting power distribution entry
+	 */
+	public Map<String, PowerDistributionEntry> runSimulation() {
+		return mapEntriesToMap(this.runPowerDistribution(this.createEntriesForIdealSetPoint()));
+	}
+
 	private static Map<String, PowerDistributionEntry> mapEntriesToMap(PowerDistributionEntries entries) {
-		return entries.getAllEntries().stream() //
-				.collect(Collectors.toMap(//
-						e -> ((PowerDistributionKey.Evse) e.key).ctrlSingleId(), //
-						e -> e));
+		var result = new HashMap<String, PowerDistributionEntry>();
+		for (var entry : entries.getAllEntries()) {
+			result.put(((PowerDistributionKey.Evse) entry.key).ctrlSingleId(), entry);
+		}
+		return result;
 	}
 
 	private PowerDistributionEntries runSetPointPowerDistribution() {
 		var entries = this.createEntriesForSetPoint();
 
 		var powerDistribution = new PowerDistribution(entries, this.distributionStrategy,
-				this.calculateTotalExcessPower(entries));
+				this.excessPowerSupplier.getTotalExcessPower(entries.getTotalActivePower()));
 
 		powerDistribution.distributeSurplusPower();
 		if (this.ramp != null) {
@@ -168,80 +180,73 @@ public class EvsePowerDistributionManager {
 		return entries;
 	}
 
-	private int calculateTotalExcessPower(PowerDistributionEntries entries) {
-		final var buyFromGrid = this.sum.getGridActivePower().orElse(0);
-		final var essDischarge = this.sum.getEssDischargePower().orElse(0);
-		final var evseCharge = entries.getTotalActivePower();
-
-		return max(0, evseCharge - buyFromGrid - essDischarge);
-	}
-
 	protected PowerDistributionEntries createEntriesForSetPoint() {
-		var entries = this.allParams.stream() //
-				.map(this::mapDistributionEntryForSetPoint) //
-				.collect(ImmutableList.toImmutableList());
-		return new PowerDistributionEntries(entries);
+		var entries = ImmutableList.<PowerDistributionEntry>builderWithExpectedSize(this.allParams.size());
+		for (var params : this.allParams) {
+			entries.add(this.mapDistributionEntryForSetPoint(params));
+		}
+		return new PowerDistributionEntries(entries.build());
 	}
 
-	protected PowerDistributionEntry mapDistributionEntryForSetPoint(Params params) {
-		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.ctrlSingleId()),
-				mapDistributionStatus(params), this.applyOnOffDelayToMode(params), params.activePower(),
-				params.combinedAbilities().applySetPoint());
+	protected PowerDistributionEntry mapDistributionEntryForSetPoint(RunParams params) {
+		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.params().ctrlSingleId()),
+				mapDistributionStatus(params), this.applyOnOffDelayToMode(params), params.params().activePower(),
+				this.applyMaxPower(params.params().combinedAbilities().applySetPoint(), params));
 	}
 
 	protected PowerDistributionEntries createEntriesForIdealSetPoint() {
-		var entries = this.allParams.stream() //
-				.map(this::mapDistributionEntryForIdealSetPoint) //
-				.collect(ImmutableList.toImmutableList());
-		return new PowerDistributionEntries(entries);
+		var entries = ImmutableList.<PowerDistributionEntry>builderWithExpectedSize(this.allParams.size());
+		for (var params : this.allParams) {
+			entries.add(this.mapDistributionEntryForIdealSetPoint(params));
+		}
+		return new PowerDistributionEntries(entries.build());
 	}
 
-	protected PowerDistributionEntry mapDistributionEntryForIdealSetPoint(Params params) {
-		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.ctrlSingleId()),
-				mapDistributionStatus(params), this.calculateMode(params), params.activePower(),
-				params.createApplySetPointForAllPhases());
+	protected PowerDistributionEntry mapDistributionEntryForIdealSetPoint(RunParams params) {
+		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.params().ctrlSingleId()),
+				mapDistributionStatus(params), params.mode(), params.params().activePower(),
+				this.applyMaxPower(params.params().createApplySetPointForAllPhases(), params));
 	}
 
-	protected static PowerDistributionEntry.Status mapDistributionStatus(Params params) {
-		if (!params.combinedAbilities().isReadyForCharging()) {
+	protected static PowerDistributionEntry.Status mapDistributionStatus(RunParams params) {
+		if (!params.params().combinedAbilities().isReadyForCharging()) {
 			return PowerDistributionEntry.Status.NOT_AVAILABLE;
-		} else if (params.history().getAppearsToBeFullyCharged()) {
+		} else if (params.params().history().getAppearsToBeFullyCharged()) {
 			return PowerDistributionEntry.Status.CANNOT_ACCEPT_ENERGY;
 		} else {
 			return PowerDistributionEntry.Status.ACTIVE;
 		}
 	}
 
-	protected Mode applyOnOffDelayToMode(Params params) {
-		var mode = this.calculateMode(params);
-		if (mode == Mode.SURPLUS && params.state() != null) {
-			switch (params.state()) {
+	private ApplySetPoint.Ability.Watt applyMaxPower(ApplySetPoint.Ability.Watt setPoint, RunParams params) {
+		if (params.options().maxPower() != null && params.options().maxPower() < setPoint.max()) {
+			return new ApplySetPoint.Ability.Watt(setPoint.phase(), //
+					IntUtils.minInteger(setPoint.min(), params.options().maxPower()), //
+					IntUtils.minInteger(setPoint.max(), params.options().maxPower()), //
+					setPoint.step() //
+			);
+		}
+		return setPoint;
+	}
+
+	protected Mode applyOnOffDelayToMode(RunParams params) {
+		if (params.mode() == Mode.SURPLUS && params.params().state() != null) {
+			switch (params.params().state()) {
 			case EvseSingleState.CHARGING -> {
-				var blockReason = this.canPauseSurplusCharging(params);
+				var blockReason = this.canPauseSurplusCharging(params.params());
 				if (blockReason != null) {
-					this.logTrace(params, "Charge pause is currently not allowed: " + blockReason);
+					this.logTrace(params.params(), "Charge pause is currently not allowed: " + blockReason);
 					return Mode.MINIMUM;
 				}
 			}
 			case EvseSingleState.CHARGE_PAUSED -> {
-				var blockReason = this.canStartSurplusCharging(params);
+				var blockReason = this.canStartSurplusCharging(params.params());
 				if (blockReason != null) {
-					this.logTrace(params, "Charge start is currently not allowed: " + blockReason);
+					this.logTrace(params.params(), "Charge start is currently not allowed: " + blockReason);
 					return Mode.ZERO;
 				}
 			}
 			default -> doNothing();
-			}
-		}
-
-		return mode;
-	}
-
-	protected Mode calculateMode(Params params) {
-		if (this.eshModes != null) {
-			var eshMode = this.eshModes.getMode(params.ctrlSingleId());
-			if (eshMode != null) {
-				return eshMode;
 			}
 		}
 
@@ -367,7 +372,7 @@ public class EvsePowerDistributionManager {
 
 	private void logTrace(Params params, String msg) {
 		if (this.logVerbosity == LogVerbosity.TRACE) {
-			this.log.info("{}: {}", params.ctrlSingleId(), msg);
+			LOG.info("{}: {}", params.ctrlSingleId(), msg);
 		}
 	}
 
@@ -393,8 +398,44 @@ public class EvsePowerDistributionManager {
 	public record CalculationResult(ControllerEvseSingle ctrl, Mode mode, Profile.ChargePointActions actions) {
 	}
 
-	interface CanStartSurplusChargeOptions {
-		Duration getCheckDuration();
-
+	public interface ExcessPowerSupplier {
+		/**
+		 * Calculates the total excess power available for distribution to EVSEs. The
+		 * returning number should exclude the power currently being used by all EVSEs.
+		 *
+		 * @param totalEvseChargePower the total power currently being used by all EVSEs
+		 * @return the total excess power available for distribution
+		 */
+		int getTotalExcessPower(int totalEvseChargePower);
 	}
+
+	public static class SumExcessPowerSupplier implements ExcessPowerSupplier {
+		private final Sum sum;
+
+		public SumExcessPowerSupplier(Sum sum) {
+			this.sum = sum;
+		}
+
+		@Override
+		public int getTotalExcessPower(int totalEvseChargePower) {
+			final var buyFromGrid = this.sum.getGridActivePower().orElse(0);
+			final var essDischarge = this.sum.getEssDischargePower().orElse(0);
+
+			return max(0, totalEvseChargePower - buyFromGrid - essDischarge);
+		}
+	}
+
+	public static class StaticExcessPowerSupplier implements ExcessPowerSupplier {
+		private final int totalExcessPower;
+
+		public StaticExcessPowerSupplier(int totalExcessPower) {
+			this.totalExcessPower = totalExcessPower;
+		}
+
+		@Override
+		public int getTotalExcessPower(int totalEvseChargePower) {
+			return this.totalExcessPower;
+		}
+	}
+
 }

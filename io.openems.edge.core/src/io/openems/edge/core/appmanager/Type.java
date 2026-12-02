@@ -5,6 +5,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import io.openems.common.session.Language;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.Type.Parameter.BundleParameter;
 
 public interface Type<P extends Nameable, //
@@ -120,10 +121,12 @@ public interface Type<P extends Nameable, //
 	public static final class GetParameterValues<APP> {
 		public final APP app;
 		public final Language language;
+		public final User user;
 
-		public GetParameterValues(APP app, Language language) {
+		public GetParameterValues(APP app, Language language, User user) {
 			this.app = app;
 			this.language = language;
+			this.user = user;
 		}
 
 	}

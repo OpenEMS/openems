@@ -296,6 +296,14 @@ public interface ComponentManager extends OpenemsComponent, ClockProvider {
 	public EdgeConfig getEdgeConfig();
 
 	/**
+	 * Resolves the factory PID of a component by its component ID.
+	 *
+	 * @param componentId the Component-ID (e.g. "_sum")
+	 * @return the factory PID of the component
+	 */
+	public String resolveFactoryPid(String componentId);
+
+	/**
 	 * Handles a {@link CreateComponentConfigRequest}.
 	 *
 	 * <p>
@@ -351,9 +359,7 @@ public interface ComponentManager extends OpenemsComponent, ClockProvider {
 	 */
 	public default void handleUpdateComponentConfigRequestGuarded(User user, UpdateComponentConfig.Request request)
 			throws OpenemsNamedException {
-		var factoryPid = this.getEdgeConfig().getComponent(request.componentId()) //
-				.map(EdgeConfig.Component::getFactoryId) //
-				.orElse(null);
+		var factoryPid = this.resolveFactoryPid(request.componentId());
 		var allowedRequest = ComponentConfigGuard.assertUpdatableAndFilter(user, //
 				UpdateComponentConfigRequest.METHOD, factoryPid, request);
 		this.handleUpdateComponentConfigRequestNonGuarded(user, allowedRequest);

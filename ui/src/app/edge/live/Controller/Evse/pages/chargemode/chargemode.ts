@@ -86,11 +86,14 @@ export class ChargeModeComponent extends AbstractFormlyComponent<EvcsChargeModeV
             {
                 type: "info-line",
                 html: translate.instant("EDGE.INDEX.WIDGETS.EVSE.KEBA_WARNING", {
-                    environment: environment.edgeLongName,
+                    edgeShortName: environment.edgeShortName,
+                    edgeLongName: environment.edgeLongName,
                     link: DocsUtils.replaceDocsLanguage(
                         environment.links.REDIRECT.EVCS_KEBA_HELP,
                         Language.getDocsLang(translate.getCurrentLang()),
                     ),
+                    minimumMode: translate.instant("EDGE.INDEX.WIDGETS.EVCS.MINIMUM"),
+                    forceChargeMode: translate.instant("EDGE.INDEX.WIDGETS.EVCS.FORCE_CHARGE"),
                 }),
                 customClass: "ion-border-danger ion-font-color-danger ion-font-size-larger",
                 hide: (el) =>

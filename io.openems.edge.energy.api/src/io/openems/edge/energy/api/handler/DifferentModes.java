@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableSortedSet;
 import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.OptionsEnum;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.energy.api.simulation.EnergyFlow;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
@@ -40,6 +41,8 @@ public class DifferentModes {
 		private BiFunction<GlobalOptimizationContext, OPTIMIZATION_CONTEXT, Modes<?, MODE>> modesFunction;
 		private InitialPopulationsProvider<MODE, OPTIMIZATION_CONTEXT> initialPopulationsProvider = InitialPopulationsProvider
 				.empty();
+		private SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers = SimulatorBeforeControllers
+				.doNothing();
 		private Simulator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator = Simulator.doNothing();
 		private Evaluator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator = Evaluator.doNothing();
 		private PreProcessor<MODE, OPTIMIZATION_CONTEXT> preProcessor = PreProcessor.doNothing();
@@ -125,6 +128,20 @@ public class DifferentModes {
 		}
 
 		/**
+		 * Sets a {@link SimulatorBeforeControllers} that simulates a Mode for one
+		 * Period of a Schedule; at
+		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param simulatorBeforeControllers a {@link SimulatorBeforeControllers}
+		 * @return myself
+		 */
+		public Builder<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> setSimulatorBeforeControllers(
+				SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers) {
+			this.simulatorBeforeControllers = simulatorBeforeControllers;
+			return this;
+		}
+
+		/**
 		 * Sets a {@link Simulator} that simulates a Mode for one Period of a Schedule.
 		 * 
 		 * @param simulator a {@link Simulator}
@@ -162,6 +179,7 @@ public class DifferentModes {
 					this.cscFunction, //
 					this.initialPopulationsProvider, //
 					this.preProcessor, //
+					this.simulatorBeforeControllers, //
 					this.simulator, //
 					this.evaluator);
 		}
@@ -540,6 +558,39 @@ public class DifferentModes {
 		 * @return the new Mode
 		 */
 		public MODE preProcess(GlobalOptimizationContext.Period period, OPTIMIZATION_CONTEXT coc, MODE mode);
+	}
+
+	public interface SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> {
+
+		/**
+		 * A 'do-nothing' {@link SimulatorBeforeControllers}.
+		 *
+		 * @param <MODE>                 the type of the Mode
+		 * @param <OPTIMIZATION_CONTEXT> the type of the ControllerOptimizationContext
+		 * @param <SCHEDULE_CONTEXT>     the type of the ControllerScheduleContext
+		 * @return a {@link SimulatorBeforeControllers} that performs no operation
+		 */
+		static <MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> doNothing() {
+			return (_, _, _, _, _, _, _, _) -> {
+			};
+		}
+
+		/**
+		 * Simulates a Mode for one Period of a Schedule; at
+		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param parentComponentId the parent Component-ID
+		 * @param period            the {@link GlobalOptimizationContext.Period}
+		 * @param gsc               the {@link GlobalScheduleContext}
+		 * @param coc               the ControllerOptimizationContext
+		 * @param csc               the ControllerScheduleContext
+		 * @param ef                the {@link EnergyFlow.Model}
+		 * @param mode              the simulated Mode
+		 * @param fitness           the {@link Fitness.Builder} result
+		 */
+		void simulate(String parentComponentId, GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+				OPTIMIZATION_CONTEXT coc, SCHEDULE_CONTEXT csc, EnergyFlow.Model ef, MODE mode,
+				Fitness.Builder fitness);
 	}
 
 	public static interface Simulator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> {

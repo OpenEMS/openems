@@ -319,6 +319,34 @@ class OptimizerTest {
 	}
 
 	@Test
+	void testRunOptimization_shouldSkipSimulation_whenTokenAlreadyCancelled() {
+		when(this.token.isCancelled()).thenReturn(true);
+
+		final var sut = spy(new Optimizer(//
+				() -> LogVerbosity.NONE, //
+				() -> {
+					throw new AssertionError("Should not build GOC when token is already cancelled");
+				}, //
+				this.dummyChannel1, //
+				this.dummyChannel2, //
+				this.onScheduleUpdate, //
+				this.clock, //
+				() -> this.worker, //
+				() -> this.scheduler, //
+				_ -> this.simulator));
+
+		sut.runOptimization(this.token);
+
+		verify(this.simulator, never()) //
+				.runOptimization(//
+						any(), //
+						any(), //
+						any(), //
+						any(), //
+						any());
+	}
+
+	@Test
 	void testRunOptimization_shouldRestart_whenSimulatorIsNull() {
 		final var sut = spy(new Optimizer(//
 				() -> LogVerbosity.NONE, //

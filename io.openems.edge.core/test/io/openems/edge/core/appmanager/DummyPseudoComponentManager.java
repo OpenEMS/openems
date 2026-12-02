@@ -156,6 +156,13 @@ public class DummyPseudoComponentManager implements ComponentManager {
 	}
 
 	@Override
+	public String resolveFactoryPid(String componentId) {
+		return this.getEdgeConfig().getComponent(componentId) //
+				.map(EdgeConfig.Component::getFactoryId) //
+				.orElse(null);
+	}
+
+	@Override
 	public void handleCreateComponentConfigRequestNonGuarded(//
 			final User user, //
 			final CreateComponentConfig.Request request //

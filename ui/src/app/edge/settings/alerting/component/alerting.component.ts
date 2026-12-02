@@ -472,7 +472,7 @@ export class AlertingComponent implements OnDestroy {
         return new Promise((resolve, reject) => {
             this.service.startSpinner(this.spinnerId);
             this.websocket
-                .sendStateFullRequest<GetUserAlertingConfigsResponse>(request)
+                .sendStatefulRequest<GetUserAlertingConfigsResponse>(request)
                 .then((response) => {
                     resolve(response as GetUserAlertingConfigsResponse);
                 })

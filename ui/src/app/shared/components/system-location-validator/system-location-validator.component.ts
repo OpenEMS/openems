@@ -161,7 +161,7 @@ export class SystemLocationValidatorComponent implements OnInit {
         });
 
         const [error, response] = await PromiseUtils.Functions.handle(
-            this.edge.sendStateFullRequest(this.websocket, request),
+            this.edge.sendStatefulRequest(this.websocket, request),
         );
 
         if (error) {

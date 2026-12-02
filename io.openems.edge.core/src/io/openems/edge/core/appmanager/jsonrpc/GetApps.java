@@ -11,9 +11,8 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.serialization.EmptyObject;
 import io.openems.common.jsonrpc.serialization.EndpointRequestType;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
-import io.openems.common.session.Language;
-import io.openems.common.session.Role;
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.GetApps.Response;
@@ -85,19 +84,17 @@ public class GetApps implements EndpointRequestType<EmptyObject, Response> {
 
 		/**
 		 * Creates a new Response.
-		 * 
+		 *
 		 * @param availableApps    all available app
 		 * @param instantiatedApps all {@link OpenemsAppInstance}
-		 * @param userRole         the current {@link Role} of the user
-		 * @param language         the current {@link Language} of the user
+		 * @param user             the current {@link User}
 		 * @param validator        the {@link Validator} to validate the app
 		 * @param freeApps         a list of free apps
 		 * @return the created Response
 		 */
 		public static Response newInstance(List<OpenemsApp> availableApps, List<OpenemsAppInstance> instantiatedApps,
-				Role userRole, Language language, Validator validator, List<String> freeApps) {
-			return new Response(
-					createAppsArray(availableApps, instantiatedApps, userRole, language, validator, freeApps));
+				User user, Validator validator, List<String> freeApps) {
+			return new Response(createAppsArray(availableApps, instantiatedApps, user, validator, freeApps));
 		}
 
 		/**
@@ -117,8 +114,9 @@ public class GetApps implements EndpointRequestType<EmptyObject, Response> {
 		}
 
 		private static JsonArray createAppsArray(List<OpenemsApp> availableApps,
-				List<OpenemsAppInstance> instantiatedApps, Role userRole, Language language, Validator validator,
-				List<String> freeApps) {
+				List<OpenemsAppInstance> instantiatedApps, User user, Validator validator, List<String> freeApps) {
+			final var userRole = user.getRole();
+			final var language = user.getLanguage();
 			return availableApps.stream() //
 					.filter(app -> {
 						final var permissions = app.getAppPermissions();
@@ -130,7 +128,8 @@ public class GetApps implements EndpointRequestType<EmptyObject, Response> {
 					.parallel() //
 					.map(app -> {
 						try {
-							return GetApp.createJsonObjectOf(app, validator, instantiatedApps, language, freeApps);
+							return GetApp.createJsonObjectOf(app, validator, instantiatedApps, language, user,
+									freeApps);
 						} catch (OpenemsNamedException e) {
 							e.printStackTrace();
 							return null;

@@ -13,6 +13,9 @@ import { CommonGridExternalLimitationOverviewComponent } from "src/app/edge/live
 import { CommonGridPhaseAccurateOverviewComponent } from "src/app/edge/live/common/grid/history/details/phase-accurate/new-navigation/new-navigation";
 import { CommonGridHistoryComponent } from "src/app/edge/live/common/grid/history/new-navigation/new-navigation";
 import { CommonGridHomeComponent } from "src/app/edge/live/common/grid/new-navigation/new-navigation";
+import { CommonGridBuyLimitHomeComponent } from "src/app/edge/live/common/grid/settings/buy-limit/page";
+import { CommonGridAddTaskComponent } from "src/app/edge/live/common/grid/settings/buy-limit/task/add/add";
+import { CommonGridEditTaskComponent } from "src/app/edge/live/common/grid/settings/buy-limit/task/edit/edit";
 import { CommonGridSettingsComponent } from "src/app/edge/live/common/grid/settings/settings";
 import { CommonProductionDetailsComponent } from "src/app/edge/live/common/production/details/details";
 import { CommonProductionHistoryComponent } from "src/app/edge/live/common/production/history/new-navigation/new-navigation";
@@ -103,6 +106,7 @@ import { SchedulerJsCalendarComponent } from "src/app/edge/live/scheduler/js-cal
 import { ScheduleJsCalendarComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/schedule.component";
 import { SchedulerJsCalendarAddTaskComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/task/add/add";
 import { SchedulerJsCalendarEditTaskComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/task/edit/edit";
+import { UpdateAppComponent } from "src/app/edge/settings/app/update.component";
 import { CurrentVoltageOverviewComponent } from "src/app/shared/components/edge/meter/currentVoltage/new-navigation/new-navigation";
 import { hasEdgeRole, redirectToParentOnReload } from "src/app/shared/guards/functional-guards";
 import { suffixMatcher } from "src/app/shared/guards/url-matcher";
@@ -572,6 +576,24 @@ export const commonRoutes: Routes = [
     ...controllerRoutes("common/consumption"),
     { path: "common/grid", component: CommonGridHomeComponent },
     { path: "common/grid/settings", component: CommonGridSettingsComponent },
+    {
+        path: "common/grid/settings/:componentId/buy-limit",
+        component: CommonGridBuyLimitHomeComponent,
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/update-meta",
+        component: UpdateAppComponent,
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/add-task",
+        component: CommonGridAddTaskComponent,
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/edit-task",
+        component: CommonGridEditTaskComponent,
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
     { path: "common/grid/history", component: CommonGridHistoryComponent },
     {
         path: "common/grid/history/external-limitation",

@@ -1,13 +1,17 @@
 package io.openems.edge.energy.api.simulation.periods;
 
 import java.time.ZonedDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.google.common.collect.ImmutableList;
 
+import io.openems.common.utils.TimeSpan;
+import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 import io.openems.edge.energy.api.Environment;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext.Period;
 
@@ -95,6 +99,33 @@ public class Periods {
 	 */
 	public Period getLast() throws NoSuchElementException {
 		return this.periods.getLast();
+	}
+
+	/**
+	 * Converts the {@link Period Periods} to a list of
+	 * {@link ScheduleBuilder.PeriodInfo PeriodInfos} for user events.
+	 *
+	 * @return a list of {@link ScheduleBuilder.PeriodInfo PeriodInfos}
+	 */
+	public List<ScheduleBuilder.PeriodInfo> toUserEventPeriodInfos() {
+		var result = new ArrayList<ScheduleBuilder.PeriodInfo>(this.periods.size() * 4);
+
+		for (var period : this.periods) {
+			switch (period) {
+			case Period.Hour(int _, ZonedDateTime _, Integer _, PeriodData _, ImmutableList<Period.Quarter> quarterPeriods) -> {
+				for (var quarterPeriod : quarterPeriods) {
+					result.add(new ScheduleBuilder.PeriodInfo(quarterPeriod.index(),
+							TimeSpan.startAt(quarterPeriod.time().toInstant(), quarterPeriod.duration().duration)));
+				}
+			}
+			case Period.Quarter(int index, ZonedDateTime time, Integer _, PeriodData _) -> {
+				result.add(new ScheduleBuilder.PeriodInfo(index,
+						TimeSpan.startAt(time.toInstant(), period.duration().duration)));
+			}
+			}
+		}
+
+		return result;
 	}
 
 	/**

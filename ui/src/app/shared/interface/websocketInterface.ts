@@ -18,7 +18,7 @@ export interface WebsocketInterface {
      *
      * @param request The JSON-RPC Request
      */
-    sendStateFullRequest(request: JsonrpcRequest): Promise<JsonrpcResponseSuccess>;
+    sendStatefulRequest(request: JsonrpcRequest): Promise<JsonrpcResponseSuccess>;
 
     /**
      * Sends a JSON-RPC notification to a Websocket.

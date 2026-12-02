@@ -1,13 +1,13 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { ActivatedRoute } from "@angular/router";
+import { ActivatedRoute, Params } from "@angular/router";
 import { AngularDelegate, ModalController } from "@ionic/angular";
 import { TranslateModule } from "@ngx-translate/core";
-import { Subject } from "rxjs";
+import { Subject, Observable, of } from "rxjs";
 import { PlatFormService } from "src/app/platform.service";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
-import { EdgeConfig, Service, Websocket } from "src/app/shared/shared";
+import { CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
 
 import { HeatScheduleComponent } from "./schedule.component";
 
@@ -15,7 +15,7 @@ describe("ControllerHeatScheduleComponent", () => {
     let fixture: ComponentFixture<HeatScheduleComponent>;
     let component: HeatScheduleComponent;
     let routeServiceMock: {
-        params: {};
+        params: Observable<Params>;
         getRouteParam: jasmine.Spy<(paramName: string) => string>;
         currentUrl: () => null;
         getCurrentUrlWithoutLeading: () => string | null;
@@ -23,16 +23,17 @@ describe("ControllerHeatScheduleComponent", () => {
     const edgeMock = {
         subscribeChannels: jasmine.createSpy("subscribeChannels"),
         unsubscribeFromChannels: jasmine.createSpy("unsubscribeFromChannels"),
-        currentData: new Subject<any>(),
+        currentData: new Subject<CurrentData>(),
         roleIsAtLeast: jasmine.createSpy("roleIsAtLeast").and.returnValue(true),
     };
     const configMock = {
         components: {},
+        getComponent: jasmine.createSpy("getComponent").and.returnValue(null),
         getComponentSafely: jasmine.createSpy("getComponentSafely").and.returnValue(null),
     };
     const serviceMock = {
-        getCurrentEdge: jasmine.createSpy("getCurrentEdge").and.resolveTo(edgeMock as any),
-        getConfig: jasmine.createSpy("getConfig").and.resolveTo(configMock as any),
+        getCurrentEdge: jasmine.createSpy("getCurrentEdge").and.resolveTo(edgeMock as unknown as Edge),
+        getConfig: jasmine.createSpy("getConfig").and.resolveTo(configMock as unknown as EdgeConfig),
         toast: jasmine.createSpy("toast"),
         websocket: {},
         isSmartphoneResolution: false,
@@ -41,7 +42,7 @@ describe("ControllerHeatScheduleComponent", () => {
 
     beforeEach(async () => {
         routeServiceMock = {
-            params: {},
+            params: of({}),
             getRouteParam: jasmine.createSpy("getRouteParam").and.returnValue("heat0"),
             currentUrl: () => null,
             getCurrentUrlWithoutLeading: () => "",
@@ -52,7 +53,7 @@ describe("ControllerHeatScheduleComponent", () => {
             imports: [HeatScheduleComponent, TranslateModule.forRoot()],
             providers: [
                 { provide: Websocket, useValue: {} },
-                { provide: ActivatedRoute, useValue: {} },
+                { provide: ActivatedRoute, useValue: { params: of({ componentId: "heat0" }) } },
                 { provide: Service, useValue: serviceMock },
                 { provide: ModalController, useValue: {} },
                 { provide: AngularDelegate, useValue: {} },
@@ -65,36 +66,35 @@ describe("ControllerHeatScheduleComponent", () => {
 
         fixture = TestBed.createComponent(HeatScheduleComponent);
         component = fixture.componentInstance;
-        (component as any).edge = {
+        (component as unknown as { edge: unknown }).edge = {
             unsubscribeFromChannels: jasmine.createSpy("unsubscribeFromChannels"),
         };
     });
 
-    it("isAskomaReadOnly should be true when component is Heat.Askoma and readonly", () => {
-        applyComponentConfig(createHeatComponent("Heat.Askoma", true));
+    it("isAskomaReadOnly should be true when component is Heat.Askoma and readonly", async () => {
+        await applyComponentConfig(createHeatComponent("Heat.Askoma", true));
 
-        expect((component as any).isAskomaReadOnly).toBeTrue();
+        expect((component as unknown as { isAskomaReadOnly: boolean }).isAskomaReadOnly).toBeTrue();
     });
 
-    it("isAskomaReadOnly should be false when component is Heat.Askoma but not readonly", () => {
-        applyComponentConfig(createHeatComponent("Heat.Askoma", false));
+    it("isAskomaReadOnly should be false when component is Heat.Askoma but not readonly", async () => {
+        await applyComponentConfig(createHeatComponent("Heat.Askoma", false));
 
-        expect((component as any).isAskomaReadOnly).toBeFalse();
+        expect((component as unknown as { isAskomaReadOnly: boolean }).isAskomaReadOnly).toBeFalse();
     });
 
-    it("isAskomaReadOnly should be false when component is not Heat.Askoma", () => {
-        applyComponentConfig(createHeatComponent("Heat.Other", true));
+    it("isAskomaReadOnly should be false when component is not Heat.Askoma", async () => {
+        await applyComponentConfig(createHeatComponent("Heat.Other", true));
 
-        expect((component as any).isAskomaReadOnly).toBeFalse();
+        expect((component as unknown as { isAskomaReadOnly: boolean }).isAskomaReadOnly).toBeFalse();
     });
 
-    function applyComponentConfig(heatComponent: EdgeConfig.Component): void {
+    async function applyComponentConfig(heatComponent: EdgeConfig.Component): Promise<void> {
         const config = {
-            getComponentSafely: jasmine.createSpy("getComponentSafely").and.returnValue(heatComponent),
+            getComponent: jasmine.createSpy("getComponent").and.returnValue(heatComponent),
         } as unknown as EdgeConfig;
 
-        (component as any).updateComponent(config);
-        (component as any).onIsInitialized();
+        await component.updateComponent(config);
     }
 
     function createHeatComponent(factoryId: string, readOnly: boolean): EdgeConfig.Component {
