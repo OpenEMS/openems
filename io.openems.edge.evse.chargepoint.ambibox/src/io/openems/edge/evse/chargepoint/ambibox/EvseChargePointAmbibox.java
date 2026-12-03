@@ -3,6 +3,7 @@ package io.openems.edge.evse.chargepoint.ambibox;
 import static io.openems.common.channel.AccessMode.READ_WRITE;
 import static io.openems.common.channel.AccessMode.WRITE_ONLY;
 import static io.openems.common.channel.Level.FAULT;
+import static io.openems.common.channel.Level.WARNING;
 import static io.openems.common.channel.PersistencePriority.HIGH;
 import static io.openems.common.channel.Unit.AMPERE;
 import static io.openems.common.channel.Unit.DEGREE_CELSIUS;
@@ -43,9 +44,15 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		VOLTAGE_DC(Doc.of(FLOAT)//
 				.unit(VOLT)), //
 
+		/**
+		 * Current DC in [A]; positive value = charging the EV.
+		 */
 		CURRENT_DC(Doc.of(FLOAT)//
 				.unit(AMPERE)), //
 
+		/**
+		 * Power DC in [W]; positive value = charging the EV.
+		 */
 		POWER_DC(Doc.of(INTEGER)//
 				.unit(WATT)), //
 
@@ -72,6 +79,12 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		 * Inverter Error; bit field, see protocol documentation 'Inverter Errors'.
 		 */
 		INVERTER_ERROR(Doc.of(INTEGER)), //
+
+		/**
+		 * Inverter Error flag set is non-zero; see {@link ChannelId#INVERTER_ERROR}.
+		 */
+		STATE_INVERTER_ERROR(Doc.of(FAULT)//
+				.text("Inverter error - see 'Inverter Error' flag set")), //
 
 		INVERTER_TEMPERATURE(Doc.of(FLOAT)//
 				.unit(DEGREE_CELSIUS)), //
@@ -140,7 +153,20 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		 */
 		BATTERY_ERROR(Doc.of(INTEGER)), //
 
+		/**
+		 * Battery Error flag set is non-zero; see {@link ChannelId#BATTERY_ERROR}.
+		 */
+		STATE_BATTERY_ERROR(Doc.of(FAULT)//
+				.text("Battery error - see 'Battery Error' flag set")), //
+
 		CONTROL_MODE(Doc.of(ControlMode.values())), //
+
+		/**
+		 * Charger is in {@link ControlMode#LIMITABLE} mode while OpenEMS tries to
+		 * control it; the charger ignores Modbus set-points in this mode.
+		 */
+		STATE_LIMITABLE_MODE(Doc.of(WARNING)//
+				.text("Control mode 'Limitable': Modbus set-points are ignored by the charger")), //
 
 		/**
 		 * Power DC of the EV battery in [W]; positive value = charging the EV.
@@ -156,6 +182,13 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		 */
 		SESSION_STATE(Doc.of(EvseState.values())//
 				.persistencePriority(HIGH)), //
+
+		/**
+		 * Charging session is in {@link EvseState#ERROR}; see
+		 * {@link ChannelId#SESSION_STATE}.
+		 */
+		STATE_SESSION_ERROR(Doc.of(FAULT)//
+				.text("Charging session error - replug the EV")), //
 
 		/**
 		 * An Electric-Vehicle is connected.
@@ -208,6 +241,13 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		 * A replug of the Electric-Vehicle is required.
 		 */
 		REPLUG_REQUIRED(Doc.of(BOOLEAN)), //
+
+		/**
+		 * A replug of the Electric-Vehicle is required; see
+		 * {@link ChannelId#REPLUG_REQUIRED}.
+		 */
+		STATE_REPLUG_REQUIRED(Doc.of(WARNING)//
+				.text("Replug of the EV required")), //
 
 		/**
 		 * Target Power set-point in [W]; positive value = charging the EV. The

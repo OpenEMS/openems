@@ -42,6 +42,7 @@ import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointAbilities;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
 import io.openems.edge.evse.api.common.ApplySetPoint;
+import io.openems.edge.evse.chargepoint.ambibox.enums.ControlMode;
 import io.openems.edge.evse.chargepoint.ambibox.enums.EvseState;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.api.PhaseRotation;
@@ -142,9 +143,9 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 						m(ElectricityMeter.ChannelId.VOLTAGE_L3, //
 								new FloatDoublewordElement(inputBase + 16).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
-						// 18: Power AC (int32 W)
+						// 18: Power AC (int32 W; negative value = charging)
 						m(ElectricityMeter.ChannelId.ACTIVE_POWER, //
-								new SignedDoublewordElement(inputBase + 18).wordOrder(LSWMSW)), //
+								new SignedDoublewordElement(inputBase + 18).wordOrder(LSWMSW), INVERT), //
 
 						// 20: Power Factor (float32)
 						m(EvseChargePointAmbibox.ChannelId.POWER_FACTOR, //
@@ -169,13 +170,13 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 						m(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, //
 								new FloatDoublewordElement(inputBase + 30).wordOrder(LSWMSW)), //
 
-						// 32: Current DC (float32 A)
+						// 32: Current DC (float32 A; negative value = charging)
 						m(EvseChargePointAmbibox.ChannelId.CURRENT_DC, //
-								new FloatDoublewordElement(inputBase + 32).wordOrder(LSWMSW)), //
+								new FloatDoublewordElement(inputBase + 32).wordOrder(LSWMSW), INVERT), //
 
-						// 34: Power DC (int32 W)
+						// 34: Power DC (int32 W; negative value = charging)
 						m(EvseChargePointAmbibox.ChannelId.POWER_DC, //
-								new SignedDoublewordElement(inputBase + 34).wordOrder(LSWMSW)), //
+								new SignedDoublewordElement(inputBase + 34).wordOrder(LSWMSW), INVERT), //
 
 						// 36: Number Phases (uint32)
 						m(EvseChargePointAmbibox.ChannelId.NUMBER_PHASES, //
@@ -195,7 +196,9 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 						// 44: Inverter Error (enum uint32; flag set)
 						m(EvseChargePointAmbibox.ChannelId.INVERTER_ERROR, //
-								new UnsignedDoublewordElement(inputBase + 44).wordOrder(LSWMSW)), //
+								new UnsignedDoublewordElement(inputBase + 44).wordOrder(LSWMSW)) //
+								.onUpdateCallback(value -> setValue(this, EvseChargePointAmbibox.ChannelId.STATE_INVERTER_ERROR,
+										value != null && value != 0)), //
 
 						// 46: Inverter Temperature (float32 °C)
 						m(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, //
@@ -255,15 +258,19 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 						// 74: Battery Error (enum uint32; flag set)
 						m(EvseChargePointAmbibox.ChannelId.BATTERY_ERROR, //
-								new UnsignedDoublewordElement(inputBase + 74).wordOrder(LSWMSW)), //
+								new UnsignedDoublewordElement(inputBase + 74).wordOrder(LSWMSW)) //
+								.onUpdateCallback(value -> setValue(this, EvseChargePointAmbibox.ChannelId.STATE_BATTERY_ERROR,
+										value != null && value != 0)), //
 
 						// 76: Control Mode (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, //
-								new UnsignedDoublewordElement(inputBase + 76).wordOrder(LSWMSW)), //
+								new UnsignedDoublewordElement(inputBase + 76).wordOrder(LSWMSW)) //
+								.onUpdateCallback(value -> setValue(this, EvseChargePointAmbibox.ChannelId.STATE_LIMITABLE_MODE,
+										value != null && value == ControlMode.LIMITABLE.getValue() && !this.isReadOnly())), //
 
-						// 78: Power DC Battery (int32 W)
+						// 78: Power DC Battery (int32 W; negative value = charging)
 						m(EvseChargePointAmbibox.ChannelId.POWER_DC_BATTERY, //
-								new SignedDoublewordElement(inputBase + 78).wordOrder(LSWMSW)), //
+								new SignedDoublewordElement(inputBase + 78).wordOrder(LSWMSW), INVERT), //
 
 						// 80: Charge Protocol (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.CHARGE_PROTOCOL, //
@@ -271,7 +278,9 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 						// 82: Session State (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.SESSION_STATE, //
-								new UnsignedDoublewordElement(inputBase + 82).wordOrder(LSWMSW)), //
+								new UnsignedDoublewordElement(inputBase + 82).wordOrder(LSWMSW)) //
+								.onUpdateCallback(value -> setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR,
+										value != null && value == EvseState.ERROR.getValue())), //
 
 						// 84: EV connected (bool)
 						m(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, //
@@ -313,6 +322,8 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 						// 102: Replug Required (bool)
 						m(EvseChargePointAmbibox.ChannelId.REPLUG_REQUIRED, //
 								new UnsignedDoublewordElement(inputBase + 102).wordOrder(LSWMSW)) //
+								.onUpdateCallback(value -> setValue(this, EvseChargePointAmbibox.ChannelId.STATE_REPLUG_REQUIRED,
+										value != null && value != 0)) //
 				),
 
 				/*

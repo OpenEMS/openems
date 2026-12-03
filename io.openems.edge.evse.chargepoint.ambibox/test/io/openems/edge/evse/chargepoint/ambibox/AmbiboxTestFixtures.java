@@ -4,6 +4,8 @@ import java.util.Arrays;
 
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.evse.chargepoint.ambibox.enums.Connector;
+import io.openems.edge.evse.chargepoint.ambibox.enums.ControlMode;
+import io.openems.edge.evse.chargepoint.ambibox.enums.EvseState;
 
 /**
  * Provides {@link DummyModbusBridge} fixtures with pre-filled Modbus registers
@@ -46,15 +48,15 @@ public class AmbiboxTestFixtures {
 				.setFloat(12, 230.0F) // Voltage AC Phase 1
 				.setFloat(14, 230.0F) // Voltage AC Phase 2
 				.setFloat(16, 230.0F) // Voltage AC Phase 3
-				.setInt(18, 6900) // Power AC
+				.setInt(18, -6900) // Power AC (negative value = charging on the device)
 				.setFloat(20, 0.98F) // Power Factor
 				.setFloat(22, 50.0F) // Grid Frequency
 				.setInt(24, 0) // Energy AC
 				.setFloat(26, 123450000.0F) // Energy AC import
 				.setFloat(28, 1000000.0F) // Energy AC export
 				.setFloat(30, 400.0F) // Voltage DC
-				.setFloat(32, 17.25F) // Current DC
-				.setInt(34, 6900) // Power DC
+				.setFloat(32, -17.25F) // Current DC (negative value = charging on the device)
+				.setInt(34, -6900) // Power DC (negative value = charging on the device)
 				.setInt(36, 3) // Number Phases
 				.setInt(38, 1400) // Minimum PowerAC
 				.setInt(40, 11000) // Maximum PowerAC
@@ -76,7 +78,7 @@ public class AmbiboxTestFixtures {
 				.setFloat(72, 20.9F) // Battery Temperature
 				.setInt(74, 0) // Battery Error
 				.setInt(76, 1) // Control Mode: CONTROLLABLE
-				.setInt(78, 6800) // Power DC Battery
+				.setInt(78, -6800) // Power DC Battery (negative value = charging on the device)
 				.setInt(80, 3) // Charge Protocol: ISO_15118_2
 				.setInt(82, 5) // Session State: CHARGE_LOOP
 				.setInt(84, 1) // EV connected
@@ -119,6 +121,32 @@ public class AmbiboxTestFixtures {
 		f.setInt(0, 1); // Sleep: asleep
 		f.setInt(96, 1 << 3); // EvCharger Error: PLUG_TEMPERATURE
 		return f.buildBridge(0);
+	}
+
+	/**
+	 * Creates a {@link DummyModbusBridge} of a charging session that was
+	 * interrupted: the charger reports 'Session State' ERROR and 'Replug
+	 * Required'.
+	 *
+	 * @return the {@link DummyModbusBridge}
+	 */
+	public static DummyModbusBridge createSessionErrorBridge() {
+		var f = chargingSession();
+		f.setInt(82, EvseState.ERROR.getValue()); // Session State: ERROR
+		f.setInt(102, 1); // Replug Required
+		return f.buildBridge(0);
+	}
+
+	/**
+	 * Creates a {@link DummyModbusBridge} of a charging session where the charger
+	 * reports 'Control Mode' LIMITABLE, i.e. it ignores Modbus set-points.
+	 *
+	 * @return the {@link DummyModbusBridge}
+	 */
+	public static DummyModbusBridge createLimitableBridge() {
+		var f = chargingSession();
+		f.setInt(76, ControlMode.LIMITABLE.getValue()); // Control Mode: LIMITABLE
+		return f.buildBridge(-11000);
 	}
 
 	private DummyModbusBridge buildBridge(int targetPowerAc) {

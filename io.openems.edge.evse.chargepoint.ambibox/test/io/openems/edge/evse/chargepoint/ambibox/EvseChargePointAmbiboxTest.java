@@ -130,6 +130,11 @@ class EvseChargePointAmbiboxTest {
 						.output(EvseChargePointAmbibox.ChannelId.MIN_ENERGY_REQUEST, 4300) //
 						.output(EvseChargePointAmbibox.ChannelId.MAX_ENERGY_REQUEST, 8600) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_CHARGER_ERROR, 0) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, false) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_REPLUG_REQUIRED, false) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_INVERTER_ERROR, false) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_BATTERY_ERROR, false) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_LIMITABLE_MODE, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_EV_COMMUNICATION, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_PE_COMMUNICATION, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_LOAD_DUMP, false) //
@@ -204,6 +209,41 @@ class EvseChargePointAmbiboxTest {
 				.build());
 		assertEquals(6900, this.sut.getSetTargetPowerChannel().getNextWriteValue().get());
 		assertEquals(1, this.sut.getSetWakeUpChannel().getNextWriteValue().get());
+
+		this.test.deactivate();
+	}
+
+	@Test
+	void testSessionErrorState() throws Exception {
+		this.createComponentTest(AmbiboxTestFixtures.createSessionErrorBridge(), false);
+		this.test //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, EvseState.ERROR) //
+						.output(EvseChargePointAmbibox.ChannelId.REPLUG_REQUIRED, true) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, true) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_REPLUG_REQUIRED, true) //
+						.output(EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, false));
+
+		assertFalse(this.sut.getIsReadyForCharging());
+
+		this.test.deactivate();
+	}
+
+	@Test
+	void testLimitableControlModeWarns() throws Exception {
+		this.createComponentTest(AmbiboxTestFixtures.createLimitableBridge(), false);
+		this.test //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.LIMITABLE) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_LIMITABLE_MODE, true));
 
 		this.test.deactivate();
 	}
