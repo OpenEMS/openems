@@ -2,6 +2,7 @@ package io.openems.edge.evse.chargepoint.ambibox;
 
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.INVERT;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_3;
+import static io.openems.edge.bridge.modbus.api.element.WordOrder.LSWMSW;
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
 import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_BEFORE_PROCESS_IMAGE;
 import static io.openems.edge.common.type.Phase.SingleOrThreePhase.THREE_PHASE;
@@ -114,203 +115,204 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 				new FC4ReadInputRegistersTask(inputBase, Priority.LOW, //
 
 						// 0: Sleep (int32; 0: awake 1: asleep)
-						m(EvseChargePointAmbibox.ChannelId.SLEEP, new SignedDoublewordElement(inputBase + 0)), //
+						m(EvseChargePointAmbibox.ChannelId.SLEEP, //
+								new SignedDoublewordElement(inputBase + 0).wordOrder(LSWMSW)), //
 
 						// 2: Current AC (float32 A)
 						m(ElectricityMeter.ChannelId.CURRENT, //
-								new FloatDoublewordElement(inputBase + 2), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 2).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
 						// 4/6/8: Current AC Phase 1..3 (float32 A)
 						m(ElectricityMeter.ChannelId.CURRENT_L1, //
-								new FloatDoublewordElement(inputBase + 4), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 4).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 						m(ElectricityMeter.ChannelId.CURRENT_L2, //
-								new FloatDoublewordElement(inputBase + 6), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 6).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 						m(ElectricityMeter.ChannelId.CURRENT_L3, //
-								new FloatDoublewordElement(inputBase + 8), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 8).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
 						// 10: Voltage AC (float32 V)
 						m(ElectricityMeter.ChannelId.VOLTAGE, //
-								new FloatDoublewordElement(inputBase + 10), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 10).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
 						// 12/14/16: Voltage AC Phase 1..3 (float32 V)
 						m(ElectricityMeter.ChannelId.VOLTAGE_L1, //
-								new FloatDoublewordElement(inputBase + 12), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 12).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 						m(ElectricityMeter.ChannelId.VOLTAGE_L2, //
-								new FloatDoublewordElement(inputBase + 14), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 14).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 						m(ElectricityMeter.ChannelId.VOLTAGE_L3, //
-								new FloatDoublewordElement(inputBase + 16), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 16).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
 						// 18: Power AC (int32 W)
 						m(ElectricityMeter.ChannelId.ACTIVE_POWER, //
-								new SignedDoublewordElement(inputBase + 18)), //
+								new SignedDoublewordElement(inputBase + 18).wordOrder(LSWMSW)), //
 
 						// 20: Power Factor (float32)
 						m(EvseChargePointAmbibox.ChannelId.POWER_FACTOR, //
-								new FloatDoublewordElement(inputBase + 20)), //
+								new FloatDoublewordElement(inputBase + 20).wordOrder(LSWMSW)), //
 
 						// 22: Grid Frequency (float32 Hz)
 						m(ElectricityMeter.ChannelId.FREQUENCY, //
-								new FloatDoublewordElement(inputBase + 22), SCALE_FACTOR_3), //
+								new FloatDoublewordElement(inputBase + 22).wordOrder(LSWMSW), SCALE_FACTOR_3), //
 
 						// 24: Energy AC (float32 Wh) - skipped; see Energy AC import/export
 						new DummyRegisterElement(inputBase + 24, inputBase + 25), //
 
 						// 26: Energy AC import (float32 Wh)
 						m(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, //
-								new FloatDoublewordElement(inputBase + 26)), //
+								new FloatDoublewordElement(inputBase + 26).wordOrder(LSWMSW)), //
 
 						// 28: Energy AC export (float32 Wh)
 						m(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, //
-								new FloatDoublewordElement(inputBase + 28)), //
+								new FloatDoublewordElement(inputBase + 28).wordOrder(LSWMSW)), //
 
 						// 30: Voltage DC (float32 V)
 						m(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, //
-								new FloatDoublewordElement(inputBase + 30)), //
+								new FloatDoublewordElement(inputBase + 30).wordOrder(LSWMSW)), //
 
 						// 32: Current DC (float32 A)
 						m(EvseChargePointAmbibox.ChannelId.CURRENT_DC, //
-								new FloatDoublewordElement(inputBase + 32)), //
+								new FloatDoublewordElement(inputBase + 32).wordOrder(LSWMSW)), //
 
 						// 34: Power DC (int32 W)
 						m(EvseChargePointAmbibox.ChannelId.POWER_DC, //
-								new SignedDoublewordElement(inputBase + 34)), //
+								new SignedDoublewordElement(inputBase + 34).wordOrder(LSWMSW)), //
 
 						// 36: Number Phases (uint32)
 						m(EvseChargePointAmbibox.ChannelId.NUMBER_PHASES, //
-								new UnsignedDoublewordElement(inputBase + 36)), //
+								new UnsignedDoublewordElement(inputBase + 36).wordOrder(LSWMSW)), //
 
 						// 38: Minimum PowerAC (int32 W)
 						m(EvseChargePointAmbibox.ChannelId.CHARGER_MIN_POWER, //
-								new SignedDoublewordElement(inputBase + 38)), //
+								new SignedDoublewordElement(inputBase + 38).wordOrder(LSWMSW)), //
 
 						// 40: Maximum PowerAC (int32 W)
 						m(EvseChargePointAmbibox.ChannelId.CHARGER_MAX_POWER, //
-								new SignedDoublewordElement(inputBase + 40)), //
+								new SignedDoublewordElement(inputBase + 40).wordOrder(LSWMSW)), //
 
 						// 42: Inverter State (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.INVERTER_STATE, //
-								new UnsignedDoublewordElement(inputBase + 42)), //
+								new UnsignedDoublewordElement(inputBase + 42).wordOrder(LSWMSW)), //
 
 						// 44: Inverter Error (enum uint32; flag set)
 						m(EvseChargePointAmbibox.ChannelId.INVERTER_ERROR, //
-								new UnsignedDoublewordElement(inputBase + 44)), //
+								new UnsignedDoublewordElement(inputBase + 44).wordOrder(LSWMSW)), //
 
 						// 46: Inverter Temperature (float32 °C)
 						m(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, //
-								new FloatDoublewordElement(inputBase + 46)), //
+								new FloatDoublewordElement(inputBase + 46).wordOrder(LSWMSW)), //
 
 						// 48: Capacity (float32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.CAPACITY, //
-								new FloatDoublewordElement(inputBase + 48)), //
+								new FloatDoublewordElement(inputBase + 48).wordOrder(LSWMSW)), //
 
 						// 50: Min State of Charge (float32 %)
 						m(EvseChargePointAmbibox.ChannelId.MIN_SOC, //
-								new FloatDoublewordElement(inputBase + 50)), //
+								new FloatDoublewordElement(inputBase + 50).wordOrder(LSWMSW)), //
 
 						// 52: Max State of Charge (float32 %)
 						m(EvseChargePointAmbibox.ChannelId.MAX_SOC, //
-								new FloatDoublewordElement(inputBase + 52)), //
+								new FloatDoublewordElement(inputBase + 52).wordOrder(LSWMSW)), //
 
 						// 54: State of Charge (float32 %)
 						m(EvseChargePointAmbibox.ChannelId.EV_SOC, //
-								new FloatDoublewordElement(inputBase + 54)), //
+								new FloatDoublewordElement(inputBase + 54).wordOrder(LSWMSW)), //
 
 						// 56: State of Health (float32 %)
 						m(EvseChargePointAmbibox.ChannelId.STATE_OF_HEALTH, //
-								new FloatDoublewordElement(inputBase + 56)), //
+								new FloatDoublewordElement(inputBase + 56).wordOrder(LSWMSW)), //
 
 						// 58: Time to full SoC (uint32 s)
 						m(EvseChargePointAmbibox.ChannelId.TIME_TO_FULL_SOC, //
-								new UnsignedDoublewordElement(inputBase + 58)), //
+								new UnsignedDoublewordElement(inputBase + 58).wordOrder(LSWMSW)), //
 
 						// 60: Number Cycles (uint32)
 						m(EvseChargePointAmbibox.ChannelId.NUMBER_CYCLES, //
-								new UnsignedDoublewordElement(inputBase + 60)), //
+								new UnsignedDoublewordElement(inputBase + 60).wordOrder(LSWMSW)), //
 
 						// 62: Min ChargePower (uint32 W)
 						m(EvseChargePointAmbibox.ChannelId.EV_MIN_CHARGE_POWER, //
-								new UnsignedDoublewordElement(inputBase + 62)), //
+								new UnsignedDoublewordElement(inputBase + 62).wordOrder(LSWMSW)), //
 
 						// 64: Max ChargePower (uint32 W)
 						m(EvseChargePointAmbibox.ChannelId.EV_MAX_CHARGE_POWER, //
-								new UnsignedDoublewordElement(inputBase + 64)), //
+								new UnsignedDoublewordElement(inputBase + 64).wordOrder(LSWMSW)), //
 
 						// 66: Min DischargePower (uint32 W); discharge management not implemented
 						m(EvseChargePointAmbibox.ChannelId.EV_MIN_DISCHARGE_POWER, //
-								new UnsignedDoublewordElement(inputBase + 66)), //
+								new UnsignedDoublewordElement(inputBase + 66).wordOrder(LSWMSW)), //
 
 						// 68: Max DischargePower (uint32 W); discharge management not implemented
 						m(EvseChargePointAmbibox.ChannelId.EV_MAX_DISCHARGE_POWER, //
-								new UnsignedDoublewordElement(inputBase + 68)), //
+								new UnsignedDoublewordElement(inputBase + 68).wordOrder(LSWMSW)), //
 
 						// 70: Battery State (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.BATTERY_STATE, //
-								new UnsignedDoublewordElement(inputBase + 70)), //
+								new UnsignedDoublewordElement(inputBase + 70).wordOrder(LSWMSW)), //
 
 						// 72: Battery Temperature (float32 °C)
 						m(EvseChargePointAmbibox.ChannelId.BATTERY_TEMPERATURE, //
-								new FloatDoublewordElement(inputBase + 72)), //
+								new FloatDoublewordElement(inputBase + 72).wordOrder(LSWMSW)), //
 
 						// 74: Battery Error (enum uint32; flag set)
 						m(EvseChargePointAmbibox.ChannelId.BATTERY_ERROR, //
-								new UnsignedDoublewordElement(inputBase + 74)), //
+								new UnsignedDoublewordElement(inputBase + 74).wordOrder(LSWMSW)), //
 
 						// 76: Control Mode (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, //
-								new UnsignedDoublewordElement(inputBase + 76)), //
+								new UnsignedDoublewordElement(inputBase + 76).wordOrder(LSWMSW)), //
 
 						// 78: Power DC Battery (int32 W)
 						m(EvseChargePointAmbibox.ChannelId.POWER_DC_BATTERY, //
-								new SignedDoublewordElement(inputBase + 78)), //
+								new SignedDoublewordElement(inputBase + 78).wordOrder(LSWMSW)), //
 
 						// 80: Charge Protocol (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.CHARGE_PROTOCOL, //
-								new UnsignedDoublewordElement(inputBase + 80)), //
+								new UnsignedDoublewordElement(inputBase + 80).wordOrder(LSWMSW)), //
 
 						// 82: Session State (enum uint32)
 						m(EvseChargePointAmbibox.ChannelId.SESSION_STATE, //
-								new UnsignedDoublewordElement(inputBase + 82)), //
+								new UnsignedDoublewordElement(inputBase + 82).wordOrder(LSWMSW)), //
 
 						// 84: EV connected (bool)
 						m(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, //
-								new UnsignedDoublewordElement(inputBase + 84)), //
+								new UnsignedDoublewordElement(inputBase + 84).wordOrder(LSWMSW)), //
 
 						// 86: Seconds to departure (uint32 s)
 						m(EvseChargePointAmbibox.ChannelId.SECONDS_TO_DEPARTURE, //
-								new UnsignedDoublewordElement(inputBase + 86)), //
+								new UnsignedDoublewordElement(inputBase + 86).wordOrder(LSWMSW)), //
 
 						// 88: Departure SoC (float32 %)
 						m(EvseChargePointAmbibox.ChannelId.DEPARTURE_SOC, //
-								new FloatDoublewordElement(inputBase + 88)), //
+								new FloatDoublewordElement(inputBase + 88).wordOrder(LSWMSW)), //
 
 						// 90: Departure Energy (uint32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.DEPARTURE_ENERGY, //
-								new UnsignedDoublewordElement(inputBase + 90)), //
+								new UnsignedDoublewordElement(inputBase + 90).wordOrder(LSWMSW)), //
 
 						// 92: Min Energy Request (uint32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.MIN_ENERGY_REQUEST, //
-								new UnsignedDoublewordElement(inputBase + 92)), //
+								new UnsignedDoublewordElement(inputBase + 92).wordOrder(LSWMSW)), //
 
 						// 94: Max Energy Request (uint32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.MAX_ENERGY_REQUEST, //
-								new UnsignedDoublewordElement(inputBase + 94)), //
+								new UnsignedDoublewordElement(inputBase + 94).wordOrder(LSWMSW)), //
 
 						// 96: EvCharger Error (enum uint32; flag set)
 						m(EvseChargePointAmbibox.ChannelId.EV_CHARGER_ERROR, //
-								new UnsignedDoublewordElement(inputBase + 96)) //
+								new UnsignedDoublewordElement(inputBase + 96).wordOrder(LSWMSW)) //
 										.onUpdateCallback(value -> this.setEvChargerErrorFlags(value)), //
 
 						// 98: Energy AC import session (float32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, //
-								new FloatDoublewordElement(inputBase + 98)), //
+								new FloatDoublewordElement(inputBase + 98).wordOrder(LSWMSW)), //
 
 						// 100: Energy AC export session (float32 Wh)
 						m(EvseChargePointAmbibox.ChannelId.ENERGY_EXPORT_SESSION, //
-								new FloatDoublewordElement(inputBase + 100)), //
+								new FloatDoublewordElement(inputBase + 100).wordOrder(LSWMSW)), //
 
 						// 102: Replug Required (bool)
 						m(EvseChargePointAmbibox.ChannelId.REPLUG_REQUIRED, //
-								new UnsignedDoublewordElement(inputBase + 102)) //
+								new UnsignedDoublewordElement(inputBase + 102).wordOrder(LSWMSW)) //
 				),
 
 				/*
@@ -319,16 +321,16 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 				new FC3ReadRegistersTask(holdingBase, Priority.LOW, //
 						// 0: Target PowerAC (int32 W; negative value = charging)
 						m(EvseChargePointAmbibox.ChannelId.SET_TARGET_POWER, //
-								new SignedDoublewordElement(holdingBase), INVERT)), //
+								new SignedDoublewordElement(holdingBase).wordOrder(LSWMSW), INVERT)), //
 
 				new FC16WriteRegistersTask(holdingBase, //
 						// 0: Target PowerAC (int32 W; negative value = charging)
 						m(EvseChargePointAmbibox.ChannelId.SET_TARGET_POWER, //
-								new SignedDoublewordElement(holdingBase), INVERT), //
+								new SignedDoublewordElement(holdingBase).wordOrder(LSWMSW), INVERT), //
 
 						// 2: Wake Up (uint32; 1 = wake up)
 						m(EvseChargePointAmbibox.ChannelId.SET_WAKE_UP, //
-								new UnsignedDoublewordElement(holdingBase + 2)) //
+								new UnsignedDoublewordElement(holdingBase + 2).wordOrder(LSWMSW)) //
 				));
 	}
 

@@ -24,8 +24,9 @@ public class AmbiboxTestFixtures {
 	}
 
 	private AmbiboxTestFixtures setInt(int offset, int value) {
-		this.inputRegisters[offset] = value >>> 16;
-		this.inputRegisters[offset + 1] = value & 0xFFFF;
+		// LSWMSW word order: least significant word first
+		this.inputRegisters[offset] = value & 0xFFFF;
+		this.inputRegisters[offset + 1] = value >>> 16;
 		return this;
 	}
 
@@ -123,8 +124,9 @@ public class AmbiboxTestFixtures {
 	private DummyModbusBridge buildBridge(int targetPowerAc) {
 		var bridge = new DummyModbusBridge("modbus0");
 		bridge.withInputRegisters(INPUT_BASE, this.inputRegisters);
-		bridge.withRegister(HOLDING_BASE, targetPowerAc >>> 16);
-		bridge.withRegister(HOLDING_BASE + 1, targetPowerAc & 0xFFFF);
+		// LSWMSW word order: least significant word first
+		bridge.withRegister(HOLDING_BASE, targetPowerAc & 0xFFFF);
+		bridge.withRegister(HOLDING_BASE + 1, targetPowerAc >>> 16);
 		return bridge;
 	}
 }
