@@ -89,20 +89,18 @@ public class BridgeMqttImpl extends AbstractOpenemsComponent
 				? "openems-" + UUID.randomUUID().toString().substring(0, 8) //
 				: this.config.clientId();
 
-		var host = this.config.host();
-		var port = this.config.port();
-		var useSsl = this.config.secureConnect();
+		var uri = this.config.uri();
 
 		if (this.config.debugMode()) {
-			this.log.info("Connecting to MQTT broker: {}:{} with client ID: {} using MQTT {}", //
-					host, port, clientId, this.config.mqttVersion().getDisplayName());
+			this.log.info("Connecting to MQTT broker: {} with client ID: {} using MQTT {}", //
+					uri, clientId, this.config.mqttVersion().getDisplayName());
 		}
 
 		// Create appropriate handler based on MQTT version
 		this.connectionHandler = switch (this.config.mqttVersion()) {
 		case V3_1, V3_1_1 ->
-			new Mqtt3ConnectionHandler(this.config, host, port, clientId, useSsl, this.config.mqttVersion());
-		case V5 -> new Mqtt5ConnectionHandler(this.config, host, port, clientId, useSsl);
+			new Mqtt3ConnectionHandler(this.config, uri, clientId, this.config.mqttVersion());
+		case V5 -> new Mqtt5ConnectionHandler(this.config, uri, clientId);
 		};
 
 		this.connectionHandler.connect(this);

@@ -23,9 +23,7 @@ public class Mqtt3ConnectionHandlerTest {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V3_1_1) //
-				.setHost("localhost") //
-				.setPort(1883) //
-				.setSecureConnect(false) //
+				.setUri("tcp://localhost:1883") //
 				.setClientId("test-client") //
 				.setUsername("") //
 				.setPassword("") //
@@ -33,7 +31,7 @@ public class Mqtt3ConnectionHandlerTest {
 				.setKeepAliveInterval(60) //
 				.build();
 
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "test-client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "test-client", MqttVersion.V3_1_1);
 
 		assertNotNull(handler);
 		assertFalse(handler.isConnected());
@@ -44,13 +42,13 @@ public class Mqtt3ConnectionHandlerTest {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V3_1) //
-				.setHost("localhost") //
-				.setPort(8883) //
-				.setSecureConnect(true) //
+				
+				
+				.setUri("ssl://localhost:8883") //
 				.setClientId("test-client-ssl") //
 				.build();
 
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 8883, "test-client-ssl", true, MqttVersion.V3_1);
+		var handler = new Mqtt3ConnectionHandler(config, "ssl://localhost:8883", "test-client-ssl", MqttVersion.V3_1);
 
 		assertNotNull(handler);
 		assertFalse(handler.isConnected());
@@ -59,7 +57,7 @@ public class Mqtt3ConnectionHandlerTest {
 	@Test
 	public void testIsConnectedWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		assertFalse(handler.isConnected());
 	}
@@ -67,7 +65,7 @@ public class Mqtt3ConnectionHandlerTest {
 	@Test
 	public void testPublishWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		var future = handler.publish("test/topic", "payload".getBytes(), QoS.AT_LEAST_ONCE, false);
 
@@ -83,7 +81,7 @@ public class Mqtt3ConnectionHandlerTest {
 	@Test
 	public void testSubscribeWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		// Should not throw, just return early
 		handler.subscribe("test/topic", QoS.AT_LEAST_ONCE, _ -> doNothing());
@@ -94,7 +92,7 @@ public class Mqtt3ConnectionHandlerTest {
 	@Test
 	public void testUnsubscribeWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		var future = handler.unsubscribe("test/topic");
 
@@ -106,7 +104,7 @@ public class Mqtt3ConnectionHandlerTest {
 	@Test
 	public void testDisconnectWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		// Should not throw
 		handler.disconnect();

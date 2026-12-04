@@ -44,16 +44,13 @@ public class Mqtt3ConnectionHandler implements MqttConnectionHandler, MqttCallba
 	 * Creates a new MQTT 3 connection handler.
 	 *
 	 * @param config      the configuration
-	 * @param host        the broker host
-	 * @param port        the broker port
+	 * @param serverUri   the broker URI (e.g. tcp://localhost:1883 or ssl://localhost:8883)
 	 * @param clientId    the client ID
-	 * @param useSsl      whether to use SSL
 	 * @param mqttVersion the MQTT version (V3_1 or V3_1_1)
 	 */
-	public Mqtt3ConnectionHandler(Config config, String host, int port, String clientId, boolean useSsl,
-			MqttVersion mqttVersion) {
+	public Mqtt3ConnectionHandler(Config config, String serverUri, String clientId, MqttVersion mqttVersion) {
 		this.config = config;
-		this.serverUri = (useSsl ? "ssl://" : "tcp://") + host + ":" + port;
+		this.serverUri = serverUri;
 		this.clientId = clientId;
 		this.mqttVersion = mqttVersion;
 	}

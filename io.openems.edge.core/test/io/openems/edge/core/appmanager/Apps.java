@@ -55,6 +55,7 @@ import io.openems.edge.app.evcs.readonly.HeidelbergEvcsReadOnly;
 import io.openems.edge.app.evcs.readonly.KebaEvcsReadOnly;
 import io.openems.edge.app.evcs.readonly.MennekesEvcsReadOnly;
 import io.openems.edge.app.evse.AppAlfenEvse;
+import io.openems.edge.app.evse.AppAmbiboxEvse;
 import io.openems.edge.app.evse.AppEvseCluster;
 import io.openems.edge.app.evse.AppKebaEvse;
 import io.openems.edge.app.evse.AppMennekesEvse;
@@ -890,6 +891,16 @@ public final class Apps {
 	 */
 	public static final AppAlfenEvse alfenEvse(AppManagerTestBundle t) {
 		return app(t, AppAlfenEvse::new, AppAlfenEvse.APP_EVSE_ALFEN);
+	}
+
+	/**
+	 * Test method for creating a {@link AppAmbiboxEvse}.
+	 *
+	 * @param t the {@link AppManagerTestBundle}
+	 * @return the {@link OpenemsApp} instance
+	 */
+	public static final AppAmbiboxEvse ambiboxEvse(AppManagerTestBundle t) {
+		return app(t, AppAmbiboxEvse::new, "App.Evse.ChargePoint.Ambibox");
 	}
 
 	/**
