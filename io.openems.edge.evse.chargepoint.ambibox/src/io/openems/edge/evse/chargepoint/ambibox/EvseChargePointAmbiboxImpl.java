@@ -58,6 +58,22 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	 * ha-ambiconnect/ioBroker.ambiconnect integrations, measured on firmware 0.4.8.
 	 */
 	private static final String TOPIC_PREFIX = "device/evCharger/0";
+
+	/*
+	 * The charger drops the charging session below approx. 510 W DC, so the minimum
+	 * DC power sent to the .limitChargePower. topic is 600 W.
+	 */
+	private static final int MIN_DC_POWER = 600;
+
+	/*
+	 * Factor to convert an AC set-point in W to the DC-side .limitChargePower. in W.
+	 */
+	private static final double EFFICIENCY_AC_TO_DC = 0.95;
+
+	/*
+	 * Maximum AC charging power of the ambiCHARGE Home in W (fixed hardware limit).
+	 */
+	private static final int MAX_HW_POWER = 11000;
 	private static final String TOPIC_POWER_AC = "powerAc";
 	private static final String TOPIC_POWER_DC = "powerDc";
 	private static final String TOPIC_CURRENT_DC = "currentDc";
@@ -244,7 +260,7 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 		return ChargePointAbilities.create() //
 				.setApplySetPoint(new ApplySetPoint.Ability.Watt(THREE_PHASE, //
 						ApplySetPoint.MIN_POWER_THREE_PHASE, //
-						this.config.maxHwPower())) //
+						MAX_HW_POWER)) //
 				.setIsEvConnected(this.getEvConnectedChannel().value().orElse(false)) //
 				.setIsReadyForCharging(this.getIsReadyForCharging()) //
 				// Phase Switch not available
@@ -284,8 +300,8 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 			}
 			return;
 		}
-		var dcPower = Math.clamp(Math.round(setPointInWatt * this.config.efficiency()), this.config.minDcPower(),
-				Math.round(this.config.maxHwPower() * this.config.efficiency()));
+		var dcPower = Math.clamp(Math.round(setPointInWatt * EFFICIENCY_AC_TO_DC), MIN_DC_POWER,
+				Math.round(MAX_HW_POWER * EFFICIENCY_AC_TO_DC));
 		bridge.publish(prefix + "/" + TOPIC_CONTROL_LIMIT_CHARGE_POWER, String.valueOf(dcPower), QoS.AT_LEAST_ONCE,
 				true);
 		if (!this.isCharging() && !this.getReplugRequiredChannel().value().orElse(false)

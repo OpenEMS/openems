@@ -70,17 +70,11 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 				.setTranslatedLabel("App.Evse.pickVehicleId.label")),
 
 		// MQTT broker of the Ambibox (IPC interface)
-		MQTT_HOST(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".mqttHost.label")//
+		MQTT_URI(AppDef.copyOfGeneric(defaultDef())//
+				.setTranslatedLabelWithAppPrefix(".mqttUri.label")//
+				.setTranslatedDescriptionWithAppPrefix(".mqttUri.description")//
 				.setRequired(true)//
-				.setDefaultValue("192.168.0.100")),
-		MQTT_PORT(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".mqttPort.label")//
-				.setRequired(true)//
-				.setDefaultValue(1883)),
-		MQTT_SECURE(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".mqttSecure.label")//
-				.setDefaultValue(false)),
+				.setDefaultValue("tcp://192.168.0.100:1883")),
 		MQTT_CLIENT_ID(AppDef.copyOfGeneric(defaultDef())//
 				.setTranslatedLabelWithAppPrefix(".mqttClientId.label")//
 				.setDefaultValue("openems")),
@@ -102,20 +96,6 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 				}))),
 
 		// Charger
-		MAX_HW_POWER(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".maxHwPower.label")//
-				.setRequired(true)//
-				.setDefaultValue(11000)),
-		MIN_DC_POWER(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".minDcPower.label")//
-				.setTranslatedDescriptionWithAppPrefix(".minDcPower.description")//
-				.setRequired(true)//
-				.setDefaultValue(600)),
-		EFFICIENCY(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".efficiency.label")//
-				.setTranslatedDescriptionWithAppPrefix(".efficiency.description")//
-				.setRequired(true)//
-				.setDefaultValue(0.95)),
 		READ_ONLY(EvseProps.readOnly()),
 		;
 
@@ -179,9 +159,8 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 							TranslationUtil.getTranslation(bundle, "App.Evse.ChargePoint.communication.alias"), //
 							"Bridge.Mqtt", //
 							JsonUtils.buildJsonObject() //
-									.addProperty("host", this.getString(p, Property.MQTT_HOST)) //
-									.addProperty("port", this.getInt(p, Property.MQTT_PORT)) //
-									.addProperty("secureConnect", this.getBoolean(p, Property.MQTT_SECURE)) //
+									.addProperty("uri", this.getString(p, Property.MQTT_URI)) //
+									.addProperty("mqttVersion", "V5") //
 									.addProperty("clientId", this.getString(p, Property.MQTT_CLIENT_ID)) //
 									.onlyIf(mqttUsername != null && !mqttUsername.isEmpty(),
 											b -> b.addProperty("username", mqttUsername)) //
@@ -198,9 +177,6 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 							"Evse.ChargePoint.Ambibox", //
 							JsonUtils.buildJsonObject() //
 									.addProperty("mqtt.id", mqttId) //
-									.addProperty("maxHwPower", this.getInt(p, Property.MAX_HW_POWER)) //
-									.addProperty("minDcPower", this.getInt(p, Property.MIN_DC_POWER)) //
-									.addProperty("efficiency", this.getDouble(p, Property.EFFICIENCY)) //
 									.addProperty("readOnly", this.getBoolean(p, Property.READ_ONLY)) //
 									.build() //
 				));

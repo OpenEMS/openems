@@ -11,9 +11,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean enabled = true;
 		private boolean readOnly = false;
 		private String mqttId = "mqtt0";
-		private int maxHwPower = 11000;
-		private int minDcPower = 600;
-		private double efficiency = 0.95;
 
 		public Builder setId(String id) {
 			this.id = id;
@@ -27,21 +24,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setMqttId(String mqttId) {
 			this.mqttId = mqttId;
-			return this;
-		}
-
-		public Builder setMaxHwPower(int maxHwPower) {
-			this.maxHwPower = maxHwPower;
-			return this;
-		}
-
-		public Builder setMinDcPower(int minDcPower) {
-			this.minDcPower = minDcPower;
-			return this;
-		}
-
-		public Builder setEfficiency(double efficiency) {
-			this.efficiency = efficiency;
 			return this;
 		}
 
@@ -80,21 +62,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public String mqtt_id() {
 		return this.builder.mqttId;
-	}
-
-	@Override
-	public int maxHwPower() {
-		return this.builder.maxHwPower;
-	}
-
-	@Override
-	public int minDcPower() {
-		return this.builder.minDcPower;
-	}
-
-	@Override
-	public double efficiency() {
-		return this.builder.efficiency;
 	}
 
 }

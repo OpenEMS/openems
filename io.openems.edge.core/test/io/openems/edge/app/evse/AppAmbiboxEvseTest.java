@@ -34,7 +34,7 @@ class AppAmbiboxEvseTest {
 
 	@Test
 	void testHasOnlyExpectedProperties() {
-		assertEquals(15, AppAmbiboxEvse.Property.values().length);
+		assertEquals(10, AppAmbiboxEvse.Property.values().length);
 		this.appManagerTestBundle //
 				.withApp(this.ambiboxEvse) //
 				.hasOnlyProperties(//
@@ -43,15 +43,10 @@ class AppAmbiboxEvseTest {
 						AppAmbiboxEvse.Property.MQTT_ID, //
 						AppAmbiboxEvse.Property.ALIAS, //
 						AppAmbiboxEvse.Property.ELECTRIC_VEHICLE_ID, //
-						AppAmbiboxEvse.Property.MQTT_HOST, //
-						AppAmbiboxEvse.Property.MQTT_PORT, //
-						AppAmbiboxEvse.Property.MQTT_SECURE, //
+						AppAmbiboxEvse.Property.MQTT_URI, //
 						AppAmbiboxEvse.Property.MQTT_CLIENT_ID, //
 						AppAmbiboxEvse.Property.MQTT_USERNAME, //
 						AppAmbiboxEvse.Property.MQTT_PASSWORD, //
-						AppAmbiboxEvse.Property.MAX_HW_POWER, //
-						AppAmbiboxEvse.Property.MIN_DC_POWER, //
-						AppAmbiboxEvse.Property.EFFICIENCY, //
 						AppAmbiboxEvse.Property.READ_ONLY);
 	}
 
@@ -70,18 +65,14 @@ class AppAmbiboxEvseTest {
 
 		this.appManagerTestBundle.assertComponentsExist(//
 				new EdgeConfig.Component("mqtt0", null, "Bridge.Mqtt", JsonUtils.buildJsonObject() //
-						.addProperty("host", "192.168.123.45") //
-						.addProperty("port", 1883) //
-						.addProperty("secureConnect", false) //
+						.addProperty("uri", "tcp://192.168.123.45:1883") //
+						.addProperty("mqttVersion", "V5") //
 						.addProperty("clientId", "openems") //
 						.addProperty("username", "ems") //
 						.addProperty("password", "secret") //
 						.build()), //
 				new EdgeConfig.Component("evseChargePoint0", null, "Evse.ChargePoint.Ambibox", JsonUtils.buildJsonObject() //
 						.addProperty("mqtt.id", "mqtt0") //
-						.addProperty("maxHwPower", 11000) //
-						.addProperty("minDcPower", 600) //
-						.addProperty("efficiency", 0.95) //
 						.addProperty("readOnly", false) //
 						.build()), //
 				new EdgeConfig.Component("ctrlEvseSingle0", null, "Evse.Controller.Single", JsonUtils.buildJsonObject() //
@@ -99,15 +90,10 @@ class AppAmbiboxEvseTest {
 
 	private static JsonObject properties(String vehicleId) {
 		return JsonUtils.buildJsonObject() //
-				.addProperty("MQTT_HOST", "192.168.123.45") //
-				.addProperty("MQTT_PORT", 1883) //
-				.addProperty("MQTT_SECURE", false) //
+				.addProperty("MQTT_URI", "tcp://192.168.123.45:1883") //
 				.addProperty("MQTT_CLIENT_ID", "openems") //
 				.addProperty("MQTT_USERNAME", "ems") //
 				.addProperty("MQTT_PASSWORD", "secret") //
-				.addProperty("MAX_HW_POWER", 11000) //
-				.addProperty("MIN_DC_POWER", 600) //
-				.addProperty("EFFICIENCY", 0.95) //
 				.addProperty("ELECTRIC_VEHICLE_ID", vehicleId) //
 				.addProperty("READ_ONLY", false) //
 				.build();

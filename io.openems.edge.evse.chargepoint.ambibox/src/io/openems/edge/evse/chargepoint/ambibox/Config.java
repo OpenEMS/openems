@@ -23,15 +23,6 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "MQTT-ID", description = "ID of the MQTT bridge")
 	String mqtt_id() default "mqtt0";
 
-	@AttributeDefinition(name = "Maximum hardware power", description = "Maximum charging power of the Charger in W (AC).", required = true)
-	int maxHwPower() default 11000;
-
-	@AttributeDefinition(name = "Minimum DC power", description = "Minimum DC charge power in W that is sent to the 'limitChargePower' topic. Below approx. 510 W the charger drops the session.", required = true)
-	int minDcPower() default 600;
-
-	@AttributeDefinition(name = "Efficiency AC to DC", description = "Factor to convert an AC set-point in W to the DC-side 'limitChargePower' in W, e.g. 0.95.", required = true)
-	double efficiency() default 0.95;
-
 	String webconsole_configurationFactory_nameHint() default "EVSE Charge-Point Ambibox (MQTT) [{id}]";
 
 }

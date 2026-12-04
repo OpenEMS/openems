@@ -53,9 +53,6 @@ class EvseChargePointAmbiboxTest {
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setMqttId("mqtt0") //
-						.setMaxHwPower(11000) //
-						.setMinDcPower(600) //
-						.setEfficiency(0.95) //
 						.build());
 
 		var captor = ArgumentCaptor.forClass(Consumer.class);

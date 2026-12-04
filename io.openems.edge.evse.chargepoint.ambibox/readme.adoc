@@ -63,11 +63,10 @@ for consumption, so the sign is inverted when reading these topics.
 
 == Set-point handling
 
-OpenEMS controls in AC watts. The AC set-point is converted to DC power with the
-configured `efficiency` (default 0.95) and clamped to
-[`minDcPower`, `maxHwPower * efficiency`] before publishing `limitChargePower`.
-The charger drops the session below approx. 510 W DC, so `minDcPower` defaults to
-600 W.
+OpenEMS controls in AC watts. The AC set-point is converted to DC power with a fixed
+efficiency of 0.95 and clamped to [600 W, 11000 W * 0.95] before publishing
+`limitChargePower`. The charger drops the session below approx. 510 W DC, so the
+minimum DC power is fixed at 600 W.
 
 A set-point of 0 is published as `stopCharge` — but only while a session is
 actually charging, because a stop during the session start-up throws the
