@@ -55,6 +55,8 @@ class IntervalStatistics {
 	 * Clears all samples.
 	 */
 	public void reset() {
+		this.min = 0;
+		this.max = 0;
 		this.sum = 0;
 		this.count = 0;
 	}

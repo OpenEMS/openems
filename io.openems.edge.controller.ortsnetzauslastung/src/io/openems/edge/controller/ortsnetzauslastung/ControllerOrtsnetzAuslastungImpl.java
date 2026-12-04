@@ -177,7 +177,7 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 
 		if (coordinates == null || !isAccepted || !hasVoltage) {
 			// Nothing is sent; a previous send error is no longer relevant
-			setValue(this, UNABLE_TO_SEND, false);
+			this.setRequestStates(false, false, false);
 			return;
 		}
 
