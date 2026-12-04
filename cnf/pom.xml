@@ -644,6 +644,16 @@
 		</dependency>
 		<dependency>
 			<!--
+			Mockito mock objects library core API and implementation
+			Changelog: https://github.com/mockito/mockito/releases
+			Keep in sync with testpath "org.mockito.mockito-core" in cnf/build.bnd
+			-->
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<version>5.25.0</version>
+		</dependency>
+		<dependency>
+			<!--
 			Byte Buddy is a Java library for creating Java classes at run time
 			Changelog: https://github.com/raphw/byte-buddy/releases
 			Keep in sync with testpath "net.bytebuddy.byte-buddy" in cnf/build.bnd
