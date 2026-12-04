@@ -7,7 +7,6 @@ import static org.osgi.service.component.annotations.ReferencePolicyOption.GREED
 import java.time.Instant;
 import java.util.Optional;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -77,9 +76,6 @@ public class ControllerIoHeatPumpSgReadyImpl extends AbstractOpenemsComponent im
 
 	@Reference
 	protected Sum sum;
-
-	@Reference
-	private ConfigurationAdmin configurationAdmin;
 
 	@Reference
 	private ComponentManager componentManager;
@@ -390,7 +386,7 @@ public class ControllerIoHeatPumpSgReadyImpl extends AbstractOpenemsComponent im
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatPumpPayload.serializer(), //
 				() -> this.tasks, //
-				() -> new JSCalendarApi.UpdateJsCalendarRecord(this.configurationAdmin, this.componentManager,
-						this.servicePid(), "jsCalendar"));
+				new JSCalendarApi.OsgiEventStoreHandler<HeatPumpPayload>(this.componentManager, this.id(),
+						"jsCalendar"));
 	}
 }

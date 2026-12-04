@@ -1,0 +1,7 @@
+@if (isInitialized) {
+  <oe-components-scheduler-single [taskFilter]="taskFilter()" [componentId]="componentId()" [payloadFactory]="payloadFactory">
+    <ng-template let-task="task">
+      {{ task.payloadText }}
+    </ng-template>
+  </oe-components-scheduler-single>
+}

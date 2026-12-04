@@ -16,12 +16,15 @@ import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHA
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.LIMIT_CHARGE;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.PEAK_SHAVING;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.ESS_DISCHARGE_TO_GRID_POWER;
+import static io.openems.edge.controller.ess.timeofusetariff.Utils.MAX_SOC_CHARGE_FROM_GRID;
+import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateChargeFromGridPower;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateChargePowerInChargeGrid;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateMaxSocForEnvironment;
 import static io.openems.edge.energy.api.EnergyUtils.energyToSoc;
 import static io.openems.edge.energy.api.EnergyUtils.findFirstPeakIndex;
 import static io.openems.edge.energy.api.EnergyUtils.findFirstValleyIndex;
 import static io.openems.edge.energy.api.EnergyUtils.findValleyIndexes;
+import static java.lang.Math.clamp;
 import static java.lang.Math.max;
 import static java.lang.Math.min;
 import static java.lang.Math.round;
@@ -35,7 +38,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
@@ -59,6 +64,11 @@ import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext.Period;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
 import io.openems.edge.energy.api.simulation.periods.PeriodData.Price;
+import io.openems.edge.ess.controller.api.EssController.EmptyOptimizationContext;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler.ModeConfig;
 
 public class EnergyScheduler {
 
@@ -75,6 +85,94 @@ public class EnergyScheduler {
 			"targetTimeEnergyMissing", //
 			Fitness.CustomConstraint.Position.AFTER_GRID_BUY_COST_SCORE, //
 			Fitness.CustomConstraint.Direction.LOWER_IS_BETTER);
+
+	/**
+	 * Builds the {@link SetPointControllerEnergyScheduleHandler}.
+	 *
+	 * @param modes the currently available modes
+	 * @return the {@link SetPointControllerEnergyScheduleHandler}
+	 */
+	public static SetPointControllerEnergyScheduleHandler<EmptyOptimizationContext, EmptyScheduleContext> buildSetPointControllerEnergyScheduleHandler(
+			Set<EssMode> modes) {
+		return SetPointControllerEnergyScheduleHandler.<EmptyOptimizationContext, EmptyScheduleContext>create()//
+
+				.setModes(modes.stream()//
+						.map(mode -> new ModeConfig(mode, true))//
+						.collect(Collectors.toSet()))//
+
+				.setSimulator((period, gsc, _, _, ef, mode) -> {
+					if (!modes.contains(mode)) {
+						return;
+					}
+
+					switch (mode) {
+					case DELAY_DISCHARGE //
+						-> applyDelayDischarge(ef);
+
+					case CHARGE_FROM_GRID_25, //
+							CHARGE_FROM_GRID_50, //
+							CHARGE_FROM_GRID_75, //
+							CHARGE_FROM_GRID_100 //
+						-> ef.commitEss(calculateChargeFromGridSetPoint(mode, period, gsc, ef));
+
+					default //
+						-> throw new IllegalArgumentException("Unsupported ESS mode: " + mode);
+					}
+				})//
+
+				.setPostProcessor((period, gsc, _, finalEf, mode, efAfterLimits) -> {
+					if (!modes.contains(mode) || mode == EssMode.DELAY_DISCHARGE) {
+						return mode;
+					}
+
+					return postProcessChargeFromGridMode(mode, period, gsc, finalEf, efAfterLimits);
+				})//
+
+				.build();
+	}
+
+	private static int calculateChargeFromGridSetPoint(//
+			EssMode mode, //
+			Period period, //
+			GlobalScheduleContext gsc, //
+			EnergyFlow.Model ef) {
+
+		final int chargePower = calculateChargeFromGridPower(mode, gsc.goc.ess().maxChargePower());
+		final int targetEnergy = period.duration().convertPowerToEnergy(chargePower);
+		final long maxEnergy = round(gsc.goc.ess().totalEnergy() * MAX_SOC_CHARGE_FROM_GRID / 100F);
+		final int chargeEnergy = clamp(maxEnergy - gsc.ess.getInitialEnergy(), 0, targetEnergy);
+		return min(min(0, -ef.getSurplus()), -chargeEnergy);
+	}
+
+	private static EssMode postProcessChargeFromGridMode(//
+			EssMode mode, //
+			Period period, //
+			GlobalScheduleContext gsc, //
+			EnergyFlow finalEf, //
+			EnergyFlow.Model efAfterLimits) {
+
+		final var delayDischargeEf = EnergyFlow.Model.copyOf(efAfterLimits);
+		applyDelayDischarge(delayDischargeEf);
+
+		if (finalEf.getEss() == delayDischargeEf.solve().getEss()) {
+			return EssMode.DELAY_DISCHARGE;
+		}
+
+		for (var candidate : new EssMode[] { //
+				EssMode.CHARGE_FROM_GRID_25, //
+				EssMode.CHARGE_FROM_GRID_50, //
+				EssMode.CHARGE_FROM_GRID_75 //
+		}) {
+			final var candidateEf = EnergyFlow.Model.copyOf(efAfterLimits);
+			candidateEf.commitEss(calculateChargeFromGridSetPoint(candidate, period, gsc, candidateEf));
+
+			if (finalEf.getEss() == candidateEf.solve().getEss()) {
+				return candidate;
+			}
+		}
+
+		return mode;
+	}
 
 	public record OptimizationContext(//
 			int maxSocInChargeGrid, int maxEnergyInChargeGrid, int essChargePowerInChargeGrid,
@@ -129,8 +227,8 @@ public class EnergyScheduler {
 					var config = configSupplier.get();
 					return new SingleModes<>(//
 							new Modes.Channels(//
-									new ChannelAddress(
-											parent.id(), TimeOfUseTariffController.ChannelId.STATE_MACHINE.id()),
+									new ChannelAddress(parent.id(),
+											TimeOfUseTariffController.ChannelId.STATE_MACHINE.id()),
 									null /* no ManagedConsumptionPower channel */), //
 							Arrays.stream(StateMachine.values()) //
 									.map(m -> new SingleMode<>(//
@@ -140,7 +238,7 @@ public class EnergyScheduler {
 									.collect(toImmutableList()));
 				})
 
-				.setInitialPopulationsProvider((goc, coc, modes) -> {
+				.setInitialPopulationsProvider((goc, _, modes) -> {
 					// Prepare Initial Population with cheapest grid-buy price per valley set to
 					// DELAY_DISCHARGE or CHARGE_GRID
 					final var result = ImmutableSortedSet.<InitialPopulation<StateMachine>>naturalOrder();
@@ -169,7 +267,7 @@ public class EnergyScheduler {
 					return OptimizationContext.from(goc, targetSocBuffer, manualTargetTime);
 				})
 
-				.setSimulator((id, period, gsc, coc, csc, ef, mode, fitness, isFinalRun) -> {
+				.setSimulator((_, period, gsc, coc, _, ef, mode, fitness, isFinalRun) -> {
 					if (mode == null) {
 						mode = BALANCING;
 					}
@@ -194,7 +292,7 @@ public class EnergyScheduler {
 					return mode;
 				})
 
-				.setEvaluator((id, period, gsc, coc, csc, ef, mode, fitness, isFinalRun) -> {
+				.setEvaluator((_, period, gsc, coc, _, ef, _, fitness, _) -> {
 					var targetTime = coc.targetTimeByDay().get(period.time().toLocalDate());
 					if (targetTime == null) {
 						return;

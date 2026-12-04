@@ -64,7 +64,7 @@ public class AppShellyMeter
 						.onlyShowIf(
 								ShellyProps.buildShowConditionForShellyTypesWithNoTerminals(DEVICE, HARDWARE_TYPE)))), //
 
-		PHASE(MeterProps.singlePhase().wrapField((app, property, l, parameter, field) -> {
+		PHASE(MeterProps.singlePhase().wrapField((_, _, _, _, field) -> {
 			field.onlyShowIf(ShellyProps.buildShowConditionForShellyTypes(
 					List.of(ShellyTypeMeter.PRO_1PM, ShellyTypeMeter.PRO_2PM, ShellyTypeMeter.PRO_4PM), DEVICE,
 					HARDWARE_TYPE));
@@ -140,7 +140,9 @@ public class AppShellyMeter
 				final var mdns = this.getObject(p, l, Property.DEVICE, MdnsValueMeter.serializer());
 				shellyType = mdns.type();
 				props.addProperty("mdnsName", mdns.name());
-				props.addProperty("ip", "");
+				if (t != ConfigurationTarget.VALIDATE) {
+					props.addProperty("ip", mdns.ip());
+				}
 			}
 			case STATIC -> {
 				final var ip = this.getString(p, Property.IP);

@@ -104,6 +104,15 @@ export namespace DummyConfig {
     }
 
     export namespace Factory {
+        export const META: Factory = {
+            id: "Core.Meta",
+            natureIds: [
+                "io.openems.edge.common.jsonapi.ComponentJsonApi",
+                "io.openems.edge.common.modbusslave.ModbusSlave",
+                "io.openems.edge.common.component.OpenemsComponent",
+                "io.openems.edge.common.meta.Meta",
+            ],
+        };
         export const SUM: Factory = {
             id: "Core.Sum",
             natureIds: [
@@ -475,6 +484,16 @@ export namespace DummyConfig {
             ],
         };
 
+        export const CONTROLLER_ESS_PREPARE_BATTERY_EXTENSION: Factory = {
+            id: "Controller.Ess.PrepareBatteryExtension",
+            natureIds: [
+                "io.openems.edge.controller.ess.fixstateofcharge.ControllerEssPrepareBatteryExtensionImpl",
+                "io.openems.edge.controller.ess.fixstateofcharge.api.FixStateOfCharge",
+                "io.openems.edge.common.component.OpenemsComponent",
+                "io.openems.edge.controller.api.Controller",
+            ],
+        };
+
         export const CONTROLLER_ESS_GRIDOPTIMIZEDCHARGE: Factory = {
             id: "Controller.Ess.GridOptimizedCharge",
             natureIds: [
@@ -555,6 +574,16 @@ export namespace DummyConfig {
 
     /** Naming should be according to Factory id */
     export namespace Component {
+        export const META = (id: string = "_meta", alias?: string): Component => ({
+            id: id,
+            alias: alias ?? id,
+            factoryId: "Core.Meta",
+            factory: Factory.META,
+            properties: {
+                enabled: "true",
+            },
+            channels: {},
+        });
         export const SUM = (id: string = "_sum", alias?: string): Component => ({
             id: id,
             alias: alias ?? id,
@@ -1009,6 +1038,17 @@ export namespace DummyConfig {
             id: id,
             alias: alias ?? id,
             factory: Factory.CONTROLLER_ESS_FIXACTIVEPOWER,
+            properties: {},
+            channels: {},
+        });
+
+        export const CONTROLLER_ESS_PREPARE_BATTERY_EXTENSION = (
+            id: string = "ctrlPrepareBatteryExtension0",
+            alias?: string,
+        ): Component => ({
+            id: id,
+            alias: alias ?? id,
+            factory: Factory.CONTROLLER_ESS_PREPARE_BATTERY_EXTENSION,
             properties: {},
             channels: {},
         });

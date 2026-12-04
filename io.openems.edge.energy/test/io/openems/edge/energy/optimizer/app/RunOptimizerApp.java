@@ -17,29 +17,31 @@ import io.openems.edge.energy.optimizer.app.PlotUtils.PlotSettings;
 public class RunOptimizerApp {
 
 	// TODO log when only one-mode ctrls
-	private static final long EXECUTION_LIMIT_SECONDS = 10;
+	private static final long EXECUTION_LIMIT_SECONDS = 15;
 
 	private static final PlotSettings PLOT_SETTINGS = PlotSettings.SIMULATION_RESULT;
 
 	private static final JsonObject JSON = buildJsonObject() //
 			.addProperty("zone", "Europe/Berlin") //
-			.addProperty("startTime", ZonedDateTime.parse("2025-03-17T07:45:00Z")) //
+			.addProperty("startTime", ZonedDateTime.parse("2025-03-17T07:45:00+01:00")) //
 			.addProperty("environment", Environment.PRODUCTION) //
-			.add("grid", TestConfig.Grid.WITH_DYNAMIC_GRID_LIMIT) //
+			.add("grid", TestConfig.Grid.STANDARD) //
 			.add("ess", TestConfig.Ess.FENECON_HOME_10) //
 			.add("eshs", buildJsonArray() //
 					// Electric Vehicle Charging Equipment (EVSE)
 
-					.add(TestConfig.Controller.EVSE_CLUSTER_TWO)
+					// .add(TestConfig.Controller.EVSE_CLUSTER_TWO)
+					.add(TestConfig.Controller.buildEvseCluster(//
+							new EvseParamsBuilder("ctrlEvseSingle0") //
+									.addDailySmartEvent("14:00:00", 20000) //
+									.setCapacity(30000) //
+					))
 
 					// Energy Storage System (ESS)
 
+					.add(TestConfig.Controller.ESS_SINGLE)
 					// .add(TestConfig.Controller.ESS_FIX_ACTIVE_POWER)
 					// .add(TestConfig.Controller.ESS_LIMIT_TOTAL_DISCHARGE)
-					// .add(TestConfig.Controller.ESS_EMERGENCY_CAPACITY_RESERVE)
-					// .add(TestConfig.Controller.ESS_GRID_OPTIMIZED_CHARGE_MANUAL)
-					// .add(TestConfig.Controller.ESS_GRID_OPTIMIZED_CHARGE_AUTOMATIC)
-					.add(TestConfig.Controller.ESS_TIME_OF_USE_TARIFF)
 
 					// Heat
 

@@ -122,15 +122,15 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 					.thenByFactoryId("Controller.Api.ModbusRtu.ReadWrite") //
 					.thenByFactoryId("Controller.Api.Rest.ReadWrite") //
 					.thenByFactoryId("Controller.Clever-PV") //
+					.thenByFactoryId("Controller.TimeslotPeakshaving") //
+					.thenByFactoryId("Controller.Symmetric.PeakShaving") //
+					.thenByFactoryId("Controller.Asymmetric.PeakShaving") //
 					.thenByFactoryId("Controller.Ess.GridOptimizedCharge") //
 					.thenByFactoryId("Controller.Ess.Hybrid.Surplus-Feed-To-Grid") //
 					.thenByFactoryId("Controller.Evcs") //
 					.thenByFactoryId("Controller.Ess.Time-Of-Use-Tariff") //
-					.thenByFactoryId("Controller.TimeslotPeakshaving") //
-					.thenByFactoryId("Controller.Clever-PV") //
-					.thenByFactoryId("Controller.Symmetric.PeakShaving") //
-					.thenByFactoryId("Controller.Asymmetric.PeakShaving") //
 					.thenByFactoryId("Controller.Symmetric.Balancing") //
+					.thenByFactoryId("Ess.Controller.Single") //
 			;
 		}
 
@@ -245,7 +245,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 		 * @return this
 		 */
 		public SchedulerOrderDefinition rest() {
-			return this.thenBy(t -> true);
+			return this.thenBy(_ -> true);
 		}
 
 		@Override
@@ -362,8 +362,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 	public void fixSchedulerOrder(User user, List<SchedulerComponent> additionalSchedulerComponents)
 			throws OpenemsNamedException {
 		final var allSchedulerComponents = StreamSupport
-				.stream(this.appManagerUtil
-						.appConfigs(this.appManagerUtil.getInstantiatedApps(), openemsAppInstance -> true)
+				.stream(this.appManagerUtil.appConfigs(this.appManagerUtil.getInstantiatedApps(), _ -> true)
 						.spliterator(), false)
 				.map(t -> t.getValue().getConfiguration(SchedulerByCentralOrderAggregateTask.class)) //
 				.filter(Objects::nonNull) //
@@ -397,7 +396,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 			final var insertIndex = Math.max(iLower + 1, iHigher);
 			finalOrder.add(insertIndex, schedulerComponent.id());
 			if (i != -1) {
-				finalOrder.remove(Math.max(0, insertIndex >= i ? i : (i - 1)));
+				finalOrder.remove(insertIndex <= i ? i + 1 : i);
 			}
 		}
 

@@ -2,6 +2,7 @@ import { Directive, effect, inject, Injector, signal, untracked, WritableSignal 
 import { Router } from "@angular/router";
 import { GestureController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
+import { SharedEssModes } from "src/app/edge/live/common/storage/shared/ess-mode";
 import { PlatFormService } from "src/app/platform.service";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -89,6 +90,10 @@ export class NavigationService {
     public static forceNewNavigation(config: EdgeConfig | null): boolean {
         if (config == null) {
             return false;
+        }
+
+        if (SharedEssModes.getActiveSingleController(config) != null) {
+            return true;
         }
 
         // Check for writable Heat components

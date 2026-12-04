@@ -143,7 +143,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -184,7 +184,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().doCallRealMethod().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -226,7 +226,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -269,7 +269,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		sut.runOptimization(this.token);
 
@@ -302,7 +302,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> simulator));
+				_ -> simulator));
 
 		sut.runOptimization(this.token);
 
@@ -310,6 +310,34 @@ class OptimizerTest {
 				.restartOptimization(anyString(), any(Duration.class), anyBoolean());
 
 		verify(simulator, times(1)) //
+				.runOptimization(//
+						any(), //
+						any(), //
+						any(), //
+						any(), //
+						any());
+	}
+
+	@Test
+	void testRunOptimization_shouldSkipSimulation_whenTokenAlreadyCancelled() {
+		when(this.token.isCancelled()).thenReturn(true);
+
+		final var sut = spy(new Optimizer(//
+				() -> LogVerbosity.NONE, //
+				() -> {
+					throw new AssertionError("Should not build GOC when token is already cancelled");
+				}, //
+				this.dummyChannel1, //
+				this.dummyChannel2, //
+				this.onScheduleUpdate, //
+				this.clock, //
+				() -> this.worker, //
+				() -> this.scheduler, //
+				_ -> this.simulator));
+
+		sut.runOptimization(this.token);
+
+		verify(this.simulator, never()) //
 				.runOptimization(//
 						any(), //
 						any(), //
@@ -329,7 +357,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> null));
+				_ -> null));
 
 		sut.runOptimization(this.token);
 
@@ -352,7 +380,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -394,7 +422,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -439,7 +467,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());
@@ -484,7 +512,7 @@ class OptimizerTest {
 				this.clock, //
 				() -> this.worker, //
 				() -> this.scheduler, //
-				goc -> this.simulator));
+				_ -> this.simulator));
 
 		doNothing().when(sut) //
 				.restartOptimization(anyString(), anyBoolean());

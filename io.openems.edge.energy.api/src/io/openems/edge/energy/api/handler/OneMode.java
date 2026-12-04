@@ -7,6 +7,7 @@ import java.util.Objects;
 import org.apache.logging.log4j.util.Supplier;
 
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.energy.api.simulation.EnergyFlow;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
@@ -20,10 +21,12 @@ public class OneMode {
 	public static final class Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> extends
 			AbstractEnergyScheduleHandler.Builder<Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT>, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> {
 
-		private Simulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator = (id, period, gsc, coc, csc, ef,
-				fitness) -> doNothing();
-		private Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator = (id, period, gsc, coc, csc, ef,
-				fitness) -> doNothing();
+		private SimulatorBeforeControllers<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers = //
+				(_, _, _, _, _, _, _) -> doNothing();
+		private Simulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator = //
+				(_, _, _, _, _, _, _) -> doNothing();
+		private Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator = //
+				(_, _, _, _, _, _, _) -> doNothing();
 
 		/**
 		 * Sets the parent Factory-PID and Component-ID as unique ID for easier
@@ -58,7 +61,20 @@ public class OneMode {
 		 */
 		public Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> setScheduleContext(
 				Supplier<SCHEDULE_CONTEXT> cscSupplier) {
-			this.cscFunction = gsc -> cscSupplier.get();
+			this.cscFunction = _ -> cscSupplier.get();
+			return this;
+		}
+
+		/**
+		 * Sets a {@link SimulatorBeforeControllers} that simulates a Period of a
+		 * Schedule; at {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param simulatorBeforeControllers a simulator before controllers
+		 * @return myself
+		 */
+		public Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> setSimulatorBeforeControllers(
+				SimulatorBeforeControllers<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers) {
+			this.simulatorBeforeControllers = simulatorBeforeControllers;
 			return this;
 		}
 
@@ -97,6 +113,7 @@ public class OneMode {
 					this.parentFactoryPid, this.parentId, this.serializer, //
 					this.cocFunction, //
 					this.cscFunction, //
+					this.simulatorBeforeControllers, //
 					this.simulator, //
 					this.evaluator);
 		}
@@ -136,6 +153,24 @@ public class OneMode {
 				OPTIMIZATION_CONTEXT coc) {
 			return new Period<>(t.duration, t.gridBuyPrice, t.gridSellPrice, coc, t.energyFlow);
 		}
+	}
+
+	public interface SimulatorBeforeControllers<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> {
+
+		/**
+		 * Simulates one Period of a Schedule; at
+		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param parentComponentId the parent Component-ID
+		 * @param period            the {@link GlobalOptimizationContext.Period}
+		 * @param gsc               the {@link GlobalScheduleContext}
+		 * @param coc               the ControllerOptimizationContext
+		 * @param csc               the ControllerScheduleContext
+		 * @param ef                the {@link EnergyFlow.Model}
+		 * @param fitness           the {@link Fitness.Builder} result
+		 */
+		void simulate(String parentComponentId, GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+				OPTIMIZATION_CONTEXT coc, SCHEDULE_CONTEXT csc, EnergyFlow.Model ef, Fitness.Builder fitness);
 	}
 
 	public static interface Simulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> {

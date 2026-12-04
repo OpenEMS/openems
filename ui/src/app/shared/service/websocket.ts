@@ -185,20 +185,20 @@ export class Websocket implements WebsocketInterface {
     }
 
     /**
-     * Sends a statefull request, establishing a min state before actual calling the request.
+     * Sends a stateful request, establishing a min state before actual calling the request.
      *
      * @param request The json rpc request
      * @returns A promise after the request has been fullfilled
      * @beta currently tested in IBN
      */
-    public async sendStateFullRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
+    public async sendStatefulRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
         request: JsonrpcRequest,
     ): Promise<T> {
         return new Promise<T>((resolve, reject) => {
             this.jsonRpcRequestHandler
                 .establishRequestMinState(request, this)
                 .then(() => {
-                    this.sendStateLessRequest<T>(request)
+                    this.sendStatelessRequest<T>(request)
                         .then((response) => resolve(response))
                         .catch(async (reason) => await this.handleJsonRpcError(reason, request, reject, resolve));
                 })
@@ -212,7 +212,7 @@ export class Websocket implements WebsocketInterface {
      * @param request The JSON-RPC Request
      * @beta currently tested in IBN
      */
-    public async sendStateLessRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
+    public async sendStatelessRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
         request: JsonrpcRequest,
     ): Promise<T> {
         return new Promise<T>((res) => {
@@ -534,7 +534,7 @@ export class Websocket implements WebsocketInterface {
         const edgeId = edgeRpcNotification.params.edgeId;
         const message = edgeRpcNotification.params.payload;
 
-        const edge = this.service.currentEdge();
+        const edge = this.service.metadata.value.edges[edgeId] ?? this.service.currentEdge();
 
         if (edge == null) {
             const unsubscribeFromChannelsRequest = new EdgeRpcRequest({
@@ -546,7 +546,7 @@ export class Websocket implements WebsocketInterface {
         }
 
         if (edge.id !== edgeId) {
-            console.error("EdgeId doesnt match");
+            console.error(`Selected Edge ID "${edge.id}" does not match requested "${edgeId}"`);
             return;
         }
 

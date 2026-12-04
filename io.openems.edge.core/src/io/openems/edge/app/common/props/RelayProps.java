@@ -20,23 +20,27 @@ import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.session.Language;
+import io.openems.common.session.Role;
 import io.openems.common.utils.JsonUtils;
 import io.openems.common.utils.StringUtils;
 import io.openems.edge.app.hardware.IoGpio;
 import io.openems.edge.app.meter.shelly.diy.AppShellyMeterDiy;
 import io.openems.edge.common.channel.BooleanWriteChannel;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.AbstractOpenemsApp;
 import io.openems.edge.core.appmanager.AppDef;
 import io.openems.edge.core.appmanager.ComponentUtil;
 import io.openems.edge.core.appmanager.ComponentUtil.PreferredRelay;
 import io.openems.edge.core.appmanager.ComponentUtil.RelayContactInfo;
 import io.openems.edge.core.appmanager.ComponentUtil.RelayInfo;
+import io.openems.edge.core.appmanager.ComponentUtilSupplier;
 import io.openems.edge.core.appmanager.Nameable;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
@@ -47,6 +51,7 @@ import io.openems.edge.core.appmanager.formly.JsonFormlyUtil;
 import io.openems.edge.core.appmanager.formly.expression.BooleanExpression;
 import io.openems.edge.core.appmanager.formly.expression.StringExpression;
 import io.openems.edge.core.appmanager.formly.expression.Variable;
+import io.openems.edge.core.appmanager.validator.relaycount.CheckRelayCountFilters;
 import io.openems.edge.io.api.DigitalOutput;
 
 public final class RelayProps {
@@ -77,13 +82,13 @@ public final class RelayProps {
 
 		public RelayContactFilter {
 			if (componentFilter == null) {
-				componentFilter = t -> true;
+				componentFilter = _ -> true;
 			}
 			if (channelFilter == null) {
-				channelFilter = (t, d) -> true;
+				channelFilter = (_, _) -> true;
 			}
 			if (disabledReasons == null) {
-				disabledReasons = (t, d) -> emptyList();
+				disabledReasons = (_, _) -> emptyList();
 			}
 		}
 
@@ -95,7 +100,7 @@ public final class RelayProps {
 		 * @return a new {@link RelayContactFilter}
 		 */
 		public RelayContactFilter withComponentFilter(Predicate<DigitalOutput> componentFilter) {
-			return new RelayContactFilter(componentFilter == null ? t -> true : componentFilter,
+			return new RelayContactFilter(componentFilter == null ? _ -> true : componentFilter,
 					this.componentAliasMapper, this.channelFilter, this.channelAliasMapper, this.disabledReasons);
 		}
 
@@ -120,7 +125,7 @@ public final class RelayProps {
 		 */
 		public RelayContactFilter withChannelFilter(BiPredicate<DigitalOutput, BooleanWriteChannel> channelFilter) {
 			return new RelayContactFilter(this.componentFilter, this.componentAliasMapper,
-					channelFilter == null ? (t, u) -> true : channelFilter, this.channelAliasMapper,
+					channelFilter == null ? (_, _) -> true : channelFilter, this.channelAliasMapper,
 					this.disabledReasons);
 		}
 
@@ -147,7 +152,7 @@ public final class RelayProps {
 		public RelayContactFilter withDisabledReasons(
 				BiFunction<DigitalOutput, BooleanWriteChannel, List<String>> disabledReasons) {
 			return new RelayContactFilter(this.componentFilter, this.componentAliasMapper, this.channelFilter,
-					this.channelAliasMapper, disabledReasons == null ? (t, u) -> emptyList() : disabledReasons);
+					this.channelAliasMapper, disabledReasons == null ? (_, _) -> emptyList() : disabledReasons);
 		}
 
 	}
@@ -293,7 +298,34 @@ public final class RelayProps {
 	 */
 	public static RelayContactFilter shellyFilter() {
 		return RelayContactFilter.create() //
-				.withComponentFilter(t -> !StringUtils.containsIgnoreCase(t.serviceFactoryPid(), "shelly"));
+				.withComponentFilter(t -> !isShelly(t));
+	}
+
+	/**
+	 * Checks if the given {@link User} may use Shelly relays, i.e. the user is not
+	 * null and has at least the {@link Role#ADMIN} role.
+	 *
+	 * @param user the current {@link User}; can be null
+	 * @return true if the user may use Shelly relays
+	 */
+	public static boolean canUseShellyRelay(User user) {
+		return user != null && user.getRole().isAtLeast(Role.ADMIN);
+	}
+
+	/**
+	 * Adds the given shelly filter to the given filters if the given {@link User}
+	 * may not use Shelly relays, see {@link #canUseShellyRelay(User)}.
+	 *
+	 * @param <T>          the filter type
+	 * @param filters      the filters to add to
+	 * @param user         the current {@link User}; can be null
+	 * @param shellyFilter the shelly filter to add, e.g. {@link #shellyFilter()} or
+	 *                     {@link CheckRelayCountFilters#shelly()}
+	 */
+	public static <T> void addShellyFilter(List<T> filters, User user, Supplier<T> shellyFilter) {
+		if (!canUseShellyRelay(user)) {
+			filters.add(shellyFilter.get());
+		}
 	}
 
 	/**
@@ -370,7 +402,7 @@ public final class RelayProps {
 				.withChannelFilter((component, channel) -> //
 				!("io0".equals(component.id())
 						&& channelFilter.stream().anyMatch(c -> c.equals(channel.channelId().id())))) //
-				.withChannelAliasMapper((component, channel) -> relayAliasMapper(bundle, channel)) //
+				.withChannelAliasMapper((_, channel) -> relayAliasMapper(bundle, channel)) //
 				.withDisabledReasons((component, channel) -> {
 					if (!onlyHighVoltageRelays) {
 						return emptyList();
@@ -418,7 +450,7 @@ public final class RelayProps {
 			AppDef<OpenemsApp, Nameable, P> relayContactDef(boolean isMulti, int contactPosition,
 					Nameable... allContacts) {
 		return AppDef.copyOfGeneric(defaultDef(), def -> {
-			def.setDefaultValue((app, property, l, parameter) -> {
+			def.setDefaultValue((_, _, _, parameter) -> {
 				final var preferredRelay = parameter.relayContactInformation().preferredRelays[contactPosition - 1];
 				final var value = preferredRelay == null ? JsonNull.INSTANCE : new JsonPrimitive(preferredRelay);
 				if (isMulti) {
@@ -431,7 +463,7 @@ public final class RelayProps {
 				}
 				return value;
 			});
-			def.setField(JsonFormlyUtil::buildSelectGroupFromNameable, (app, property, l, parameter, field) -> {
+			def.setField(JsonFormlyUtil::buildSelectGroupFromNameable, (_, property, _, parameter, field) -> {
 				field.setMulti(isMulti);
 				field.setMissingOptionsText(translate(parameter.bundle(), "relay.missingOptions"));
 
@@ -562,10 +594,10 @@ public final class RelayProps {
 					PROP... phaseDefs //
 	) {
 		return AppDef.copyOfGeneric(defaultDef(), def -> {
-			def.setField(JsonFormlyUtil::buildFieldGroupFromNameable, (app, property, l, parameter, field) -> {
+			def.setField(JsonFormlyUtil::buildFieldGroupFromNameable, (app, _, l, parameter, field) -> {
 				final var propertyToShowError = Arrays.stream(phaseDefs) //
 						.filter(phaseDef -> !activeConditions.containsKey(phaseDef)) //
-						.reduce((first, last) -> last) //
+						.reduce((_, last) -> last) //
 						.orElse(phaseDefs[phaseDefs.length - 1]);
 
 				for (var phaseDef : phaseDefs) {
@@ -602,6 +634,52 @@ public final class RelayProps {
 						.hideKey();
 			});
 		});
+	}
+
+	/**
+	 * Checks if the given {@link DigitalOutput} is a Shelly component.
+	 *
+	 * @param component the component
+	 * @return {@code true} if the component's service factory PID contains
+	 *         {@code "shelly"}; {@code false} otherwise
+	 */
+	private static boolean isShelly(DigitalOutput component) {
+		return StringUtils.containsIgnoreCase(component.serviceFactoryPid(), "shelly");
+	}
+
+	/**
+	 * Creates an installation hint that is only shown if the selected output
+	 * channel belongs to a Shelly component.
+	 *
+	 * @param <APP>         the type of the app
+	 * @param outputChannel the selected relay output property
+	 * @return the AppDef
+	 */
+	public static <APP extends OpenemsApp & ComponentUtilSupplier> AppDef<APP, Nameable, BundleProvider> shellyRelayHint(
+			Nameable outputChannel) {
+
+		return AppDef.copyOfGeneric(//
+				CommonProps.<APP, Nameable, BundleProvider>installationHint((_, _, _, parameter) -> {
+					return translate(parameter.bundle(), "relay.shellyRelayHint");
+				}), def -> def //
+						.setRequired(true) //
+						.wrapField((app, _, l, _, field) -> {
+							field.requireTrue(l);
+
+							final var shellyIds = app.getComponentUtil().getEnabledComponentsOfType(DigitalOutput.class)
+									.stream().filter(RelayProps::isShelly)
+									.map(component -> Exp.staticValue(component.id())).toArray(Variable[]::new);
+							final var shellyIdArray = Exp.array(shellyIds);
+
+							final var currentValue = Exp.currentModelValue(outputChannel);
+
+							final var selectedChannels = currentValue.isArray()
+									.ifElse(currentValue, Exp.dynamic("[" + currentValue.variable() + "]")).asArray();
+
+							field.onlyShowIf(selectedChannels.some(channel -> shellyIdArray //
+									.includes(channel.orElse(Exp.staticValue("")).split("/").elementAt(0))));
+
+						}));
 	}
 
 	private RelayProps() {

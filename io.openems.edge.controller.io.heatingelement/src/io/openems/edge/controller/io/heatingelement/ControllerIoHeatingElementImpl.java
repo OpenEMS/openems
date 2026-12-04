@@ -90,6 +90,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	private static final Duration LEGIONELLEN_RETRY_PAUSE = Duration.ofDays(1);
 	private static final double SECONDS_PER_HOUR = Duration.ofHours(1).toSeconds();
 	private static final Duration FORCE_HEATING_BUFFER = Duration.ofMinutes(10);
+	private static final Duration FAST_HEAT_DURATION = Duration.ofHours(5);
+	private static final Duration FAST_HEAT_PROTECTION_PAUSE_DURATION = Duration.ofMinutes(30);
 
 	/*
 	 * Definitions for each phase.
@@ -218,6 +220,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	/** True if the missing water thermometer was already logged. */
 	private boolean sensorErrorLogged = false;
 	private Config config;
+	private Instant fastHeatPhaseStartedAt;
+	private boolean fastHeatProtectionPaused;
 
 	public ControllerIoHeatingElementImpl() {
 		super(//
@@ -245,12 +249,17 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	@Override
 	@Deactivate
 	protected void deactivate() {
+		this.resetFastHeat();
 		super.deactivate();
 	}
 
 	private void updateConfig(Config config) throws OpenemsNamedException {
 		validateTemperatureConfig(config);
-		var newSteps = StepBuilder.buildSteps(config);
+		final var newSteps = StepBuilder.buildSteps(config);
+		if (this.config != null && this.config.mode() != config.mode()) {
+			this.resetFastHeat();
+		}
+
 		if (this.steps != null) {
 			for (var step : this.steps) {
 				if (newSteps.stream().noneMatch(next -> next.outputChannel().equals(step.outputChannel()))) {
@@ -290,13 +299,11 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			this.modeManualOff();
 			yield Status.INACTIVE;
 		}
-		case MANUAL_ON -> this.modeManualOn();
-		case FAST_HEAT -> {
-			setValue(this, ControllerIoHeatingElement.ChannelId.WAITING_FOR_CALIBRATION, false);
-			var level = this.limitByTemperature(this.getMaxLevel());
-			this.applyLevel(level);
-			yield this.config.hasWaterThermometer() && level == Level.LEVEL_0 ? Status.INACTIVE : Status.ACTIVE;
+		case MANUAL_ON -> {
+			this.modeManualOn();
+			yield Status.ACTIVE;
 		}
+		case FAST_HEAT -> this.modeFastHeat();
 		};
 
 		if (this.isPowerCapturedByMeter()) {
@@ -342,6 +349,31 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 		this.updateCumulatedActiveTime();
 
+	}
+
+	private Status modeFastHeat() throws OpenemsNamedException {
+		setValue(this, ControllerIoHeatingElement.ChannelId.WAITING_FOR_CALIBRATION, false);
+		var now = this.componentManager.getClock().instant();
+		var phaseStartedAt = this.fastHeatPhaseStartedAt != null ? this.fastHeatPhaseStartedAt : now;
+		var protectionPaused = this.fastHeatProtectionPaused;
+		var duration = protectionPaused ? FAST_HEAT_PROTECTION_PAUSE_DURATION : FAST_HEAT_DURATION;
+		if (!now.isBefore(phaseStartedAt.plus(duration))) {
+			protectionPaused = !protectionPaused;
+			phaseStartedAt = now;
+		}
+		var level = protectionPaused ? Level.LEVEL_0 : this.limitByTemperature(Level.fromValue(this.steps.size()));
+		this.applyLevel(level);
+		this.fastHeatPhaseStartedAt = phaseStartedAt;
+		this.fastHeatProtectionPaused = protectionPaused;
+		if (protectionPaused) {
+			return Status.FAST_HEAT_PROTECTION_PAUSE;
+		}
+		return this.config.hasWaterThermometer() && level == Level.LEVEL_0 ? Status.INACTIVE : Status.ACTIVE;
+	}
+
+	private void resetFastHeat() {
+		this.fastHeatPhaseStartedAt = null;
+		this.fastHeatProtectionPaused = false;
 	}
 
 	/**
@@ -439,7 +471,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 		targetLevel = switch (this.runState) {
 		case ACTIVE_FORCED_LIMIT, ACTIVE_FORCED, UNREACHABLE -> targetLevel;
-		case UNDEFINED, INACTIVE, ACTIVE, DONE, CALIBRATION -> this.applyHysteresis(targetLevel);
+		case UNDEFINED, INACTIVE, ACTIVE, DONE, CALIBRATION, FAST_HEAT_PROTECTION_PAUSE ->
+			this.applyHysteresis(targetLevel);
 		};
 
 		this.applyLevel(targetLevel);
@@ -457,12 +490,12 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			this.updateEndTime();
 		}
 
-		if (ot == null && this.lastTask != null && now.isAfter(this.lastTask.end())) {
-			if (this.timestampTaskFinished == null) {
+		if (ot == null && this.lastTask != null && now.isAfter(this.lastTask.end())
+				&& this.timestampTaskFinished == null) {
 				this.timestampTaskFinished = now;
 				this.resetProps();
 			}
-		}
+
 
 		boolean lastTaskJustFinished = this.timestampTaskFinished != null //
 				&& now.isBefore(this.timestampTaskFinished.plusSeconds(SHOWING_DONE_FOR_HALF_AN_HOUR.getSeconds()));

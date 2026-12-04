@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableSortedMap;
 import com.google.gson.JsonObject;
 
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.energy.api.EnergyScheduler;
@@ -117,6 +118,20 @@ public sealed interface EnergyScheduleHandler permits WithDifferentModes, WithOn
 		public int preProcessPeriod(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc, int modeIndex);
 
 		/**
+		 * Simulates a Mode for one Period of a Schedule; at
+		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param period    the {@link GlobalOptimizationContext.Period}
+		 * @param gsc       the {@link GlobalScheduleContext}
+		 * @param csc       the ControllerScheduleContext
+		 * @param ef        the {@link EnergyFlow.Model}
+		 * @param modeIndex the index of the simulated Mode; -1 if no Mode is available
+		 * @param fitness   the {@link Fitness.Builder} result
+		 */
+		public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+				Object csc, EnergyFlow.Model ef, int modeIndex, Fitness.Builder fitness);
+
+		/**
 		 * Simulates a Mode for one Period of a Schedule.
 		 *
 		 * @param period     the {@link GlobalOptimizationContext.Period}
@@ -171,6 +186,19 @@ public sealed interface EnergyScheduleHandler permits WithDifferentModes, WithOn
 				OpenemsComponent parent) {
 			return new OneMode.Builder<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT>(parent);
 		}
+
+		/**
+		 * Simulates a Period of a Schedule; at
+		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
+		 *
+		 * @param period    the {@link GlobalOptimizationContext.Period}
+		 * @param gsc       the {@link GlobalScheduleContext}
+		 * @param csc       the ControllerScheduleContext
+		 * @param ef        the {@link EnergyFlow.Model}
+		 * @param fitness   the {@link Fitness.Builder} result
+		 */
+		public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+				Object csc, EnergyFlow.Model ef, Fitness.Builder fitness);
 
 		/**
 		 * Simulates one Period of a Schedule.

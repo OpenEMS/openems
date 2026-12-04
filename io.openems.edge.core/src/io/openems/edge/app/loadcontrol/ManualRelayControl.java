@@ -5,6 +5,7 @@ import static io.openems.edge.app.common.props.RelayProps.createPhaseInformation
 import static io.openems.edge.app.common.props.RelayProps.relayContactDef;
 import static io.openems.edge.core.appmanager.validator.Checkables.checkRelayCount;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -31,6 +32,7 @@ import io.openems.edge.app.common.props.RelayProps.RelayContactInformationProvid
 import io.openems.edge.app.loadcontrol.ManualRelayControl.ManualRelayControlParameter;
 import io.openems.edge.app.loadcontrol.ManualRelayControl.Property;
 import io.openems.edge.common.component.ComponentManager;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.AbstractOpenemsAppWithProps;
 import io.openems.edge.core.appmanager.AppConfiguration;
 import io.openems.edge.core.appmanager.AppDef;
@@ -47,6 +49,7 @@ import io.openems.edge.core.appmanager.Type.Parameter.BundleProvider;
 import io.openems.edge.core.appmanager.dependency.Tasks;
 import io.openems.edge.core.appmanager.validator.ValidatorConfig;
 import io.openems.edge.core.appmanager.validator.relaycount.CheckRelayCountFilters;
+import io.openems.edge.core.appmanager.validator.relaycount.InjectableComponentConfig;
 
 /**
  * Describes a App for a manual relay control.
@@ -87,6 +90,7 @@ public class ManualRelayControl extends
 				.setTranslatedLabelWithAppPrefix(".outputChannel.label")//
 				.setTranslatedDescriptionWithAppPrefix(".outputChannel.description"))//
 				.setRequired(true)), //
+		CHECK_SHELLY(RelayProps.shellyRelayHint(OUTPUT_CHANNEL)), //
 		;
 
 		private final AppDef<? super ManualRelayControl, ? super Property, ? super ManualRelayControlParameter> def;
@@ -113,15 +117,18 @@ public class ManualRelayControl extends
 				final var deviceHardware = t.app.appManagerUtil //
 						.getFirstInstantiatedAppByCategories(OpenemsAppCategory.OPENEMS_DEVICE_HARDWARE);
 
+				final var filters = new ArrayList<>(List.of(//
+						RelayProps.feneconHomeFilter(t.language, isHomeInstalled, true, deviceHardware), //
+						RelayProps.techbaseCm4Gen3Filter(t.language, true, deviceHardware), //
+						RelayProps.gpioFilter() //
+				));
+
+				RelayProps.addShellyFilter(filters, t.user, RelayProps::shellyFilter);
+
 				return new ManualRelayControlParameter(//
 						createResourceBundle(t.language), //
 						createPhaseInformation(t.app.componentUtil, 2, //
-								List.of(//
-										RelayProps.feneconHomeFilter(t.language, isHomeInstalled, true, deviceHardware), //
-										RelayProps.techbaseCm4Gen3Filter(t.language, true, deviceHardware), //
-										RelayProps.gpioFilter(), //
-										RelayProps.shellyFilter() //
-				), //
+								filters, //
 								List.of(PreferredRelay.of(4, new int[] { 1 }), //
 										PreferredRelay.of(8, new int[] { 1 }))) //
 				);
@@ -171,15 +178,19 @@ public class ManualRelayControl extends
 	}
 
 	@Override
-	public ValidatorConfig.Builder getValidateBuilder() {
+	public ValidatorConfig.Builder getValidateBuilder(User user) {
 		final var deviceHardware = this.appManagerUtil
 				.getFirstInstantiatedAppByCategories(OpenemsAppCategory.OPENEMS_DEVICE_HARDWARE);
+
+		final var filters = new ArrayList<>(List.of(//
+				CheckRelayCountFilters.feneconHome(true, deviceHardware), //
+				CheckRelayCountFilters.techbaseCm4sGen3(true, deviceHardware), //
+				CheckRelayCountFilters.gpio() //
+		));
+		RelayProps.addShellyFilter(filters, user, CheckRelayCountFilters::shelly);
+
 		return ValidatorConfig.create() //
-				.setInstallableCheckableConfigs(checkRelayCount(1, //
-						CheckRelayCountFilters.feneconHome(true, deviceHardware), //
-						CheckRelayCountFilters.techbaseCm4sGen3(true, deviceHardware), //
-						CheckRelayCountFilters.gpio(), //
-						CheckRelayCountFilters.shelly()));
+				.setInstallableCheckableConfigs(checkRelayCount(1, filters.toArray(InjectableComponentConfig[]::new)));
 	}
 
 	@Override

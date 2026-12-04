@@ -8,6 +8,7 @@ import com.google.gson.JsonPrimitive;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.session.Language;
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.validator.ValidatorConfig.CheckableConfig;
 
@@ -105,7 +106,20 @@ public interface Validator {
 	 * @throws OpenemsNamedException on status error
 	 */
 	public default void checkStatus(OpenemsApp openemsApp, Language language) throws OpenemsNamedException {
-		var validatorConfig = openemsApp.getValidatorConfig();
+		this.checkStatus(openemsApp, language, null);
+	}
+
+	/**
+	 * Checks the current status of an {@link OpenemsApp} for the given
+	 * {@link User} and throws an exception if the app can not be installed.
+	 *
+	 * @param openemsApp the {@link OpenemsApp} to check
+	 * @param language   the current {@link Language}
+	 * @param user       the current {@link User}; can be null
+	 * @throws OpenemsNamedException on status error
+	 */
+	public default void checkStatus(OpenemsApp openemsApp, Language language, User user) throws OpenemsNamedException {
+		var validatorConfig = openemsApp.getValidatorConfig(user);
 
 		final var compatibleExceptions = this.getCompatibleOpenemsExceptions(validatorConfig, language);
 		if (!compatibleExceptions.isEmpty()) {

@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, model } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { filter, take } from "rxjs";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
+import { UserService } from "src/app/shared/service/user.service";
 import { EdgeConfig } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
-import { EvseManualPayload } from "./schedule/js-calender-utils";
+import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 
 @Component({
     selector: "oe-controller-evse-single-home",
@@ -26,7 +27,7 @@ import { EvseManualPayload } from "./schedule/js-calender-utils";
     ],
 })
 export class ModalComponent extends AbstractModal {
-    public payload = model(new EvseManualPayload());
+    protected payloadFactory: EvsePayloadFactory | null = null;
     protected showNewFooter: boolean = true;
     protected label: string | null = null;
     protected chargePointComponent: EdgeConfig.Component | null = null;
@@ -45,6 +46,8 @@ export class ModalComponent extends AbstractModal {
     );
     protected readonly CONVERT_TO_ENERGY_LIMIT_LABEL = ControllerEvseSingleShared.CONVERT_TO_ENERGY_LIMIT_LABEL();
     protected oneTasks: OneTaskVM[] = [];
+
+    private readonly userService = inject(UserService);
 
     public override async updateComponent(config: EdgeConfig) {
         return new Promise<void>((res) => {
@@ -73,6 +76,8 @@ export class ModalComponent extends AbstractModal {
         }
 
         this.img = evseChargepoint.img;
+
+        this.payloadFactory = new EvsePayloadFactory(this.edge, this.userService);
     }
 
     protected override getFormGroup(): FormGroup {

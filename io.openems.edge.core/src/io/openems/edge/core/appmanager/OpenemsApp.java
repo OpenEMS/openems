@@ -125,6 +125,18 @@ public interface OpenemsApp {
 	public ValidatorConfig getValidatorConfig();
 
 	/**
+	 * Gets the {@link ValidatorConfig} of this {@link OpenemsApp} for the given
+	 * {@link User}.
+	 *
+	 * @param user the current {@link User}; can be null — a null user is treated
+	 *             like a user without admin role
+	 * @return the ValidatorConfig
+	 */
+	public default ValidatorConfig getValidatorConfig(User user) {
+		return this.getValidatorConfig();
+	}
+
+	/**
 	 * Gets the {@link OpenemsAppPermissions} of this {@link OpenemsApp}.
 	 * 
 	 * @return the permissions

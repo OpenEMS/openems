@@ -46,7 +46,6 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.currency.Currency;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.ThirdPartyUsageAcceptance;
@@ -100,13 +99,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 					+ "(objectClass=io.openems.edge.evse.api.chargepoint.EvseChargePoint)" //
 					+ "(objectClass=io.openems.edge.heat.askoma.HeatAskoma)" //
 					+ "(objectClass=io.openems.edge.heat.mypv.HeatMyPv)))")
-	@SuppressWarnings("unused")
 	void bindBetaComponent(OpenemsComponent component) {
 		this.betaComponents.add(component);
 		this.updateEnvironmentStatus();
 	}
 
-	@SuppressWarnings("unused")
 	void unbindBetaComponent(OpenemsComponent component) {
 		this.betaComponents.remove(component);
 		this.updateEnvironmentStatus();
@@ -179,6 +176,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 
 		this.gridLimit //
 				.setFuseCurrent(config.gridConnectionPointFuseLimit()) //
+				.setStaticGridBuySoftLimit(//
+						// -1 for no fixed soft-limit //
+						config.staticGridBuySoftLimit() < 0 //
+								? null //
+								: config.staticGridBuySoftLimit()) //
 				.setGridBuySoftLimit(this.configuredGridBuySoftLimit) //
 				.setGridSellLimit(//
 						config.gridFeedInLimitationType().getGridFeedInLimitationType(), //
@@ -234,7 +236,7 @@ public class MetaImpl extends AbstractOpenemsComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, GridLimit.Power.serializer(), //
 				() -> this.configuredGridBuySoftLimit, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.id(),
 						"gridBuySoftLimit"));
 
 		builder.handleRequest(new GeocodeJsonRpcEndpoint(), endpoint -> {
