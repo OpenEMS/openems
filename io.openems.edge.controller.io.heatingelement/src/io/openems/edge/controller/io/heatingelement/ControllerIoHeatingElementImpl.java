@@ -16,6 +16,7 @@ import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -39,14 +40,17 @@ import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.common.types.ChannelAddress;
+import io.openems.common.types.OpenemsType;
 import io.openems.common.utils.DateUtils;
 import io.openems.edge.common.channel.IntegerReadChannel;
+import io.openems.edge.common.channel.LongReadChannel;
 import io.openems.edge.common.channel.WriteChannel;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.type.Phase.SinglePhase;
+import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.io.heatingelement.Utils.CumulatedActiveTimes;
 import io.openems.edge.controller.io.heatingelement.Utils.HeatingPhases;
@@ -202,6 +206,15 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	private LocalDateTime legionellenHeatingStart = null;
 	/** Time the last Legionella heating was aborted; null if not aborted. */
 	private LocalDateTime legionellenAbortTime = null;
+
+	/** Steps of restoring the last Legionella success from {@link Timedata}. */
+	private enum RestoreState {
+		NOT_STARTED, RUNNING, FINISHED, APPLIED
+	}
+
+	private volatile RestoreState legionellenRestoreState = RestoreState.NOT_STARTED;
+	/** Last Legionella success [s since epoch] read from Timedata; null if none. */
+	private volatile Long legionellenRestoredEpochSeconds = null;
 	/** True if the missing water thermometer was already logged. */
 	private boolean sensorErrorLogged = false;
 	private Config config;
@@ -218,6 +231,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	@Activate
 	protected void activate(ComponentContext context, Config config) throws OpenemsNamedException {
 		super.activate(context, config.id(), config.alias(), config.enabled());
+		this.legionellenRestoreState = RestoreState.NOT_STARTED;
+		this.legionellenRestoredEpochSeconds = null;
 		this.updateConfig(config);
 	}
 
@@ -1150,6 +1165,7 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	 */
 	private TemperatureControl getLegionellenControl(int temperature) {
 		var now = LocalDateTime.now(this.componentManager.getClock());
+		this.restoreLegionellenFromTimedata();
 		this.updateLegionellenCountdown(temperature);
 
 		if (this.legionellenCountdownHours > 0) {
@@ -1213,6 +1229,63 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	}
 
 	/**
+	 * Restores the remaining Legionella countdown after a restart from the last
+	 * success stored in {@link Timedata}. Without Timedata the countdown starts
+	 * again with the full interval.
+	 */
+	private void restoreLegionellenFromTimedata() {
+		if (this.legionellenRestoreState == RestoreState.APPLIED) {
+			return;
+		}
+		if (this.legionellenRestoreState == RestoreState.NOT_STARTED) {
+			var timedata = this.timedata;
+			if (timedata == null) {
+				// Wait for the optional Timedata service
+				return;
+			}
+			this.legionellenRestoreState = RestoreState.RUNNING;
+			timedata.getLatestValue(new ChannelAddress(this.id(),
+					ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS.id()))
+					.whenComplete((valueOpt, throwable) -> {
+						if (throwable == null && valueOpt != null && valueOpt.isPresent()) {
+							try {
+								this.legionellenRestoredEpochSeconds = TypeUtils.getAsType(OpenemsType.LONG,
+										valueOpt.get());
+							} catch (IllegalArgumentException e) {
+								this.legionellenRestoredEpochSeconds = null;
+							}
+						}
+						this.legionellenRestoreState = RestoreState.FINISHED;
+					});
+		}
+		if (this.legionellenRestoreState != RestoreState.FINISHED) {
+			return;
+		}
+		this.legionellenRestoreState = RestoreState.APPLIED;
+
+		final var epochSeconds = this.legionellenRestoredEpochSeconds;
+		if (epochSeconds == null) {
+			return;
+		}
+		final var clock = this.componentManager.getClock();
+		final var now = Instant.now(clock);
+		final var lastSuccess = Instant.ofEpochSecond(epochSeconds);
+		if (lastSuccess.isAfter(now)) {
+			return;
+		}
+		LongReadChannel channel = this.channel(ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS);
+		var current = channel.value().get();
+		if (current != null && current >= epochSeconds) {
+			// A newer success was already recorded in this run
+			return;
+		}
+		var hoursSince = Duration.between(lastSuccess, now).toHours();
+		this.legionellenCountdownHours = (int) Math.max(0, this.config.legionellenInterval() * 24L - hoursSince);
+		this.lastLegionellenCheck = LocalDateTime.now(clock);
+		setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS, epochSeconds);
+	}
+
+	/**
 	 * Updates the Legionella countdown; it is restarted as soon as the water stayed
 	 * at or above the Legionella temperature for the minimum Legionella time.
 	 *
@@ -1228,6 +1301,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			if (Duration.between(this.legionellenHoldStart, now).compareTo(minTime) >= 0) {
 				this.lastLegionellenCheck = now;
 				this.legionellenCountdownHours = this.config.legionellenInterval() * 24;
+				setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS,
+						Instant.now(this.componentManager.getClock()).getEpochSecond());
 			}
 			return;
 		}

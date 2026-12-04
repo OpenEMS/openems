@@ -133,7 +133,7 @@ In the Modes Manual On and Fast Heat the heating element heats with the _Default
 
 The configuration is validated on activation: _Low_ must be below _High_, _High_ must not be above _Maximum Water Temperature_, the _Legionella Water Temperature_ must not be above _Maximum Water Temperature_ and the _Maximum Legionella Heating Time_ must be greater than the _Minimum Legionella Time_.
 
-Note: The time of the next Legionella heating is kept in memory only. After a restart of the Edge the interval starts again.
+Note: The time when the Legionella temperature was last held is stored in the Channel _LegionellenLastSuccess_. If a Timedata service (e.g. Rrd4j or InfluxDB) is available, the remaining interval is restored from it after a restart of the Edge. Without Timedata the interval starts again after a restart.
 
 Channel _WaterActual_:: Current water temperature in [°C]
 
@@ -142,5 +142,6 @@ Channel _WaterTarget_:: Target water temperature in [°C]: _High Water Temperatu
 Channel _WaterThermometerNotAvailable_:: Warning if the configured Thermometer is not available
 
 Channel _LegionellenProtectionFailed_:: Warning if the Legionella temperature was not held in time; it is reset when the Legionella protection was completed
+Channel _LegionellenLastSuccess_:: Unix time in seconds when the Legionella temperature was last held for the minimum time; used to restore the interval after a restart
 
 https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.controller.io.heatingelement[Source Code icon:github[]]

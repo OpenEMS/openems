@@ -108,7 +108,10 @@ public interface ControllerIoHeatingElement extends Controller, OpenemsComponent
 		WATER_THERMOMETER_NOT_AVAILABLE(Doc.of(io.openems.common.channel.Level.WARNING)//
 				.text("The water thermometer is not available")), //
 		LEGIONELLEN_PROTECTION_FAILED(Doc.of(io.openems.common.channel.Level.WARNING)//
-				.text("The Legionella temperature was not held in time"));
+				.text("The Legionella temperature was not held in time")), //
+		LEGIONELLEN_LAST_SUCCESS(Doc.of(LONG)//
+				.text("Unix time [s] when the Legionella temperature was last held for the minimum time")//
+				.persistencePriority(HIGH));
 
 		private final Doc doc;
 

@@ -3,6 +3,7 @@ package io.openems.edge.controller.io.heatingelement;
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.sum.Sum.ChannelId.GRID_ACTIVE_POWER;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.LEVEL;
+import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.LEGIONELLEN_PROTECTION_FAILED;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.WATER_ACTUAL;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.WATER_THERMOMETER_NOT_AVAILABLE;
@@ -11,11 +12,14 @@ import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
+import java.time.ZonedDateTime;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import io.openems.common.test.TimeLeapClock;
+import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
@@ -26,6 +30,7 @@ import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 import io.openems.edge.thermometer.test.DummyThermometer;
+import io.openems.edge.timedata.test.DummyTimedata;
 
 public class ControllerHeatingElementImplTest11 {
 
@@ -33,7 +38,16 @@ public class ControllerHeatingElementImplTest11 {
 
 	private static ControllerTest prepareTest(TimeLeapClock clock, MyConfig.Builder config, DummyThermometer thermometer)
 			throws Exception {
-		return new ControllerTest(new ControllerIoHeatingElementImpl()) //
+		return prepareTest(clock, config, thermometer, null);
+	}
+
+	private static ControllerTest prepareTest(TimeLeapClock clock, MyConfig.Builder config, DummyThermometer thermometer,
+			DummyTimedata timedata) throws Exception {
+		final var test = new ControllerTest(new ControllerIoHeatingElementImpl());
+		if (timedata != null) {
+			test.addReference("timedata", timedata);
+		}
+		return test //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.addReference("sum", new DummySum()) //
 				.addReference("waterThermometer", thermometer) //
@@ -204,6 +218,68 @@ public class ControllerHeatingElementImplTest11 {
 						.input(THERMOMETER_ID, TEMPERATURE, 660) //
 						.input(GRID_ACTIVE_POWER, 0) //
 						.output(LEVEL, Level.LEVEL_0)) //
+				.deactivate();
+	}
+
+	private static DummyTimedata timedataWithLastLegionellenSuccess(TimeLeapClock clock, long epochSeconds) {
+		final var timedata = new DummyTimedata("timedata0");
+		timedata.add(ZonedDateTime.now(clock), new ChannelAddress("ctrl0", "LegionellenLastSuccess"),
+				Long.valueOf(epochSeconds).intValue());
+		return timedata;
+	}
+
+	@Test
+	public void testLegionellenIntervalIsRestoredFromTimedata() throws Exception {
+		final var clock = createDummyClock();
+		final var lastSuccess = clock.instant().minus(12, HOURS).getEpochSecond();
+		prepareTest(clock, MyConfig.create().setMode(Mode.AUTOMATIC) //
+				.setWaterTemperatures(45, 60, 85) //
+				.setLegionellenProtection(true, 65, 1, 1, 6), //
+				new DummyThermometer(THERMOMETER_ID), //
+				timedataWithLastLegionellenSuccess(clock, lastSuccess)) //
+				// 12 h of the 24 h interval are left
+				.next(new TestCase() //
+						.input(THERMOMETER_ID, TEMPERATURE, 550) //
+						.input(GRID_ACTIVE_POWER, 0) //
+						.output(LEGIONELLEN_LAST_SUCCESS, lastSuccess) //
+						.output(LEVEL, Level.LEVEL_0)) //
+				// Without the restored value the interval would not be over yet
+				.next(new TestCase() //
+						.timeleap(clock, 13, HOURS) //
+						.input(THERMOMETER_ID, TEMPERATURE, 550) //
+						.input(GRID_ACTIVE_POWER, 0) //
+						.output(LEVEL, Level.LEVEL_1)) //
+				.deactivate();
+	}
+
+	@Test
+	public void testLegionellenHeatsImmediatelyIfRestoredSuccessIsTooOld() throws Exception {
+		final var clock = createDummyClock();
+		final var lastSuccess = clock.instant().minus(48, HOURS).getEpochSecond();
+		prepareTest(clock, MyConfig.create().setMode(Mode.AUTOMATIC) //
+				.setWaterTemperatures(45, 60, 85) //
+				.setLegionellenProtection(true, 65, 1, 1, 6), //
+				new DummyThermometer(THERMOMETER_ID), //
+				timedataWithLastLegionellenSuccess(clock, lastSuccess)) //
+				.next(new TestCase() //
+						.input(THERMOMETER_ID, TEMPERATURE, 550) //
+						.input(GRID_ACTIVE_POWER, 0) //
+						.output(LEVEL, Level.LEVEL_1)) //
+				.deactivate();
+	}
+
+	@Test
+	public void testLegionellenLastSuccessIsStored() throws Exception {
+		final var clock = createDummyClock();
+		final var now = clock.instant().getEpochSecond();
+		prepareTest(clock, MyConfig.create().setMode(Mode.AUTOMATIC) //
+				.setWaterTemperatures(45, 60, 85) //
+				.setLegionellenProtection(true, 65, 1, 0, 6), //
+				new DummyThermometer(THERMOMETER_ID)) //
+				.next(new TestCase() //
+						.input(THERMOMETER_ID, TEMPERATURE, 660) //
+						.input(GRID_ACTIVE_POWER, 0) //
+						.output(LEGIONELLEN_LAST_SUCCESS, now)) //
 				.deactivate();
 	}
 
