@@ -1197,8 +1197,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	 *         does not demand anything
 	 */
 	private TemperatureControl getLegionellenControl(int temperature) {
-		var now = LocalDateTime.now(this.componentManager.getClock());
 		this.restoreLegionellenFromTimedata();
+		var now = LocalDateTime.now(this.componentManager.getClock());
 		this.updateLegionellenCountdown(temperature);
 
 		if (this.legionellenCountdownHours > 0) {
