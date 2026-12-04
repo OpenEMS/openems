@@ -1,0 +1,67 @@
+= Ambibox ambiCHARGE Home (MQTT)
+
+Bidirectional EV charger, integrated via its MQTT (IPC) interface.
+
+== Overview
+
+This bundle implements the Ambibox ambiCHARGE Home as an OpenEMS
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.evse.api[EVSE Charge-Point]
+via the MQTT bridge (`Bridge.Mqtt`). The Modbus interface is not used: the
+charger ignores the Modbus set-point while it is controlled externally, and the
+vendor is focusing on the MQTT IPC interface (IPC documentation is published in
+the Ambibox support portal together with software v0.5.0).
+
+== MQTT topics
+
+The component subscribes to `<topicPrefix>/#` and publishes set-points to
+`<topicPrefix>/control/...`. Expected sub-topics (leaf names may need adjustment
+once the v0.5.0 IPC documentation is available):
+
+[cols="2,3,1"]
+|===
+|Sub-topic |Content |Unit
+
+|`measurement/powerAc` |AC power, positive while charging |W
+|`measurement/powerDc` |DC power, positive while charging |W
+|`measurement/voltageAc` |AC voltage |V
+|`measurement/currentAc` |AC current |A
+|`measurement/frequency` |grid frequency |Hz
+|`measurement/energyImport` / `energyExport` |energy counters |Wh
+|`session/soc` |SoC of the EV |%
+|`session/connected` |EV connected |bool
+|`session/state` |session state |string
+|`session/replugRequired` |replug of the EV required |bool
+|`session/wakeUpBlocked` |wake up currently blocked |bool
+|===
+
+Control (published by OpenEMS):
+
+[cols="2,3,1"]
+|===
+|Topic |Content |Unit
+
+|`control/limitChargePower` |charge power limit, acts on the **DC side** |W
+|`control/stopCharge` |end the charging session (`true`) |bool
+|`control/wakeUp` |wake up the charger (`1`) |-
+|===
+
+== Set-point handling
+
+OpenEMS controls in AC watts. The AC set-point is converted to DC power with the
+configured `efficiency` (default 0.95) and clamped to
+[`minDcPower`, `maxHwPower * efficiency`] before publishing `limitChargePower`.
+The charger drops the session below approx. 510 W DC, so `minDcPower` defaults to
+600 W.
+
+A set-point of 0 is published as `stopCharge` — but only while a session is
+actually charging, because a stop during the session start-up throws the
+charger into an error state that requires a physical replug. A limit of 0 would
+end the session after ~66 s anyway ("0 is no pause").
+
+`wakeUp` is only sent when starting a session and neither `replugRequired` nor
+`wakeUpBlocked` is set.
+
+== State channels
+
+* `StateSessionError` (FAULT) - session state contains "error"
+* `StateReplugRequired` (WARNING) - `replugRequired` is set

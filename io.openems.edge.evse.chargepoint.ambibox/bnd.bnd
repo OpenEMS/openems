@@ -1,0 +1,15 @@
+Bundle-Name: OpenEMS Edge EVSE Charge-Point Ambibox ambiCHARGE Home (MQTT)
+Bundle-Vendor: FENECON GmbH
+Bundle-License: https://opensource.org/licenses/EPL-2.0
+Bundle-Version: 1.0.0.${tstamp}
+
+-buildpath: \
+	${buildpath},\
+	io.openems.common,\
+	io.openems.edge.bridge.mqtt,\
+	io.openems.edge.common,\
+	io.openems.edge.evse.api,\
+	io.openems.edge.meter.api,\
+
+-testpath: \
+	${testpath},\
