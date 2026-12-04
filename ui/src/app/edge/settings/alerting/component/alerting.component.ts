@@ -349,7 +349,7 @@ export class AlertingComponent implements OnDestroy {
         const formGroup = new FormGroup({});
         this.otherUserInformation = [];
 
-        const sorted = ArrayUtils.sortedAlphabetically(response, (e) => e.userLogin);
+        const sorted = ArrayUtils.sortAlphabetically(response, (e) => e.userLogin);
         sorted.forEach((r) => {
             const setting: AlertingSettingResponse = {
                 userLogin: r.userLogin,
@@ -472,7 +472,7 @@ export class AlertingComponent implements OnDestroy {
         return new Promise((resolve, reject) => {
             this.service.startSpinner(this.spinnerId);
             this.websocket
-                .sendStateFullRequest<GetUserAlertingConfigsResponse>(request)
+                .sendStatefulRequest<GetUserAlertingConfigsResponse>(request)
                 .then((response) => {
                     resolve(response as GetUserAlertingConfigsResponse);
                 })

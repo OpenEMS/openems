@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { Edge } from "../components/edge/edge";
 import { EdgeConfig } from "../components/edge/edgeconfig";
 import { TEnumKeys } from "./utility";
@@ -35,6 +34,7 @@ export enum WidgetFactory {
     "Controller.Ess.FixActivePower",
     "Controller.Ess.GridOptimizedCharge",
     "Controller.Ess.Limiter14a",
+    "Controller.Ess.PrepareBatteryExtension",
     "Controller.Ess.RippleControlReceiver",
     "Controller.Ess.Time-Of-Use-Tariff.Discharge",
     "Controller.Ess.Time-Of-Use-Tariff",
@@ -48,8 +48,10 @@ export enum WidgetFactory {
     "Controller.Symmetric.FixReactivePower",
     "Controller.Symmetric.PeakShaving",
     "Controller.TimeslotPeakshaving",
+    "Core.Meta",
     "Core.Sum",
     "Edge2Edge.Websocket.Ess",
+    "Ess.Controller.Single",
     "Ess.Generic.ManagedSymmetric",
     "Evcs.Cluster.PeakShaving",
     "Evcs.Cluster.SelfConsumption",
@@ -92,9 +94,9 @@ export type ImageIcon = {
 };
 
 export class Widget {
-    public name: TEnumKeys<typeof WidgetNature | typeof WidgetFactory> | string;
-    public componentId: string;
-    public alias: string;
+    public name!: TEnumKeys<typeof WidgetNature | typeof WidgetFactory> | string;
+    public componentId!: string;
+    public alias!: string;
 }
 
 export class Widgets {

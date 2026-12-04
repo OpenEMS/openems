@@ -263,9 +263,12 @@ public class Optimizer {
 
 	@VisibleForTesting
 	void runOptimization(CancellationToken token) {
+		if (token.isCancelled()) {
+			return;
+		}
 		try {
 			final var simulator = this.validateAndBuildSimulator();
-			if (simulator == null) {
+			if (simulator == null || token.isCancelled()) {
 				return;
 			}
 
@@ -280,7 +283,7 @@ public class Optimizer {
 							this.optimizationState.get()), //
 					null, //
 					stream -> stream//
-							.limit(result -> !token.isCancelled()), //
+							.limit(_ -> !token.isCancelled()), //
 					result -> this.handleOptimizationResult(//
 							result, //
 							simulator, //
@@ -422,9 +425,8 @@ public class Optimizer {
 
 	/**
 	 * Notifies via the onScheduleUpdate callback about the current
-	 * {@link OptimizationState} together with the latest
-	 * {@link SimulationResult}. Does nothing if no optimization is currently
-	 * active.
+	 * {@link OptimizationState} together with the latest {@link SimulationResult}.
+	 * Does nothing if no optimization is currently active.
 	 */
 	public void notifyScheduleUpdate() {
 		final var optimizationState = this.optimizationState.get();
