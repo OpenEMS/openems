@@ -30,6 +30,7 @@
 	io.openems.core.referencetarget;startlevel=17,\
 	io.openems.core.logger;startlevel=18,\
 	io.openems.edge.application;startlevel=19,\
+	io.openems.edge.ess.core;startlevel=19,\
 
 -runrequires: \
 	bnd.identity;id='org.ops4j.pax.logging.pax-logging-api',\
@@ -353,7 +354,7 @@
 	io.openems.edge.ess.adstec.storaxe;version=snapshot,\
 	io.openems.edge.ess.api;version=snapshot,\
 	io.openems.edge.ess.cluster;version=snapshot,\
-	io.openems.edge.ess.core;version=snapshot,\
+	io.openems.edge.ess.core;version=snapshot;startlevel=19,\
 	io.openems.edge.ess.fenecon.commercial40;version=snapshot,\
 	io.openems.edge.ess.generic;version=snapshot,\
 	io.openems.edge.ess.samsung;version=snapshot,\
