@@ -18,6 +18,7 @@ import io.openems.backend.common.metadata.AppCenterHandler;
 import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.common.metadata.Metadata.GenericSystemLog;
 import io.openems.backend.common.metadata.User;
+import io.openems.common.event.EventBuilder;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -332,8 +333,17 @@ public class EdgeRpcRequestHandler {
 				&& this.parent.metadata.getEdge(edgeId).map(Edge::isOnline).orElse(false)) {
 			return this.parent.edgeManager.send(edgeId, user, role,
 					new ComponentJsonApiRequest("_componentManager", request)) //
-					.thenApply(response -> new GetEdgeConfigResponse(request.getId(),
-							EdgeConfig.fromJson(response.getResult().getAsJsonObject())));
+					.<JsonrpcResponseSuccess>thenApply(response -> {
+						var liveConfig = EdgeConfig.fromJson(response.getResult().getAsJsonObject());
+						this.parent.metadata.getEdge(edgeId).ifPresent(edge -> {
+							EventBuilder.from(this.parent.metadata.getEventAdmin(), Edge.Events.ON_SET_CONFIG) //
+									.addArg(Edge.Events.OnSetConfig.EDGE, edge) //
+									.addArg(Edge.Events.OnSetConfig.CONFIG, liveConfig) //
+									.send();
+						});
+						return new GetEdgeConfigResponse(request.getId(), liveConfig);
+					}) //
+					.exceptionally(e -> new GetEdgeConfigResponse(request.getId(), config));
 		}
 
 		return CompletableFuture.completedFuture(new GetEdgeConfigResponse(request.getId(), config));
