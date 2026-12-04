@@ -47,7 +47,15 @@ public class ShellyDiscoveryMeter extends ShellyDiscovery<MdnsValueMeter> implem
 			return Optional.empty();
 		}
 
-		return Optional.of(new MdnsValueMeter(resolved.serviceName(), type));
+		final var ip = resolved.addresses().isEmpty() //
+				? "" //
+				: resolved.addresses().getFirst().getHostAddress();
+
+		return Optional.of(new MdnsValueMeter(//
+				resolved.serviceName(), //
+				ip, //
+				type //
+		));
 	}
 
 	@Override

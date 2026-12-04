@@ -5,13 +5,6 @@
                 "LABEL": "現在のモード"
             },
             "ENERGY_SINCE_START": "最後の充電開始からのエネルギー",
-            "MODE": {
-                "FORCE": "急速",
-                "LABEL": "基本モード",
-                "MINIMUM": "最小",
-                "SURPLUS": "PV",
-                "ZERO": "オフ"
-            },
             "POWER": "電力",
             "STATE_MACHINE": {
                 "CHARGING": "充電中",
@@ -31,6 +24,7 @@
             "ADD": "追加",
             "ADD_ERROR": "タスクを追加できませんでした",
             "ADD_SUCCESS": "タスクが正常に追加されました",
+            "BATTERY_CAPACITY_PERCENTAGE": "充電量",
             "DAY": {
                 "FRIDAY": "金曜日",
                 "MONDAY": "月曜日",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "タスクを調整できませんでした",
             "EDIT_SUCCESS": "タスクが正常に調整されました",
             "END": "終了",
+            "ENERGY_EQUIVALENT": "{{energy}} の部分充電に相当（車両バッテリー: {{capacity}}）",
             "FREQ": {
                 "DAILY": "毎日",
                 "MONTHLY": "毎月",
@@ -55,8 +50,20 @@
                 "YEARLY": "毎年"
             },
             "FREQUENCY": "繰り返し",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "2つの時刻の間、固定の充電モードを指定します。",
+                "TITLE": "手動"
+            },
+            "MISSING_BATTERY_CAPACITY": "設定された車両バッテリー容量を利用できないか、無効です。",
+            "MISSING_SESSION_ENERGY": "充電量が無効か未入力です。入力を修正してください。",
             "MODE": "充電モード",
             "MODE_SELECTION_PLACEHOLDER": "選択",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "指定した時刻まで、スケジュールに基づいて車を充電します。",
+                "TASK_PROGRESS": "スマート：{{chargedWh}} / {{totalWhToCharge}} 充電済み",
+                "TASK_TITLE": "{{kwh}} kWhのスマート充電",
+                "TITLE": "スマート充電"
+            },
             "SMART_EVENT_TITLE": "{{kwh}} kWhのスマート充電",
             "START": "開始",
             "VALIDATION_ERROR_1": "開始時刻を指定してください",

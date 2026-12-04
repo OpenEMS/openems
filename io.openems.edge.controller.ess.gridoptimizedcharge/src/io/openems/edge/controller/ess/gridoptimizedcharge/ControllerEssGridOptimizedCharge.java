@@ -19,8 +19,13 @@ import io.openems.edge.common.channel.StateChannel;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.Controller;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssRunControl;
 
-public interface ControllerEssGridOptimizedCharge extends Controller, OpenemsComponent {
+public interface ControllerEssGridOptimizedCharge extends Controller,
+		EssController.WithSetPoint<EssControllerOptimizationContext, EmptyScheduleContext>, OpenemsComponent {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
@@ -230,7 +235,8 @@ public interface ControllerEssGridOptimizedCharge extends Controller, OpenemsCom
 		 * Enable state of the controller run execution.
 		 */
 		RUN_ENABLED(Doc.of(OpenemsType.BOOLEAN)//
-				.text("Enable state of the controller run execution.")), //
+				.text("Enable state of the controller run execution.")//
+				.persistencePriority(PersistencePriority.HIGH)), //
 
 		;
 
@@ -247,14 +253,12 @@ public interface ControllerEssGridOptimizedCharge extends Controller, OpenemsCom
 	}
 
 	/**
-	 * Enables execution of the {@link Controller#run()} method.
+	 * Sets the legacy Time-of-Use execution gate independently of
+	 * {@link EssRunControl}.
+	 *
+	 * @param enabled whether Time-of-Use allows independent execution
 	 */
-	void enableRun();
-
-	/**
-	 * Disables execution of the {@link Controller#run()} method.
-	 */
-	void disableRun();
+	void setRunEnabledByTimeOfUse(boolean enabled);
 
 	/**
 	 * Gets the configured {@link Mode} of this controller.

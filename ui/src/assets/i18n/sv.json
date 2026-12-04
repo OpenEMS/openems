@@ -343,6 +343,7 @@
                         "INFO": "I detta läge tvingas bilens laddning fram, dvs. det garanteras alltid att bilen laddas, även om laddstationen behöver använda näteffekt.",
                         "MAX_CHARGING": "Maximal laddningseffekt",
                         "MAX_CHARGING_DETAILS": "Om bilen inte kan ladda med det angivna maxvärdet begränsas effekten automatiskt.",
+                        "MAX_CHARGING_PER_PHASE": "Maximal laddningseffekt per fas",
                         "NAME": "Tvingad laddning",
                         "SHORT_NAME": "Manuellt"
                     },
@@ -350,7 +351,7 @@
                     "FORCE_THREE_PHASE": "3-fas",
                     "HYSTERESIS": "Laddstationens minsta omkopplingstid aktiv",
                     "HYSTERESIS_INFO": "För att förhindra avbrott i laddningen på grund av frekvent start/pausning av laddprocessen fortsätter det för närvarande valda laddningsläget i några minuter till.",
-                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det för närvarande uppstå ett fel i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge för tillfället och istället välja läget „Automatiskt“ med „Garantera minimal laddning“ aktiverat. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
+                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det för närvarande uppstå problem i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge för tillfället och istället välja läget ”{{ automaticMode }}” med alternativet ”{{ minChargingOption }}” aktiverat. KEBA har släppt firmwareversion 1.5.4, som möjligen löser problemet. Versionen håller på att utvärderas. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
                     "MAX_ENERGY_RESTRICTION": "Begränsa maximal energi per laddning",
                     "MINIMUM": "PV-överskott med garanterad laddning",
                     "NOT_AUTHORIZED": "Inte behörig",
@@ -392,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Grundläge",
-                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det uppstå ett fel i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge för närvarande och istället tillfälligt använda läget „PV-överskott med garanterad laddning“ eller „Snabbladdning“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
+                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det för närvarande uppstå problem i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge just nu och istället tillfälligt använda läget ”{{ minimumMode }}” eller ”{{ forceChargeMode }}”. KEBA har släppt firmwareversion 1.5.4, som möjligen löser problemet. Versionen håller på att utvärderas. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Lägg till uppgift",
                         "SCHEDULE": "Schema"
@@ -483,13 +484,18 @@
                     "ENDTIME": "Sluttid",
                     "ENERGY": "Energi",
                     "ENERGY_SINCE_BEGINNING": "Energi sedan början",
+                    "FAST_HEAT": "Snabb uppvärmning",
+                    "FAST_HEAT_DESCRIPTION": "Elpatronen värmer med den högsta tillgängliga värmenivån.",
                     "GUARANTEE_HEATING": "Garantera minsta värmeenergi",
                     "GUARANTEE_MINIMUM_HEATING": "Garantera minsta uppvärmningstid",
                     "GUARANTEE_MODE": "Garantiläge",
                     "GUARANTEE_NONE": "Ingen",
                     "HEATINGELEMENT": "Värmeelement",
                     "HEATING_POWER": "Värmeeffekt",
+                    "LEVEL_FIVE": "Nivå 5",
+                    "LEVEL_FOUR": "Nivå 4",
                     "LEVEL_ONE": "Nivå 1",
+                    "LEVEL_SIX": "Nivå 6",
                     "LEVEL_THREE": "Nivå 3",
                     "LEVEL_TWO": "Nivå 2",
                     "MESSAGE_UNREACHABLE": "Energigränsen kan inte nås i tid",
@@ -498,7 +504,9 @@
                     "MINIMUM_DURATION": "Kortaste varaktighet",
                     "MINIMUM_ENERGY": "Minsta energi",
                     "MINIMUM_RUN_TIME": "Kortaste drifttid",
+                    "NO_HEATING_DESCRIPTION": "Elpatronen förblir avstängd.",
                     "PRIORITY": "Prioritet",
+                    "PV_SURPLUS_DESCRIPTION": "Elpatronen anpassar automatiskt sin värmeeffekt till det tillgängliga solelöverskottet.",
                     "SET_ENDTIME": "Ange sluttid",
                     "TIME": "Tid",
                     "TIME_COUNTDOWN": "Tid till start",
@@ -727,6 +735,7 @@
         "GRID": "Nät",
         "GRID_BUY": "Köp från nätet",
         "GRID_BUY_ADVANCED": "Köp",
+        "GRID_BUY_LIMIT": "Köpgräns från nätet",
         "GRID_BUY_PRICE": "Elpris",
         "GRID_SELL": "Sälj till nätet",
         "GRID_SELL_ADVANCED": "Sälj",
@@ -867,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "Du har inte lagt till någon {{edgeShortName}} ännu.",
         "NO_EDGE_FOR_USER": "Tyvärr har ingen {{ edgeShortName }} kopplats till ditt konto ännu.",
         "OFFLINE_SINCE": "Offline sedan",
+        "REMOVE_ALL": "Ta bort alla",
         "TO_ENERGYMONITOR": "Till energimonitorn...",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "När din {{ edgeShortName }} har tagits i drift av en installatör visas den på denna plats."
@@ -905,6 +915,7 @@
         "ACCESS_LEVEL": "Åtkomstnivå",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Instrumentpanel",
         "EDGE_SETTINGS": "Inställningar",
         "EDGE_SYSTEM_SETTINGS": "Systeminställningar",
         "FAVORITES": "Favoriter",
@@ -1074,6 +1085,24 @@
             "UPDATE_SEARCH": "Söker efter uppdateringar...",
             "UPDATE_TIME": "(Detta kan ta upp till {{minutes}} minuter)",
             "WARNING": "Programvaran kommer att startas om efter systemuppdateringen. Inga data registreras och inga komponenter styrs under denna tid. Se till att hela systemet är i ett säkert tillstånd."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

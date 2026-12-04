@@ -194,6 +194,14 @@ public class DummyOpenemsEdgeOem implements OpenemsEdgeOem {
 					.emptyLink(Language.DE) //
 					.emptyLink(Language.EN) //
 			) //
+			.put("App.Tariff.Manual.Fixed.GridBuy", AppLink.create() //
+					.emptyLink(Language.DE) //
+					.emptyLink(Language.EN) //
+			) //
+			.put("App.Tariff.Manual.Fixed.GridSell", AppLink.create() //
+					.emptyLink(Language.DE) //
+					.emptyLink(Language.EN) //
+			) //
 			.put("App.TimeOfUseTariff.AncillaryCosts", AppLink.create() //
 					.emptyLink(Language.DE) //
 					.emptyLink(Language.EN) //
@@ -555,6 +563,10 @@ public class DummyOpenemsEdgeOem implements OpenemsEdgeOem {
 					.emptyLink(Language.EN) //
 			) //
 			.put("App.Ess.Limiter14a", AppLink.create() //
+					.emptyLink(Language.DE) //
+					.emptyLink(Language.EN) //
+			) //
+			.put("App.Ess.Single", AppLink.create() //
 					.emptyLink(Language.DE) //
 					.emptyLink(Language.EN) //
 			) //

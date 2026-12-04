@@ -35,8 +35,8 @@ export namespace Formatter {
         return formatNumber(value, locale, "1.0-0") + " Wh";
     };
 
-    export const FORMAT_KILO_WATT_HOURS = (value: number) => {
-        return formatNumber(value, locale, "1.0-0") + " kWh";
+    export const FORMAT_KILO_WATT_HOURS = (value: number, digitsInfo: string = "1.0-0") => {
+        return formatNumber(value, locale, digitsInfo) + " kWh";
     };
 
     export const FORMAT_VOLT = (value: number) => {

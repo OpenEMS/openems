@@ -6,6 +6,7 @@ import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.battery
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.charger;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.ctrlEmergencyCapacityReserve;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.ctrlEssSurplusFeedToGrid;
+import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.deinstallableSelfConsumptionOptimization;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.dynamicRippleControlReceiverComponent;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.dynamicRippleControlReceiverScheduler;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.emergencyMeter;
@@ -24,7 +25,6 @@ import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.power;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionDefault;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionUnmanagedConsumption;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.prepareBatteryExtension;
-import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.selfConsumptionOptimization;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.sohCycle;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.stateLed;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.ctRatioFirst;
@@ -37,6 +37,7 @@ import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEmer
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEssLimiter14a;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.safetyCountry;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.shadowManagementDisabled;
+import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.batteryInverterWithLowPrioritySmartControlMode;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.genset;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.ioForSecondBattery;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.stsBox;
@@ -207,8 +208,8 @@ public class FeneconCommercial100
 	}
 
 	private static final int MAX_NUMBER_OF_MPPT = 8;
-	private static final IntFunction<String> HAS_MPPT = value -> "HAS_MPPT_" + (value + 1);
-	private static final IntFunction<String> MPPT_ALIAS = value -> "ALIAS_MPPT_" + (value + 1);
+	private static final IntFunction<String> HAS_MPPT = v -> "HAS_MPPT_" + (v + 1);
+	private static final IntFunction<String> MPPT_ALIAS = v -> "ALIAS_MPPT_" + (v + 1);
 
 	private final Map<String, PropertyParent> pvDefs = new TreeMap<>();
 	private final Map<String, PropertyParent> goodWeDefs = getExtendedGoodWeProperties().entrySet().stream() //
@@ -333,13 +334,13 @@ public class FeneconCommercial100
 			}
 
 			final var components = Lists.newArrayList(//
-					ComponentDef.from(batteryInverter), //
+					batteryInverterWithLowPrioritySmartControlMode(batteryInverter), //
 					ComponentDef.from(ess(bundle, essId, batteryId, batteryInverterId)), //
 					ComponentDef
 							.from(gridMeter(bundle, gridMeterId, modbusIdExternal, gridMeterCategory, ctRatioFirst)), //
 					ComponentDef.from(modbusExternal(bundle, t, modbusIdExternal)), //
 					ComponentDef.from(ctrlEssSurplusFeedToGrid(bundle, essId)), //
-					ComponentDef.from(power())); //
+					power(5)); //
 
 			switch (connectedBatterySystems) {
 			case ONE -> {
@@ -407,7 +408,7 @@ public class FeneconCommercial100
 
 			final var dependencies = Lists.newArrayList(//
 					gridOptimizedCharge(t), //
-					selfConsumptionOptimization(t, essId, gridMeterId), //
+					deinstallableSelfConsumptionOptimization(t, essId, gridMeterId), //
 					prepareBatteryExtension(), //
 					sohCycle(), //
 					predictionDefault(), //

@@ -5,13 +5,6 @@
                 "LABEL": "Dabartinis režimas"
             },
             "ENERGY_SINCE_START": "Energija nuo paskutinio įkrovimo pradžios",
-            "MODE": {
-                "FORCE": "Greitas",
-                "LABEL": "Pagrindinis režimas",
-                "MINIMUM": "Minimalus",
-                "SURPLUS": "PV",
-                "ZERO": "Išjungta"
-            },
             "POWER": "Galia",
             "STATE_MACHINE": {
                 "CHARGING": "Įkrovimas",
@@ -31,6 +24,7 @@
             "ADD": "Pridėti",
             "ADD_ERROR": "Užduoties nepavyko pridėti",
             "ADD_SUCCESS": "Užduotis sėkmingai pridėta",
+            "BATTERY_CAPACITY_PERCENTAGE": "Įkrovos kiekis",
             "DAY": {
                 "FRIDAY": "Penktadienis",
                 "MONDAY": "Pirmadienis",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Užduoties nepavyko pritaikyti",
             "EDIT_SUCCESS": "Užduotis sėkmingai pritaikyta",
             "END": "Pabaiga",
+            "ENERGY_EQUIVALENT": "Atitinka {{energy}} dalinį įkrovimą (transporto priemonės baterija: {{capacity}})",
             "FREQ": {
                 "DAILY": "Kasdien",
                 "MONTHLY": "Kas mėnesį",
@@ -55,8 +50,20 @@
                 "YEARLY": "Kasmet"
             },
             "FREQUENCY": "Kartojimas",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Nustato fiksuotą įkrovimo režimą tarp dviejų laiko momentų.",
+                "TITLE": "Rankinis"
+            },
+            "MISSING_BATTERY_CAPACITY": "Sukonfigūruota transporto priemonės baterijos talpa nepasiekiama arba netinkama.",
+            "MISSING_SESSION_ENERGY": "Įkrovimo kiekis netinkamas arba nenurodytas. Pataisykite įvestį.",
             "MODE": "Įkrovimo režimas",
             "MODE_SELECTION_PLACEHOLDER": "Pasirinkite",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Įkrauna automobilį pagal tvarkaraštį iki nustatyto laiko.",
+                "TASK_PROGRESS": "Išmanusis įkrovimas: {{chargedWh}} / {{totalWhToCharge}} įkrauta",
+                "TASK_TITLE": "Išmanusis {{kwh}} kWh įkrovimas",
+                "TITLE": "Išmanusis įkrovimas"
+            },
             "SMART_EVENT_TITLE": "Išmanusis {{kwh}} kWh įkrovimas",
             "START": "Pradžia",
             "VALIDATION_ERROR_1": "Nurodykite pradžios laiką",

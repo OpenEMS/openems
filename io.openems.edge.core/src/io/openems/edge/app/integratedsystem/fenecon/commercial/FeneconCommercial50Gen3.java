@@ -20,6 +20,7 @@ import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.isState
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.modbusExternal;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.modbusForExternalMeters;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.modbusInternal;
+import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.power;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionDefault;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionUnmanagedConsumption;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.prepareBatteryExtension;
@@ -35,6 +36,7 @@ import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEmer
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEssLimiter14a;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.safetyCountry;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.shadowManagementDisabled;
+import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.batteryInverterWithLowPrioritySmartControlMode;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.genset;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.stsBox;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialProps.gensetChargeSocEnd;
@@ -51,7 +53,6 @@ import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCom
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
@@ -99,7 +100,6 @@ import io.openems.edge.core.appmanager.Type;
 import io.openems.edge.core.appmanager.Type.Parameter.BundleParameter;
 import io.openems.edge.core.appmanager.dependency.Tasks;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentDef;
-import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration;
 import io.openems.edge.core.appmanager.formly.Exp;
 import io.openems.edge.core.appmanager.formly.JsonFormlyUtil;
@@ -184,8 +184,8 @@ public class FeneconCommercial50Gen3 extends
 	}
 
 	private static final int MAX_NUMBER_OF_MPPT = 4;
-	private static final IntFunction<String> HAS_MPPT = value -> "HAS_MPPT_" + (value + 1);
-	private static final IntFunction<String> MPPT_ALIAS = value -> "ALIAS_MPPT_" + (value + 1);
+	private static final IntFunction<String> HAS_MPPT = v -> "HAS_MPPT_" + (v + 1);
+	private static final IntFunction<String> MPPT_ALIAS = v -> "ALIAS_MPPT_" + (v + 1);
 
 	private final Map<String, PropertyParent> pvDefs = new TreeMap<>();
 	private final Map<String, PropertyParent> goodWeDefs = getExtendedGoodWeProperties().entrySet().stream() //
@@ -303,18 +303,14 @@ public class FeneconCommercial50Gen3 extends
 			final var gensetSocEnd = this.getInt(p, Property.GENSET_CHARGE_SOC_END);
 
 			final var components = Lists.newArrayList(//
-					ComponentDef.from(batteryInverter), //
+					batteryInverterWithLowPrioritySmartControlMode(batteryInverter), //
 					ComponentDef.from(ess(bundle, essId, batteryId, batteryInverterId)), //
 					ComponentDef
 							.from(gridMeter(bundle, gridMeterId, modbusIdExternal, gridMeterCategory, ctRatioFirst)), //
 					ComponentDef.from(modbusExternal(bundle, t, modbusIdExternal)), //
 					ComponentDef.from(modbusForExternalMeters(bundle, t, modbusIdExternalMeters, deviceHardware)), //
 					ComponentDef.from(ctrlEssSurplusFeedToGrid(bundle, essId)), //
-					new ComponentDef("_power", "", "Ess.Power", new ComponentProperties(List.of(//
-							ComponentProperties.Property.of("enablePid") //
-									.withValue(false) //
-									.withPriority(5))),
-							ComponentDef.Configuration.defaultConfig()) //
+					power(5) //
 			);
 
 			components.addAll(//

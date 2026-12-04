@@ -1,0 +1,53 @@
+<ion-content>
+  <div class="dashboard">
+    <!-- Search bar -->
+    <div class="dashboard-toolbar">
+      <ion-input #input class="edge-input" [label]="'INDEX.ADD_EDGE' | translate: { edgeShortName: environment.edgeShortName }" label-placement="floating" fill="outline" enterkeyhint="done" [clearInput]="true" (keydown.enter)="addEdge(input.value)">
+        <ion-icon slot="start" name="search-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+    </div>
+
+    <!-- Edge chips -->
+    @if ((edges | keyvalue).length === 0) {
+      <div class="empty-state">
+        <ion-icon name="albums-outline"></ion-icon>
+        <p>{{ "INDEX.NO_EDGE_AVAILABLE" | translate: { edgeShortName: environment.edgeShortName } }}</p>
+      </div>
+    }
+
+    <div class="chip-row">
+      @if ((edges | keyvalue).length >= 2) {
+        <ion-chip color="danger" (keydown.enter)="removeAll()" (click)="removeAll()">
+          <ion-label>{{ "INDEX.REMOVE_ALL" | translate }}</ion-label>
+        </ion-chip>
+      }
+      @for (entry of edges | keyvalue; track entry.key) {
+        <ion-chip class="edge-chip" tabindex="0" (keydown.enter)="removeEdge(entry.key)" (click)="removeEdge(entry.key)">
+          <ion-label>{{ entry.key }}</ion-label>
+          <ion-icon name="close-circle"></ion-icon>
+        </ion-chip>
+      }
+    </div>
+
+    <!-- Edge cards -->
+    <ion-grid class="ion-no-padding">
+      <ion-row>
+        @for (entry of edges | keyvalue; track entry.key) {
+          <ion-col size="12" size-md="6" size-xl="4">
+            <ion-card class="edge-card">
+              <ion-item lines="none" class="edge-card-header">
+                <ion-text slot="start"
+                  ><strong>{{ "(" + entry.key + ") " + entry.value.edge?.comment }}</strong></ion-text
+                >
+                <oe-system-status slot="end" [edgeInput]="entry.value.edge"></oe-system-status>
+              </ion-item>
+              <ion-card-content class="edge-card-content">
+                <energymonitor [edgeInput]="entry.value.edge" [attr.tabindex]="0"></energymonitor>
+              </ion-card-content>
+            </ion-card>
+          </ion-col>
+        }
+      </ion-row>
+    </ion-grid>
+  </div>
+</ion-content>

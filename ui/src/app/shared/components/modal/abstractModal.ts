@@ -60,7 +60,7 @@ export abstract class AbstractModal implements OnInit, OnDestroy {
             this.detectChangesIntervalId = null;
         }
 
-        this.edge.unsubscribeFromChannels(this.id, this.websocket, this.getChannelAddresses());
+        this.edge?.unsubscribeFromChannels(this.id, this.websocket, this.getChannelAddresses());
         this.subscription.unsubscribe();
 
         // Unsubscribe from CurrentData subject

@@ -147,6 +147,7 @@ public final class AppUtils {
 								Prediction.from(productions.build()), SUM_PRODUCTION),
 						new DummyPredictor("predictor1", componentManager, //
 								Prediction.from(consumptions.build()), SUM_UNMANAGED_CONSUMPTION));
+
 			} catch (OpenemsNamedException e) {
 				e.printStackTrace();
 				throw new IllegalArgumentException(e.getMessage());
@@ -157,7 +158,7 @@ public final class AppUtils {
 				var parentFactoryPid = j.getString("factoryPid");
 				var parentId = j.getString("id");
 				var source = j.getNullableJsonObjectPath("source").getOrNull();
-				return EnergySchedulerTestUtils.createFromJson(parentFactoryPid, parentId, source);
+				return EnergySchedulerTestUtils.createFromJson(parentFactoryPid, parentId, source, clock);
 			});
 
 			// Header data
@@ -167,6 +168,7 @@ public final class AppUtils {
 							.setGridBuyHardLimit(grid.maxBuyPower()) //
 							.setGridSellHardLimit(grid.maxSellPower()) //
 							.setGridSellHardLimitWithBuffer(grid.maxSellPowerWithBuffer()) //
+							.setFuseCurrent(50) //
 							.setGridBuySoftLimit(grid.gridBuySoftLimit()));
 			final var ess = json.getObject("ess", Ess.serializer());
 			final var sum = new DummySum() //

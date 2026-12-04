@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Fuse limit",
+        "FUSE_LIMIT_INFO": "If no additional grid-buy limit is set, the fuse limit will be used instead. Change your settings here: ",
+        "IS_THERE_A_LIMIT": "Enable individual buy limit?",
+        "MIN_LIMIT_ERROR": "The grid-buy limit must be at least 1 W",
+        "TIME_DEPENDENT_LIMIT": "Time-dependent buy limit",
+        "TITLE": "Grid-buy limit",
+        "TO_SYSTEM_SETTINGS": "Open system settings"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Individual power limit",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Setting an individual grid-buy limit prefers it over the originally-set fuse limit. The system will prioritize staying as closely to the set grid-buy limit as possible. The individual grid-buy limit is not a fixed, guaranteed limit and can be exceeded in certain situations."
+    }
+}
