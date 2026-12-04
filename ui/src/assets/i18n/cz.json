@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "3fázové",
                     "HYSTERESIS": "Minimální doba přepnutí nabíjecí stanice aktivní",
                     "HYSTERESIS_INFO": "Aby se zabránilo přerušení nabíjení v důsledku příliš častého spouštění/pozastavování nabíjení, bude aktuálně zvolený režim nabíjení po dalších několik minut pokračovat.",
-                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v současné době dojít v kombinaci s KEBA P40 k chybě. Doporučujeme proto tento režim dočasně nepoužívat a místo toho zvolit režim „Automaticky“ s aktivovanou volbou „Zaručit minimální nabití“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
+                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v současné době v kombinaci s KEBA P40 docházet k problémům. Doporučujeme proto tento režim dočasně nepoužívat a místo toho zvolit režim „{{ automaticMode }}“ s aktivovanou volbou „{{ minChargingOption }}“. Společnost KEBA vydala firmware verze 1.5.4, který může problém vyřešit. Tato verze je v současné době sledována. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
                     "MAX_ENERGY_RESTRICTION": "Omezte maximální energii na jedno nabití",
                     "MINIMUM": "Přetok PV se zaručeným nabíjením",
                     "NOT_AUTHORIZED": "Neautorizovaný",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Základní režim",
-                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v kombinaci s KEBA P40 dojít k chybě. Doporučujeme proto tento režim v současné době nepoužívat a místo toho dočasně využít režim „Přetok PV se zaručeným nabíjením“ nebo „Rychlé nabíjení“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
+                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v současné době v kombinaci s KEBA P40 docházet k problémům. Doporučujeme proto tento režim momentálně nepoužívat a místo toho dočasně využít režim „{{ minimumMode }}“ nebo „{{ forceChargeMode }}“. Společnost KEBA vydala firmware verze 1.5.4, který může problém vyřešit. Tato verze je v současné době sledována. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Přidat úlohu",
                         "SCHEDULE": "Časový plán"
@@ -754,6 +754,7 @@
         "GRID": "Síť",
         "GRID_BUY": "Nákup ze sítě",
         "GRID_BUY_ADVANCED": "Nákup",
+        "GRID_BUY_LIMIT": "Limit nákupu ze sítě",
         "GRID_BUY_PRICE": "Cena elektřiny",
         "GRID_SELL": "Prodej do sítě",
         "GRID_SELL_ADVANCED": "Prodej",
@@ -894,6 +895,7 @@
         "NO_EDGE_AVAILABLE": "Zatím jste nepřidali žádný {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Bohužel, s vaším účtem zatím není spojen žádný {{ edgeShortName }}.",
         "OFFLINE_SINCE": "Offline od",
+        "REMOVE_ALL": "Odebrat vše",
         "TO_ENERGYMONITOR": "Do Monitoringu energetických toků…",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Po uvedení vašeho {{ edgeShortName }} do provozu instalatérem jej uvidíte na tomto místě."
@@ -932,6 +934,7 @@
         "ACCESS_LEVEL": "Úroveň přístupu",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Kokpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "Předvolby",
         "EDGE_SYSTEM_SETTINGS": "Nastavení systému",
         "FAVORITES": "Oblíbené",
@@ -1100,6 +1103,24 @@
             "UPDATE_SEARCH": "Vyhledávání aktualizací...",
             "UPDATE_TIME": "(Může to trvat až {{minutes}} minut)",
             "WARNING": "Po aktualizaci systému se software restartuje. V této době nejsou zaznamenávána data ani nejsou řízeny komponenty. Ujistěte se prosím, že je celý systém v bezpečném stavu."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }
