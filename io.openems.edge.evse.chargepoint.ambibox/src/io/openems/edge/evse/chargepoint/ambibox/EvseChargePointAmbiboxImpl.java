@@ -45,31 +45,46 @@ import io.openems.edge.meter.api.PhaseRotation;
 @EventTopics({ //
 		TOPIC_CYCLE_BEFORE_PROCESS_IMAGE, //
 })
-@GenerateTargetsFromReferences("Mqtt")
+@GenerateTargetsFromReferences("mqttBridge")
 public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 		implements EvseChargePoint, ElectricityMeter, OpenemsComponent, EventHandler {
 
 	private final Logger log = LoggerFactory.getLogger(EvseChargePointAmbiboxImpl.class);
 
 	/*
-	 * MQTT sub-topics of the charger's IPC interface, relative to the configured
-	 * topic prefix. See vendor IPC documentation (sid-OS, with software v0.5.0).
+	 * MQTT topics of the charger's IPC interface, relative to the fixed topic
+	 * prefix TOPIC_PREFIX. The charger publishes all values flat below the prefix.
+	 * See vendor IPC documentation (sid-OS) and the
+	 * ha-ambiconnect/ioBroker.ambiconnect integrations, measured on firmware 0.4.8.
 	 */
-	private static final String TOPIC_MEASUREMENT_POWER_AC = "measurement/powerAc";
-	private static final String TOPIC_MEASUREMENT_POWER_DC = "measurement/powerDc";
-	private static final String TOPIC_MEASUREMENT_VOLTAGE_AC = "measurement/voltageAc";
-	private static final String TOPIC_MEASUREMENT_CURRENT_AC = "measurement/currentAc";
-	private static final String TOPIC_MEASUREMENT_FREQUENCY = "measurement/frequency";
-	private static final String TOPIC_MEASUREMENT_ENERGY_IMPORT = "measurement/energyImport";
-	private static final String TOPIC_MEASUREMENT_ENERGY_EXPORT = "measurement/energyExport";
-	private static final String TOPIC_SESSION_SOC = "session/soc";
-	private static final String TOPIC_SESSION_CONNECTED = "session/connected";
-	private static final String TOPIC_SESSION_STATE = "session/state";
-	private static final String TOPIC_SESSION_REPLUG_REQUIRED = "session/replugRequired";
-	private static final String TOPIC_SESSION_WAKE_UP_BLOCKED = "session/wakeUpBlocked";
-	private static final String TOPIC_CONTROL_LIMIT_CHARGE_POWER = "control/limitChargePower";
-	private static final String TOPIC_CONTROL_STOP_CHARGE = "control/stopCharge";
-	private static final String TOPIC_CONTROL_WAKE_UP = "control/wakeUp";
+	private static final String TOPIC_PREFIX = "device/evCharger/0";
+	private static final String TOPIC_POWER_AC = "powerAc";
+	private static final String TOPIC_POWER_DC = "powerDc";
+	private static final String TOPIC_CURRENT_DC = "currentDc";
+	private static final String TOPIC_VOLTAGE_DC = "voltageDc";
+	private static final String TOPIC_VOLTAGE_AC = "voltageAc";
+	private static final String TOPIC_VOLTAGE_AC_L1 = "voltageAc1";
+	private static final String TOPIC_VOLTAGE_AC_L2 = "voltageAc2";
+	private static final String TOPIC_VOLTAGE_AC_L3 = "voltageAc3";
+	private static final String TOPIC_CURRENT_AC = "currentAc";
+	private static final String TOPIC_CURRENT_AC_L1 = "currentAc1";
+	private static final String TOPIC_CURRENT_AC_L2 = "currentAc2";
+	private static final String TOPIC_CURRENT_AC_L3 = "currentAc3";
+	private static final String TOPIC_FREQUENCY = "frequency";
+	private static final String TOPIC_ENERGY_IMPORT = "energyAcImport";
+	private static final String TOPIC_ENERGY_EXPORT = "energyAcExport";
+	private static final String TOPIC_ENERGY_IMPORT_SESSION = "energyAcImportSession";
+	private static final String TOPIC_INVERTER_TEMPERATURE = "inverterTemperature";
+	private static final String TOPIC_SOC = "soc";
+	private static final String TOPIC_EV_CONNECTED = "evConnected";
+	private static final String TOPIC_SESSION_STATE = "sessionState";
+	private static final String TOPIC_CONTROL_MODE = "controlMode";
+	private static final String TOPIC_SLEEP = "sleep";
+	private static final String TOPIC_REPLUG_REQUIRED = "replugRequired";
+	private static final String TOPIC_WAKE_UP_BLOCKED = "wakeUpBlocked";
+	private static final String TOPIC_CONTROL_LIMIT_CHARGE_POWER = "limitChargePower";
+	private static final String TOPIC_CONTROL_STOP_CHARGE = "stopCharge";
+	private static final String TOPIC_CONTROL_WAKE_UP = "wakeUp";
 
 	private Config config;
 	private MqttSubscription subscription;
@@ -120,7 +135,7 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 		if (bridge == null || !bridge.isConnected()) {
 			return;
 		}
-		var topicFilter = this.config.topicPrefix() + "/#";
+		var topicFilter = TOPIC_PREFIX + "/#";
 		this.subscription = bridge.subscribe(topicFilter, QoS.AT_LEAST_ONCE, this::handleMqttMessage);
 		this.log.info("Subscribed to MQTT topics: " + topicFilter);
 	}
@@ -134,35 +149,60 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 	private void handleMqttMessage(MqttMessage message) {
 		var payload = new String(message.payload(), StandardCharsets.UTF_8).trim();
-		var subtopic = message.topic().substring(this.config.topicPrefix().length());
+		var subtopic = message.topic().substring(TOPIC_PREFIX.length());
 		if (subtopic.startsWith("/")) {
 			subtopic = subtopic.substring(1);
 		}
 		try {
 			switch (subtopic) {
-			case TOPIC_MEASUREMENT_POWER_AC -> setValue(this, ElectricityMeter.ChannelId.ACTIVE_POWER,
-					(int) Math.round(parseDouble(payload)));
-			case TOPIC_MEASUREMENT_POWER_DC -> setValue(this, EvseChargePointAmbibox.ChannelId.POWER_DC,
-					(int) Math.round(parseDouble(payload)));
-			case TOPIC_MEASUREMENT_VOLTAGE_AC -> setValue(this, ElectricityMeter.ChannelId.VOLTAGE,
-					(int) Math.round(parseDouble(payload) * 1000)); // V -> mV
-			case TOPIC_MEASUREMENT_CURRENT_AC -> setValue(this, ElectricityMeter.ChannelId.CURRENT,
-					(int) Math.round(parseDouble(payload) * 1000)); // A -> mA
-			case TOPIC_MEASUREMENT_FREQUENCY -> setValue(this, ElectricityMeter.ChannelId.FREQUENCY,
-					(int) Math.round(parseDouble(payload) * 1000)); // Hz -> mHz
-			case TOPIC_MEASUREMENT_ENERGY_IMPORT -> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY,
+			case TOPIC_POWER_AC -> // negative while charging -> invert for OpenEMS
+				setValue(this, ElectricityMeter.ChannelId.ACTIVE_POWER, (int) Math.round(-parseDouble(payload)));
+			case TOPIC_POWER_DC -> // negative while charging -> invert for OpenEMS
+				setValue(this, EvseChargePointAmbibox.ChannelId.POWER_DC, (int) Math.round(-parseDouble(payload)));
+			case TOPIC_CURRENT_DC -> // negative while charging -> invert for OpenEMS
+				setValue(this, EvseChargePointAmbibox.ChannelId.CURRENT_DC, -parseDouble(payload));
+			case TOPIC_VOLTAGE_DC ->
+				setValue(this, EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, parseDouble(payload));
+			case TOPIC_VOLTAGE_AC -> // V -> mV
+				setValue(this, ElectricityMeter.ChannelId.VOLTAGE, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_VOLTAGE_AC_L1 -> // V -> mV
+				setValue(this, ElectricityMeter.ChannelId.VOLTAGE_L1, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_VOLTAGE_AC_L2 -> // V -> mV
+				setValue(this, ElectricityMeter.ChannelId.VOLTAGE_L2, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_VOLTAGE_AC_L3 -> // V -> mV
+				setValue(this, ElectricityMeter.ChannelId.VOLTAGE_L3, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_CURRENT_AC -> // A -> mA
+				setValue(this, ElectricityMeter.ChannelId.CURRENT, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_CURRENT_AC_L1 -> // A -> mA
+				setValue(this, ElectricityMeter.ChannelId.CURRENT_L1, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_CURRENT_AC_L2 -> // A -> mA
+				setValue(this, ElectricityMeter.ChannelId.CURRENT_L2, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_CURRENT_AC_L3 -> // A -> mA
+				setValue(this, ElectricityMeter.ChannelId.CURRENT_L3, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_FREQUENCY -> // Hz -> mHz
+				setValue(this, ElectricityMeter.ChannelId.FREQUENCY, (int) Math.round(parseDouble(payload) * 1000));
+			case TOPIC_ENERGY_IMPORT -> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY,
 					(long) Math.round(parseDouble(payload)));
-			case TOPIC_MEASUREMENT_ENERGY_EXPORT -> setValue(this, ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY,
+			case TOPIC_ENERGY_EXPORT -> setValue(this, ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY,
 					(long) Math.round(parseDouble(payload)));
-			case TOPIC_SESSION_SOC -> setValue(this, EvseChargePointAmbibox.ChannelId.EV_SOC, (int) Math.round(parseDouble(payload)));
-			case TOPIC_SESSION_CONNECTED -> setValue(this, EvseChargePointAmbibox.ChannelId.EV_CONNECTED, parseBoolean(payload));
+			case TOPIC_ENERGY_IMPORT_SESSION -> setValue(this, EvseChargePointAmbibox.ChannelId.ENERGY_SESSION,
+					(long) Math.round(parseDouble(payload)));
+			case TOPIC_INVERTER_TEMPERATURE -> setValue(this, EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE,
+					parseDouble(payload));
+			case TOPIC_SOC ->
+				setValue(this, EvseChargePointAmbibox.ChannelId.EV_SOC, (int) Math.round(parseDouble(payload)));
+			case TOPIC_EV_CONNECTED ->
+				setValue(this, EvseChargePointAmbibox.ChannelId.EV_CONNECTED, parseBoolean(payload));
 			case TOPIC_SESSION_STATE -> this.handleSessionState(payload);
-			case TOPIC_SESSION_REPLUG_REQUIRED -> {
+			case TOPIC_CONTROL_MODE -> this.handleControlMode(payload);
+			case TOPIC_SLEEP -> setValue(this, EvseChargePointAmbibox.ChannelId.SLEEP, parseBoolean(payload));
+			case TOPIC_REPLUG_REQUIRED -> {
 				var replugRequired = parseBoolean(payload);
 				setValue(this, EvseChargePointAmbibox.ChannelId.REPLUG_REQUIRED, replugRequired);
 				setValue(this, EvseChargePointAmbibox.ChannelId.STATE_REPLUG_REQUIRED, replugRequired);
 			}
-			case TOPIC_SESSION_WAKE_UP_BLOCKED -> setValue(this, EvseChargePointAmbibox.ChannelId.WAKE_UP_BLOCKED, parseBoolean(payload));
+			case TOPIC_WAKE_UP_BLOCKED ->
+				setValue(this, EvseChargePointAmbibox.ChannelId.WAKE_UP_BLOCKED, parseBoolean(payload));
 			default -> {
 				// ignore other topics
 			}
@@ -175,7 +215,13 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 	private void handleSessionState(String state) {
 		setValue(this, EvseChargePointAmbibox.ChannelId.SESSION_STATE, state);
-		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, state.toLowerCase().contains("error"));
+		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, "ERROR".equalsIgnoreCase(state));
+	}
+
+	private void handleControlMode(String mode) {
+		setValue(this, EvseChargePointAmbibox.ChannelId.CONTROL_MODE, mode);
+		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_NOT_CONTROLLABLE, //
+				!this.config.readOnly() && !"CONTROLLABLE".equalsIgnoreCase(mode));
 	}
 
 	private static double parseDouble(String payload) {
@@ -216,9 +262,9 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 	/**
 	 * Applies the charge power set-point in [W] (AC). The set-point is converted to
-	 * DC power (the 'limitChargePower' topic acts on the DC side) and published to
-	 * MQTT topic 'control/limitChargePower'. A set-point of 0 stops the charging
-	 * session via 'control/stopCharge'.
+	 * DC power (the 'limitChargePower' topic acts on the DC side) and published
+	 * retained to MQTT topic 'limitChargePower'. A set-point of 0 stops the
+	 * charging session via 'stopCharge'.
 	 *
 	 * @param setPointInWatt the charge power in [W] (AC); 0 stops charging
 	 */
@@ -228,28 +274,29 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 			this.log.warn("Unable to apply set-point [" + setPointInWatt + " W]: MQTT bridge not connected");
 			return;
 		}
-		var prefix = this.config.topicPrefix();
+		var prefix = TOPIC_PREFIX;
 		if (setPointInWatt <= 0) {
 			// A limit of 0 is no pause on this charger; end the session instead.
 			// Do not stop while the session is still starting up, that would throw
 			// the charger into an error state requiring a replug.
 			if (this.isCharging()) {
-				bridge.publish(prefix + "/" + TOPIC_CONTROL_STOP_CHARGE, "true");
+				bridge.publish(prefix + "/" + TOPIC_CONTROL_STOP_CHARGE, "true", QoS.AT_LEAST_ONCE, false);
 			}
 			return;
 		}
 		var dcPower = Math.clamp(Math.round(setPointInWatt * this.config.efficiency()), this.config.minDcPower(),
 				Math.round(this.config.maxHwPower() * this.config.efficiency()));
-		bridge.publish(prefix + "/" + TOPIC_CONTROL_LIMIT_CHARGE_POWER, String.valueOf(dcPower));
+		bridge.publish(prefix + "/" + TOPIC_CONTROL_LIMIT_CHARGE_POWER, String.valueOf(dcPower), QoS.AT_LEAST_ONCE,
+				true);
 		if (!this.isCharging() && !this.getReplugRequiredChannel().value().orElse(false)
 				&& !this.getWakeUpBlockedChannel().value().orElse(false)) {
-			bridge.publish(prefix + "/" + TOPIC_CONTROL_WAKE_UP, "1");
+			bridge.publish(prefix + "/" + TOPIC_CONTROL_WAKE_UP, "true", QoS.AT_LEAST_ONCE, false);
 		}
 	}
 
 	private boolean isCharging() {
 		var state = this.getSessionStateChannel().value().orElse("");
-		return state.toLowerCase().contains("charg");
+		return state.toUpperCase().contains("CHARGE");
 	}
 
 	@Override
@@ -290,6 +337,7 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 				.append("L:").append(this.getActivePower().asString()) //
 				.append("|Ldc:").append(this.channel(EvseChargePointAmbibox.ChannelId.POWER_DC).value().asString()) //
 				.append("|SessionState:").append(this.getSessionStateChannel().value().asString()) //
+				.append("|ControlMode:").append(this.getControlModeChannel().value().asString()) //
 				.append("|EvConnected:").append(this.getEvConnectedChannel().value().asString()) //
 				.append("|ReplugRequired:").append(this.getReplugRequiredChannel().value().asString()) //
 				.toString();

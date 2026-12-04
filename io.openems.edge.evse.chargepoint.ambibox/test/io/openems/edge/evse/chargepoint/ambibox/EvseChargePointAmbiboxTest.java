@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -30,7 +32,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
 
 class EvseChargePointAmbiboxTest {
 
-	private static final String PREFIX = "ambibox/cp0";
+	private static final String PREFIX = "device/evCharger/0";
 
 	private EvseChargePointAmbiboxImpl sut;
 	private ComponentTest test;
@@ -51,7 +53,6 @@ class EvseChargePointAmbiboxTest {
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setMqttId("mqtt0") //
-						.setTopicPrefix(PREFIX) //
 						.setMaxHwPower(11000) //
 						.setMinDcPower(600) //
 						.setEfficiency(0.95) //
@@ -75,29 +76,57 @@ class EvseChargePointAmbiboxTest {
 
 	@Test
 	void testMeasurementsAndSession() throws Exception {
-		this.receive("measurement/powerAc", "10434");
-		this.receive("measurement/powerDc", "9800");
-		this.receive("measurement/voltageAc", "231.5");
-		this.receive("measurement/currentAc", "15.1");
-		this.receive("measurement/frequency", "50.02");
-		this.receive("measurement/energyImport", "123456");
-		this.receive("session/soc", "55");
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Charge loop");
-		this.receive("session/replugRequired", "false");
-		this.receive("session/wakeUpBlocked", "false");
+		// the charger reports power/current negative while charging -> sign inverted
+		this.receive("powerAc", "-10434");
+		this.receive("powerDc", "-9800");
+		this.receive("currentDc", "-28.7");
+		this.receive("voltageDc", "342.9");
+		this.receive("voltageAc", "231.5");
+		this.receive("voltageAc1", "235.8");
+		this.receive("voltageAc2", "233.3");
+		this.receive("voltageAc3", "226.4");
+		this.receive("currentAc", "15.1");
+		this.receive("currentAc1", "15.0");
+		this.receive("currentAc2", "15.2");
+		this.receive("currentAc3", "14.8");
+		this.receive("frequency", "50.02");
+		this.receive("energyAcImport", "123456");
+		this.receive("energyAcExport", "789");
+		this.receive("energyAcImportSession", "640");
+		this.receive("inverterTemperature", "13.0");
+		this.receive("soc", "55");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "CHARGE_LOOP");
+		this.receive("controlMode", "CONTROLLABLE");
+		this.receive("sleep", "false");
+		this.receive("replugRequired", "false");
+		this.receive("wakeUpBlocked", "false");
 
 		this.test //
 				.next(new TestCase() //
 						.output(ElectricityMeter.ChannelId.ACTIVE_POWER, 10434) //
 						.output(EvseChargePointAmbibox.ChannelId.POWER_DC, 9800) //
+						.output(EvseChargePointAmbibox.ChannelId.CURRENT_DC, 28.7f) //
+						.output(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, 342.9f) //
 						.output(ElectricityMeter.ChannelId.VOLTAGE, 231500) //
+						.output(ElectricityMeter.ChannelId.VOLTAGE_L1, 235800) //
+						.output(ElectricityMeter.ChannelId.VOLTAGE_L2, 233300) //
+						.output(ElectricityMeter.ChannelId.VOLTAGE_L3, 226400) //
 						.output(ElectricityMeter.ChannelId.CURRENT, 15100) //
+						.output(ElectricityMeter.ChannelId.CURRENT_L1, 15000) //
+						.output(ElectricityMeter.ChannelId.CURRENT_L2, 15200) //
+						.output(ElectricityMeter.ChannelId.CURRENT_L3, 14800) //
 						.output(ElectricityMeter.ChannelId.FREQUENCY, 50020) //
 						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 123456L) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 789L) //
+						.output(EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, 640L) //
+						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13.0f) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, true) //
-						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, "Charge loop") //
+						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, "CHARGE_LOOP") //
+						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, "CONTROLLABLE") //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_NOT_CONTROLLABLE, false) //
+						.output(EvseChargePointAmbibox.ChannelId.SLEEP, false) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, false) //
 						.output(EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, true));
 
@@ -105,62 +134,76 @@ class EvseChargePointAmbiboxTest {
 	}
 
 	@Test
+	void testNotControllableState() throws Exception {
+		this.receive("controlMode", "LIMITABLE");
+
+		this.test //
+				.next(new TestCase() //
+						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, "LIMITABLE") //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_NOT_CONTROLLABLE, true));
+
+		this.test.deactivate();
+	}
+
+	@Test
 	void testApplySetPointPublishesDcLimit() throws Exception {
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Charge loop"); // isCharging -> no wakeUp
-		this.receive("session/replugRequired", "false");
-		this.receive("session/wakeUpBlocked", "false");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "CHARGE_LOOP"); // isCharging -> no wakeUp
+		this.receive("replugRequired", "false");
+		this.receive("wakeUpBlocked", "false");
 		this.test.next(new TestCase());
 
 		this.applySetPoint(6900);
 
-		// 6900 W AC * 0.95 = 6555 W DC
-		verify(this.mqttBridge).publish(PREFIX + "/control/limitChargePower", "6555");
-		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/control/wakeUp"), anyString());
+		// 6900 W AC * 0.95 = 6555 W DC, published retained
+		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "6555", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/wakeUp"), anyString(), any(QoS.class), anyBoolean());
 
 		this.test.deactivate();
 	}
 
 	@Test
 	void testApplySetPointClampsToMinDcPower() throws Exception {
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Stopped"); // not charging -> wakeUp expected
-		this.receive("session/replugRequired", "false");
-		this.receive("session/wakeUpBlocked", "false");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "STOPPED"); // not charging -> wakeUp expected
+		this.receive("replugRequired", "false");
+		this.receive("wakeUpBlocked", "false");
 		this.test.next(new TestCase());
 
 		this.applySetPoint(100); // 100 * 0.95 = 95 W DC -> clamped to minDcPower 600
 
-		verify(this.mqttBridge).publish(PREFIX + "/control/limitChargePower", "600");
-		verify(this.mqttBridge).publish(PREFIX + "/control/wakeUp", "1");
+		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "600", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge).publish(PREFIX + "/wakeUp", "true", QoS.AT_LEAST_ONCE, false);
 
 		this.test.deactivate();
 	}
 
 	@Test
 	void testStopOnlyWhileCharging() throws Exception {
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Charge loop");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "CHARGE_LOOP");
 		this.test.next(new TestCase());
 
 		this.applySetPoint(0);
-		verify(this.mqttBridge).publish(PREFIX + "/control/stopCharge", "true");
+		verify(this.mqttBridge).publish(PREFIX + "/stopCharge", "true", QoS.AT_LEAST_ONCE, false);
 
 		// not charging -> no stopCharge (would throw the charger into error during
 		// session start-up)
-		this.receive("session/state", "Session setup");
+		this.receive("sessionState", "SESSION_SETUP");
 		this.test.next(new TestCase());
 		this.applySetPoint(0);
-		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/control/limitChargePower"), eq("0"));
+		// still exactly one stopCharge (from the CHARGE_LOOP phase above)
+		verify(this.mqttBridge, times(1)).publish(eq(PREFIX + "/stopCharge"), anyString(), any(QoS.class),
+				anyBoolean());
 
 		this.test.deactivate();
 	}
 
 	@Test
 	void testSessionErrorState() throws Exception {
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Error");
-		this.receive("session/replugRequired", "true");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "ERROR");
+		this.receive("replugRequired", "true");
 
 		this.test //
 				.next(new TestCase() //
@@ -182,7 +225,6 @@ class EvseChargePointAmbiboxTest {
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setMqttId("mqtt0") //
-						.setTopicPrefix(PREFIX) //
 						.setReadOnly(true) //
 						.build());
 		test.next(new TestCase());
@@ -190,23 +232,23 @@ class EvseChargePointAmbiboxTest {
 		sut.apply(ChargePointActions.from(sut.getChargePointAbilities()) //
 				.setApplySetPointInWatt(6900) //
 				.build());
-		verify(this.mqttBridge, never()).publish(anyString(), anyString());
+		verify(this.mqttBridge, never()).publish(anyString(), anyString(), any(QoS.class), anyBoolean());
 
 		test.deactivate();
 	}
 
 	@Test
 	void testWakeUpNotSentWhenBlocked() throws Exception {
-		this.receive("session/connected", "true");
-		this.receive("session/state", "Stopped");
-		this.receive("session/replugRequired", "false");
-		this.receive("session/wakeUpBlocked", "true");
+		this.receive("evConnected", "true");
+		this.receive("sessionState", "STOPPED");
+		this.receive("replugRequired", "false");
+		this.receive("wakeUpBlocked", "true");
 		this.test.next(new TestCase());
 
 		this.applySetPoint(6900);
 
-		verify(this.mqttBridge).publish(PREFIX + "/control/limitChargePower", "6555");
-		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/control/wakeUp"), anyString());
+		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "6555", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/wakeUp"), anyString(), any(QoS.class), anyBoolean());
 
 		assertTrue(this.sut.getChargePointAbilities().isEvConnected());
 

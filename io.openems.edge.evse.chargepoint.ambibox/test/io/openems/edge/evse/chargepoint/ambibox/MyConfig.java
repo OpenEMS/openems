@@ -11,7 +11,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean enabled = true;
 		private boolean readOnly = false;
 		private String mqttId = "mqtt0";
-		private String topicPrefix = "ambibox/cp0";
 		private int maxHwPower = 11000;
 		private int minDcPower = 600;
 		private double efficiency = 0.95;
@@ -28,11 +27,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setMqttId(String mqttId) {
 			this.mqttId = mqttId;
-			return this;
-		}
-
-		public Builder setTopicPrefix(String topicPrefix) {
-			this.topicPrefix = topicPrefix;
 			return this;
 		}
 
@@ -86,11 +80,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public String mqtt_id() {
 		return this.builder.mqttId;
-	}
-
-	@Override
-	public String topicPrefix() {
-		return this.builder.topicPrefix;
 	}
 
 	@Override

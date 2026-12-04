@@ -13,37 +13,53 @@ the Ambibox support portal together with software v0.5.0).
 
 == MQTT topics
 
-The component subscribes to `<topicPrefix>/#` and publishes set-points to
-`<topicPrefix>/control/...`. Expected sub-topics (leaf names may need adjustment
-once the v0.5.0 IPC documentation is available):
-
-[cols="2,3,1"]
-|===
-|Sub-topic |Content |Unit
-
-|`measurement/powerAc` |AC power, positive while charging |W
-|`measurement/powerDc` |DC power, positive while charging |W
-|`measurement/voltageAc` |AC voltage |V
-|`measurement/currentAc` |AC current |A
-|`measurement/frequency` |grid frequency |Hz
-|`measurement/energyImport` / `energyExport` |energy counters |Wh
-|`session/soc` |SoC of the EV |%
-|`session/connected` |EV connected |bool
-|`session/state` |session state |string
-|`session/replugRequired` |replug of the EV required |bool
-|`session/wakeUpBlocked` |wake up currently blocked |bool
-|===
-
-Control (published by OpenEMS):
+The component subscribes to `device/evCharger/0/#`. The charger publishes all values flat below the prefix.
+Topic map measured on firmware 0.4.8 (Manny), cross-checked against the
+ha-ambiconnect and ioBroker.ambiconnect integrations:
 
 [cols="2,3,1"]
 |===
 |Topic |Content |Unit
 
-|`control/limitChargePower` |charge power limit, acts on the **DC side** |W
-|`control/stopCharge` |end the charging session (`true`) |bool
-|`control/wakeUp` |wake up the charger (`1`) |-
+|`powerAc` |AC power, **negative while charging** (see sign convention) |W
+|`powerDc` |DC power, negative while charging |W
+|`currentAc`, `currentAc1..3` |AC current, total and per phase |A
+|`currentDc` |DC current, negative while charging |A
+|`voltageAc`, `voltageAc1..3` |AC voltage, total and per phase |V
+|`voltageDc` |DC voltage |V
+|`frequency` |grid frequency |Hz
+|`energyAcImport` / `energyAcExport` |energy counters |Wh
+|`energyAcImportSession` / `energyAcExportSession` |energy of the current session |Wh
+|`inverterTemperature` |inverter temperature |°C
+|`soc` |SoC of the EV |%
+|`evConnected` |EV connected |bool
+|`sessionState` |session state: STOPPED, SESSION_SETUP, CABLE_CHECK, PRE_CHARGE, CHARGE_LOOP, POST_CHARGE, ERROR |string
+|`controlMode` |DISABLED, LIMITABLE or CONTROLLABLE; set-points are only accepted in CONTROLLABLE mode |string
+|`sleep` |charger asleep |bool
+|`replugRequired` |replug of the EV required |bool
+|`wakeUpBlocked` |wake up currently blocked |bool
+|`serialNumber`, `version`, `connected`, `chargeProtocol`, `inverterError` |device info |-
 |===
+
+Related ESS limits are published below `device/ess/0/` (`chargePowerMin/Max`,
+`dischargePowerMin/Max`, `controlMode`, `powerAc`).
+
+Control (published by OpenEMS below `device/evCharger/0/`):
+
+[cols="2,3,1"]
+|===
+|Topic |Content |Unit
+
+|`limitChargePower` |charge power limit, acts on the **DC side**; published retained |W
+|`stopCharge` |end the charging session (`true`) |bool
+|`wakeUp` |wake up the charger (`true`) |-
+|===
+
+== Power sign convention
+
+The charger reports power and current with a negative sign while charging
+(`powerAc`, `powerDc`, `currentDc`). OpenEMS expects a positive `ActivePower`
+for consumption, so the sign is inverted when reading these topics.
 
 == Set-point handling
 
@@ -63,5 +79,8 @@ end the session after ~66 s anyway ("0 is no pause").
 
 == State channels
 
-* `StateSessionError` (FAULT) - session state contains "error"
+* `StateSessionError` (FAULT) - `sessionState` is ERROR; a replug of the EV is required
 * `StateReplugRequired` (WARNING) - `replugRequired` is set
+* `StateNotControllable` (WARNING) - `controlMode` is not CONTROLLABLE while the component is not read-only; the charger ignores set-points in this mode (enable external/EMS control on the device)
+
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.evse.chargepoint.ambibox[Source Code icon:github[]]
