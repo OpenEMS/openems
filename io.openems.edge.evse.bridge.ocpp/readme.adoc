@@ -1,0 +1,18 @@
+= OpenEMS Edge Bridge OCPP
+
+OCPP 1.6J (JSON over WebSocket) server ("CSMS") for the OpenEMS Edge, based on
+the Java-OCA-OCPP library (MIT license).
+
+Charge points connect to `ws://<host>:<port>/<chargeBoxId>` (default port
+8887). The bridge maps each WebSocket session to the chargeBoxId from the URI
+path and routes incoming OCPP requests (BootNotification, StatusNotification,
+MeterValues, Start-/StopTransaction, Heartbeat) to registered
+`OcppEventListener`s. Outgoing requests (e.g. `SetChargingProfile`,
+`GetConfiguration`, `ChangeConfiguration`) are sent via
+`BridgeOcpp.send(chargeBoxId, request)`.
+
+Implemented feature profiles: Core and SmartCharging. Authentication is not
+required (plain `ws://`); TLS (`wss://`) may be added later.
+
+This bridge is independent of the legacy `io.openems.edge.evcs.ocpp.*` bundles,
+which are going to be removed.

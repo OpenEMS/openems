@@ -13,6 +13,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean readOnly;
 		private Connector connector;
 		private int maxHwPower;
+		private String ocppChargeBoxId = "";
 
 		private Builder() {
 		}
@@ -44,6 +45,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setMaxHwPower(int maxHwPower) {
 			this.maxHwPower = maxHwPower;
+			return this;
+		}
+
+		public Builder setOcppChargeBoxId(String ocppChargeBoxId) {
+			this.ocppChargeBoxId = ocppChargeBoxId;
 			return this;
 		}
 
@@ -91,5 +97,10 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public int maxHwPower() {
 		return this.builder.maxHwPower;
+	}
+
+	@Override
+	public String ocppChargeBoxId() {
+		return this.builder.ocppChargeBoxId;
 	}
 }

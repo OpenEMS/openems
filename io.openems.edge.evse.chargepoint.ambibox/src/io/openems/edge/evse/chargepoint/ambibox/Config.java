@@ -34,6 +34,9 @@ import io.openems.edge.evse.chargepoint.ambibox.enums.Connector;
 	@AttributeDefinition(name = "Maximum hardware power", description = "Maximum charging power of the Charger in W.", required = true)
 	int maxHwPower() default 11000;
 
+	@AttributeDefinition(name = "OCPP ChargeBox-ID", description = "The chargeBoxId of this charger in OCPP, e.g. as used in the WebSocket path ws://host:port/{chargeBoxId}. If set and the charge point is connected via OCPP, set-points are sent via OCPP SetChargingProfile instead of the Modbus register.", required = false)
+	String ocppChargeBoxId() default "";
+
 	String webconsole_configurationFactory_nameHint() default "EVSE Charge-Point Ambibox [{id}]";
 
 }

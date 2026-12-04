@@ -88,6 +88,17 @@ they surface in the OpenEMS component `State` with a severity level:
 * `StateLimitableMode` (WARNING) - 'Control Mode' is `Limitable` while the component is not read-only; the charger ignores Modbus set-points in this mode, so OpenEMS cannot control the charge power (enable external control on the device to get `Controllable`)
 * `ErrEvCommunication`, `ErrPeCommunication`, `ErrLoadDump`, `ErrPlugTemperature`, `ErrCableCheck`, `ErrEmergencyOff` (FAULT) - individual bits of the 'EvCharger Error' flag set
 
+== Control via OCPP
+
+The 'Target Power AC' holding register is ignored by the charger while it
+reports 'Control Mode' = Limitable. If the optional config property
+'OCPP ChargeBox-ID' is set and the charger is connected to the OpenEMS OCPP
+bridge (`Evse.Bridge.Ocpp`, OCPP 1.6J, default port 8887,
+`ws://<host>:8887/<chargeBoxId>`), set-points are instead sent as OCPP
+`SetChargingProfile` (TxDefaultProfile, stack level 0, Absolute, in W) and the
+channel `OcppConnected` shows the connection state. Modbus is still used for all
+measurements. If OCPP is not connected, the Modbus register is used as fallback.
+
 == Power sign convention
 
 Following the EVCC implementation, the charger reports power and current values

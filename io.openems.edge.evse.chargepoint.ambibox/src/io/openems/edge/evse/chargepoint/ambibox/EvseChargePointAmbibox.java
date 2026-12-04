@@ -264,7 +264,14 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 		 * the charger.
 		 */
 		SET_WAKE_UP(Doc.of(INTEGER)//
-				.accessMode(WRITE_ONLY)); //
+				.accessMode(WRITE_ONLY)), //
+
+		/**
+		 * The charger is connected via OCPP (Bridge.Ocpp) with the configured
+		 * chargeBoxId; set-points are sent via OCPP in this case.
+		 */
+		OCPP_CONNECTED(Doc.of(BOOLEAN)//
+				.persistencePriority(HIGH)); //
 
 		private final Doc doc;
 
@@ -346,6 +353,15 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsModbusCompon
 	 */
 	public IntegerWriteChannel getSetWakeUpChannel() {
 		return this.channel(ChannelId.SET_WAKE_UP);
+	}
+
+	/**
+	 * Gets the Channel for {@link ChannelId#OCPP_CONNECTED}.
+	 *
+	 * @return the Channel
+	 */
+	public Channel<Boolean> getOcppConnectedChannel() {
+		return this.channel(ChannelId.OCPP_CONNECTED);
 	}
 
 	/**

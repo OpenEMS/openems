@@ -8,6 +8,8 @@ import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_BEFORE
 import static io.openems.edge.common.type.Phase.SingleOrThreePhase.THREE_PHASE;
 import static org.osgi.service.component.annotations.ConfigurationPolicy.REQUIRE;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MANDATORY;
+import static org.osgi.service.component.annotations.ReferenceCardinality.OPTIONAL;
+import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
@@ -24,6 +26,13 @@ import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import eu.chargetime.ocpp.model.core.ChargingProfile;
+import eu.chargetime.ocpp.model.core.ChargingProfileKindType;
+import eu.chargetime.ocpp.model.core.ChargingProfilePurposeType;
+import eu.chargetime.ocpp.model.core.ChargingRateUnitType;
+import eu.chargetime.ocpp.model.core.ChargingSchedule;
+import eu.chargetime.ocpp.model.core.ChargingSchedulePeriod;
+import eu.chargetime.ocpp.model.smartcharging.SetChargingProfileRequest;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.bridge.modbus.api.BridgeModbus;
@@ -42,6 +51,8 @@ import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointAbilities;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
 import io.openems.edge.evse.api.common.ApplySetPoint;
+import io.openems.edge.evse.bridge.ocpp.api.BridgeOcpp;
+import io.openems.edge.evse.bridge.ocpp.api.OcppEventListener;
 import io.openems.edge.evse.chargepoint.ambibox.enums.ControlMode;
 import io.openems.edge.evse.chargepoint.ambibox.enums.EvseState;
 import io.openems.edge.meter.api.ElectricityMeter;
@@ -63,6 +74,8 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	private final Logger log = LoggerFactory.getLogger(EvseChargePointAmbiboxImpl.class);
 
 	private Config config;
+	private volatile BridgeOcpp ocppBridge;
+	private OcppEventListener ocppEventListener;
 
 	@Override
 	@Reference(//
@@ -70,6 +83,17 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 			target = "(&(id=${config.modbus_id})(enabled=true))")
 	protected void setModbus(BridgeModbus modbus) {
 		super.setModbus(modbus);
+	}
+
+	@Reference(//
+			policy = DYNAMIC, policyOption = GREEDY, cardinality = OPTIONAL //
+	)
+	protected void setOcppBridge(BridgeOcpp ocppBridge) {
+		this.ocppBridge = ocppBridge;
+	}
+
+	protected void unsetOcppBridge(BridgeOcpp ocppBridge) {
+		this.ocppBridge = null;
 	}
 
 	public EvseChargePointAmbiboxImpl() {
@@ -87,18 +111,53 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	private void activate(ComponentContext context, Config config) {
 		this.config = config;
 		super.activate(context, config.id(), config.alias(), config.enabled(), config.modbusUnitId());
+		setValue(this, EvseChargePointAmbibox.ChannelId.OCPP_CONNECTED, false);
+		this.registerOcppListener();
 	}
 
 	@Modified
 	private void modified(ComponentContext context, Config config) {
+		this.unregisterOcppListener();
 		this.config = config;
 		super.modified(context, config.id(), config.alias(), config.enabled(), config.modbusUnitId());
+		this.registerOcppListener();
 	}
 
 	@Override
 	@Deactivate
 	protected void deactivate() {
+		this.unregisterOcppListener();
 		super.deactivate();
+	}
+
+	private void registerOcppListener() {
+		var bridge = this.ocppBridge;
+		var chargeBoxId = this.config.ocppChargeBoxId();
+		if (bridge == null || chargeBoxId == null || chargeBoxId.isBlank()) {
+			return;
+		}
+		this.ocppEventListener = new OcppEventListener() {
+			@Override
+			public void onConnected(String id) {
+				setValue(EvseChargePointAmbiboxImpl.this, EvseChargePointAmbibox.ChannelId.OCPP_CONNECTED, true);
+			}
+
+			@Override
+			public void onDisconnected(String id) {
+				setValue(EvseChargePointAmbiboxImpl.this, EvseChargePointAmbibox.ChannelId.OCPP_CONNECTED, false);
+			}
+		};
+		bridge.addChargePointListener(chargeBoxId, this.ocppEventListener);
+	}
+
+	private void unregisterOcppListener() {
+		var bridge = this.ocppBridge;
+		var listener = this.ocppEventListener;
+		var chargeBoxId = this.config == null ? null : this.config.ocppChargeBoxId();
+		if (bridge != null && listener != null && chargeBoxId != null && !chargeBoxId.isBlank()) {
+			bridge.removeChargePointListener(chargeBoxId, listener);
+		}
+		this.ocppEventListener = null;
 	}
 
 	@Override
@@ -376,13 +435,19 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	}
 
 	/**
-	 * Applies the charge power set-point in [W] by writing it to the 'Target
-	 * PowerAC' Holding Register. The sign is inverted when writing the register,
-	 * i.e. negative register values charge the vehicle.
+	 * Applies the charge power set-point in [W]. If the charger is connected via
+	 * OCPP, the set-point is sent as OCPP 'SetChargingProfile' (TxDefaultProfile,
+	 * Absolute, in W); otherwise it is written to the 'Target PowerAC' Holding
+	 * Register. The sign is inverted when writing the register, i.e. negative
+	 * register values charge the vehicle.
 	 *
 	 * @param setPointInWatt the charge power in [W]; 0 stops charging
 	 */
 	private void applySetPoint(int setPointInWatt) {
+		if (this.isOcppConnected()) {
+			this.applySetPointViaOcpp(setPointInWatt);
+			return;
+		}
 		try {
 			this.setSetTargetPower(setPointInWatt);
 
@@ -393,6 +458,24 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 
 		} catch (OpenemsNamedException e) {
 			this.log.warn("Unable to apply set-point [" + setPointInWatt + " W]: " + e.getMessage());
+		}
+	}
+
+	private boolean isOcppConnected() {
+		var bridge = this.ocppBridge;
+		var chargeBoxId = this.config.ocppChargeBoxId();
+		return bridge != null && chargeBoxId != null && !chargeBoxId.isBlank() && bridge.isConnected(chargeBoxId);
+	}
+
+	private void applySetPointViaOcpp(int setPointInWatt) {
+		try {
+			var period = new ChargingSchedulePeriod(0, (double) setPointInWatt);
+			var schedule = new ChargingSchedule(ChargingRateUnitType.W, new ChargingSchedulePeriod[] { period });
+			var profile = new ChargingProfile(1, 0, ChargingProfilePurposeType.TxDefaultProfile,
+					ChargingProfileKindType.Absolute, schedule);
+			this.ocppBridge.send(this.config.ocppChargeBoxId(), new SetChargingProfileRequest(1, profile));
+		} catch (Exception e) {
+			this.log.warn("Unable to apply OCPP set-point [" + setPointInWatt + " W]: " + e.getMessage());
 		}
 	}
 

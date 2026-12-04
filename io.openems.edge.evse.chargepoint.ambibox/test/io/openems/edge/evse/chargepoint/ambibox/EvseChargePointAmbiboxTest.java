@@ -5,10 +5,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
+import eu.chargetime.ocpp.model.Request;
+import eu.chargetime.ocpp.model.smartcharging.SetChargingProfileRequest;
 import io.openems.common.channel.Level;
 import io.openems.edge.bridge.modbus.api.ModbusComponent;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -18,6 +27,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
 import io.openems.edge.evse.api.common.ApplySetPoint;
+import io.openems.edge.evse.bridge.ocpp.api.BridgeOcpp;
 import io.openems.edge.evse.chargepoint.ambibox.enums.BatteryState;
 import io.openems.edge.evse.chargepoint.ambibox.enums.ChargeProtocol;
 import io.openems.edge.evse.chargepoint.ambibox.enums.Connector;
@@ -44,9 +54,18 @@ class EvseChargePointAmbiboxTest {
 	}
 
 	private void createComponentTest(DummyModbusBridge bridge, boolean readOnly) throws Exception {
+		this.createComponentTest(bridge, readOnly, null, "");
+	}
+
+	private void createComponentTest(DummyModbusBridge bridge, boolean readOnly, BridgeOcpp ocppBridge,
+			String ocppChargeBoxId) throws Exception {
 		this.sut = new EvseChargePointAmbiboxImpl();
-		this.test = new ComponentTest(this.sut) //
-				.addReference("setModbus", bridge) //
+		var testBuilder = new ComponentTest(this.sut) //
+				.addReference("setModbus", bridge);
+		if (ocppBridge != null) {
+			testBuilder.addReference("setOcppBridge", ocppBridge);
+		}
+		this.test = testBuilder //
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setModbusId("modbus0") //
@@ -54,6 +73,7 @@ class EvseChargePointAmbiboxTest {
 						.setConnector(Connector.CONNECTOR_1) //
 						.setReadOnly(readOnly) //
 						.setMaxHwPower(MAX_HW_POWER) //
+						.setOcppChargeBoxId(ocppChargeBoxId) //
 						.build());
 	}
 
@@ -135,6 +155,7 @@ class EvseChargePointAmbiboxTest {
 						.output(EvseChargePointAmbibox.ChannelId.STATE_INVERTER_ERROR, false) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_BATTERY_ERROR, false) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_LIMITABLE_MODE, false) //
+						.output(EvseChargePointAmbibox.ChannelId.OCPP_CONNECTED, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_EV_COMMUNICATION, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_PE_COMMUNICATION, false) //
 						.output(EvseChargePointAmbibox.ChannelId.ERR_LOAD_DUMP, false) //
@@ -244,6 +265,61 @@ class EvseChargePointAmbiboxTest {
 				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.LIMITABLE) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_LIMITABLE_MODE, true));
+
+		this.test.deactivate();
+	}
+
+	@Test
+	void testApplySetPointViaOcppWhenConnected() throws Exception {
+		var ocppBridge = mock(BridgeOcpp.class);
+		when(ocppBridge.isConnected("cp0")).thenReturn(true);
+		this.createComponentTest(AmbiboxTestFixtures.createChargingBridge(), false, ocppBridge, "cp0");
+		this.test //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase());
+
+		// listener is registered for the configured chargeBoxId
+		verify(ocppBridge).addChargePointListener(eq("cp0"), any());
+
+		var actions = ChargePointActions.from(this.sut.getChargePointAbilities()) //
+				.setApplySetPointInWatt(6900) //
+				.build();
+		this.sut.apply(actions);
+
+		// set-point is sent via OCPP SetChargingProfile (W, limit 6900) ...
+		var captor = ArgumentCaptor.forClass(Request.class);
+		verify(ocppBridge).send(eq("cp0"), captor.capture());
+		var request = (SetChargingProfileRequest) captor.getValue();
+		var profile = request.getCsChargingProfiles();
+		assertEquals(6900.0,
+				profile.getChargingSchedule().getChargingSchedulePeriod()[0].getLimit());
+		// ... and not written to the Modbus register
+		assertFalse(this.sut.getSetTargetPowerChannel().getNextWriteValue().isPresent());
+
+		this.test.deactivate();
+	}
+
+	@Test
+	void testApplySetPointFallsBackToModbusWhenOcppNotConnected() throws Exception {
+		var ocppBridge = mock(BridgeOcpp.class);
+		when(ocppBridge.isConnected("cp0")).thenReturn(false);
+		this.createComponentTest(AmbiboxTestFixtures.createChargingBridge(), false, ocppBridge, "cp0");
+		this.test //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase());
+
+		var actions = ChargePointActions.from(this.sut.getChargePointAbilities()) //
+				.setApplySetPointInWatt(6900) //
+				.build();
+		this.sut.apply(actions);
+
+		// no OCPP request, Modbus register write instead
+		verify(ocppBridge, never()).send(any(), any());
+		assertEquals(6900, this.sut.getSetTargetPowerChannel().getNextWriteValue().get());
 
 		this.test.deactivate();
 	}
