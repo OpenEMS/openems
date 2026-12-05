@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -31,12 +32,16 @@ import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.channel.PersistencePriority;
 import io.openems.common.channel.Unit;
 import io.openems.common.types.OpenemsType;
+import io.openems.common.utils.StringUtils;
+import io.openems.edge.bridge.http.cycle.HttpBridgeCycleService;
 import io.openems.edge.bridge.http.cycle.HttpBridgeCycleServiceDefinition;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.ChannelId.ChannelIdImpl;
 import io.openems.edge.common.channel.Doc;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.mdns.MDnsDiscovery;
+import io.openems.edge.io.shelly.common.ShellyMdnsResolver;
 
 @Designate(ocd = Config.class, factory = true)
 @Component(//
@@ -56,16 +61,28 @@ public class IoShellyPlusAddOnImpl extends AbstractOpenemsComponent
 	/** Dynamically created sensor channels, keyed by Shelly status key (e.g. "temperature:100"). */
 	private final Map<String, Channel<?>> sensorChannels = new TreeMap<>();
 
-	private String baseUrl;
+	/** Poll {@code Shelly.GetStatus} every so many cycles. */
+	private static final int POLL_CYCLE = 2;
+
 	private boolean autoDetect;
 	private Set<String> additionalSensors = Set.of();
 	private Set<String> excludedSensors = Set.of();
 
 	@Reference
+	protected volatile ConfigurationAdmin configurationAdmin;
+	@Reference
+	private MDnsDiscovery mDnsDiscovery;
+	@Reference
 	private BridgeHttpFactory httpBridgeFactory;
 	@Reference
 	private HttpBridgeCycleServiceDefinition httpBridgeCycleServiceDefinition;
 	private BridgeHttp httpBridge;
+	private HttpBridgeCycleService cycleService;
+	private ShellyMdnsResolver mdnsResolver;
+
+	private String baseUrl;
+	private String lastKnownIp;
+	private volatile boolean activated;
 
 	public IoShellyPlusAddOnImpl() {
 		super(//
@@ -74,28 +91,102 @@ public class IoShellyPlusAddOnImpl extends AbstractOpenemsComponent
 	}
 
 	@Activate
-	protected void activate(ComponentContext context, Config config) {
+	protected synchronized void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
-		this.baseUrl = "http://" + config.ip();
 		this.autoDetect = config.autoDetect();
 		this.additionalSensors = new HashSet<>(Arrays.asList(config.additionalSensors()));
 		this.excludedSensors = new HashSet<>(Arrays.asList(config.excludedSensors()));
 		this.httpBridge = this.httpBridgeFactory.get();
-		final var cycleService = this.httpBridge.createService(this.httpBridgeCycleServiceDefinition);
+		this.cycleService = this.httpBridge.createService(this.httpBridgeCycleServiceDefinition);
+		this.activated = true;
+
 		if (!this.isEnabled()) {
 			return;
 		}
-		cycleService.subscribeJsonCycle(2, this.baseUrl + "/rpc/Shelly.GetStatus", this::processHttpResult);
+
+		final var ip = config.ip();
+		final var mdnsName = config.mdnsName();
+		if (!StringUtils.isNullOrBlank(mdnsName)) {
+			// mDNS configured: fall back to the configured IP until mDNS resolves.
+			if (!StringUtils.isNullOrBlank(ip)) {
+				this.lastKnownIp = ip;
+				this.subscribe(ip);
+			}
+			this.mdnsResolver = new ShellyMdnsResolver(mdnsName, this.mDnsDiscovery, this::onIpAddressResolved);
+			this.mdnsResolver.subscribe();
+
+		} else if (!StringUtils.isNullOrBlank(ip)) {
+			this.subscribe(ip);
+
+		} else {
+			this.logWarn(this.log, "No valid IP or MDNS Name configured.");
+			this._setSlaveCommunicationFailed(true);
+		}
 	}
 
 	@Override
 	@Deactivate
-	protected void deactivate() {
+	protected synchronized void deactivate() {
+		this.activated = false;
+		if (this.mdnsResolver != null) {
+			this.mdnsResolver.unsubscribe();
+			this.mdnsResolver = null;
+		}
 		if (this.httpBridge != null) {
 			this.httpBridgeFactory.unget(this.httpBridge);
 			this.httpBridge = null;
 		}
 		super.deactivate();
+	}
+
+	/**
+	 * Handles a resolved (or lost) mDNS IP address: a new IP is persisted to the
+	 * configuration (triggering a re-activation), an unchanged IP simply keeps the
+	 * current subscription, and a lost connection falls back to the last known IP.
+	 *
+	 * @param ipAddress the resolved IP address, or {@code null} if the service was
+	 *                  removed
+	 */
+	private synchronized void onIpAddressResolved(String ipAddress) {
+		if (!StringUtils.isNullOrBlank(ipAddress)) {
+			if (ipAddress.equals(this.lastKnownIp)) {
+				this.subscribe(ipAddress);
+			} else {
+				this.lastKnownIp = ipAddress;
+				if (OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(), "ip",
+						ipAddress)) {
+					this.logInfo(this.log, "Persisted last valid IP [" + ipAddress + "] for [" + this.id()
+							+ "]. Component will be re-activated.");
+				} else {
+					this.subscribe(ipAddress);
+				}
+			}
+
+		} else if (this.lastKnownIp != null) {
+			this.logInfo(this.log, "mDNS connection lost. Falling back to last known IP [" + this.lastKnownIp + "]");
+			this.subscribe(this.lastKnownIp);
+		}
+	}
+
+	/**
+	 * Subscribes the cyclic {@code Shelly.GetStatus} poll to the given IP address,
+	 * replacing any previous subscription. Does nothing if already subscribed to
+	 * this IP.
+	 *
+	 * @param ip the device IP address
+	 */
+	private synchronized void subscribe(String ip) {
+		if (!this.activated) {
+			return;
+		}
+		final var newBaseUrl = "http://" + ip;
+		if (newBaseUrl.equals(this.baseUrl)) {
+			return; // already subscribed to this IP
+		}
+		this.cycleService.removeAllCycleEndpoints();
+		this.baseUrl = newBaseUrl;
+		this.cycleService.subscribeJsonCycle(POLL_CYCLE, this.baseUrl + "/rpc/Shelly.GetStatus",
+				this::processHttpResult);
 	}
 
 	private void processHttpResult(HttpResponse<JsonElement> result, Throwable error) {

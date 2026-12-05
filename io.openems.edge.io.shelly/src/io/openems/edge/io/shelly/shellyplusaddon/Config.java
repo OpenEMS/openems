@@ -19,7 +19,14 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "Is enabled?", description = "Is this Component enabled?")
 	boolean enabled() default true;
 
-	@AttributeDefinition(name = "IP-Address", description = "The IP address of the Shelly device.")
+	@AttributeDefinition(name = "MDNS Name", description = "The mDNS name of the Shelly device, e.g. "
+			+ "'shellyplus1pm-XXXXXXXXXXXX'. If set, the IP address is resolved automatically and kept up to date.", //
+			required = false)
+	String mdnsName();
+
+	@AttributeDefinition(name = "IP-Address", description = "The IP address of the Shelly device. Used as fallback "
+			+ "while the mDNS name is not yet resolved; required if no mDNS name is configured.", //
+			required = false)
 	String ip();
 
 	@AttributeDefinition(name = "Auto-detect sensors?", description = "If enabled, all sensors reported by the device "

@@ -7,7 +7,8 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	protected static class Builder {
 		private String id;
-		private String ip;
+		private String ip = "";
+		private String mdnsName = "";
 		private boolean autoDetect = true;
 		private String[] additionalSensors = {};
 		private String[] excludedSensors = {};
@@ -22,6 +23,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setIp(String ip) {
 			this.ip = ip;
+			return this;
+		}
+
+		public Builder setMdnsName(String mdnsName) {
+			this.mdnsName = mdnsName;
 			return this;
 		}
 
@@ -64,6 +70,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public String ip() {
 		return this.builder.ip;
+	}
+
+	@Override
+	public String mdnsName() {
+		return this.builder.mdnsName;
 	}
 
 	@Override
