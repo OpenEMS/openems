@@ -290,6 +290,10 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 	@Override
 	public void run() throws OpenemsNamedException {
+		// Restore independently of water-temperature checks and operating mode.
+		if (this.config.hasWaterThermometer() && this.config.enableLegionellenProtection()) {
+			this.restoreLegionellenFromTimedata();
+		}
 
 		// Handle the selected operating mode.
 		var runState = switch (this.config.mode()) {
@@ -1197,7 +1201,6 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	 *         does not demand anything
 	 */
 	private TemperatureControl getLegionellenControl(int temperature) {
-		this.restoreLegionellenFromTimedata();
 		var now = LocalDateTime.now(this.componentManager.getClock());
 		this.updateLegionellenCountdown(temperature);
 
@@ -1274,18 +1277,26 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			var timedata = this.timedata;
 			if (timedata == null) {
 				// Wait for the optional Timedata service
+				this.logInfo(this.log, "Legionella restore: Timedata service not (yet) available");
 				return;
 			}
 			this.legionellenRestoreState = RestoreState.RUNNING;
+			this.logInfo(this.log, "Legionella restore: querying Timedata " + timedata.getClass().getSimpleName());
 			timedata.getLatestValue(new ChannelAddress(this.id(),
 					ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS.id()))
 					.whenComplete((valueOpt, throwable) -> {
-						if (throwable == null && valueOpt != null && valueOpt.isPresent()) {
+						if (throwable != null) {
+							this.logWarn(this.log, "Unable to read last Legionella success from Timedata: "
+									+ throwable.getMessage());
+						} else if (valueOpt == null || valueOpt.isEmpty()) {
+							this.logInfo(this.log, "No stored Legionella success found in Timedata");
+						} else {
 							try {
 								this.legionellenRestoredEpochSeconds = TypeUtils.getAsType(OpenemsType.LONG,
 										valueOpt.get());
 							} catch (IllegalArgumentException e) {
-								this.legionellenRestoredEpochSeconds = null;
+								this.logWarn(this.log, "Unable to convert stored Legionella success ["
+										+ valueOpt.get() + "]: " + e.getMessage());
 							}
 						}
 						this.legionellenRestoreState = RestoreState.FINISHED;
@@ -1304,6 +1315,7 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		final var now = Instant.now(clock);
 		final var lastSuccess = Instant.ofEpochSecond(epochSeconds);
 		if (lastSuccess.isAfter(now)) {
+			this.logWarn(this.log, "Ignoring stored Legionella success in the future: " + lastSuccess);
 			return;
 		}
 		LongReadChannel channel = this.channel(ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS);
@@ -1316,6 +1328,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		this.legionellenCountdownHours = (int) Math.max(0, this.config.legionellenInterval() * 24L - hoursSince);
 		this.lastLegionellenCheck = LocalDateTime.now(clock);
 		setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS, epochSeconds);
+		this.logInfo(this.log, "Restored last Legionella success [" + lastSuccess + "]; remaining interval ["
+				+ this.legionellenCountdownHours + " h]");
 	}
 
 	/**
