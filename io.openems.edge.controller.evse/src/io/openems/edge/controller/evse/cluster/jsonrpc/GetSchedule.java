@@ -14,10 +14,10 @@ import com.google.common.collect.ImmutableList;
 
 import io.openems.common.jsonrpc.serialization.EndpointRequestType;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
-import io.openems.edge.controller.evse.cluster.EnergyScheduler.ClusterScheduleContext;
-import io.openems.edge.controller.evse.cluster.EnergyScheduler.OptimizationContext;
 import io.openems.edge.controller.evse.cluster.jsonrpc.GetSchedule.Request;
 import io.openems.edge.controller.evse.cluster.jsonrpc.GetSchedule.Response;
+import io.openems.edge.controller.evse.scheduler.EvseEnergyScheduler.ClusterScheduleContext;
+import io.openems.edge.controller.evse.scheduler.EvseEnergyScheduler.OptimizationContext;
 import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.energy.api.handler.DifferentModes.Modes.JointModes.JointMode;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;

@@ -47,7 +47,15 @@ public class ShellyDiscoveryDiy extends ShellyDiscovery<MdnsValueDiy> implements
 			return Optional.empty();
 		}
 
-		return Optional.of(new MdnsValueDiy(resolved.serviceName(), type));
+		final var ip = resolved.addresses().isEmpty() //
+				? "" //
+				: resolved.addresses().getFirst().getHostAddress();
+
+		return Optional.of(new MdnsValueDiy(//
+				resolved.serviceName(), //
+				ip, //
+				type //
+		));
 	}
 
 	@Override
@@ -74,6 +82,7 @@ public class ShellyDiscoveryDiy extends ShellyDiscovery<MdnsValueDiy> implements
 		case "PlusPlugS" -> ShellyTypeDiy.PLUS_PLUG_S;
 		case "OutdoorPlugSG3" -> ShellyTypeDiy.OUTDOOR_PLUG_S_GEN_3;
 		case "PlugSG3" -> ShellyTypeDiy.PLUG_S_GEN_3;
+		case "PlugMG3" -> ShellyTypeDiy.PLUG_M_GEN_3;
 		case null, default -> null;
 		};
 	}

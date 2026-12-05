@@ -15,7 +15,8 @@ import com.google.gson.JsonObject;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
-import io.openems.edge.common.meta.GridBuyLimit;
+import io.openems.common.types.IndexRange;
+import io.openems.edge.common.meta.types.GridLimit;
 import io.openems.edge.energy.api.Environment;
 import io.openems.edge.energy.api.LogVerbosity;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
@@ -62,7 +63,7 @@ public record GlobalOptimizationContext(//
 			int maxBuyPower, //
 			int maxSellPower, //
 			int maxSellPowerWithBuffer, //
-			JSCalendar.Tasks<GridBuyLimit.Soft> gridBuySoftLimit) {
+			JSCalendar.Tasks<GridLimit.Power> gridBuySoftLimit) {
 
 		/**
 		 * Returns a {@link JsonSerializer} for a {@link Grid}.
@@ -76,13 +77,13 @@ public record GlobalOptimizationContext(//
 						json.getInt("maxBuyPower"), //
 						json.getInt("maxSellPower"), //
 						json.getInt("maxSellPowerWithBuffer"), //
-						json.getObject("gridBuySoftLimit", GridBuyLimit.Soft.tasksSerializer(clock)));
+						json.getObject("gridBuySoftLimit", GridLimit.Power.tasksSerializer(clock)));
 			}, obj -> {
 				return buildJsonObject() //
 						.addProperty("maxBuyPower", obj.maxBuyPower) //
 						.addProperty("maxSellPower", obj.maxSellPower) //
 						.addProperty("maxSellPowerWithBuffer", obj.maxSellPowerWithBuffer) //
-						.add("gridBuySoftLimit", obj.gridBuySoftLimit, GridBuyLimit.Soft.tasksSerializer(clock)) //
+						.add("gridBuySoftLimit", obj.gridBuySoftLimit, GridLimit.Power.tasksSerializer(clock)) //
 						.build();
 			});
 		}
@@ -178,6 +179,14 @@ public record GlobalOptimizationContext(//
 		 */
 		PeriodData data();
 
+		/**
+		 * Returns the index range of this period. For a quarter, the range is a single
+		 * index. For an hour, the range covers all quarters within that hour.
+		 *
+		 * @return the index range of this period
+		 */
+		IndexRange indexRange();
+
 		record Quarter(//
 				int index, //
 				ZonedDateTime time, //
@@ -187,6 +196,11 @@ public record GlobalOptimizationContext(//
 			@Override
 			public PeriodDuration duration() {
 				return QUARTER;
+			}
+
+			@Override
+			public IndexRange indexRange() {
+				return new IndexRange(this.index, this.index);
 			}
 		}
 
@@ -200,6 +214,14 @@ public record GlobalOptimizationContext(//
 			@Override
 			public PeriodDuration duration() {
 				return HOUR;
+			}
+
+			@Override
+			public IndexRange indexRange() {
+				if (this.quarterPeriods.isEmpty()) {
+					return new IndexRange(this.index, this.index);
+				}
+				return new IndexRange(this.quarterPeriods.getFirst().index(), this.quarterPeriods.getLast().index());
 			}
 		}
 	}

@@ -5,13 +5,6 @@
                 "LABEL": "Aktivní režim"
             },
             "ENERGY_SINCE_START": "Energie od začátku nabíjení",
-            "MODE": {
-                "FORCE": "Rychlé",
-                "LABEL": "Základní režim",
-                "MINIMUM": "Minimální",
-                "SURPLUS": "PV",
-                "ZERO": "Vypnuto"
-            },
             "POWER": "Výkon",
             "STATE_MACHINE": {
                 "CHARGING": "Nabíjí se",
@@ -31,6 +24,7 @@
             "ADD": "Přidat",
             "ADD_ERROR": "Úlohu nebylo možné přidat",
             "ADD_SUCCESS": "Úloha byla úspěšně přidána",
+            "BATTERY_CAPACITY_PERCENTAGE": "Množství nabití",
             "DAY": {
                 "FRIDAY": "Pátek",
                 "MONDAY": "Pondělí",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Úlohu nebylo možné upravit",
             "EDIT_SUCCESS": "Úloha byla úspěšně upravena",
             "END": "Konec",
+            "ENERGY_EQUIVALENT": "Odpovídá částečnému nabití {{energy}} (baterie vozidla: {{capacity}})",
             "FREQ": {
                 "DAILY": "Denně",
                 "MONTHLY": "Měsíčně",
@@ -55,8 +50,20 @@
                 "YEARLY": "Ročně"
             },
             "FREQUENCY": "Opakování",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Nastaví pevný nabíjecí režim mezi dvěma časovými okamžiky.",
+                "TITLE": "Manuální"
+            },
+            "MISSING_BATTERY_CAPACITY": "Nakonfigurovaná kapacita baterie vozidla není dostupná nebo je neplatná.",
+            "MISSING_SESSION_ENERGY": "Množství nabití je neplatné nebo chybí. Opravte prosím zadání.",
             "MODE": "Nabíjecí režim",
             "MODE_SELECTION_PLACEHOLDER": "Vybrat",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Nabíjí auto podle plánu do stanoveného času.",
+                "TASK_PROGRESS": "Chytré nabíjení: {{chargedWh}} / {{totalWhToCharge}} nabito",
+                "TASK_TITLE": "Chytré nabíjení {{kwh}} kWh",
+                "TITLE": "Chytré nabíjení"
+            },
             "SMART_EVENT_TITLE": "Chytré nabíjení {{kwh}} kWh",
             "START": "Začátek",
             "VALIDATION_ERROR_1": "Zadejte prosím čas začátku",

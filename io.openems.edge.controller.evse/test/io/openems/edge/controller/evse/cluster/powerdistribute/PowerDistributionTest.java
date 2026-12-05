@@ -35,6 +35,19 @@ import io.openems.edge.evse.api.common.ApplySetPoint;
 class PowerDistributionTest {
 
 	@Test
+	void testExternalLimitsSurviveSnapshotSerialization() {
+		final var clock = createDummyClock();
+		final var params = TestUtils.createSingleCtrl(clock).setExternalMinChargePower(6_000)
+				.setExternalMaxChargePower(10_000).setExternalStaticChargePower(8_000).build().getParams();
+		final var serializer = io.openems.edge.controller.evse.single.Params.serializer(clock);
+		final var restored = serializer.deserialize(serializer.serialize(params));
+
+		assertEquals(6_000, restored.externalMinChargePower());
+		assertEquals(10_000, restored.externalMaxChargePower());
+		assertEquals(8_000, restored.externalStaticChargePower());
+	}
+
+	@Test
 	void test1() {
 		var ct = CalculateTester.generateControllers(5); //
 		ct.clock.leap(500, ChronoUnit.MILLIS);
@@ -226,6 +239,17 @@ class PowerDistributionTest {
 	}
 
 	@Test
+	void testExternalStaticPowerDoesNotEnableZeroMode() {
+		var sut = CalculateTester.generateControllers(1) //
+				.set(0, c -> c //
+						.setMode(ZERO) //
+						.setExternalStaticChargePower(8_000)) //
+				.execute(DistributionStrategy.EQUAL_POWER);
+
+		assertEquals(0, sut.get(0).getApplySetPointInMilliAmpere());
+	}
+
+	@Test
 	void testExternalStaticZeroForcesZeroMode() {
 		var sut = CalculateTester.generateControllers(1) //
 				.set(0, c -> c //
@@ -239,7 +263,7 @@ class PowerDistributionTest {
 
 	@Test
 	void testExternalLimitsPreserveCurrentAndIdealPhaseAbilities() {
-		final var params = TestUtils.createSingleCtrl() //
+		final var params = TestUtils.createSingleCtrl(createDummyClock()) //
 				.setMode(SURPLUS) //
 				.setPhaseSwitching(PhaseSwitching.AUTOMATIC) //
 				.setExternalMaxChargePower(8_000) //
@@ -249,11 +273,12 @@ class PowerDistributionTest {
 				.setElectricVehicleAbilities(ev -> ev //
 						.setCanInterrupt(true)) //
 				.build().getParams();
-		final var manager = new EvsePowerDistributionManager(List.of(params), DistributionStrategy.EQUAL_POWER, null,
-				null, io.openems.edge.controller.evse.cluster.LogVerbosity.NONE, new DummySum(), createDummyClock());
+		final var manager = new EvsePowerDistributionManager(List.of(RunParams.map(params)), DistributionStrategy.EQUAL_POWER, null,
+				io.openems.edge.controller.evse.cluster.LogVerbosity.NONE,
+				new EvsePowerDistributionManager.SumExcessPowerSupplier(new DummySum()), createDummyClock());
 
-		final var currentEntry = manager.mapDistributionEntryForSetPoint(params);
-		final var idealEntry = manager.mapDistributionEntryForIdealSetPoint(params);
+		final var currentEntry = manager.mapDistributionEntryForSetPoint(RunParams.map(params));
+		final var idealEntry = manager.mapDistributionEntryForIdealSetPoint(RunParams.map(params));
 
 		assertEquals(SINGLE_PHASE, currentEntry.applySetPoint.phase());
 		assertEquals(7_360, currentEntry.applySetPoint.max());

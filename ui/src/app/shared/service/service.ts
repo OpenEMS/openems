@@ -27,7 +27,6 @@ import { Language } from "../type/language";
 import { Role } from "../type/role";
 import { DateUtils } from "../utils/date/dateutils";
 import { AbstractService } from "./abstractservice";
-import { RouteService } from "./route/route.service";
 import { Websocket } from "./websocket";
 
 @Injectable()
@@ -59,7 +58,7 @@ export class Service extends AbstractService {
     /** Holds the currently selected Edge. */
     public readonly currentEdge: WritableSignal<Edge> = signal(null);
 
-    /** Holds references of Edge-IDs (=key) to Edge objects (=value) */
+    /** @deprecated Holds references of Edge-IDs (=key) to Edge objects (=value) */
     public readonly metadata: BehaviorSubject<{
         user: User;
         edges: { [edgeId: string]: Edge };
@@ -86,7 +85,6 @@ export class Service extends AbstractService {
         private toaster: ToastController,
         public translate: TranslateService,
         private _injector: Injector,
-        private routeService: RouteService,
     ) {
         super();
         // add language
@@ -422,7 +420,7 @@ export class Service extends AbstractService {
             }
 
             this.websocket
-                .sendStateFullRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId: edgeId }))
+                .sendStatefulRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId: edgeId }))
                 .then((response) => {
                     const edgeData = (response as GetEdgeResponse).result.edge;
                     const value = this.metadata.value;
@@ -441,6 +439,7 @@ export class Service extends AbstractService {
                     this.currentEdge.set(currentEdge);
                     value.edges[edgeData.id] = currentEdge;
                     this.metadata.next(value);
+                    this.websocket.state.set(States.EDGE_SELECTED);
                     resolve(currentEdge);
                 })
                 .catch(reject);

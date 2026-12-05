@@ -240,7 +240,18 @@
                 "STORAGE_DISCHARGE": "蓄電池放電",
                 "TITLE": "パワーモニター"
             },
+            "GRID": {
+                "CHARGE_FROM_GRID_ACTIVATE": "グリッドからのアクティブ充電を許可する",
+                "CHARGE_FROM_GRID_DESCRIPTION": "<b>注意：</b>技術的に必要な保守充電を超えてバッテリーをグリッドから充電するには、蓄電システムの適切な登録が必要です。不明な場合は、設置業者にご確認ください。青い「保存」ボタンを押すことで、この確認が完了していることを保証するものとします。<br/><br/><b>注意：</b>ドイツの「再生可能エネルギー拡大法（EEG 2023）」の助成金の前提条件は、バッテリーに再生可能エネルギー源および／または坑道ガス由来のエネルギーのみが貯蔵されることです。この機能を有効にすると、バッテリーはグリッドからのエネルギーで充電されます。このエネルギーは、個々の電力供給契約に応じて、化石燃料および／または原子力発電所から作られたものである可能性があります。そのため、バッテリーが再生可能エネルギー源および／または坑道ガス由来のエネルギーのみで充電されることは保証できません。",
+                "CHARGE_ONCE_GRID_PERMISSION_REQUIRED": "グリッドからのアクティブ充電は許可されていません。この許可はグリッド設定で変更できます。",
+                "DISCHARGE_ONCE_GRID_PERMISSION_REQUIRED": "グリッドへのアクティブ放電は許可されていません。この許可はグリッド設定で変更できます。",
+                "DISCHARGE_TO_GRID_ACTIVATE": "グリッドへのアクティブ放電を許可する",
+                "DISCHARGE_TO_GRID_DESCRIPTION": "<b>注意：</b>技術上必要な運転状態を超えてバッテリーをグリッドに放電するには、蓄電システムの正式な登録が必要です。不明な場合は、設置業者にご相談ください。青い「保存」ボタンをクリックすることで、この確認が完了していることを保証するものとします。<br/><br/><b>注記：</b>この機能を有効にすると、蓄電システムのエネルギーを公共のグリッドに注入できるようになります。助成金プログラム、報酬モデル、計測コンセプト、適用される規制要件によっては、助成金、報酬、原産地証明に関する既存の権利に影響を与える可能性があります。<br/><br/>特に、注入された電力を明確に帰属させ、その原産地を計測によって証明する必要が生じる場合があります。この機能の使用が、お客様の特定の助成金または報酬モデルの要件と互換性があることは保証できません。<br/><br/>有効化の前に、設置業者、直接マーケティング事業者、系統運用者または資格のあるアドバイザーと影響についてご確認ください。",
+                "SETTINGS_LINK": "グリッド設定へ移動"
+            },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "システム運転が制限されています - 容量拡張が可能になりました",
+                "EXPANSION_RUNNING": "システム運転が制限されています - 容量拡張を準備しています",
                 "INFORMATION_FOR_INSTANT_START": "拡張のために、電荷状態をできるだけ速く{{targetSoc}} %に到達させるため、電池は最大出力で充電または放電されます。これにより、系統からの受電や系統への送電が発生する場合があります。この電荷状態は{{targetTimeBuffer}}分間維持され、その後または容量拡張後に、蓄電システムは通常の運転状態に戻ります。",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "計画された拡張のために、電池は{{targetDate}}の{{targetTime}}以降に充電/放電され、{{targetSoc}} %の電荷状態に到達すると見込まれています。この過程で、系統からの受電や系統への送電が発生する場合があります。この電荷状態は{{targetTimeBuffer}}分間維持され、その後または容量拡張後に、蓄電システムは通常の運転状態に戻ります。",
                 "INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE": "計画された拡張のために、電池は{{targetSoc}} %の電荷状態に到達するように充電/放電されると見込まれています。",
@@ -258,7 +269,9 @@
                 },
                 "SELECT_A_DATE": "日付を選択してください",
                 "TARGET_TIME_SPECIFIED": "容量拡張は{{targetDate}}の{{targetTime}}に実行されます",
-                "UPDATE_TO_NEW_VERSION": "電池のレトロフィット機能を利用するには、最新バージョンへのアップデートが必要です。"
+                "UPDATE_TO_NEW_VERSION": "電池のレトロフィット機能を利用するには、最新バージョンへのアップデートが必要です。",
+                "WARNING_CHECK": "この情報を確認しました",
+                "WARNING_MESSAGE": "容量拡張の準備のため、現在実行中のシステムアプリケーションは一時的に中断されます。これには、ピークシェービング、自家消費最適化、その他のシステムアプリケーションが含まれます。準備の完了後、これらは通常どおり再び利用可能になります。"
             },
             "SYSTEMUPDATE": "システムアップデート",
             "WIDGETS": {
@@ -330,6 +343,7 @@
                         "INFO": "このモードでは、充電ステーションがグリッドパワーにアクセスする必要がある場合でも、車の積み込みが強制されます。つまり、車が充電されることが常に保証されます。",
                         "MAX_CHARGING": "目標電力設定値",
                         "MAX_CHARGING_DETAILS": "車が入力された最大値をロードできない場合、電源は自動的に制限されます。",
+                        "MAX_CHARGING_PER_PHASE": "1相あたりの最大充電電力",
                         "NAME": "強制充電",
                         "SHORT_NAME": "手動で"
                     },
@@ -337,8 +351,7 @@
                     "FORCE_THREE_PHASE": "三相",
                     "HYSTERESIS": "充電器の最小切替時間が有効",
                     "HYSTERESIS_INFO": "充電プロセスの頻繁な開始/一時停止による充電中断を防ぐため、現在選択されている充電モードは今後数分間継続されます。",
-                    "KEBA_WARNING": "注意：現時点では、このモードをKEBA P40との組み合わせで使用すると、エラーが発生する可能性があります。そのため、このモードを一時的に使用せず、代わりに「最小充電の保証」を有効にした「自動」モードを選択することをおすすめします。",
-                    "LINK_TO_DOCUMENTATION": "詳細情報",
+                    "KEBA_WARNING": "注意：現時点では、このモードをKEBA P40との組み合わせで使用すると、問題が発生する可能性があります。そのため、このモードを一時的に使用せず、代わりに「{{ minChargingOption }}」を有効にした「{{ automaticMode }}」モードを選択することをおすすめします。 KEBAはファームウェアバージョン1.5.4を公開しました。このバージョンで問題が解決する可能性があり、現在状況を注視しています。 <a class=\"ion-link\" href={{link}} target=\"_blank\">詳細情報</a>",
                     "MAX_ENERGY_RESTRICTION": "充電量制限機能",
                     "MINIMUM": "保証充電付きPV余剰",
                     "NOT_AUTHORIZED": "許可されていません",
@@ -380,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "基本モード",
-                    "KEBA_WARNING": "注意：このモードをKEBA P40との組み合わせで使用すると、エラーが発生する可能性があります。現時点ではこのモードの使用をお控えいただき、代わりに一時的に「保証充電付きPV余剰」または「急速充電」モードをご利用ください。",
+                    "KEBA_WARNING": "注意：現時点では、このモードをKEBA P40との組み合わせで使用すると、問題が発生する可能性があります。そのため、このモードの使用をお控えいただき、代わりに一時的に「{{ minimumMode }}」または「{{ forceChargeMode }}」モードをご利用ください。 KEBAはファームウェアバージョン1.5.4を公開しました。このバージョンで問題が解決する可能性があり、現在状況を注視しています。 <a class=\"ion-link\" href={{link}} target=\"_blank\">詳細情報</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "タスクを追加",
                         "SCHEDULE": "スケジュール"
@@ -471,13 +484,18 @@
                     "ENDTIME": "終了時間",
                     "ENERGY": "エネルギー",
                     "ENERGY_SINCE_BEGINNING": "開始からのエネルギー",
+                    "FAST_HEAT": "急速加熱",
+                    "FAST_HEAT_DESCRIPTION": "ヒーターは利用可能な最大の加熱段階で加熱します。",
                     "GUARANTEE_HEATING": "最小暖房エネルギーを保証",
                     "GUARANTEE_MINIMUM_HEATING": "最小加熱を保証します",
                     "GUARANTEE_MODE": "保証モード",
                     "GUARANTEE_NONE": "なし",
                     "HEATINGELEMENT": "加熱要素",
                     "HEATING_POWER": "暖房電力",
+                    "LEVEL_FIVE": "レベル5",
+                    "LEVEL_FOUR": "レベル4",
                     "LEVEL_ONE": "レベル1",
+                    "LEVEL_SIX": "レベル6",
                     "LEVEL_THREE": "レベル3",
                     "LEVEL_TWO": "レベル2",
                     "MESSAGE_UNREACHABLE": "エネルギー制限に時間内に到達できません",
@@ -486,7 +504,9 @@
                     "MINIMUM_DURATION": "最小持続時間",
                     "MINIMUM_ENERGY": "最小エネルギー",
                     "MINIMUM_RUN_TIME": "最小ランタイム",
+                    "NO_HEATING_DESCRIPTION": "ヒーターはオフのままです。",
                     "PRIORITY": "優先順位",
+                    "PV_SURPLUS_DESCRIPTION": "ヒーターは利用可能な太陽光発電の余剰電力に合わせて加熱出力を自動調整します。",
                     "SET_ENDTIME": "終了時刻を設定",
                     "TIME": "時間",
                     "TIME_COUNTDOWN": "開始までの時間",
@@ -563,6 +583,8 @@
                     "AMBIENT_TEMPERATURE": "周囲温度",
                     "BATTERY_DC": "バッテリー - DC",
                     "GRID_CHARGE": "非常用電力予備のグリッドからの保守充電を有効にする",
+                    "GRID_CHARGE_ALLOWED_INFO": "非常用電力予備はグリッドからの再充電によって維持されます。これを望まない場合は、グリッド設定で許可を無効にできます。",
+                    "GRID_CHARGE_NOT_ALLOWED_INFO": "非常用電力予備はグリッドからの充電によって維持されません。これを望む場合は、グリッド設定で許可を有効にできます。",
                     "GRID_CHARGE_WARNING": "蓄電システムは、長期間発電がない場合に内部自己消費による損失を補うため、設定された非常用電力予備を維持するためにグリッドから積極的に再充電することができます。<br/><br/>注意：技術的に必要な保守充電を超えてバッテリーをグリッドから充電するには、蓄電システムの適切な登録が必要です。不明な場合は、設置業者にご確認ください。青い「保存」ボタンを押すことで、この確認が完了していることを保証するものとします。<br/><br/>注意：ドイツの「再生可能エネルギー拡大法（EEG）」の助成金の前提条件は、バッテリーに再生可能エネルギー源および／または坑道ガス由来のエネルギーのみが貯蔵されることです。この機能を有効にすると、バッテリーはグリッドからのエネルギーで充電されます。このエネルギーは、個々の電力供給契約に応じて、化石燃料および／または原子力発電所から作られたものである可能性があります。そのため、バッテリーが再生可能エネルギー源および／または坑道ガス由来のエネルギーのみで充電されることは保証できません。",
                     "INVERTER": "インバーター",
                     "TOTAL_AC": "合計 AC",
@@ -641,11 +663,24 @@
                 "STANDARD": "標準料金"
             },
             "TITLE": "{{ year }}年 補助費用"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{email}}は有効な電子メールアドレスではありません。",
+            "INVALID_ZIPCODE": "郵便番号の形式が無効です",
+            "MANDATORY_FIELD": "これは必須のフィールドです",
+            "MAX": "{{max}}以下の値のみが許可されます。",
+            "MIN": "{{min}}以上の値のみが許可されます。"
         }
     },
     "GENERAL": {
         "ACTIVE": "有効",
         "ACTUAL_POWER": "e-car充電",
+        "ADDRESS": {
+            "CITY": "街",
+            "COUNTRY": "国",
+            "STREET_ADDRESS": "住所",
+            "ZIP": "郵便番号"
+        },
         "ALL": "すべて",
         "APPLY": "適用",
         "AUTARCHY": "再生可能エネルギー率",
@@ -700,6 +735,7 @@
         "GRID": "グリッド",
         "GRID_BUY": "買電",
         "GRID_BUY_ADVANCED": "買電",
+        "GRID_BUY_LIMIT": "買電制限",
         "GRID_BUY_PRICE": "電気料金",
         "GRID_SELL": "売電",
         "GRID_SELL_ADVANCED": "売電",
@@ -779,7 +815,6 @@
         },
         "SUM_STATE": "システム状態",
         "SURVEY": "ベータテストに関するフィードバックはこちらからお寄せください：",
-        "SURVEY_LINK": "ベータテストのアンケートに参加する",
         "SYSTEM": "システム",
         "SYSTEM_OUTAGE": "メンテナンス作業のため、オンラインモニタリングが一時的に利用できない状況です。後でもう一度お試しください。詳細については、以下を参照してください。",
         "SYSTEM_STATE": "システムの状態",
@@ -835,11 +870,13 @@
         "CONNECTION_SUCCESSFUL": "{{value}}に正常に接続されています。",
         "DEVICE_OFFLINE": "デバイスが接続されていません！",
         "FIRST_SETUP_PROTOCOL": "初期試運転",
+        "INSTALLATION_RECOMMENDATION": "{{ edgeShortName }}を運転開始したい場合は、下の「追加」ボタンをクリックしてください。",
         "IS_OFFLINE": "Openemsはオフラインです！",
         "LOGGED_IN_AS": "ログイン権限",
         "NO_EDGE_AVAILABLE": "まだ{{edgeShortName}}が追加されていません。",
         "NO_EDGE_FOR_USER": "申し訳ありません。お客様のアカウントにはまだ{{ edgeShortName }}が紐付けられていません。",
         "OFFLINE_SINCE": "オフライン開始",
+        "REMOVE_ALL": "すべて削除",
         "TO_ENERGYMONITOR": "Energymonitorに...",
         "TYPE": "タイプ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "お使いの{{ edgeShortName }}が設置業者によって稼働開始されると、ここに表示されます。"
@@ -878,6 +915,7 @@
         "ACCESS_LEVEL": "アクセスレベル",
         "CHANGELOG": "Changelog",
         "COCKPIT": "コックピット",
+        "DASHBOARD": "ダッシュボード",
         "EDGE_SETTINGS": "OpenEMS設定",
         "EDGE_SYSTEM_SETTINGS": "システム設定",
         "FAVORITES": "お気に入り",
@@ -1046,6 +1084,24 @@
             "UPDATE_SEARCH": "アップデートの確認...",
             "UPDATE_TIME": "（これには最大{{minutes}}分かかることがあります）",
             "WARNING": "システムアップデート後、ソフトウェアは再起動されます。この間、データの記録やコンポーネントの制御は行われません。システム全体が安全な状態にあることを確認してください。"
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

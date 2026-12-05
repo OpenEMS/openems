@@ -15,6 +15,7 @@ import io.openems.edge.common.channel.IntegerReadChannel;
 import io.openems.edge.common.channel.IntegerWriteChannel;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
 
 public interface ControllerEvseSingle extends OpenemsComponent {
@@ -71,7 +72,7 @@ public interface ControllerEvseSingle extends OpenemsComponent {
 	 * 
 	 * @return the {@link Params}
 	 */
-	public Params getParams();
+	Params getParams();
 
 	/**
 	 * Apply {@link ChargePointActions}.
@@ -79,14 +80,14 @@ public interface ControllerEvseSingle extends OpenemsComponent {
 	 * @param mode    the {@link Mode}
 	 * @param actions the {@link ChargePointActions}
 	 */
-	public void apply(Mode mode, ChargePointActions actions);
+	void apply(Mode mode, ChargePointActions actions);
 
 	/**
 	 * Gets the Channel for {@link ChannelId#SESSION_ENERGY}.
 	 *
 	 * @return the Channel
 	 */
-	public default IntegerReadChannel getSessionEnergyChannel() {
+	default IntegerReadChannel getSessionEnergyChannel() {
 		return this.channel(ChannelId.SESSION_ENERGY);
 	}
 
@@ -119,21 +120,57 @@ public interface ControllerEvseSingle extends OpenemsComponent {
 
 	/**
 	 * Gets the Energy that was charged during the current in [Wh]. See
-	 * {@link ChannelId#SESSON_ENERGY}.
+	 * {@link ChannelId#SESSION_ENERGY}.
 	 *
 	 * @return the Channel {@link Value}
 	 */
-	public default Value<Integer> getSessionEnergy() {
+	default Value<Integer> getSessionEnergy() {
 		return this.getSessionEnergyChannel().value();
 	}
 
 	/**
-	 * Internal method to set the 'nextValue' on {@link ChannelId#SESSON_ENERGY}
+	 * Internal method to set the 'nextValue' on {@link ChannelId#SESSION_ENERGY}
 	 * Channel.
 	 *
 	 * @param value the next value
 	 */
-	public default void _setSessionEnergy(int value) {
+	default void _setSessionEnergy(int value) {
 		this.getSessionEnergyChannel().setNextValue(value);
+	}
+
+	/**
+	 * Gets the {@link EvseUserEventManager} for this Controller.
+	 *
+	 * @return the {@link EvseUserEventManager}
+	 */
+	EvseUserEventManager getUserEventManager();
+
+	/**
+	 * Gets the {@link ChargeSessionManager} for this Controller.
+	 *
+	 * @return the {@link ChargeSessionManager}
+	 */
+	ChargeSessionManager getChargeSessionManager();
+
+	/**
+	 * Returns an implementation for {@link ClusterCommands} that can be used by the
+	 * cluster controller to send commands to this single controller.
+	 * 
+	 * <p>
+	 * Should not be used outside the cluster controller.
+	 * 
+	 * @return an implementation of {@link ClusterCommands}
+	 */
+	ClusterCommands getCommandsForCluster();
+
+	interface ClusterCommands {
+		/**
+		 * Increases the charge session energy for this single ctrl by using the
+		 * reported session energy from the charge point and returns the increase in
+		 * [Wh].
+		 * 
+		 * @return the increase in charge session energy in [Wh]
+		 */
+		int increaseChargeSessionEnergy();
 	}
 }

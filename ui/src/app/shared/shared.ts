@@ -21,6 +21,9 @@ import { DefaultTypes } from "./type/defaulttypes";
 import { Role } from "./type/role";
 
 addIcons({
+    "oe-user": environment.icons.COMMON.USER,
+    "oe-settings": environment.icons.COMMON.SETTINGS,
+    "oe-cockpit": environment.icons.COMMON.COCKPIT,
     "oe-consumption": environment.icons.COMMON.CONSUMPTION,
     "oe-heatpump": environment.icons.COMPONENT.HEATPUMP,
     "oe-heating-element": environment.icons.COMPONENT.HEATING_ELEMENT,
@@ -124,6 +127,27 @@ export class EdgePermission {
 }
 
 export class UserPermission {
+    /**
+     * Checks if user is allowed to see {@link Dashboard}
+     *
+     * @param user The current user
+     * @returns True if user is at least {@link Role.ADMIN} or a service user (see {@link User.settings}).
+     */
+    public static isUserAllowedToSeeDashboard(user: User): boolean {
+        return (user.isAtLeast(Role.ADMIN) || user.settings.isServiceUser) ?? false;
+    }
+
+    /**
+     * Checks if user is allowed to see {@link EnergyJourneyComponent}
+     *
+     * @param user The current user
+     * @param edge The edge
+     * @returns True, if user is at least {@link Role.OWNER}
+     */
+    public static isUserAllowedToSeeEnergyJourney(user: User): boolean {
+        return Role.isAtLeast(user.globalRole, Role.OWNER);
+    }
+
     /**
      * Checks if user is allowed to see {@link FooterComponent}
      *

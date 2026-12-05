@@ -9,8 +9,13 @@ import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.energy.api.EnergySchedulable;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssController.EmptyOptimizationContext;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssRunControl;
 
-public interface TimeOfUseTariffController extends Controller, EnergySchedulable, OpenemsComponent {
+public interface TimeOfUseTariffController extends Controller, EnergySchedulable, EssRunControl, OpenemsComponent,
+		EssController.WithSetPoint<EmptyOptimizationContext, EmptyScheduleContext> {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 		/**

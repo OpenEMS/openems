@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { IonicModule, ModalController } from "@ionic/angular";
 import { TranslateModule } from "@ngx-translate/core";
 import { Subject } from "rxjs";
@@ -22,11 +22,14 @@ import { CategorizedComponents, EdgeConfig } from "../../edge/edgeconfig";
 export class StatusSingleComponent implements OnInit, OnDestroy {
     private static readonly SELECTOR = "oe-status-single";
 
+    @Input() private edgeInput: Edge | null = null;
+
     public subscribedInfoChannels: ChannelAddress[] = [];
     public onInfoChannels: ChannelAddress[] = [];
     public edge: Edge | null = null;
     public config: EdgeConfig | null = null;
     public components: CategorizedComponents[] | null = null;
+
     protected channels: { [componentId: string]: { [channelId: string]: { text: string; level: string } } } = {};
 
     private stopOnDestroy: Subject<void> = new Subject<void>();
@@ -37,28 +40,29 @@ export class StatusSingleComponent implements OnInit, OnDestroy {
         private websocket: Websocket,
     ) {}
 
-    ngOnDestroy() {
-        this.edge?.unsubscribeChannels(this.websocket, StatusSingleComponent.SELECTOR);
-        this.stopOnDestroy.next();
-        this.stopOnDestroy.complete();
-    }
-
     async ngOnInit() {
-        this.config = await this.service.getConfig();
+        this.edge = this.edgeInput ?? (await this.service.getCurrentEdge());
+
+        this.config = this.edgeInput
+            ? await this.edgeInput.getFirstValidConfig(this.websocket)
+            : await this.service.getConfig();
         this.components = this.config.listActiveComponents([], this.service.translate);
         this.components.forEach((categorizedComponent) => {
             categorizedComponent.components.forEach((component) => {
-                // sets all arrow buttons to standard position (folded)
+                // Sets all arrow buttons to standard position (folded)
                 component.showProperties = false;
                 this.subscribedInfoChannels.push(new ChannelAddress(component.id, "State"));
             });
         });
 
-        //need to subscribe on currentedge because component is opened by app.component
-        this.service.getCurrentEdge().then((edge) => {
-            this.edge = edge;
-            edge.subscribeChannels(this.websocket, StatusSingleComponent.SELECTOR, this.subscribedInfoChannels);
-        });
+        // Needs to subscribe on (current) edge because component is opened by app.component
+        this.edge.subscribeChannels(this.websocket, StatusSingleComponent.SELECTOR, this.subscribedInfoChannels);
+    }
+
+    ngOnDestroy() {
+        this.edge?.unsubscribeChannels(this.websocket, StatusSingleComponent.SELECTOR);
+        this.stopOnDestroy.next();
+        this.stopOnDestroy.complete();
     }
 
     public async subscribeInfoChannels(component: EdgeConfig.Component) {
@@ -74,7 +78,7 @@ export class StatusSingleComponent implements OnInit, OnDestroy {
 
     public unsubscribeInfoChannels(component: EdgeConfig.Component) {
         delete this.channels[component.id];
-        //removes unsubscribed elements from subscribedInfoChannels array
+        // Removes unsubscribed elements from subscribedInfoChannels array
         this.onInfoChannels.forEach((onInfoChannel) => {
             this.subscribedInfoChannels.forEach((subChannel, index) => {
                 if (onInfoChannel.channelId == subChannel.channelId && component.id == subChannel.componentId) {
@@ -82,7 +86,7 @@ export class StatusSingleComponent implements OnInit, OnDestroy {
                 }
             });
         });
-        // unsubscribe the info channels of this component and clear them from onInfoChannels
+        // Unsubscribe the info channels of this component and clear them from onInfoChannels
         const removedChannels = this.onInfoChannels.filter((channel) => channel.componentId == component.id);
         this.onInfoChannels = this.onInfoChannels.filter((channel) => channel.componentId != component.id);
         if (removedChannels.length > 0) {

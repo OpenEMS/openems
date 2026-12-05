@@ -86,6 +86,16 @@ POST /rest/channel/ctrlEvseSingle0/ExternalStaticChargePower
 
 Phase switching remains managed by the existing `Phase-Switching` configuration of `Evse.Controller.Single`; external limits are applied to both the current-phase and ideal all-phase power ranges.
 
+=== External booking systems and override lifetime
+
+A car-sharing booking system can leave the controller in `SURPLUS` mode and write a positive `ExternalStaticChargePower` while a booking requires charging independently of PV surplus. This temporarily uses `FORCE` distribution with a fixed, hardware-limited range. Explicit `ZERO` mode and device readiness still take precedence. External minimum and maximum values alone do not turn surplus-only charging into a deadline guarantee.
+
+The booking system remains responsible for deciding when to charge and for checking the vehicle's actual state of charge. These channels do not implement reservations, departure-time planning or a guarantee that a car is fully charged by a deadline.
+
+Values are held in memory until replaced or cleared, not automatically expired. Clear an override by writing JSON `null` to its channel; writing `0` to a maximum or static channel stops charging instead. Integrators must implement their own timeout/release policy. After an OpenEMS restart, the external system must resend its desired limits.
+
+The energy scheduler uses the same externally constrained power-distribution path as the live controller. It assumes the current limits apply during simulation; future booking changes must be supplied by the external system, not inferred from these channels.
+
 == Phase-Switching Support Detection
 
 Phase-switching is only available when both the charge point and the electric vehicle support it.

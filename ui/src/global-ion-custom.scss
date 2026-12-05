@@ -59,20 +59,12 @@
     font-size: medium !important;
 }
 
-.ion-font-size-large {
-    font-size: large !important;
-}
-
 .ion-font-size-xxx-large {
     font-size: xxx-large !important;
 }
 
 .ion-font-size-xx-large {
     font-size: xx-large !important;
-}
-
-.ion-font-size-smaller {
-    font-size: smaller !important;
 }
 
 .ion-font-size-smaller {
@@ -101,6 +93,14 @@
 
 .ion-font-weight-bolder {
     font-weight: bolder;
+}
+
+.ion-font-color-danger {
+    color: var(--ion-color-danger);
+}
+
+.ion-border-danger {
+    border: 0.15em solid var(--ion-color-danger);
 }
 
 /** Text */
@@ -238,9 +238,18 @@
     justify-content: end !important;
 }
 
+.ion-margin-left-double {
+    margin-left: calc(var(--ion-padding) * 2);
+}
+
+.ion-margin-left {
+    margin-left: var(--ion-padding);
+}
+
 .ion-margin-right {
     margin-right: var(--ion-margin);
 }
+
 .ion-margin-top-triple {
     margin-top: calc(var(--ion-margin) * 3);
 }

@@ -11,10 +11,9 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean enabled;
 		private String essId;
 		private Mode mode;
-		private StateMachine manualMode;
+		private StateMachine manualMode = StateMachine.BALANCING;
 		private ControlMode controlMode;
 		private int essMaxChargePower;
-		private int maxChargePowerFromGrid;
 
 		private Builder() {
 		}
@@ -54,11 +53,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 			return this;
 		}
 
-		public Builder setMaxChargePowerFromGrid(int maxChargePowerFromGrid) {
-			this.maxChargePowerFromGrid = maxChargePowerFromGrid;
-			return this;
-		}
-
 		public MyConfig build() {
 			return new MyConfig(this);
 		}
@@ -66,7 +60,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	/**
 	 * Create a Config builder.
-	 * 
+	 *
 	 * @return a {@link Builder}
 	 */
 	public static Builder create() {
@@ -103,11 +97,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public ControlMode controlMode() {
 		return this.builder.controlMode;
-	}
-
-	@Override
-	public int maxChargePowerFromGrid() {
-		return this.builder.maxChargePowerFromGrid;
 	}
 
 	@Override

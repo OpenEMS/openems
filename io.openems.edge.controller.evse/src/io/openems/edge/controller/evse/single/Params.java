@@ -1,7 +1,6 @@
 package io.openems.edge.controller.evse.single;
 
 import static io.openems.common.jsonrpc.serialization.JsonSerializerUtil.jsonObjectSerializer;
-import static io.openems.common.utils.IntUtils.fitWithin;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.edge.evse.api.common.ApplySetPoint.Ability.EMPTY_APPLY_SET_POINT_ABILITY;
 
@@ -9,8 +8,10 @@ import java.time.Clock;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.common.userevent.manager.UserEvents;
 import io.openems.edge.controller.evse.single.Types.History;
-import io.openems.edge.controller.evse.single.Types.Payload;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 
 /**
@@ -36,9 +37,9 @@ public record Params(//
 		 */
 		Integer activePower, //
 		/**
-		 * The recorded Session-Energy.
+		 * Details of the current charge session; can't be null.
 		 */
-		int sessionEnergy, //
+		ChargeSession chargeSession, //
 		/**
 		 * The configured Session-Energy Limit; possibly null.
 		 */
@@ -59,33 +60,23 @@ public record Params(//
 		 * The CombinedAbilities of Charge-Point and Electric-Vehicle.
 		 */
 		CombinedAbilities combinedAbilities, //
-		/**
-		 * Externally requested minimum charge power in [W]; possibly null.
-		 */
 		Integer externalMinChargePower, //
-		/**
-		 * Externally requested maximum charge power in [W]; possibly null.
-		 */
 		Integer externalMaxChargePower, //
-		/**
-		 * Externally requested static charge power in [W]; possibly null.
-		 */
 		Integer externalStaticChargePower, //
-		/**
-		 * JSCalendar configuration.
-		 */
-		JSCalendar.Tasks<Payload> tasks) {
+		UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents //
+) {
 
-	public Params(String ctrlSingleId, String chargePointId, Mode mode, Integer activePower, int sessionEnergy,
+	public Params(String ctrlSingleId, String chargePointId, Mode mode, Integer activePower, ChargeSession chargeSession,
 			Integer sessionEnergyLimit, History history, EvseSingleState state, PhaseSwitching phaseSwitching,
-			CombinedAbilities combinedAbilities, JSCalendar.Tasks<Payload> tasks) {
-		this(ctrlSingleId, chargePointId, mode, activePower, sessionEnergy, sessionEnergyLimit, history, state,
-				phaseSwitching, combinedAbilities, null, null, null, tasks);
+			CombinedAbilities combinedAbilities,
+			UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents) {
+		this(ctrlSingleId, chargePointId, mode, activePower, chargeSession, sessionEnergyLimit, history, state,
+				phaseSwitching, combinedAbilities, null, null, null, userEvents);
 	}
 
 	/**
 	 * Return if it's currently possible to do a phase switch.
-	 *
+	 * 
 	 * @return true if a phase switch is currently allowed.
 	 */
 	public boolean canCurrentlyDoPhaseSwitch() {
@@ -108,7 +99,7 @@ public record Params(//
 	 * apply set point. If the charging station does not support a phase switch or
 	 * if a phase switch is currently not possible, it returns only the active apply
 	 * set point.
-	 *
+	 * 
 	 * @return Apply set point
 	 */
 	public ApplySetPoint.Ability.Watt createApplySetPointForAllPhases() {
@@ -151,13 +142,13 @@ public record Params(//
 		var min = baseApplySetPoint.min();
 		var max = baseApplySetPoint.max();
 		if (this.externalMaxChargePower != null) {
-			max = fitWithin(min, max, this.externalMaxChargePower);
+			max = Math.clamp(this.externalMaxChargePower, min, max);
 		}
 		if (mode.isSurplusOrMinimum() && this.externalMinChargePower != null) {
-			min = fitWithin(baseApplySetPoint.min(), max, this.externalMinChargePower);
+			min = Math.clamp(this.externalMinChargePower, baseApplySetPoint.min(), max);
 		}
 		if (this.externalStaticChargePower != null && this.externalStaticChargePower > 0) {
-			final var staticChargePower = fitWithin(min, max, this.externalStaticChargePower);
+			final var staticChargePower = Math.clamp(this.externalStaticChargePower, min, max);
 			min = staticChargePower;
 			max = staticChargePower;
 		}
@@ -184,36 +175,38 @@ public record Params(//
 		return this.externalStaticChargePower != null && this.externalStaticChargePower > 0;
 	}
 
-	/**
-	 * Returns a {@link JsonSerializer} for a {@link EshConfig}.
-	 *
-	 * @param clock the {@link Clock}
-	 * @return the created {@link JsonSerializer}
-	 */
 	public static JsonSerializer<Params> serializer(Clock clock) {
 		return jsonObjectSerializer(json -> {
+			final var combinedAbilities = json.getObject("combinedAbilities", CombinedAbilities.serializer());
+			final var chargeSession = ChargeSession.create(clock, json.getInt("sessionEnergy"));
+			final var tasks = json.getObjectOrNull("tasks", JSCalendar.Tasks.serializer(clock, //
+					StoredUserEvent.GenericPayload.serializer()));
+			final var eventManager = EvseUserEventManager.byTasks(tasks, clock, //
+					new EvseUserEventManager.EvseState(//
+							combinedAbilities.chargePointAbilities().isEvConnected(), chargeSession));
+
 			return new Params(//
 					json.getString("ctrlSingleId"), //
 					json.getString("chargePointId"), //
 					json.getEnum("mode", Mode.class), //
 					json.getOptionalInt("activePower").orElse(null), //
-					json.getInt("sessionEnergy"), //
+					chargeSession, //
 					json.getOptionalInt("sessionEnergyLimit").orElse(null), //
 					new History(), // TODO
 					json.getOptionalEnum("state", EvseSingleState.class).orElse(null),
 					json.getEnum("phaseSwitching", PhaseSwitching.class), //
-					json.getObject("combinedAbilities", CombinedAbilities.serializer()), //
+					combinedAbilities, //
 					json.getOptionalInt("externalMinChargePower").orElse(null), //
 					json.getOptionalInt("externalMaxChargePower").orElse(null), //
 					json.getOptionalInt("externalStaticChargePower").orElse(null), //
-					json.getObject("tasks", JSCalendar.Tasks.serializer(clock, Payload.serializer()))); //
+					eventManager); //
 		}, obj -> {
 			return buildJsonObject() //
 					.addProperty("ctrlSingleId", obj.ctrlSingleId) //
 					.addProperty("chargePointId", obj.chargePointId) //
 					.addProperty("mode", obj.mode) //
 					.addProperty("activePower", obj.activePower) //
-					.addProperty("sessionEnergy", obj.sessionEnergy) //
+					.addProperty("sessionEnergy", obj.chargeSession.getChargedWh()) //
 					.addProperty("sessionEnergyLimit", obj.sessionEnergyLimit) //
 					.addProperty("history", "") // TODO
 					.addProperty("state", obj.state) //
@@ -222,7 +215,6 @@ public record Params(//
 					.addProperty("externalMinChargePower", obj.externalMinChargePower) //
 					.addProperty("externalMaxChargePower", obj.externalMaxChargePower) //
 					.addProperty("externalStaticChargePower", obj.externalStaticChargePower) //
-					.add("tasks", JSCalendar.Tasks.serializer(clock, Payload.serializer()).serialize(obj.tasks)) //
 					.build();
 		});
 	}

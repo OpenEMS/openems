@@ -12,6 +12,7 @@ import { Widget } from "src/app/shared/type/widget";
 import { Widgets } from "src/app/shared/type/widgets";
 import { DateUtils } from "src/app/shared/utils/date/dateutils";
 import { NumberUtils } from "src/app/shared/utils/number/number-utils";
+import { SharedControllerEnerixControl } from "../../../Controller/EnerixControl/shared/shared";
 import { SharedEssFixDigitalPowerControl } from "../../../Controller/Ess/FixActivePower/shared/shared";
 import { SharedGridOptimizedCharge } from "../../../Controller/Ess/GridOptimizedCharge/shared/shared";
 import { SharedControllerEssTimeOfUseTariff } from "../../../Controller/Ess/TimeOfUseTariff/shared/shared";
@@ -21,9 +22,11 @@ import { SharedControllerPeakShavingSymmetric } from "../../../Controller/peak-s
 
 import { SharedControllerTimeslotPeakshaving } from "../../../Controller/peak-shaving/Symmetric_TimeSlot/shared/shared";
 import { SharedSchedulerJsCalendar } from "../../../scheduler/js-calendar/shared-scheduler-js-calendar";
+import { SharedEssModes } from "./ess-mode";
 
 export namespace SharedStorage {
     export function getNavigationTree(edge: Edge, translate: TranslateService, config: EdgeConfig) {
+        const singleControllerActive = SharedEssModes.getActiveSingleController(config) != null;
         const essController: NavigationTree[] = [
             ...config
                 .getComponentsByFactory("Scheduler.JSCalendar")
@@ -35,7 +38,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -45,7 +48,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.GridOptimizedCharge")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(...SharedGridOptimizedCharge.getNavigationTree(translate, component)),
@@ -118,6 +121,16 @@ export namespace SharedStorage {
                             ...SharedControllerPeakShavingAsymmetric.getNavigationTree(translate, component),
                         ),
                 ),
+
+            ...config
+                .getComponentsByFactory("Controller.Clever-PV")
+                .filter((component) => {
+                    return component.isEnabled && component.getPropertyFromComponent<boolean>("readOnly") === false;
+                })
+                .map(
+                    (component) =>
+                        new NavigationTree(...SharedControllerEnerixControl.getNavigationTree(translate, component)),
+                ),
         ];
 
         const essComponents = config
@@ -142,7 +155,8 @@ export namespace SharedStorage {
 
         const emergencyReserveCtrl = config.getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve");
         const prepareBatteryExtensionCtrl = config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension");
-        const hasAtLeastOneController = emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0;
+        const hasAtLeastOneController =
+            emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0 || singleControllerActive;
 
         const systemComponents = config.getComponentsByFactories(
             "System.Fenecon.Industrial.S",

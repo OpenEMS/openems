@@ -33,7 +33,7 @@ class CalculateTester {
 		clock.leap(500, ChronoUnit.MILLIS);
 
 		return new CalculateTester(clock, IntStream.range(0, count) //
-		.<TestUtils.CtrlBuilder>mapToObj(i -> TestUtils.createSingleCtrl() //
+		.<TestUtils.CtrlBuilder>mapToObj(i -> TestUtils.createSingleCtrl(clock) //
 				.setCtrlSingleId("evse" + i) //
 				.setChargePointId("evseChargePoint" + i) //
 				.setMode(ZERO) //
@@ -103,8 +103,8 @@ class CalculateTester {
 		var ctrls = this.ctrls.stream().map(x -> (ControllerEvseSingle) x.build()).toList();
 		final var params = ctrls.stream().map(x -> ((ControllerEvseSingle) x).getParams()).toList();
 
-		var distributor = new EvsePowerDistributionManager(params, distributionStrategy, null, this.ramp,
-				LogVerbosity.TRACE, this.sum, this.clock);
+		var distributor = new EvsePowerDistributionManager(RunParams.map(params), distributionStrategy, this.ramp,
+				LogVerbosity.TRACE, new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum), this.clock);
 		var result = distributor.run(ctrls);
 
 		return new PowerDistributionTester(result);
