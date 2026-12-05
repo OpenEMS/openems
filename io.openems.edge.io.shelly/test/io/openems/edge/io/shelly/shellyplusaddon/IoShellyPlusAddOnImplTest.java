@@ -48,7 +48,7 @@ public class IoShellyPlusAddOnImplTest {
 				.next(new TestCase("All sensors auto-detected") //
 						.onBeforeProcessImage(() -> {
 							httpTestBundle.forceNextSuccessfulResult(HttpResponse.ok(STATUS));
-							dummyCycleSubscriber.triggerNextCycle();
+							triggerFetch(dummyCycleSubscriber);
 						}) //
 						.onAfterProcessImage(() -> {
 							assertEquals(225, value(sut, "Temperature100")); // 22.5 °C -> 225 d°C
@@ -56,21 +56,19 @@ public class IoShellyPlusAddOnImplTest {
 							assertEquals(48, value(sut, "Humidity100")); // 48.3 % -> 48 %
 							assertEquals(3210, value(sut, "Voltmeter100")); // 3.21 V -> 3210 mV
 							assertEquals(true, value(sut, "Input100")); // digital input
-							assertEquals(false,
-									sut.getSlaveCommunicationFailed().get());
+							assertEquals(false, sut.getSlaveCommunicationFailed().get());
 						})) //
 
 				.next(new TestCase("Invalid read response") //
 						.onBeforeProcessImage(() -> {
 							httpTestBundle.forceNextFailedResult(HttpError.ResponseError.notFound());
-							dummyCycleSubscriber.triggerNextCycle();
+							triggerFetch(dummyCycleSubscriber);
 						}) //
 						.onAfterProcessImage(() -> {
 							assertEquals(null, value(sut, "Temperature100"));
 							assertEquals(null, value(sut, "Voltmeter100"));
 							assertEquals(null, value(sut, "Input100"));
-							assertEquals(true,
-									sut.getSlaveCommunicationFailed().get());
+							assertEquals(true, sut.getSlaveCommunicationFailed().get());
 						})) //
 
 				.deactivate();
@@ -98,17 +96,27 @@ public class IoShellyPlusAddOnImplTest {
 				.next(new TestCase("Only manually selected, non-excluded sensors are read") //
 						.onBeforeProcessImage(() -> {
 							httpTestBundle.forceNextSuccessfulResult(HttpResponse.ok(STATUS));
-							dummyCycleSubscriber.triggerNextCycle();
+							triggerFetch(dummyCycleSubscriber);
 						}) //
 						.onAfterProcessImage(() -> {
 							assertEquals(3210, value(sut, "Voltmeter100")); // read
 							assertEquals("NO_CHANNEL", value(sut, "Temperature100")); // excluded
 							assertEquals("NO_CHANNEL", value(sut, "Humidity100")); // auto-detect off
-							assertEquals(false,
-									sut.getSlaveCommunicationFailed().get());
+							assertEquals(false, sut.getSlaveCommunicationFailed().get());
 						})) //
 
 				.deactivate();
+	}
+
+	/**
+	 * Advances the dummy cycle so that one HTTP request is executed. The component
+	 * subscribes every 2 cycles, so two cycle events are needed per fetch.
+	 *
+	 * @param cycle the dummy cycle subscriber
+	 */
+	private static void triggerFetch(DummyCycleSubscriber cycle) {
+		cycle.triggerNextCycle();
+		cycle.triggerNextCycle();
 	}
 
 	/**
