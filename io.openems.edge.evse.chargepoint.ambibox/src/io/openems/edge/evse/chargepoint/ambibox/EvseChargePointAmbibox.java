@@ -17,112 +17,63 @@ import static io.openems.common.types.OpenemsType.STRING;
 
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.Doc;
-import io.openems.edge.common.component.AbstractOpenemsComponent;
-import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
-		implements EvseChargePoint, ElectricityMeter {
+public interface EvseChargePointAmbibox extends EvseChargePoint, ElectricityMeter {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
-		/**
-		 * Power DC in [W]; positive value = charging the EV. Via MQTT topic 'powerDc'
-		 * (the charger reports a negative value while charging, the sign is inverted).
-		 */
 		POWER_DC(Doc.of(INTEGER)//
-				.unit(WATT)), //
+				.unit(WATT)//
+				.text("Power DC in [W]; positive value = charging the EV. Via MQTT topic 'powerDc' (the charger reports a negative value while charging, the sign is inverted).")), //
 
-		/**
-		 * Current DC in [A]; positive value = charging the EV. Via MQTT topic
-		 * 'currentDc' (sign inverted, see {@link ChannelId#POWER_DC}).
-		 */
 		CURRENT_DC(Doc.of(FLOAT)//
-				.unit(AMPERE)), //
+				.unit(AMPERE)//
+				.text("Current DC in [A]; positive value = charging the EV. Via MQTT topic 'currentDc' (sign inverted, see POWER_DC).")), //
 
-		/**
-		 * Voltage DC in [V]. Via MQTT topic 'voltageDc'.
-		 */
 		VOLTAGE_DC(Doc.of(FLOAT)//
-				.unit(VOLT)), //
+				.unit(VOLT)//
+				.text("Voltage DC in [V]. Via MQTT topic 'voltageDc'.")), //
 
-		/**
-		 * Inverter temperature in [°C]. Via MQTT topic 'inverterTemperature'.
-		 */
 		INVERTER_TEMPERATURE(Doc.of(FLOAT)//
-				.unit(DEGREE_CELSIUS)), //
+				.unit(DEGREE_CELSIUS)//
+				.text("Inverter temperature in [°C]. Via MQTT topic 'inverterTemperature'.")), //
 
-		/**
-		 * State of Charge of the EV battery in [%]. Via MQTT topic 'soc'.
-		 */
 		EV_SOC(Doc.of(INTEGER)//
-				.unit(PERCENT)), //
+				.unit(PERCENT)//
+				.text("State of Charge of the EV battery in [%]. Via MQTT topic 'soc'.")), //
 
-		/**
-		 * An Electric-Vehicle is connected. Via MQTT topic 'evConnected'.
-		 */
 		EV_CONNECTED(Doc.of(BOOLEAN)//
-				.persistencePriority(HIGH)), //
+				.persistencePriority(HIGH)//
+				.text("An Electric-Vehicle is connected. Via MQTT topic 'evConnected'.")), //
 
-		/**
-		 * Session state of the charger as reported via MQTT topic 'sessionState'
-		 * (e.g. STOPPED, CHARGE_LOOP, ERROR).
-		 */
 		SESSION_STATE(Doc.of(STRING)//
-				.persistencePriority(HIGH)), //
+				.persistencePriority(HIGH)//
+				.text("Session state of the charger as reported via MQTT topic 'sessionState' (e.g. STOPPED, CHARGE_LOOP, ERROR).")), //
 
-		/**
-		 * Control mode of the charger as reported via MQTT topic 'controlMode' (e.g.
-		 * DISABLED, LIMITABLE, CONTROLLABLE). Set-points are only accepted in
-		 * CONTROLLABLE mode.
-		 */
-		CONTROL_MODE(Doc.of(STRING)//
-				.persistencePriority(HIGH)), //
+		CONTROL_MODE(Doc.of(ControlMode.values())//
+				.persistencePriority(HIGH)//
+				.text("Control mode of the charger as reported via MQTT topic 'controlMode'. The 'limitChargePower' limit is accepted in LIMITABLE and CONTROLLABLE; only DISABLED ignores it.")), //
 
-		/**
-		 * Charger is asleep. Via MQTT topic 'sleep'.
-		 */
-		SLEEP(Doc.of(BOOLEAN)), //
+		SLEEP(Doc.of(BOOLEAN)//
+				.text("Charger is asleep. Via MQTT topic 'sleep'.")), //
 
-		/**
-		 * Energy charged in the current session in [Wh]. Via MQTT topic
-		 * 'energyAcImportSession'.
-		 */
 		ENERGY_SESSION(Doc.of(LONG)//
-				.unit(WATT_HOURS)), //
+				.unit(WATT_HOURS)//
+				.text("Energy charged in the current session in [Wh]. Via MQTT topic 'energyAcImportSession'.")), //
 
-		/**
-		 * A replug of the Electric-Vehicle is required. Via MQTT topic
-		 * 'replugRequired'.
-		 */
-		REPLUG_REQUIRED(Doc.of(BOOLEAN)), //
+		WAKE_UP_BLOCKED(Doc.of(BOOLEAN)//
+				.text("Wake up is currently blocked by the charger. Via MQTT topic 'wakeUpBlocked'.")), //
 
-		/**
-		 * Wake up is currently blocked by the charger. Via MQTT topic 'wakeUpBlocked'.
-		 */
-		WAKE_UP_BLOCKED(Doc.of(BOOLEAN)), //
-
-		/**
-		 * Session state is ERROR; see {@link ChannelId#SESSION_STATE}.
-		 */
 		STATE_SESSION_ERROR(Doc.of(FAULT)//
-				.text("Charging session error - replug the EV")), //
+				.text("Charging session error - replug the EV (see SESSION_STATE)")), //
 
-		/**
-		 * A replug of the Electric-Vehicle is required; see
-		 * {@link ChannelId#REPLUG_REQUIRED}.
-		 */
-		STATE_REPLUG_REQUIRED(Doc.of(WARNING)//
+		REPLUG_REQUIRED(Doc.of(WARNING)//
 				.text("Replug of the EV required")), //
 
-		/**
-		 * Control mode is not CONTROLLABLE while the component is not read-only; the
-		 * charger ignores set-points in this mode. See {@link ChannelId#CONTROL_MODE}.
-		 */
-		STATE_NOT_CONTROLLABLE(Doc.of(WARNING)//
-				.text("Charger control mode is not CONTROLLABLE - set-points are ignored. "
-						+ "Enable external/EMS control on the device")); //
+		STATE_CONTROL_DISABLED(Doc.of(WARNING)//
+				.text("Charger control mode is DISABLED while the component is not read-only; the charger ignores limits in this mode. LIMITABLE and CONTROLLABLE both accept the 'limitChargePower' limit (see CONTROL_MODE).")); //
 
 		private final Doc doc;
 
@@ -136,17 +87,12 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 		}
 	}
 
-	protected EvseChargePointAmbibox(io.openems.edge.common.channel.ChannelId[] firstInitialChannelIds,
-			io.openems.edge.common.channel.ChannelId[]... furtherInitialChannelIds) {
-		super(firstInitialChannelIds, furtherInitialChannelIds);
-	}
-
 	/**
 	 * Gets the Channel for {@link ChannelId#EV_CONNECTED}.
 	 *
 	 * @return the Channel
 	 */
-	public Channel<Boolean> getEvConnectedChannel() {
+	public default Channel<Boolean> getEvConnectedChannel() {
 		return this.channel(ChannelId.EV_CONNECTED);
 	}
 
@@ -155,7 +101,7 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 	 *
 	 * @return the Channel
 	 */
-	public Channel<String> getSessionStateChannel() {
+	public default Channel<String> getSessionStateChannel() {
 		return this.channel(ChannelId.SESSION_STATE);
 	}
 
@@ -164,7 +110,7 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 	 *
 	 * @return the Channel
 	 */
-	public Channel<String> getControlModeChannel() {
+	public default Channel<ControlMode> getControlModeChannel() {
 		return this.channel(ChannelId.CONTROL_MODE);
 	}
 
@@ -173,7 +119,7 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 	 *
 	 * @return the Channel
 	 */
-	public Channel<Boolean> getReplugRequiredChannel() {
+	public default Channel<Boolean> getReplugRequiredChannel() {
 		return this.channel(ChannelId.REPLUG_REQUIRED);
 	}
 
@@ -182,7 +128,7 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 	 *
 	 * @return the Channel
 	 */
-	public Channel<Boolean> getWakeUpBlockedChannel() {
+	public default Channel<Boolean> getWakeUpBlockedChannel() {
 		return this.channel(ChannelId.WAKE_UP_BLOCKED);
 	}
 
@@ -191,7 +137,7 @@ public abstract class EvseChargePointAmbibox extends AbstractOpenemsComponent
 	 *
 	 * @return the Channel
 	 */
-	public Channel<Boolean> getStateSessionErrorChannel() {
+	public default Channel<Boolean> getStateSessionErrorChannel() {
 		return this.channel(ChannelId.STATE_SESSION_ERROR);
 	}
 

@@ -80,6 +80,6 @@ end the session after ~66 s anyway ("0 is no pause").
 
 * `StateSessionError` (FAULT) - `sessionState` is ERROR; a replug of the EV is required
 * `StateReplugRequired` (WARNING) - `replugRequired` is set
-* `StateNotControllable` (WARNING) - `controlMode` is not CONTROLLABLE while the component is not read-only; the charger ignores set-points in this mode (enable external/EMS control on the device)
+* `StateControlDisabled` (WARNING) - `controlMode` is DISABLED while the component is not read-only; the charger ignores limits in this mode. LIMITABLE and CONTROLLABLE both accept the `limitChargePower` limit
 
 https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.evse.chargepoint.ambibox[Source Code icon:github[]]

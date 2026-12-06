@@ -1,6 +1,5 @@
 package io.openems.edge.evse.chargepoint.ambibox;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -32,8 +31,6 @@ import io.openems.edge.meter.api.ElectricityMeter;
 
 class EvseChargePointAmbiboxTest {
 
-	private static final String PREFIX = "device/evCharger/0";
-
 	private EvseChargePointAmbiboxImpl sut;
 	private ComponentTest test;
 	private BridgeMqtt mqttBridge;
@@ -49,19 +46,19 @@ class EvseChargePointAmbiboxTest {
 
 		this.sut = new EvseChargePointAmbiboxImpl();
 		this.test = new ComponentTest(this.sut) //
-				.addReference("setMqttBridge", this.mqttBridge) //
+				.addReference("mqttBridge", this.mqttBridge) //
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setMqttId("mqtt0") //
 						.build());
 
 		var captor = ArgumentCaptor.forClass(Consumer.class);
-		verify(this.mqttBridge).subscribe(eq(PREFIX + "/#"), any(QoS.class), captor.capture());
+		verify(this.mqttBridge).subscribe(eq(MqttTopic.PREFIX + "#"), any(QoS.class), captor.capture());
 		this.messageHandler = captor.getValue();
 	}
 
 	private void receive(String subtopic, String payload) {
-		this.messageHandler.accept(new MqttMessage(PREFIX + "/" + subtopic, //
+		this.messageHandler.accept(new MqttMessage(MqttTopic.PREFIX + subtopic, //
 				payload.getBytes(StandardCharsets.UTF_8), QoS.AT_LEAST_ONCE, false));
 	}
 
@@ -121,8 +118,8 @@ class EvseChargePointAmbiboxTest {
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, true) //
 						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, "CHARGE_LOOP") //
-						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, "CONTROLLABLE") //
-						.output(EvseChargePointAmbibox.ChannelId.STATE_NOT_CONTROLLABLE, false) //
+						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.CONTROLLABLE) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false) //
 						.output(EvseChargePointAmbibox.ChannelId.SLEEP, false) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, false) //
 						.output(EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, true));
@@ -132,12 +129,12 @@ class EvseChargePointAmbiboxTest {
 
 	@Test
 	void testNotControllableState() throws Exception {
-		this.receive("controlMode", "LIMITABLE");
+		this.receive("controlMode", "DISABLED");
 
 		this.test //
 				.next(new TestCase() //
-						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, "LIMITABLE") //
-						.output(EvseChargePointAmbibox.ChannelId.STATE_NOT_CONTROLLABLE, true));
+						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.DISABLED) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, true));
 
 		this.test.deactivate();
 	}
@@ -153,8 +150,9 @@ class EvseChargePointAmbiboxTest {
 		this.applySetPoint(6900);
 
 		// 6900 W AC * 0.95 = 6555 W DC, published retained
-		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "6555", QoS.AT_LEAST_ONCE, true);
-		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/wakeUp"), anyString(), any(QoS.class), anyBoolean());
+		verify(this.mqttBridge).publish(MqttTopic.CONTROL_LIMIT_CHARGE_POWER, "6555", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge, never()).publish(eq(MqttTopic.CONTROL_WAKE_UP), anyString(), any(QoS.class),
+				anyBoolean());
 
 		this.test.deactivate();
 	}
@@ -169,8 +167,8 @@ class EvseChargePointAmbiboxTest {
 
 		this.applySetPoint(100); // 100 * 0.95 = 95 W DC -> clamped to minDcPower 600
 
-		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "600", QoS.AT_LEAST_ONCE, true);
-		verify(this.mqttBridge).publish(PREFIX + "/wakeUp", "true", QoS.AT_LEAST_ONCE, false);
+		verify(this.mqttBridge).publish(MqttTopic.CONTROL_LIMIT_CHARGE_POWER, "600", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge).publish(MqttTopic.CONTROL_WAKE_UP, "true", QoS.AT_LEAST_ONCE, false);
 
 		this.test.deactivate();
 	}
@@ -182,7 +180,7 @@ class EvseChargePointAmbiboxTest {
 		this.test.next(new TestCase());
 
 		this.applySetPoint(0);
-		verify(this.mqttBridge).publish(PREFIX + "/stopCharge", "true", QoS.AT_LEAST_ONCE, false);
+		verify(this.mqttBridge).publish(MqttTopic.CONTROL_STOP_CHARGE, "true", QoS.AT_LEAST_ONCE, false);
 
 		// not charging -> no stopCharge (would throw the charger into error during
 		// session start-up)
@@ -190,7 +188,7 @@ class EvseChargePointAmbiboxTest {
 		this.test.next(new TestCase());
 		this.applySetPoint(0);
 		// still exactly one stopCharge (from the CHARGE_LOOP phase above)
-		verify(this.mqttBridge, times(1)).publish(eq(PREFIX + "/stopCharge"), anyString(), any(QoS.class),
+		verify(this.mqttBridge, times(1)).publish(eq(MqttTopic.CONTROL_STOP_CHARGE), anyString(), any(QoS.class),
 				anyBoolean());
 
 		this.test.deactivate();
@@ -205,7 +203,6 @@ class EvseChargePointAmbiboxTest {
 		this.test //
 				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, true) //
-						.output(EvseChargePointAmbibox.ChannelId.STATE_REPLUG_REQUIRED, true) //
 						.output(EvseChargePointAmbibox.ChannelId.REPLUG_REQUIRED, true) //
 						.output(EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, false));
 
@@ -218,7 +215,7 @@ class EvseChargePointAmbiboxTest {
 	void testReadOnlyDoesNotPublish() throws Exception {
 		var sut = new EvseChargePointAmbiboxImpl();
 		var test = new ComponentTest(sut) //
-				.addReference("setMqttBridge", this.mqttBridge) //
+				.addReference("mqttBridge", this.mqttBridge) //
 				.activate(MyConfig.create() //
 						.setId("evseChargePoint0") //
 						.setMqttId("mqtt0") //
@@ -244,8 +241,9 @@ class EvseChargePointAmbiboxTest {
 
 		this.applySetPoint(6900);
 
-		verify(this.mqttBridge).publish(PREFIX + "/limitChargePower", "6555", QoS.AT_LEAST_ONCE, true);
-		verify(this.mqttBridge, never()).publish(eq(PREFIX + "/wakeUp"), anyString(), any(QoS.class), anyBoolean());
+		verify(this.mqttBridge).publish(MqttTopic.CONTROL_LIMIT_CHARGE_POWER, "6555", QoS.AT_LEAST_ONCE, true);
+		verify(this.mqttBridge, never()).publish(eq(MqttTopic.CONTROL_WAKE_UP), anyString(), any(QoS.class),
+				anyBoolean());
 
 		assertTrue(this.sut.getChargePointAbilities().isEvConnected());
 
