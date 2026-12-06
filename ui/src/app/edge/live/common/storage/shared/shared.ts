@@ -8,9 +8,11 @@ import { Name } from "src/app/shared/components/shared/name";
 import { OeFormlyField } from "src/app/shared/components/shared/oe-formly-component";
 import { Phase } from "src/app/shared/components/shared/phase";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
+import { Widget } from "src/app/shared/type/widget";
 import { Widgets } from "src/app/shared/type/widgets";
 import { DateUtils } from "src/app/shared/utils/date/dateutils";
 import { NumberUtils } from "src/app/shared/utils/number/number-utils";
+import { SharedControllerEnerixControl } from "../../../Controller/EnerixControl/shared/shared";
 import { SharedEssFixDigitalPowerControl } from "../../../Controller/Ess/FixActivePower/shared/shared";
 import { SharedGridOptimizedCharge } from "../../../Controller/Ess/GridOptimizedCharge/shared/shared";
 import { SharedControllerEssTimeOfUseTariff } from "../../../Controller/Ess/TimeOfUseTariff/shared/shared";
@@ -20,9 +22,11 @@ import { SharedControllerPeakShavingSymmetric } from "../../../Controller/peak-s
 
 import { SharedControllerTimeslotPeakshaving } from "../../../Controller/peak-shaving/Symmetric_TimeSlot/shared/shared";
 import { SharedSchedulerJsCalendar } from "../../../scheduler/js-calendar/shared-scheduler-js-calendar";
+import { SharedEssModes } from "./ess-mode";
 
 export namespace SharedStorage {
     export function getNavigationTree(edge: Edge, translate: TranslateService, config: EdgeConfig) {
+        const singleControllerActive = SharedEssModes.getActiveSingleController(config) != null;
         const essController: NavigationTree[] = [
             ...config
                 .getComponentsByFactory("Scheduler.JSCalendar")
@@ -34,7 +38,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -44,7 +48,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.GridOptimizedCharge")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(...SharedGridOptimizedCharge.getNavigationTree(translate, component)),
@@ -117,6 +121,16 @@ export namespace SharedStorage {
                             ...SharedControllerPeakShavingAsymmetric.getNavigationTree(translate, component),
                         ),
                 ),
+
+            ...config
+                .getComponentsByFactory("Controller.Clever-PV")
+                .filter((component) => {
+                    return component.isEnabled && component.getPropertyFromComponent<boolean>("readOnly") === false;
+                })
+                .map(
+                    (component) =>
+                        new NavigationTree(...SharedControllerEnerixControl.getNavigationTree(translate, component)),
+                ),
         ];
 
         const essComponents = config
@@ -141,30 +155,21 @@ export namespace SharedStorage {
 
         const emergencyReserveCtrl = config.getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve");
         const prepareBatteryExtensionCtrl = config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension");
-        const hasAtLeastOneController = emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0;
+        const hasAtLeastOneController =
+            emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0 || singleControllerActive;
 
         const systemComponents = config.getComponentsByFactories(
             "System.Fenecon.Industrial.S",
             "System.Fenecon.Industrial.M",
             "System.Fenecon.Industrial.L",
-            "System.Fenecon.Industrial.L",
             "System.Fenecon.Industrial.Xl",
         );
 
-        const newConfig: EdgeConfig = new EdgeConfig(edge, {
-            factories: structuredClone(config.factories),
-            components: Object.entries(structuredClone(config.components)).reduce(
-                (acc: EdgeConfig["components"], [id, component]) => {
-                    if (systemComponents.some((c) => c.id === id)) {
-                        acc[id] = component;
-                    }
-                    return acc;
-                },
-                {},
-            ),
-        } as EdgeConfig);
+        const systemWidgets: Widget[] = systemComponents
+            .filter((component) => component.isEnabled)
+            .map((component) => ({ name: component.factoryId, componentId: component.id, alias: component.alias }));
 
-        const systemNavigationTrees = Widgets.getControllerNavigationTrees(edge, translate, newConfig);
+        const systemNavigationTrees = Widgets.getControllerNavigationTrees(edge, translate, config, systemWidgets);
 
         return new NavigationTree(
             "storage",
@@ -177,10 +182,13 @@ export namespace SharedStorage {
                     ? systemNavigationTrees.map((el) => new NavigationTree(...el))
                     : []),
                 ...essController,
-                NavigationConstants.CommonNodes.PHASE_ACCURATE(translate, "details", "success"),
-                NavigationConstants.CommonNodes.HISTORY(translate, historyChildren),
-                NavigationConstants.CommonNodes.SETTINGS(translate, hasAtLeastOneController ? "LOW" : "HIDE"),
-                NavigationConstants.CommonNodes.INFO(translate, { source: "storage" }),
+                NavigationConstants.CommonNodes.PHASE_ACCURATE(translate, "details", "success", "storage"),
+                NavigationConstants.CommonNodes.HISTORY(translate, "storage", historyChildren),
+                NavigationConstants.CommonNodes.SETTINGS(
+                    translate,
+                    "storage",
+                    hasAtLeastOneController ? "LOW" : "HIDE",
+                ),
             ],
             null,
             { isCommonWidget: true },

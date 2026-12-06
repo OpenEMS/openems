@@ -8,17 +8,15 @@ import java.util.function.Consumer;
 
 import com.google.common.collect.Lists;
 
-import io.openems.common.channel.Unit;
 import io.openems.common.types.CurrencyConfig;
 import io.openems.common.types.EdgeConfig;
 import io.openems.common.types.EdgeConfig.Component;
 import io.openems.common.utils.JsonUtils;
 import io.openems.common.utils.JsonUtils.JsonObjectBuilder;
-import io.openems.edge.app.common.props.CommonProps;
-import io.openems.edge.app.timeofusetariff.EntsoE.BiddingZone;
+import io.openems.edge.common.currency.Currency;
 import io.openems.edge.core.appmanager.AppDef;
-import io.openems.edge.core.appmanager.ComponentManagerSupplier;
 import io.openems.edge.core.appmanager.ConfigurationTarget;
+import io.openems.edge.core.appmanager.MetaSupplier;
 import io.openems.edge.core.appmanager.Nameable;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.Type.Parameter.BundleProvider;
@@ -39,7 +37,7 @@ public final class TimeOfUseProps {
 		return AppDef.copyOfGeneric(defaultDef(), def -> def//
 				.setTranslatedLabel("App.TimeOfUseTariff.zipCode.label") //
 				.setTranslatedDescription("App.TimeOfUseTariff.zipCode.description") //
-				.setField(JsonFormlyUtil::buildInputFromNameable, (app, property, l, parameter, field) -> {
+				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> {
 					field.setInputType(InputType.NUMBER);
 				}));
 	}
@@ -55,17 +53,41 @@ public final class TimeOfUseProps {
 				.setTranslatedLabelWithAppPrefix(prefix + ".label") //
 				.setTranslatedDescriptionWithAppPrefix(prefix + ".description") //
 				.setRequired(true)//
-				.setField(JsonFormlyUtil::buildInputFromNameable, (app, property, l, parameter, field) -> {
+				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> {
 					field.setInputType(NUMBER); //
 					field.setUnit(CurrencyConfig.EUR.getUnderPart() + "/kWh");
 				}));
 	}
 
 	/**
+	 * Creates a price field in one hundredth of the configured currency per kWh.
+	 *
+	 * @param <T> the app type
+	 * @return the {@link AppDef}
+	 */
+	public static <T extends OpenemsApp & MetaSupplier> AppDef<T, Nameable, BundleProvider> fixedPrice() {
+		return AppDef.copyOfGeneric(defaultDef(), def -> def//
+				.setRequired(true) //
+				.setField(JsonFormlyUtil::buildInputFromNameable, (app, _, _, _, field) -> field //
+						.setInputType(NUMBER) //
+						.setUnit(fixedPriceUnit(app.getMeta().getCurrency())) //
+						.setStep(0.01)));
+	}
+
+	private static String fixedPriceUnit(Currency currency) {
+		return switch (currency) {
+		case EUR -> CurrencyConfig.EUR.getUnderPart();
+		case CHF -> CurrencyConfig.CHF.getUnderPart();
+		case SEK -> CurrencyConfig.SEK.getUnderPart();
+		case UNDEFINED -> "Currency";
+		} + "/kWh";
+	}
+
+	/**
 	 * Creates a {@link AppDef} for the §14a check property.
 	 * 
-	 * @param biddingZoneProperty the property holding the {@link BiddingZone}. Can
-	 *                            be null.
+	 * @param biddingZoneProperty the property holding the
+	 *                            {@link EntsoE.BiddingZone}. Can be null.
 	 * @return the {@link AppDef}
 	 */
 	public static AppDef<OpenemsApp, Nameable, BundleProvider> paragraph14aCheck(Nameable biddingZoneProperty) {
@@ -73,9 +95,9 @@ public final class TimeOfUseProps {
 		return AppDef.copyOfGeneric(defaultDef(), def -> def//
 				.setTranslatedLabel("App.TimeOfUseTariff.ENTSO-E.14aCheck.label")//
 				.setDefaultValue(false)//
-				.setField(JsonFormlyUtil::buildCheckboxFromNameable, (app, property, l, parameter, field) -> {
+				.setField(JsonFormlyUtil::buildCheckboxFromNameable, (_, _, _, _, field) -> {
 					if (biddingZoneProperty != null) {
-						final var isInBiddingZone = Exp.staticValue(BiddingZone.GERMANY)
+						final var isInBiddingZone = Exp.staticValue(EntsoE.BiddingZone.GERMANY)
 								.equal(Exp.currentModelValue(biddingZoneProperty));
 						field.onlyShowIf(isInBiddingZone);
 					}
@@ -89,28 +111,6 @@ public final class TimeOfUseProps {
 	 */
 	public static AppDef<OpenemsApp, Nameable, BundleProvider> paragraph14aCheck() {
 		return paragraph14aCheck(null);
-	}
-
-	/**
-	 * Creates a {@link AppDef} for max charge from grid.
-	 * 
-	 * @param <APP>            the type of the {@link OpenemsApp}
-	 * @param propOfController the {@link Nameable} to the id of the controller
-	 * @return the {@link AppDef}
-	 */
-	public static <APP extends OpenemsApp & ComponentManagerSupplier> AppDef<APP, Nameable, BundleProvider> maxChargeFromGrid(//
-			Nameable propOfController //
-	) {
-		return AppDef.copyOfGeneric(CommonProps.defaultDef(), def -> def//
-				.setTranslatedLabel("App.TimeOfUseTariff.maxChargeFromGrid.label") //
-				.setDefaultValue(20_000) //
-				.setField(JsonFormlyUtil::buildInputFromNameable, (app, prop, l, params, field) -> {
-					field.setInputType(InputType.NUMBER);
-					field.setMin(0);
-					field.setUnit(Unit.WATT, l);
-				}) //
-				.bidirectional(propOfController, "maxChargePowerFromGrid",
-						ComponentManagerSupplier::getComponentManager));
 	}
 
 	private TimeOfUseProps() {

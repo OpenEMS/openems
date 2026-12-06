@@ -1,14 +1,14 @@
 package io.openems.edge.controller.evse.single;
 
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
-import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_AFTER_PROCESS_IMAGE;
 import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_BEFORE_PROCESS_IMAGE;
-import static io.openems.edge.controller.evse.single.Utils.isSessionLimitReached;
 
+import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.function.BiConsumer;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -23,23 +23,32 @@ import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.common.collect.ImmutableList;
+
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.jscalendar.GetOneTasks;
 import io.openems.common.jscalendar.JSCalendar;
+import io.openems.common.jscalendar.JSCalendar.OneTasks;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
+import io.openems.common.session.Role;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.jsonapi.Call;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
+import io.openems.edge.common.jsonapi.EdgeGuards;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
+import io.openems.edge.common.userevent.ScheduledUserEvent;
+import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.evse.single.Types.History;
-import io.openems.edge.controller.evse.single.Types.Payload;
+import io.openems.edge.controller.evse.single.api.OneTasksEvseApiPayload;
 import io.openems.edge.controller.evse.single.statemachine.Context;
 import io.openems.edge.controller.evse.single.statemachine.StateMachine;
-import io.openems.edge.controller.evse.single.statemachine.StateMachine.State;
+import io.openems.edge.controller.evse.userevent.EvseUserEvent;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
 import io.openems.edge.evse.api.electricvehicle.EvseElectricVehicle;
@@ -51,23 +60,19 @@ import io.openems.edge.evse.api.electricvehicle.EvseElectricVehicle;
 		configurationPolicy = ConfigurationPolicy.REQUIRE //
 )
 @EventTopics({ //
-		TOPIC_CYCLE_BEFORE_PROCESS_IMAGE, //
-		TOPIC_CYCLE_AFTER_PROCESS_IMAGE //
+		TOPIC_CYCLE_BEFORE_PROCESS_IMAGE //
 })
 @GenerateTargetsFromReferences({ "chargePoint", "electricVehicle" })
 public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 		implements Controller, ControllerEvseSingle, OpenemsComponent, EventHandler, ComponentJsonApi {
 
 	private final Logger log = LoggerFactory.getLogger(ControllerEvseSingleImpl.class);
-	private final StateMachine stateMachine = new StateMachine(State.UNDEFINED);
-	private final SessionEnergyHandler sessionEnergyHandler = new SessionEnergyHandler();
+	private final StateMachine stateMachine = new StateMachine(EvseSingleState.UNDEFINED);
 	private final History history = new History();
+	private final ClusterCommands clusterCommands = new ClusterCommandsImpl();
 
 	@Reference
 	private ComponentManager componentManager;
-
-	@Reference
-	private ConfigurationAdmin cm;
 
 	@Reference(target = "(&(id=${config.chargePoint_id})(enabled=true))")
 	private EvseChargePoint chargePoint;
@@ -77,7 +82,9 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	private EvseElectricVehicle electricVehicle;
 
 	private Config config;
-	private JSCalendar.Tasks<Payload> tasks;
+	private JSCalendar.Tasks<StoredUserEvent.GenericPayload> tasks;
+	private ChargeSessionManager chargeSessionManager;
+	private EvseUserEventManager userEventManager;
 	private BiConsumer<Value<Boolean>, Value<Boolean>> onChargePointIsReadyForChargingChange = null;
 
 	public ControllerEvseSingleImpl() {
@@ -91,6 +98,8 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	@Activate
 	private void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
+		this.chargeSessionManager = new ChargeSessionManager(this.componentManager.getClock());
+		this.userEventManager = new EvseUserEventManager(this.componentManager.getClock(), this.buildEventState());
 		this.applyConfig(config);
 	}
 
@@ -103,7 +112,9 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	private synchronized void applyConfig(Config config) {
 		this.config = config;
 		this.tasks = JSCalendar.Tasks.fromStringOrEmpty(this.componentManager.getClock(), config.jsCalendar(),
-				Payload.serializer());
+				StoredUserEvent.GenericPayload.serializer());
+
+		this.userEventManager.setStoredEventsByJsCalendar(this.tasks.tasks);
 
 		if (!config.enabled()) {
 			return;
@@ -111,9 +122,6 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 
 		// Listen on changes to 'isReadyForCharging'
 		this.chargePoint.getIsReadyForChargingChannel().onChange(this::onChargePointIsReadyForChargingChange);
-
-		// Reset StateMachine
-		this.stateMachine.forceNextState(State.UNDEFINED);
 	}
 
 	@Override
@@ -121,7 +129,23 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	protected void deactivate() {
 		this.chargePoint.getIsReadyForChargingChannel()
 				.removeOnChangeCallback(this.onChargePointIsReadyForChargingChange);
+
+		if (this.userEventManager != null) {
+			this.userEventManager.dispose();
+		}
+
 		super.deactivate();
+	}
+
+	private EvseUserEventManager.EvseState buildEventState() {
+		if (this.chargePoint == null || this.chargePoint.getChargePointAbilities() == null) {
+			return null;
+		}
+
+		return new EvseUserEventManager.EvseState(//
+				this.chargePoint.getChargePointAbilities().isEvConnected(), //
+				this.chargeSessionManager.getCurrentSession() //
+		);
 	}
 
 	private synchronized void onChargePointIsReadyForChargingChange(Value<Boolean> before, Value<Boolean> after) {
@@ -135,11 +159,10 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 	@Override
 	public Params getParams() {
 		final boolean isSessionLimitReached = this.stateMachine
-				.getCurrentState() == State.FINISHED_ENERGY_SESSION_LIMIT;
+				.getCurrentState() == EvseSingleState.FINISHED_ENERGY_SESSION_LIMIT;
 		final var chargePointAbilities = this.chargePoint.getChargePointAbilities();
 		final var activePower = this.chargePoint.getActivePower().get();
 
-		final var sessionEnergy = this.getSessionEnergy().orElse(0);
 		final var sessionEnergyLimit = this.config.manualEnergySessionLimit() < 1 //
 				? null // No Session Energy Limit configured
 				: this.config.manualEnergySessionLimit();
@@ -150,8 +173,9 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 				.build();
 
 		return new Params(this.id(), this.config.chargePoint_id(), this.config.mode(), activePower, //
-				sessionEnergy, sessionEnergyLimit, //
-				this.history, this.config.phaseSwitching(), combinedAbilities, this.tasks);
+				this.chargeSessionManager.getCurrentSession(), sessionEnergyLimit, //
+				this.history, this.stateMachine.getCurrentState(), this.config.phaseSwitching(), combinedAbilities,
+				this.userEventManager.createSnapshot());
 	}
 
 	@Override
@@ -171,17 +195,18 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 		final var state = this.stateMachine.getCurrentState();
 		setValue(this, ControllerEvseSingle.ChannelId.STATE_MACHINE, state);
 
-		final State forceNextState = this.getForceNextState(input, state);
-		if (forceNextState != null && state != forceNextState) {
-			this.stateMachine.forceNextState(forceNextState);
+		if (mode != Mode.SURPLUS) {
+			this.history.setLastChargeStateChangeTriggeredBySurplus(null);
 		}
 
 		try {
-			var context = new Context(this, this.componentManager.getClock(), input, this.chargePoint, this.history,
-					(actions) -> {
+			var context = new Context(this, this.componentManager.getClock(), mode, input, this.chargePoint,
+					this.history, this.config.phaseSwitching(), this.isSessionLimitReached(), this.chargeSessionManager,
+					actions -> {
 						if (this.chargePoint.isReadOnly()) {
 							return;
 						}
+
 						// Callback: forward actions
 						this.chargePoint.apply(actions);
 						this.addHistoryEntry(actions);
@@ -199,41 +224,17 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 
 	void addHistoryEntry(ChargePointActions actions) {
 		final var setPointInWatt = actions.abilities().applySetPoint().toPower(actions.applySetPoint().value());
-		final var setPointWithoutPhaseLimitation = actions.setPointWithoutPhaseLimitation();
+		final var idealSetPoint = actions.idealSetPointInWatt() == null ? setPointInWatt
+				: actions.idealSetPointInWatt();
 		this.history.addEntry(Instant.now(this.componentManager.getClock()), this.chargePoint.getActivePower().get(),
-				setPointInWatt, setPointWithoutPhaseLimitation, actions.abilities().isReadyForCharging());
+				setPointInWatt, idealSetPoint, actions.abilities().isReadyForCharging());
 	}
 
-	private State getForceNextState(ChargePointActions input, State state) {
-		if (input.phaseSwitch() == null) {
-			if (state == State.PHASE_SWITCH_TO_SINGLE_PHASE || state == State.PHASE_SWITCH_TO_THREE_PHASE) {
-				// Do not interrupt Phase-Switch; it has a timeout
-				return null;
-			}
-			if (state != State.EV_NOT_CONNECTED && !input.abilities().isEvConnected()) {
-				// EV is not connected
-				return State.EV_NOT_CONNECTED;
-			}
-			if (state != State.FINISHED_ENERGY_SESSION_LIMIT && isSessionLimitReached(this.config.mode(),
-					this.getSessionEnergy().get(), this.config.manualEnergySessionLimit())) {
-				// Session Energy Limit was reached
-				return State.FINISHED_ENERGY_SESSION_LIMIT;
-			}
-			return null;
-		}
-		// Force State when...
-		return switch (input.phaseSwitch().direction()) {
-		// NOTE: this is before EV_NOT_CONNECTED to allow phase-switching with
-		// not-connected EVs
-		case TO_SINGLE_PHASE -> {
-			// ...phase switching to Single-Phase
-			yield State.PHASE_SWITCH_TO_SINGLE_PHASE;
-		}
-		case TO_THREE_PHASE -> {
-			// ...phase switching to Three-Phase
-			yield State.PHASE_SWITCH_TO_THREE_PHASE;
-		}
-		};
+	private boolean isSessionLimitReached() {
+		final var energy = this.getSessionEnergy().get();
+		final var limit = this.config.manualEnergySessionLimit();
+
+		return energy != null && limit > 0 && energy >= limit;
 	}
 
 	@Override
@@ -242,10 +243,10 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 			return;
 		}
 		switch (event.getTopic()) {
-		case TOPIC_CYCLE_BEFORE_PROCESS_IMAGE //
-			-> this._setSessionEnergy(this.sessionEnergyHandler.onBeforeProcessImage(this.chargePoint));
-		case TOPIC_CYCLE_AFTER_PROCESS_IMAGE //
-			-> this.sessionEnergyHandler.onAfterProcessImage(this.chargePoint);
+		case TOPIC_CYCLE_BEFORE_PROCESS_IMAGE -> {
+			this._setSessionEnergy(this.chargeSessionManager.getCurrentSession().getChargedWh());
+			this.userEventManager.setEvseState(this.buildEventState());
+		}
 		}
 	}
 
@@ -263,8 +264,78 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 
 	@Override
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
-		JSCalendarApi.buildJsonApiRoutes(builder, Payload.serializer(), //
+		JSCalendarApi.buildJsonApiRoutes(builder, StoredUserEvent.GenericPayload.serializer(), //
 				() -> this.tasks, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(), "jsCalendar"));
+				new JSCalendarApi.EventManagerStoreHandler(this.userEventManager, this.componentManager, this.id(),
+						"jsCalendar"),
+				false);
+
+		builder.handleRequest(new GetOneTasks<>(OneTasksEvseApiPayload.serializer()), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
+		}, this::handleGetOneTasksRequest);
+	}
+
+	private GetOneTasks.Response<OneTasksEvseApiPayload> handleGetOneTasksRequest(
+			Call<GetOneTasks.Request, GetOneTasks.Response<OneTasksEvseApiPayload>> call) throws Exception {
+		final var schedule = this.userEventManager.getActiveSchedule();
+		if (schedule == null) {
+			return new GetOneTasks.Response<>(OneTasks.empty());
+		}
+		final var eventsByTimeRange = schedule.getEventsByTimeRange();
+
+		var oneTasks = new ArrayList<JSCalendar.Tasks.OneTask<OneTasksEvseApiPayload>>(eventsByTimeRange.size());
+		final var taskMapping = new HashMap<ScheduledUserEvent<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext>, JSCalendar.Task<OneTasksEvseApiPayload>>();
+
+		for (var eventTimeRange : eventsByTimeRange) {
+			final var mockedTask = taskMapping.computeIfAbsent(eventTimeRange.event(), event -> {
+				final var payload = ((EvseUserEvent) event).createOneTasksEvseApiPayload();
+
+				return new JSCalendar.Task<>(//
+						event.getKey().storedEventId(), //
+						null, //
+						eventTimeRange.startDate().toLocalDateTime(), //
+						// The end date and duration is not sent to client
+						Duration.between(eventTimeRange.startDate(), eventTimeRange.endDate()), //
+						ImmutableList.of(), //
+						payload);
+			});
+
+			oneTasks.add(new JSCalendar.Tasks.OneTask<>(//
+					mockedTask, //
+					eventTimeRange.startDate(), //
+					Duration.between(eventTimeRange.startDate(), eventTimeRange.endDate()), //
+					eventTimeRange.endDate()));
+		}
+
+		return new GetOneTasks.Response<>(OneTasks.from(oneTasks));
+	}
+
+	@Override
+	public EvseUserEventManager getUserEventManager() {
+		return this.userEventManager;
+	}
+
+	@Override
+	public ChargeSessionManager getChargeSessionManager() {
+		return this.chargeSessionManager;
+	}
+
+	@Override
+	public ClusterCommands getCommandsForCluster() {
+		return this.clusterCommands;
+	}
+
+	public class ClusterCommandsImpl implements ClusterCommands {
+
+		@Override
+		public int increaseChargeSessionEnergy() {
+			var chargePoint = ControllerEvseSingleImpl.this.chargePoint;
+			if (chargePoint == null) {
+				return 0;
+			}
+
+			return ControllerEvseSingleImpl.this.chargeSessionManager.increaseChargedWh(
+					chargePoint.getIsReadyForCharging(), chargePoint.getActiveProductionEnergy().orElse(null));
+		}
 	}
 }

@@ -1,3 +1,3 @@
 @if (edge?.currentData | async; as currentData) {
-  <energymonitor-chart [currentData]="currentData"></energymonitor-chart>
+  <energymonitor-chart [edgeInput]="edge" [currentData]="currentData"></energymonitor-chart>
 }

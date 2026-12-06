@@ -1,12 +1,19 @@
 @if (edge) {
   <oe-navigation-view>
+    <ng-container header #header>
+      <ion-item lines="none">
+        <ion-label class="ion-text-center"> {{ "GENERAL.HISTORY" | translate }} </ion-label>
+      </ion-item>
+    </ng-container>
     <ion-buttons header class="ion-justify-content-center">
       <div #ref><ng-content select="[custom-pickdate]"></ng-content></div>
       @if (!ref.children.length) {
         <pickdate></pickdate>
       }
     </ion-buttons>
-    <oe-common-storage-total-chart [isOnlyChart]="true">
-    </oe-common-storage-total-chart>
+    <oe-common-storage-total-chart [isOnlyChart]="true" [customChartHeightPercentage]="showModeHistory() ? 50 : 100"> </oe-common-storage-total-chart>
+    @if (showModeHistory()) {
+      <oe-common-storage-mode-price-chart [chartTitle]="'GENERAL.MODE' | translate" [isOnlyChart]="false" [customChartHeightPercentage]="50"> </oe-common-storage-mode-price-chart>
+    }
   </oe-navigation-view>
 }

@@ -3,15 +3,17 @@ package io.openems.backend.uiwebsocket.impl;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.stream.Collectors;
 
 import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.backend.common.alerting.UserAlertingSettings;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.jsonrpc.request.AddEdgeToUserRequest;
 import io.openems.backend.common.jsonrpc.request.GetEmsTypeRequest;
 import io.openems.backend.common.jsonrpc.request.GetLatestSetupProtocolCoreInfoRequest;
@@ -48,6 +50,7 @@ import io.openems.common.jsonrpc.request.GetEdgeRequest;
 import io.openems.common.jsonrpc.request.GetEdgesRequest;
 import io.openems.common.jsonrpc.request.LogoutRequest;
 import io.openems.common.jsonrpc.request.SubscribeChannelsRequest;
+import io.openems.common.jsonrpc.request.SubscribeScheduleRequest;
 import io.openems.common.jsonrpc.request.SubscribeSystemLogRequest;
 import io.openems.common.jsonrpc.request.UpdateEdgeSettingsRequest;
 import io.openems.common.jsonrpc.request.UpdateUserLanguageRequest;
@@ -66,12 +69,13 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	private static final OpenemsNamedException RATE_LIMIT_EXCEPTION = OpenemsError.JSONRPC_TOO_MANY_REQUESTS
 			.exception();
 
-	private final Logger log = LoggerFactory.getLogger(OnRequest.class);
+	private final Logger log;
 
 	private final UiWebsocketImpl parent;
 
 	public OnRequest(UiWebsocketImpl parent) {
 		this.parent = parent;
+		this.log = AbstractOpenemsBackendComponent.getComponentLogger(this.getClass(), parent);
 	}
 
 	@Override
@@ -81,8 +85,9 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 				.labelValues(this.parent.getId(), request.getFullyQualifiedMethod()).startTimer();
 
 		try {
-			return this.applyInternal(ws, request) //
-					.whenComplete((jsonrpcResponseSuccess, throwable) -> {
+			WsData wsData = ws.getAttachment();
+			return this.apply(wsData, request) //
+					.whenComplete((_, _) -> {
 						timer.close();
 					});
 		} catch (Exception e) {
@@ -91,10 +96,8 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 		}
 	}
 
-	private CompletableFuture<? extends JsonrpcResponseSuccess> applyInternal(WebSocket ws, JsonrpcRequest request)
+	CompletableFuture<? extends JsonrpcResponseSuccess> apply(WsData wsData, JsonrpcRequest request)
 			throws OpenemsNamedException {
-		WsData wsData = ws.getAttachment();
-
 		// Start with authentication requests
 		switch (request.getMethod()) {
 		case AuthenticateWithTokenRequest.METHOD:
@@ -186,7 +189,6 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @param wsData  the WebSocket attachment
 	 * @param request the {@link AuthenticateWithTokenRequest}
 	 * @return the JSON-RPC Success Response Future
-	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleAuthenticateWithTokenRequest(WsData wsData,
 			AuthenticateWithTokenRequest request) {
@@ -238,7 +240,6 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @param wsData  the WebSocket attachment
 	 * @param request the {@link AuthenticateWithPasswordRequest}
 	 * @return the JSON-RPC Success Response Future
-	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleAuthenticateWithPasswordRequest(WsData wsData,
 			AuthenticateWithPasswordRequest request) {
@@ -247,9 +248,11 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 					return this.parent.metadata.getUserByExternalId(result.userId()).thenApply(user -> {
 						return user.withToken(result.token());
 					});
-				}).thenCompose(user -> {
+				}) //
+				.thenCompose(user -> {
 					return this.handleAuthentication(wsData, request.getId(), user);
-				}).exceptionallyCompose(throwable -> {
+				}) //
+				.exceptionallyCompose(_ -> {
 					return CompletableFuture.failedFuture(OpenemsError.COMMON_AUTHENTICATION_FAILED.exception());
 				});
 	}
@@ -262,7 +265,6 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @param requestId the ID of the original {@link JsonrpcRequest}
 	 * @param user      the authenticated {@link User}
 	 * @return the JSON-RPC Success Response Future
-	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleAuthentication(WsData wsData, UUID requestId, User user) {
 		wsData.setToken(user.getToken());
@@ -277,18 +279,19 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @param wsData  the WebSocket attachment
 	 * @param request the {@link RegisterUserRequest}
 	 * @return the JSON-RPC Success Response Future
-	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleRegisterUserRequest(WsData wsData,
 			RegisterUserRequest request) {
 		final var userObj = request.getUser();
 		final var user = io.openems.backend.authentication.api.model.request.RegisterUserRequest.serializer()
 				.deserialize(userObj);
-		this.log.info("Register User: json={}, obj={}", userObj.toString(), user);
+		this.log.info("Register User: json={}", JsonUtils.hidePassword(userObj));
 
-		return this.parent.userRegistrationService.registerUser(user).thenApply(unused -> {
-			return new GenericJsonrpcResponseSuccess(request.getId());
-		});
+		return this.parent.userRegistrationService //
+				.registerUser(user) //
+				.thenApply(_ -> {
+					return new GenericJsonrpcResponseSuccess(request.getId());
+				});
 	}
 
 	/**
@@ -297,15 +300,14 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @param wsData  the WebSocket attachment
 	 * @param request the {@link LogoutRequest}
 	 * @return the JSON-RPC Success Response Future
-	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleLogoutRequest(WsData wsData, LogoutRequest request) {
-		wsData.logout();
 		final var token = wsData.getToken().orElse(null);
+		wsData.logout();
 		if (token == null) {
 			return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
 		}
-		return this.parent.userAuthPasswordService.logout(token).thenApply(unused -> {
+		return this.parent.userAuthPasswordService.logout(token).thenApply(_ -> {
 			return new GenericJsonrpcResponseSuccess(request.getId());
 		});
 	}
@@ -331,6 +333,8 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 			this.handleSubscribeChannelsRequest(wsData, edgeId, user, SubscribeChannelsRequest.from(request));
 		case SubscribeSystemLogRequest.METHOD ->
 			this.handleSubscribeSystemLogRequest(wsData, edgeId, user, SubscribeSystemLogRequest.from(request));
+		case SubscribeScheduleRequest.METHOD ->
+			this.handleSubscribeScheduleRequest(wsData, edgeId, user, SubscribeScheduleRequest.from(request));
 		case SimulationRequest.METHOD -> this.handleSimulationRequest(edgeId, user, SimulationRequest.from(request));
 		default -> {
 			// unable to handle; try generic handler
@@ -413,15 +417,50 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 */
 	private CompletableFuture<JsonrpcResponseSuccess> handleSubscribeEdgesRequest(WsData wsData, User user,
 			SubscribeEdgesRequest request) throws OpenemsNamedException {
+		final var edgesToSubscribe = request.getEdges();
 
-		for (var edgeId : request.getEdges()) {
+		for (var edgeId : edgesToSubscribe) {
 			this.parent.metadata.assertRoleIsAtLeast(user, edgeId, Role.GUEST, SubscribeEdgesRequest.METHOD);
 		}
-		// Register subscription in WsData
-		wsData.handleSubscribeEdgesRequest(request.getEdges());
+
+		synchronized (wsData.updateSubscriptionsLock) {
+			this.updateEdgeSubscriptions(wsData, edgesToSubscribe);
+		}
 
 		// JSON-RPC response
 		return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+	}
+
+	protected void updateEdgeSubscriptions(WsData wsData, Set<String> edges) {
+		if (edges.isEmpty()) {
+			this.parent.removeEdgeSubscriptions(wsData);
+			wsData.clearSubscribedEdges();
+			return;
+		}
+
+		final var currentEdges = wsData.getSubscribedEdges();
+
+		if (currentEdges.isEmpty()) {
+			this.parent.addEdgeSubscriptions(wsData, edges);
+			wsData.addSubscribedEdges(edges);
+			return;
+		}
+
+		final var edgesToUnsubscribe = currentEdges.stream() //
+				.filter(edgeId -> !edges.contains(edgeId)) //
+				.collect(Collectors.toSet());
+		final var edgesToSubscribe = edges.stream() //
+				.filter(edgeId -> !currentEdges.contains(edgeId)) //
+				.collect(Collectors.toSet());
+
+		if (!edgesToUnsubscribe.isEmpty()) {
+			this.parent.removeEdgeSubscriptions(wsData, edgesToUnsubscribe);
+			wsData.removeSubscribedEdges(edgesToUnsubscribe);
+		}
+		if (!edgesToSubscribe.isEmpty()) {
+			this.parent.addEdgeSubscriptions(wsData, edgesToSubscribe);
+			wsData.addSubscribedEdges(edgesToSubscribe);
+		}
 	}
 
 	/**
@@ -441,6 +480,25 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 
 		// Forward to Edge
 		return this.parent.edgeManager.handleSubscribeSystemLogRequest(edgeId, user, role, wsData.getId(), request);
+	}
+
+	/**
+	 * Handles a {@link SubscribeScheduleRequest}.
+	 *
+	 * @param wsData  the WebSocket attachment
+	 * @param edgeId  the Edge-ID
+	 * @param user    the {@link User}
+	 * @param request the {@link SubscribeScheduleRequest}
+	 * @return the JSON-RPC Success Response Future
+	 * @throws OpenemsNamedException on error
+	 */
+	private CompletableFuture<JsonrpcResponseSuccess> handleSubscribeScheduleRequest(WsData wsData, String edgeId,
+			User user, SubscribeScheduleRequest request) throws OpenemsNamedException {
+		final var role = this.parent.metadata.assertRoleIsAtLeast(user, edgeId, Role.GUEST,
+				SubscribeScheduleRequest.METHOD);
+
+		// Forward to Edge
+		return this.parent.edgeManager.handleSubscribeScheduleRequest(edgeId, user, role, wsData.getId(), request);
 	}
 
 	/**
@@ -515,7 +573,8 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * @throws OpenemsNamedException on error
 	 */
 	private CompletableFuture<GenericJsonrpcResponseSuccess> handleSubmitSetupProtocolRequest(User user,
-			SubmitSetupProtocolRequest request) {
+			SubmitSetupProtocolRequest request) throws OpenemsNamedException {
+		this.parent.metadata.assertCanSubmitSetupProtocol(user, request.getJsonObject());
 
 		// TODO add oem
 		final var customer = request.getJsonObject().get("customer").getAsJsonObject();
@@ -526,8 +585,9 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 				.serializer().deserialize(customer) //
 				.withIncludePasswordInRegistrationEmail(true);
 
-		return this.parent.userRegistrationService.registerUserIfNotExist(registrationRequest) //
-				.thenApply(unused -> {
+		return this.parent.userRegistrationService //
+				.registerUserIfNotExist(registrationRequest) //
+				.thenApply(_ -> {
 
 					try {
 						final var protocolId = this.parent.metadata.submitSetupProtocol(user, request.getJsonObject());
@@ -628,13 +688,14 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	 * Handles a {@link GetUserAlertingConfigsRequest}.
 	 *
 	 * @param user    {@link User} who called the request
-	 * @param request the {@link SetUserAlertingConfigsRequest}
+	 * @param request the {@link GetUserAlertingConfigsRequest}
 	 * @return the JSON-RPC Success Response Future
 	 * @throws OpenemsException on error
 	 */
 	private CompletableFuture<? extends JsonrpcResponseSuccess> handleGetUserAlertingConfigsRequest(User user,
 			GetUserAlertingConfigsRequest request) throws OpenemsNamedException {
 		var edgeId = request.getEdgeId();
+		this.parent.metadata.assertRoleIsAtLeast(user, edgeId, Role.GUEST, GetUserAlertingConfigsRequest.METHOD);
 
 		UserAlertingSettings currentUser = null;
 		List<UserAlertingSettings> otherUser = List.of();
@@ -674,6 +735,7 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	private CompletableFuture<? extends JsonrpcResponseSuccess> handleSetUserAlertingConfigsRequest(User user,
 			SetUserAlertingConfigsRequest request) throws OpenemsNamedException {
 		var edgeId = request.getEdgeId();
+		this.parent.metadata.assertRoleIsAtLeast(user, edgeId, Role.GUEST, SetUserAlertingConfigsRequest.METHOD);
 		var userId = user.getId();
 		var userSettings = request.getUserSettings();
 
@@ -759,8 +821,10 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	) throws OpenemsNamedException {
 		var edgeId = request.getEdgeId();
 		this.parent.metadata.assertRoleIsEqual(user, edgeId, Role.OWNER, UpdateEdgeSettingsRequest.METHOD);
-		return this.parent.metadata.updateEdgeSettings(edgeId, request.getSettings()).thenApply(ignore -> {
-			return new GenericJsonrpcResponseSuccess(request.getId());
-		});
+		return this.parent.metadata //
+				.updateEdgeSettings(edgeId, request.getSettings()) //
+				.thenApply(_ -> {
+					return new GenericJsonrpcResponseSuccess(request.getId());
+				});
 	}
 }

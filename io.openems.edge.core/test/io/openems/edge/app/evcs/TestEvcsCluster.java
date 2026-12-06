@@ -1,9 +1,9 @@
 package io.openems.edge.app.evcs;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
@@ -117,22 +117,22 @@ public class TestEvcsCluster {
 
 		assertEquals(2, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
-		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequest(DUMMY_ADMIN,
+		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,
 				new CreateComponentConfig.Request("Evcs.Keba.KeContact", Lists.newArrayList(//
 						new UpdateComponentConfigRequest.Property("id", "evcs0"), //
 						new UpdateComponentConfigRequest.Property("ip", "1.1.1.1") //
 				)));
-		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequest(DUMMY_ADMIN,
+		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,
 				new CreateComponentConfig.Request("Controller.Evcs", Lists.newArrayList(//
 						new UpdateComponentConfigRequest.Property("id", "ctrlEvcs0"), //
 						new UpdateComponentConfigRequest.Property("evcs.id", "evcs0") //
 				)));
-		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequest(DUMMY_ADMIN,
+		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,
 				new CreateComponentConfig.Request("Evcs.Keba.KeContact", Lists.newArrayList(//
 						new UpdateComponentConfigRequest.Property("id", "evcs1"), //
 						new UpdateComponentConfigRequest.Property("ip", "1.1.1.2") //
 				)));
-		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequest(DUMMY_ADMIN,
+		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,
 				new CreateComponentConfig.Request("Controller.Evcs", Lists.newArrayList(//
 						new UpdateComponentConfigRequest.Property("id", "ctrlEvcs1"), //
 						new UpdateComponentConfigRequest.Property("evcs.id", "evcs1") //
@@ -169,7 +169,7 @@ public class TestEvcsCluster {
 		this.installKeba("1.1.1.1");
 
 		final var clusterId = "evcsCluster0";
-		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequest(DUMMY_ADMIN,
+		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,
 				new CreateComponentConfig.Request("Evcs.Cluster.PeakShaving", Lists.newArrayList(//
 						new UpdateComponentConfigRequest.Property("id", clusterId), //
 						new UpdateComponentConfigRequest.Property("enabled", false), //
@@ -274,11 +274,12 @@ public class TestEvcsCluster {
 		final var expectedIds = Arrays.stream(ids).collect(Collectors.toList());
 		final var message = "actual: " + Arrays.stream(evcsIds).collect(Collectors.joining(", ")) //
 				+ ", expected: " + expectedIds.stream().collect(Collectors.joining(", "));
-		assertEquals(message, expectedIds.size(), evcsIds.length);
-		assertTrue(message, //
+		assertEquals(expectedIds.size(), evcsIds.length, message);
+		assertTrue(//
 				Arrays.stream(evcsIds) //
 						.collect(Collectors.toList()) //
-						.containsAll(expectedIds));
+						.containsAll(expectedIds),
+				message);
 	}
 
 	private AddAppInstance.Response installKeba(String ip)

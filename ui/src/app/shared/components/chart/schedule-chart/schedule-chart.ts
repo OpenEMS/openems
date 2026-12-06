@@ -1,6 +1,6 @@
 // @ts-strict-ignore
 import { CommonModule } from "@angular/common";
-import { Component, ElementRef, inject, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { TranslateModule } from "@ngx-translate/core";
@@ -86,16 +86,14 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         this.labels = this.data.getLabels24h();
         this.errorResponse = null;
         this.loading = true;
-        this.chartType = "line";
+        this.chartType = this.getScheduleChartType();
 
         this.options.scales.x = {
             type: "time",
             ticks: {
                 ...this.options.scales.x.ticks,
                 display: false,
-                color: getComputedStyle(
-                    document.documentElement,
-                ).getPropertyValue("--ion-color-chart-xAxis-ticks"),
+                color: getComputedStyle(document.documentElement).getPropertyValue("--ion-color-chart-xAxis-ticks"),
             },
             grid: {
                 display: false,
@@ -107,9 +105,7 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
                 display: false,
             },
             ticks: {
-                color: getComputedStyle(
-                    document.documentElement,
-                ).getPropertyValue("--ion-color-chart-xAxis-ticks"),
+                color: getComputedStyle(document.documentElement).getPropertyValue("--ion-color-chart-xAxis-ticks"),
             },
         };
 
@@ -156,9 +152,17 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         }
         this.options.plugins.tooltip.filter = (item, _index, items) => item.datasetIndex === items.at(-1)?.datasetIndex;
 
+        this.configureScheduleChartOptions();
+
         this.stopSpinner();
         this.loading = false;
     }
+
+    protected getScheduleChartType(): "line" | "bar" {
+        return "line";
+    }
+
+    protected configureScheduleChartOptions(): void {}
 
     protected fillDatasets(): ChartDataset[] {
         const buildConf = this.buildDatasets();

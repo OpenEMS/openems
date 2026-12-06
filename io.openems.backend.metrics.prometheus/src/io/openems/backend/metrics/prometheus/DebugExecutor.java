@@ -12,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,16 +25,16 @@ import io.openems.common.utils.ThreadPoolUtils;
 public class DebugExecutor implements ExecutorService {
 
 	private static final Function<String, AtomicInteger> ATOMIC_INTEGER_PROVIDER = //
-			key -> new AtomicInteger(0);
+			_ -> new AtomicInteger(0);
 
 	private static final String UNDEFINED_TASK_ID = "UNDEFINED";
 
 	private final String id;
-	private final ThreadPoolExecutor executor;
+	private final ExecutorService executor;
 	private final ConcurrentHashMap<String, AtomicInteger> activeTasks = new ConcurrentHashMap<>(100);
 	private final ConcurrentHashMap<String, AtomicInteger> taskCounter = new ConcurrentHashMap<>(100);
 
-	public DebugExecutor(String id, ThreadPoolExecutor executor) {
+	public DebugExecutor(String id, ExecutorService executor) {
 		super();
 		this.id = id;
 		this.executor = executor;
@@ -104,7 +103,10 @@ public class DebugExecutor implements ExecutorService {
 			} catch (Exception e) {
 				throw new CompletionException(e);
 			} finally {
-				this.activeTasks.computeIfPresent(id, (t, u) -> u.decrementAndGet() <= 0 ? null : u);
+				this.activeTasks.computeIfPresent(id, //
+						(_, u) -> u.decrementAndGet() <= 0 //
+								? null
+								: u);
 			}
 		}, this.executor);
 	}

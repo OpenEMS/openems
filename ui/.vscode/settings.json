@@ -11,10 +11,19 @@
         "*.svg",
         "*.scss"
     ],
+    "[html]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[json]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
+    "[jsonc]": {
+        "editor.defaultFormatter": "esbenp.prettier-vscode"
+    },
     "[typescript]": {
         "editor.tabSize": 4,
         "editor.codeActionsOnSave": {
-            "source.organizeImports": "explicit",
+            "source.fixAll.eslint": "explicit",
             "source.removeUnusedImports": "explicit"
         },
         "js/ts.inlayHints.parameterNames.enabled": "all"

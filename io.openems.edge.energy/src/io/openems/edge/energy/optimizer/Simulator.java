@@ -13,10 +13,9 @@ import java.util.Optional;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -29,7 +28,6 @@ import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonObject;
 
 import io.jenetics.EliteSelector;
-import io.jenetics.Gene;
 import io.jenetics.IntegerGene;
 import io.jenetics.Mutator;
 import io.jenetics.Phenotype;
@@ -38,7 +36,7 @@ import io.jenetics.SinglePointCrossover;
 import io.jenetics.TournamentSelector;
 import io.jenetics.engine.Engine;
 import io.jenetics.engine.EvolutionStream;
-import io.openems.common.exceptions.OpenemsException;
+import io.jenetics.engine.Limits;
 import io.openems.edge.energy.api.handler.AbstractEnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.Fitness;
@@ -46,13 +44,15 @@ import io.openems.edge.energy.api.simulation.EnergyFlow;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
 import io.openems.edge.energy.api.simulation.GocUtils;
+import io.openems.edge.energy.api.simulation.periods.PeriodData;
 import io.openems.edge.energy.optimizer.ModeCombinations.ModeCombination;
 import io.openems.edge.energy.optimizer.SimulationResult.BestScheduleCollector;
 
 public class Simulator {
 
 	private static final Logger LOG = LoggerFactory.getLogger(Simulator.class);
-	private static final double EFFICIENCY_FACTOR = 1.17;
+	private static final double REFERENCE_C_RATE = 0.2;
+	private static final double REFERENCE_ROUND_TRIP_EFFICIENCY = 0.90;
 
 	public final GlobalOptimizationContext goc;
 	public final ModeCombinations modeCombinations;
@@ -61,7 +61,7 @@ public class Simulator {
 	private final AtomicInteger simulationsCounter = new AtomicInteger(0);
 	private final AtomicLong generationsCounter = new AtomicLong(0);
 
-	private Duration earliestCallbackDelay = Duration.ofSeconds(30);
+	private Duration publishInterval = Duration.ofSeconds(30);
 
 	public Simulator(GlobalOptimizationContext goc) {
 		this.goc = goc;
@@ -136,24 +136,54 @@ public class Simulator {
 		final var period = gsc.goc.periods().get(periodIndex);
 		final var eshs = gsc.goc.eshs();
 
-		final EnergyFlow.Model ef;
-		try {
-			ef = EnergyFlow.Model.from(gsc, period);
-		} catch (OpenemsException e) {
-			LOG.error("Error while simulating period [" + periodIndex + "]: " + e.getMessage());
+		final var ef = EnergyFlow.Model.from(gsc, period);
+		// Penalize unmet predicted consumption even though the model clamps it to
+		// available supply.
+		final int predictedConsumption = period.data().consumption() //
+				.map(PeriodData.Prediction::riskAdjusted) //
+				.orElse(0);
+		if (predictedConsumption > ef.getConsumption()) {
 			fitness.addHardConstraintViolation();
-			return;
 		}
 
-		// Simulate period
+		if (period.gridBuySoftLimit() != null) {
+			// Try setting GridMaxBuy to GridBuySoftLimit
+			ef.setGridLessOrEquals(period.gridBuySoftLimit());
+		}
+
+		final var preProcessedModes = new int[eshs.size()];
+
+		// Simulate period before controllers
 		int modeIndex = 0;
-		for (var esh : eshs) {
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
 			try {
 				var csc = cscs.get(esh);
 				switch (esh) {
 				case EnergyScheduleHandler.WithDifferentModes e -> {
 					final int eshModeIndex = resolveModeIndex(e, modeCombination, modeIndex++);
 					final int preProcessedMode = e.preProcessPeriod(period, gsc, eshModeIndex);
+					preProcessedModes[i] = preProcessedMode;
+					e.simulateBeforeControllers(period, gsc, csc, ef, preProcessedMode, fitness);
+				}
+				case EnergyScheduleHandler.WithOnlyOneMode e //
+					-> e.simulateBeforeControllers(period, gsc, csc, ef, fitness);
+				}
+
+			} catch (RuntimeException e) {
+				throw new RuntimeException("Error during simulation before controllers of [" + esh.getParentId() + "] " //
+						+ "Period [" + period.index() + "/" + period.time() + "]: " + e.getMessage(), e);
+			}
+		}
+
+		// Simulate period
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
+			try {
+				var csc = cscs.get(esh);
+				switch (esh) {
+				case EnergyScheduleHandler.WithDifferentModes e -> {
+					final int preProcessedMode = preProcessedModes[i];
 
 					if (bsc == null) {
 						e.simulate(period, gsc, csc, ef, preProcessedMode, fitness, false);
@@ -177,16 +207,13 @@ public class Simulator {
 		final EnergyFlow energyFlow = ef.solve();
 
 		// Evaluate period
-		modeIndex = 0;
-		for (var esh : eshs) {
+		for (int i = 0; i < eshs.size(); i++) {
+			final var esh = eshs.get(i);
 			try {
 				var csc = cscs.get(esh);
 				switch (esh) {
-				case EnergyScheduleHandler.WithDifferentModes e -> {
-					final int eshModeIndex = resolveModeIndex(e, modeCombination, modeIndex++);
-					final var preProcessedMode = e.preProcessPeriod(period, gsc, eshModeIndex);
-					e.evaluate(period, gsc, csc, energyFlow, preProcessedMode, fitness, bsc != null);
-				}
+				case EnergyScheduleHandler.WithDifferentModes e -> //
+					e.evaluate(period, gsc, csc, energyFlow, preProcessedModes[i], fitness, bsc != null);
 				case EnergyScheduleHandler.WithOnlyOneMode e -> //
 					e.evaluate(period, gsc, csc, energyFlow, fitness);
 				}
@@ -208,22 +235,29 @@ public class Simulator {
 			final int gridToEss = Math.min(buyFromGrid, chargeEss);
 			final int gridToCons = buyFromGrid - gridToEss;
 
+			// Charging losses depend on the total ESS charging power, including
+			// production.
+			final double chargePower = //
+					period.duration().convertEnergyToPower(chargeEss);
+
+			final double efficiencyFactor = //
+					EssChargingEfficiency.calculateEfficiencyFactor(//
+							chargePower, //
+							gsc.goc.ess().totalEnergy(), //
+							REFERENCE_C_RATE, //
+							REFERENCE_ROUND_TRIP_EFFICIENCY);
+
 			period.data().gridBuyPrice().ifPresent(p -> {
 				final double shiftedGridBuyPrice = p.positiveShifted();
 
-				// Cost for direct consumption
 				final double directCost = gridToCons * shiftedGridBuyPrice;
-				// Cost for future consumption after storage
-				final double costWithStorage = gridToEss * shiftedGridBuyPrice * EFFICIENCY_FACTOR;
+
+				final double costWithStorage = gridToEss * shiftedGridBuyPrice * efficiencyFactor;
 
 				fitness.addGridBuyCostScore(directCost + costWithStorage);
 			});
 
-			fitness.addGridBuyEnergyWh(
-					// Energy for direct consumption
-					gridToCons
-							// Energy for future consumption after storage
-							+ gridToEss * EFFICIENCY_FACTOR);
+			fitness.addGridBuyEnergyWh(gridToCons + gridToEss * efficiencyFactor);
 		}
 
 		// Calculate Grid-Sell metrics
@@ -248,128 +282,96 @@ public class Simulator {
 	}
 
 	/**
-	 * Runs the optimization and reports the "best" simulation result.
+	 * Runs the optimization and reports intermediate and final optimization
+	 * results.
 	 *
-	 * @param previousResultSupplier     supplies the previous
-	 *                                   {@link SimulationResult}
-	 * @param optimizeCurrentPeriod      whether the current period should be
-	 *                                   optimized; if {@code false}, the
-	 *                                   {@link Gene} of the current period is fixed
-	 *                                   to the previous result
-	 * @param engineInterceptor          interceptor to customize the
-	 *                                   {@link Engine.Builder}
-	 * @param evolutionStreamInterceptor interceptor to customize the
-	 *                                   {@link EvolutionStream}
-	 * @param onBestResult               consumer that is called to apply a new best
-	 *                                   {@link SimulationResult}
+	 * @param previousResultSupplier       supplies the previously applied
+	 *                                     {@link SimulationResult}
+	 * @param isCurrentPeriodFixedSupplier supplies whether the current period is
+	 *                                     fixed to the value of the previously
+	 *                                     applied result
+	 * @param engineInterceptor            interceptor to customize the
+	 *                                     {@link Engine.Builder}
+	 * @param evolutionStreamInterceptor   interceptor to customize the
+	 *                                     {@link EvolutionStream}
+	 * @param onResult                     consumer that is called with intermediate
+	 *                                     and final {@link OptimizationResult}s
 	 */
 	public void runOptimization(//
 			Supplier<SimulationResult> previousResultSupplier, //
-			boolean optimizeCurrentPeriod,
+			BooleanSupplier isCurrentPeriodFixedSupplier, //
 			Function<Engine.Builder<IntegerGene, Fitness>, Engine.Builder<IntegerGene, Fitness>> engineInterceptor, //
 			Function<EvolutionStream<IntegerGene, Fitness>, EvolutionStream<IntegerGene, Fitness>> evolutionStreamInterceptor, //
-			Consumer<SimulationResult> onBestResult) {
-		final var isCurrentPeriodFixed = new AtomicBoolean(!optimizeCurrentPeriod);
-		final var codec = EshCodec.of(this.goc, this.modeCombinations, previousResultSupplier,
-				isCurrentPeriodFixed::get);
+			Consumer<OptimizationResult> onResult) {
+		if (this.goc.eshsWithDifferentModes().isEmpty()) {
+			this.simulationsCounter.incrementAndGet();
+			onResult.accept(new OptimizationResult(//
+					SimulationResult.fromQuarters(//
+							this.goc, //
+							new int[this.goc.periods().size()], //
+							this.getTotalNumberOfSimulations(), //
+							this.getTotalNumberOfGenerations()), //
+					OptimizationResult.Type.FINAL));
+			return;
+		}
+
+		final var codec = EshCodec.of(//
+				this.goc, //
+				this.modeCombinations, //
+				previousResultSupplier, //
+				isCurrentPeriodFixedSupplier);
+
 		if (codec == null) {
-			// TODO if there are ESHs we should return the fixed Schedule as
-			// SimulationResult
-			onBestResult.accept(EMPTY_SIMULATION_RESULT);
+			onResult.accept(new OptimizationResult(//
+					EMPTY_SIMULATION_RESULT, //
+					OptimizationResult.Type.FINAL));
+			return;
 		}
 
-		// Decide for single- or multi-threading
-		final Executor executor;
-		final var availableCores = Runtime.getRuntime().availableProcessors() - 1;
-		if (availableCores > 1) {
-			// Executor is a Thread-Pool with CPU-Cores minus one
-			var threadFactory = new OptimizerThreadFactory(OptimizerThreadFactory.KEY_JENETICS, Thread.MIN_PRIORITY);
-			executor = Executors.newFixedThreadPool(availableCores, threadFactory);
-			System.out.println("OPTIMIZER Executor runs on " + availableCores + " cores");
-		} else {
-			// Executor is the current thread
-			executor = Runnable::run;
-			System.out.println("OPTIMIZER Executor runs on current thread");
-		}
-
-		// Build the Jenetics Engine
-		final var initialPopulation = generateInitialPopulation(codec);
-
-		var engine = Engine //
-				.builder(gt -> {
-					this.simulationsCounter.incrementAndGet();
-					final var result = simulate(this.goc, this.modeCombinations, gt, null,
-							this.normalizedEshModePreferenceRanks);
-					return result.build();
-				}, codec) //
-				.selector(new EliteSelector<IntegerGene, Fitness>(new TournamentSelector<>()))//
-				.alterers(//
-						new Mutator<>(0.05), //
-						new ShiftMutator<>(0.2), //
-						new SinglePointCrossover<>(0.2)) //
-				.populationSize(300) //
-				.executor(executor) //
-				.minimizing();
-		if (engineInterceptor != null) {
-			engine = engineInterceptor.apply(engine);
-		}
+		final var executor = createExecutor();
 
 		try {
-			var stream = engine.build() //
-					.stream(initialPopulation) //
-					.limit(result -> !Thread.currentThread().isInterrupted());
+			var engine = this.buildEngine(codec, executor);
+			if (engineInterceptor != null) {
+				engine = engineInterceptor.apply(engine);
+			}
+
+			var stream = engine.build()//
+					.stream(generateInitialPopulation(codec))//
+					.limit(Limits.bySteadyFitness(500))//
+					.limit(_ -> !Thread.currentThread().isInterrupted());
+
 			if (evolutionStreamInterceptor != null) {
 				stream = evolutionStreamInterceptor.apply(stream);
 			}
 
-			final var bestPt = new AtomicReference<Phenotype<IntegerGene, Fitness>>();
-			final var earliestCallback = Instant.now().plus(this.earliestCallbackDelay);
+			final var state = new RunState(this.publishInterval);
 
-			// Start the evaluation
 			stream.forEach(er -> {
 				this.generationsCounter.set(er.generation());
-				var currentBest = er.bestPhenotype();
 
-				// Update best phenotype
-				bestPt.updateAndGet(prev -> {
-					if (prev == null || currentBest.fitness().compareTo(prev.fitness()) < 0) {
-						return currentBest;
-					}
-					return prev;
-				});
+				final var currentBest = er.bestPhenotype();
+				if (isBetter(currentBest, state.best)) {
+					state.best = currentBest;
+				}
 
-				// Apply current best result
-				if (!isCurrentPeriodFixed.get() && Instant.now().isAfter(earliestCallback)) {
-					if (bestPt.get() == null) {
-						onBestResult.accept(SimulationResult.EMPTY_SIMULATION_RESULT);
-					} else {
-						onBestResult.accept(SimulationResult.fromQuarters(//
-								this.goc, //
-								codec.decode(bestPt.get().genotype()), //
-								this.getTotalNumberOfSimulations(), //
-								this.getTotalNumberOfGenerations()));
-					}
-					// Fix current period form now on
-					isCurrentPeriodFixed.set(true);
+				if (this.shouldPublish(state)) {
+					onResult.accept(this.toOptimizationResult(//
+							codec, //
+							state.best, //
+							OptimizationResult.Type.INTERMEDIATE));
+
+					state.lastPublished = state.best;
 				}
 			});
 
-			// Apply final best result
-			if (Instant.now().isAfter(earliestCallback)) {
-				if (bestPt.get() == null) {
-					onBestResult.accept(SimulationResult.EMPTY_SIMULATION_RESULT);
-					return;
-				}
-				onBestResult.accept(SimulationResult.fromQuarters(//
-						this.goc, //
-						codec.decode(bestPt.get().genotype()), //
-						this.getTotalNumberOfSimulations(), //
-						this.getTotalNumberOfGenerations()));
-			}
+			final var best = state.best;
+			onResult.accept(best == null //
+					? new OptimizationResult(EMPTY_SIMULATION_RESULT, OptimizationResult.Type.FINAL) //
+					: this.toOptimizationResult(codec, best, OptimizationResult.Type.FINAL));
+
 		} finally {
-			if (executor instanceof ThreadPoolExecutor poolExecutor) {
-				poolExecutor.shutdownNow();
-			}
+			shutdownExecutor(executor);
 		}
 	}
 
@@ -479,6 +481,86 @@ public class Simulator {
 		return Math.round(cost);
 	}
 
+	private static Executor createExecutor() {
+		final var threadCount = Math.max(1, Runtime.getRuntime().availableProcessors() - 1);
+
+		if (threadCount == 1) {
+			return Runnable::run;
+		}
+
+		return Executors.newFixedThreadPool(//
+				threadCount, //
+				new OptimizerThreadFactory(//
+						OptimizerThreadFactory.KEY_JENETICS, //
+						Thread.MIN_PRIORITY));
+	}
+
+	private Engine.Builder<IntegerGene, Fitness> buildEngine(//
+			EshCodec codec, //
+			Executor executor) {
+		return Engine //
+				.builder(gt -> {
+					this.simulationsCounter.incrementAndGet();
+
+					return simulate(//
+							this.goc, //
+							this.modeCombinations, //
+							gt, //
+							null, //
+							this.normalizedEshModePreferenceRanks) //
+							.build();
+				}, codec) //
+				.selector(new EliteSelector<IntegerGene, Fitness>(new TournamentSelector<>())) //
+				.alterers(//
+						new Mutator<>(0.05), //
+						new ShiftMutator<>(0.2), //
+						new SinglePointCrossover<>(0.2)) //
+				.populationSize(300) //
+				.executor(executor) //
+				.minimizing();
+	}
+
+	private static boolean isBetter(//
+			Phenotype<IntegerGene, Fitness> candidate, //
+			Phenotype<IntegerGene, Fitness> reference) {
+		return reference == null //
+				|| candidate.fitness().compareTo(reference.fitness()) < 0;
+	}
+
+	private boolean shouldPublish(RunState state) {
+		if (state.best == null) {
+			return false;
+		}
+
+		final var now = Instant.now(this.goc.clock());
+		if (now.isBefore(state.nextPublishAt)) {
+			return false;
+		}
+
+		state.nextPublishAt = now.plus(this.publishInterval);
+
+		return isBetter(state.best, state.lastPublished);
+	}
+
+	private OptimizationResult toOptimizationResult(//
+			EshCodec codec, //
+			Phenotype<IntegerGene, Fitness> phenotype, //
+			OptimizationResult.Type type) {
+		return new OptimizationResult(//
+				SimulationResult.fromQuarters(//
+						this.goc, //
+						codec.decode(phenotype.genotype()), //
+						this.getTotalNumberOfSimulations(), //
+						this.getTotalNumberOfGenerations()), //
+				type);
+	}
+
+	private static void shutdownExecutor(Executor executor) {
+		if (executor instanceof ThreadPoolExecutor poolExecutor) {
+			poolExecutor.shutdownNow();
+		}
+	}
+
 	/**
 	 * Serialize.
 	 * 
@@ -491,7 +573,18 @@ public class Simulator {
 	}
 
 	@VisibleForTesting
-	public void setEarliestCallbackDelay(Duration delay) {
-		this.earliestCallbackDelay = delay;
+	public void setPublishInterval(Duration interval) {
+		this.publishInterval = interval;
+	}
+
+	private final class RunState {
+
+		private Phenotype<IntegerGene, Fitness> best;
+		private Phenotype<IntegerGene, Fitness> lastPublished;
+		private Instant nextPublishAt;
+
+		private RunState(Duration publishInterval) {
+			this.nextPublishAt = Instant.now(Simulator.this.goc.clock()).plus(publishInterval);
+		}
 	}
 }

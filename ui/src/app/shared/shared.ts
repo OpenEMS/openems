@@ -12,7 +12,6 @@ export { SystemLog } from "./type/systemlog";
 export { Utils } from "./utils/utils";
 import { AlertController, AlertOptions } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
-import { isBefore, subDays, subYears } from "date-fns";
 
 import { addIcons } from "ionicons";
 import { environment } from "src/environments";
@@ -20,9 +19,11 @@ import { Edge } from "./components/edge/edge";
 import { User } from "./jsonrpc/shared";
 import { DefaultTypes } from "./type/defaulttypes";
 import { Role } from "./type/role";
-import { StringUtils } from "./utils/string/string.utils";
 
 addIcons({
+    "oe-user": environment.icons.COMMON.USER,
+    "oe-settings": environment.icons.COMMON.SETTINGS,
+    "oe-cockpit": environment.icons.COMMON.COCKPIT,
     "oe-consumption": environment.icons.COMMON.CONSUMPTION,
     "oe-heatpump": environment.icons.COMPONENT.HEATPUMP,
     "oe-heating-element": environment.icons.COMPONENT.HEATING_ELEMENT,
@@ -46,7 +47,11 @@ addIcons({
     "oe-energy-journey": environment.icons.ENERGY_JOURNEY,
     "oe-battery-extension": environment.icons.BATTERY_EXTENSION,
     "oe-wrap-up": environment.icons.WRAP_UP,
+    "oe-phase-switching-1": environment.icons.COMPONENT.EVCS_PHASE_SWITCHING_1,
+    "oe-phase-switching-3": environment.icons.COMPONENT.EVCS_PHASE_SWITCHING_3,
     "oe-favorites": environment.icons.COMMON.FAVORITES,
+    "oe-favorites-filled": environment.icons.COMMON.FAVORITES_FILLED,
+    "oe-schedule": environment.icons.COMMON.SCHEDULE,
 });
 
 export class Permission {}
@@ -73,19 +78,6 @@ export class EdgePermission {
     }
 
     /**
-     * Checks if the {@link EnergyJourneyComponent energy journey} is allowed to be seen
-     *
-     * @param ibnDate The ibn date - first setup protocol date
-     * @returns True, if ibnDate is at least one year ago and edge producttype is 'Home 10'
-     */
-    public static isEnergyJourneyAllowed(edge: Edge): boolean {
-        const isDateAtLeastOneYearAgo = isBefore(edge.firstSetupProtocol, subDays(subYears(new Date(), 1), 1));
-        return (
-            isDateAtLeastOneYearAgo && StringUtils.isInArr(edge.producttype, [])
-        );
-    }
-
-    /**
      * Gets the allowed history periods for this edge, used in {@link PickDatePopoverComponent} and if histroyPeriods
      * exist, it gets the correspondent periods accordingly
      *
@@ -93,7 +85,10 @@ export class EdgePermission {
      * @param historyPeriods The historyPeriods i.e 'day', 'week' or 'custom'
      * @returns The list of allowed periods for this edge
      */
-    public static getAllowedHistoryPeriods(edge: Edge, historyPeriods?: DefaultTypes.PeriodStringValues[]) {
+    public static getAllowedHistoryPeriods(
+        edge: Edge | null,
+        historyPeriods?: DefaultTypes.PeriodStringValues[],
+    ): `${DefaultTypes.PeriodString}`[] {
         if (historyPeriods?.length > 0) {
             return historyPeriods;
         }
@@ -120,18 +115,39 @@ export class EdgePermission {
     }
 
     /**
-     * Checks if the edge version is at least 2026.8.2 to and temporally if the user is ADMIN to access the time
-     * schedule and base mode in the heatpump component.
+     * Checks if the edge version is at least 2026.8.2 to access the time schedule and base mode in the heatpump
+     * component.
      *
      * @param edge The edge to check
      * @returns True if the edge is 2026.8.2
      */
     public static isHeatpumpTimeScheduleAndBaseModeAvailable(edge: Edge): boolean {
-        return edge.isVersionAtLeast("2026.8.2") && edge.roleIsAtLeast(Role.ADMIN);
+        return edge.isVersionAtLeast("2026.8.2");
     }
 }
 
 export class UserPermission {
+    /**
+     * Checks if user is allowed to see {@link Dashboard}
+     *
+     * @param user The current user
+     * @returns True if user is at least {@link Role.ADMIN} or a service user (see {@link User.settings}).
+     */
+    public static isUserAllowedToSeeDashboard(user: User): boolean {
+        return (user.isAtLeast(Role.ADMIN) || user.settings.isServiceUser) ?? false;
+    }
+
+    /**
+     * Checks if user is allowed to see {@link EnergyJourneyComponent}
+     *
+     * @param user The current user
+     * @param edge The edge
+     * @returns True, if user is at least {@link Role.OWNER}
+     */
+    public static isUserAllowedToSeeEnergyJourney(user: User): boolean {
+        return Role.isAtLeast(user.globalRole, Role.OWNER);
+    }
+
     /**
      * Checks if user is allowed to see {@link FooterComponent}
      *
@@ -169,16 +185,6 @@ export class UserPermission {
      */
     public static isAllowedToSeeSystemRestart(user: User, edge: Edge) {
         return Role.isAtLeast(user?.globalRole, Role.OWNER);
-    }
-
-    /**
-     * Checks if user is allowed to see additional updates.
-     *
-     * @param edge The current {@link Edge}
-     * @returns True, if user has access to see additional updates
-     */
-    public static isAllowedToSeeAdditionalUpdates(edge: Edge) {
-        return edge.isVersionAtLeast("2025.5.4") && edge.roleIsAtLeast(Role.ADMIN);
     }
 }
 

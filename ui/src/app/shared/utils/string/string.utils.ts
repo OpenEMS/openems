@@ -92,15 +92,59 @@ export namespace StringUtils {
     /**
      * Extracts a numeric suffix from a string. Matches logic: Pattern.compile("[^0-9]+([0-9]+)$")
      *
-     * @param val The input string (e.g. "fems123")
-     * @returns The number found at the end, or null if format doesn't match.
+     * @param val The input string (e.g. "battery123")
+     * @returns The number found at the end, or null if the input string does not contain a number.
      */
     export function getTrailingNumber(value: string): number | null {
-        if (!isValidString(value)) {
-            return null;
-        }
         const match = value.match(/\D+(\d+)$/)?.[1];
 
         return match ? Number.parseInt(match, 10) : null;
+    }
+
+    /**
+     * Replaces a segment of a path string at the specified index with a new value.
+     *
+     * @param path The path
+     * @param index The index to split
+     * @param replacement The replacement for the given index
+     * @param splitBy The delimiter to split the path by (default is "/")
+     * @returns The modified path with the segment replaced, or null if the path is null.
+     */
+    export function replaceSegment(
+        path: string | null,
+        index: number,
+        replacement: string,
+        splitBy: string = "/",
+    ): string | null {
+        if (path == null) {
+            return null;
+        }
+        const segments = StringUtils.splitBy(path, splitBy) ?? [];
+        segments[index] = replacement;
+        return segments.join(splitBy);
+    }
+
+    /**
+     * Replaces a segment of a path string at the specified index with a new value.
+     *
+     * @param path The path
+     * @param index The index to split
+     * @param replacement The replacement for the given index
+     * @param splitBy The delimiter to split the path by (default is "/")
+     * @returns The modified path with the segment replaced, or null if the path is null.
+     */
+    export function replaceSegmentOrElse(
+        path: string | null,
+        index: number,
+        replacement: string,
+        orElse: string,
+        splitBy: string = "/",
+    ): string {
+        const result = StringUtils.replaceSegment(path, index, replacement, splitBy);
+
+        if (result == null) {
+            return orElse;
+        }
+        return result;
     }
 }

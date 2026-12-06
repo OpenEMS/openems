@@ -1,6 +1,6 @@
 package io.openems.edge.heat.askoma;
 
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SCALE_FACTOR_1;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_1;
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
 import static io.openems.edge.common.channel.ChannelUtils.setWriteValueIfNotRead;
 import static io.openems.edge.energy.api.handler.RescheduleMode.OPTIMIZE_CURRENT_PERIOD;
@@ -9,7 +9,6 @@ import static org.osgi.service.component.annotations.ReferenceCardinality.MANDAT
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -44,7 +43,6 @@ import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.taskmanager.Priority;
@@ -54,8 +52,8 @@ import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.EshWithDifferentModes;
 import io.openems.edge.heat.api.Heat;
 import io.openems.edge.heat.api.ManagedHeatElement;
+import io.openems.edge.heat.api.RemainingHeatEnergyCalculator;
 import io.openems.edge.heat.api.Status;
-import io.openems.edge.heat.askoma.jsonrpc.jsonrpc.GetSchedule;
 import io.openems.edge.heat.askoma.statemachine.Context;
 import io.openems.edge.heat.askoma.statemachine.StateMachine;
 import io.openems.edge.meter.api.ElectricityMeter;
@@ -85,16 +83,13 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY);
 
 	private final StateMachine stateMachine;
-	private EshWithDifferentModes<Mode, EnergyScheduler.OptimizationContext, Void> energyScheduleHandler;
+	private EshWithDifferentModes<Mode, EnergyScheduler.OptimizationContext, EnergyScheduler.ScheduleContext> energyScheduleHandler;
 
 	private volatile Config config = null;
 	private volatile JSCalendar.Tasks<HeatAskomaPayload> tasks = JSCalendar.Tasks.empty();
 
 	@Reference(policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY, cardinality = ReferenceCardinality.OPTIONAL)
 	private volatile Timedata timedata = null;
-
-	@Reference
-	private ConfigurationAdmin configurationAdmin;
 
 	@Reference
 	private ComponentManager componentManager;
@@ -178,7 +173,7 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 						m(ElectricityMeter.ChannelId.ACTIVE_POWER, new UnsignedWordElement(110))),
 
 				new FC3ReadRegistersTask(597, Priority.LOW, //
-						m(HeatAskoma.ChannelId.TEMPERATURE_SETPOINT, new UnsignedWordElement(597), SCALE_FACTOR_1)),
+						m(Heat.ChannelId.TARGET_TEMPERATURE, new UnsignedWordElement(597), SCALE_FACTOR_1)),
 
 				new FC4ReadInputRegistersTask(638, Priority.HIGH, //
 						m(Heat.ChannelId.TEMPERATURE, new UnsignedWordElement(638), SCALE_FACTOR_1))); //
@@ -221,7 +216,12 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 		setValue(this, HeatAskoma.ChannelId.STATE_MACHINE, this.stateMachine.getCurrentState());
 		this.updateStatusChannel();
 		this.updateModeChannel(currentMode);
+		setValue(this, Heat.ChannelId.REMAINING_HEAT_ENERGY, this.calculateRemainingHeatEnergyWh());
+	}
 
+	private Integer calculateRemainingHeatEnergyWh() {
+		return RemainingHeatEnergyCalculator.calculate(this.config.effectiveStorageVolume(),
+				this.getTemperatureChannel().value().get(), this.getTargetTemperatureChannel().value().get());
 	}
 
 	private void updateModeChannel(Mode mode) {
@@ -305,10 +305,8 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatAskomaPayload.serializer(), //
 				() -> this.tasks, //
-				() -> new UpdateJsCalendarRecord(this.configurationAdmin, this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatAskomaPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
-		builder.handleRequest(new GetSchedule(), //
-				call -> GetSchedule.Response.create(call.getRequest(), this.energyScheduleHandler));
 	}
 
 	@Override

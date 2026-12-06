@@ -5,6 +5,7 @@ import static io.openems.common.bridge.http.api.HttpMethod.PUT;
 import static io.openems.common.types.OpenemsType.INTEGER;
 import static io.openems.common.types.OpenemsType.LONG;
 import static io.openems.common.utils.FunctionUtils.doNothing;
+import static io.openems.common.utils.GathererUtils.filterIsInstance;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonUtils.parseToJsonObject;
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
@@ -52,6 +53,7 @@ import io.openems.edge.common.channel.ChannelId;
 import io.openems.edge.common.channel.StringReadChannel;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.type.TypeUtils;
+import io.openems.edge.evse.api.common.ApplyPhaseSwitch;
 import io.openems.edge.evse.chargepoint.hardybarth.common.HardyBarth.PathProvider;
 import io.openems.edge.meter.api.PhaseRotation;
 
@@ -95,23 +97,23 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 					this.handleGetApiCallResponse(t, phaseRotation);
 					communicationFailed.accept(false);
 				}, //
-				t -> communicationFailed.accept(true));
+				_ -> communicationFailed.accept(true));
 		this.timeService = this.httpBridge.createService(HttpBridgeTimeServiceDefinition.INSTANCE);
 		var delay = Delay.of(Duration.ofSeconds(HEART_BEAT_TIME));
 		var heartBeat = parent.isReadOnly() ? "off" : "on";
 		this.timeService.subscribeTime(//
 				new DefaultDelayTimeProvider<>(() -> Delay.immediate(), //
-						t -> delay, error -> delay),
+						_ -> delay, _ -> delay),
 				this.createEndpoint(PUT, "/api/secc", buildJsonObject() //
 						.addProperty("salia/heartbeat", heartBeat) //
 						.build()),
-				t -> {
+				_ -> {
 					switch (this.logVerbosity) {
 					case NONE, DEBUG_LOG -> doNothing();
 					case WRITES, READS -> this.logInfo("Set heartbeat=" + heartBeat);
 					}
 				}, //
-				t -> {
+				_ -> {
 					doNothing();
 				});
 	}
@@ -158,7 +160,7 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 				.requestJson(this.createEndpoint(PUT, "/api/secc", buildJsonObject() //
 						.addProperty("salia/chargemode", chargeMode) //
 						.build())) //
-				.thenAccept(t -> {
+				.thenAccept(_ -> {
 					switch (this.logVerbosity) {
 					case NONE, DEBUG_LOG -> FunctionUtils.doNothing();
 					case WRITES, READS -> this.logInfo("Set chargemode=" + chargeMode);
@@ -189,7 +191,7 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 						.addProperty("salia/intctrl_limit", expectedInternalLimit.toString()) //
 						.addProperty("salia/manctrl_limit", expectedInternalLimit.toString()) //
 						.build())) //
-				.thenAccept(t -> {
+				.thenAccept(_ -> {
 					switch (this.logVerbosity) {
 					case NONE, DEBUG_LOG -> FunctionUtils.doNothing();
 					case WRITES, READS -> this.logInfo("Set intctrl_limit=" + expectedInternalLimit);
@@ -318,6 +320,34 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 	}
 
 	/**
+	 * Triggers a phase switch.
+	 * 
+	 * @param phaseSwitch the intended
+	 *                    {@link io.openems.edge.evse.api.common.ApplyPhaseSwitch.PhaseSwitchDirection}
+	 */
+	public void triggerPhaseSwitch(ApplyPhaseSwitch.PhaseSwitchDirection phaseSwitch) {
+		String phase = switch (phaseSwitch) {
+		case TO_SINGLE_PHASE -> "1";
+		case TO_THREE_PHASE -> "3";
+		case null -> null;
+		};
+
+		if (phase == null) {
+			return;
+		}
+		this.httpBridge //
+				.requestJson(this.createEndpoint(PUT, "/api", JsonUtils.buildJsonObject() //
+						.addProperty("salia/phase_switching/setphase", phase) //
+						.build())) //
+				.thenAccept(_ -> {
+					switch (this.logVerbosity) {
+					case NONE -> FunctionUtils.doNothing();
+					case DEBUG_LOG, WRITES, READS -> this.logInfo("Triggered PhaseSwitch to " + phase + " phase");
+					}
+				});
+	}
+
+	/**
 	 * Handles a Response from a http call for the endpoint /api GET.
 	 * 
 	 * @param response      the {@link HttpResponse} to be handled
@@ -334,8 +364,7 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 		this.parent.channels() //
 				.stream() //
 				.map(Channel::channelId) //
-				.filter(PathProvider.class::isInstance) //
-				.map(PathProvider.class::cast) //
+				.gather(filterIsInstance(PathProvider.class)) //
 				// Do not overwrite manually managed channels with null.
 				.filter(c -> c.getPath().jsonPaths().length > 0) //
 				.forEach(c -> {
@@ -345,7 +374,28 @@ public abstract class AbstractHardyBarthHandler<T extends HardyBarth> {
 							path.jsonPaths());
 					setValue(this.parent, channelId, value);
 				});
+		final var deviceRole = this.updateDeviceRole(json);
+		this.updatePhaseSwitchingNotSlave(json, deviceRole);
 		this.updateChannels(json, phaseRotation);
+	}
+
+	private DeviceRole updateDeviceRole(JsonObject json) {
+		final var modelName = getValueFromJson(OpenemsType.STRING, json,
+				value -> TypeUtils.<String>getAsType(OpenemsType.STRING, value), "device", "modelname");
+		final var product = getValueFromJson(OpenemsType.STRING, json,
+				value -> TypeUtils.<String>getAsType(OpenemsType.STRING, value), "device", "product");
+		final var deviceRole = DeviceRole.fromModelNameAndProduct(modelName, product);
+		setValue(this.parent, HardyBarth.ChannelId.DEVICE_ROLE, deviceRole.getValue());
+		return deviceRole;
+	}
+
+	private void updatePhaseSwitchingNotSlave(JsonObject json, DeviceRole deviceRole) {
+		final var phaseSwitchingStatus = getValueFromJson(OpenemsType.STRING, json,
+				value -> TypeUtils.<String>getAsType(OpenemsType.STRING, value), "secc", "port0", "salia",
+				"phase_switching", "status");
+		final var hasPhaseSwitchingApi = "idle".equals(phaseSwitchingStatus) || "progress".equals(phaseSwitchingStatus);
+		setValue(this.parent, HardyBarth.ChannelId.PHASE_SWITCHING_NOT_SLAVE,
+				hasPhaseSwitchingApi && deviceRole == DeviceRole.MASTER);
 	}
 
 	/**

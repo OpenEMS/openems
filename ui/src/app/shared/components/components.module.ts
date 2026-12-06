@@ -16,7 +16,6 @@ import { FlatWidgetHorizontalLineComponent } from "./flat/flat-widget-horizontal
 import { FlatWidgetLineComponent } from "./flat/flat-widget-line/flat-widget-line";
 import { FlatWidgetLineItemComponent } from "./flat/flat-widget-line/flat-widget-line-item/flat-widget-line-item";
 
-import { FlatWidgetLineDividerComponent } from "./flat/flat-widget-line-divider/flat-widget-line-divider";
 import { FlatWidgetPercentagebarComponent } from "./flat/flat-widget-percentagebar/flat-widget-percentagebar";
 import { FooterContentComponent } from "./footer/content/content";
 import { FooterComponent } from "./footer/footer";
@@ -24,12 +23,12 @@ import { FooterNavigationComponentsModule, FooterNavigationModule, } from "./foo
 import { HistoryDataErrorModule } from "./history-data-error/history-data-error.module";
 import { HelpButtonComponent } from "./modal/help-button/help-button";
 import { ModalComponentsModule, ModalModule } from "./modal/modal.module";
-import { NavigationBackButtonComponent } from "./navigation/back-button/back-button";
+import { NavigationChipsComponent } from "./navigation/accordions/navigation-accordions";
+import { NavigationBackButtonComponent } from "./navigation/back-button/navigation-back-button";
 import { ForwardNavigationOptions } from "./navigation/bottom-bar/forward-navigation-options/forward-navigation-options";
-import { NavigationBreadCrumbsComponent } from "./navigation/breadcrumbs/breadcrumbs";
-import { NavigationChipsComponent } from "./navigation/chips/chips";
+import { FavoriteButtonComponent } from "./navigation/favorite/button/favorite-button";
 import { NavigationLabelLineComponent } from "./navigation/label-line/label-line";
-import { NavigationPageComponent as NavigationViewComponent } from "./navigation/view/view";
+import { NavigationPageComponent as NavigationViewComponent } from "./navigation/view/navigation-view";
 import { PickdateComponentModule, PickdateModule } from "./pickdate/pickdate.module";
 import { NotificationComponent } from "./shared/notification/notification";
 
@@ -52,13 +51,13 @@ import { NotificationComponent } from "./shared/notification/notification";
         NavigationBackButtonComponent,
         ForwardNavigationOptions,
         NavigationLabelLineComponent,
+        FavoriteButtonComponent,
     ],
     declarations: [
         // Flat
         FlatWidgetComponent,
         FlatWidgetHorizontalLineComponent,
         FlatWidgetLineComponent,
-        FlatWidgetLineDividerComponent,
         FlatWidgetLineItemComponent,
 
         // Others
@@ -66,14 +65,12 @@ import { NotificationComponent } from "./shared/notification/notification";
         FooterComponent,
         NavigationViewComponent,
         NavigationChipsComponent,
-        NavigationBreadCrumbsComponent,
     ],
     exports: [
         // Flat
         FlatWidgetComponent,
         FlatWidgetHorizontalLineComponent,
         FlatWidgetLineComponent,
-        FlatWidgetLineDividerComponent,
         FlatWidgetLineItemComponent,
         FlatWidgetPercentagebarComponent,
 
@@ -82,7 +79,6 @@ import { NotificationComponent } from "./shared/notification/notification";
         FooterComponent,
         NavigationViewComponent,
         NavigationChipsComponent,
-        NavigationBreadCrumbsComponent,
         ModalModule,
         FooterNavigationComponentsModule,
         PickdateComponentModule,

@@ -55,7 +55,6 @@ import io.openems.edge.core.appmanager.dependency.AppManagerAppHelper;
 import io.openems.edge.core.appmanager.dependency.DependencyUtil;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentAggregateTask;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentAggregateTaskImpl;
-import io.openems.edge.core.appmanager.dependency.aggregatetask.EnergySchedulerVersionAggregateTaskImpl;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.EvseClusterTaskImpl;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.PersistencePredictorAggregateTask;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.PersistencePredictorAggregateTaskImpl;
@@ -205,7 +204,7 @@ public class AppManagerTestBundle {
 		this.appManagerUtil = new AppManagerUtilImpl(this.componentManger);
 		this.appCenterBackendUtil = new DummyAppCenterBackendUtil();
 
-		this.addCheckable(TestCheckable.COMPONENT_NAME, t -> new TestCheckable());
+		this.addCheckable(TestCheckable.COMPONENT_NAME, _ -> new TestCheckable());
 		this.addCheckable(CheckOr.COMPONENT_NAME, t -> new CheckOr(t, this.checkableFactory));
 		this.checkCardinality = this.addCheckable(CheckCardinality.COMPONENT_NAME,
 				t -> new CheckCardinality(this.sut, this.appManagerUtil, t));
@@ -258,6 +257,10 @@ public class AppManagerTestBundle {
 
 	public CheckCardinality getCheckCardinality() {
 		return this.checkCardinality;
+	}
+
+	public CheckableFactory getCheckableFactory() {
+		return this.checkableFactory;
 	}
 
 	/**
@@ -473,18 +476,6 @@ public class AppManagerTestBundle {
 		final var clusterTask = new EvseClusterTaskImpl(this.componentManger);
 		this.appHelper.addAggregateTask(clusterTask);
 		return clusterTask;
-	}
-
-	/**
-	 * Adds a {@link EnergySchedulerVersionAggregateTaskImpl} to the current active
-	 * tasks.
-	 *
-	 * @return the created {@link EnergySchedulerVersionAggregateTaskImpl}
-	 */
-	public EnergySchedulerVersionAggregateTaskImpl addEnergySchedulerVersionAggregateTask() {
-		final var task = new EnergySchedulerVersionAggregateTaskImpl(this.componentManger);
-		this.appHelper.addAggregateTask(task);
-		return task;
 	}
 
 	/**

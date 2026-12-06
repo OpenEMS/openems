@@ -60,7 +60,6 @@ input:-webkit-autofill:focus {
 }
 
 .hide-empty-list-header {
-
     // Guarantees evenly space between list-items
     ion-list {
         padding: 0;
@@ -69,10 +68,6 @@ input:-webkit-autofill:focus {
     ion-list-header {
         display: none;
     }
-}
-
-.paragraph-space {
-    margin-top: 2rem;
 }
 
 .disabled {
@@ -211,9 +206,8 @@ ion-select::part(icon) {
 }
 
 .line-break {
-
-    formly-wrapper-ion-form-field>ion-item>ion-label>span>small,
-    formly-field-ion-radio>ion-list>ion-radio-group>ion-item>ion-label {
+    formly-wrapper-ion-form-field > ion-item > ion-label > span > small,
+    formly-field-ion-radio > ion-list > ion-radio-group > ion-item > ion-label {
         white-space: pre-line !important;
         line-height: 1.6 !important;
     }
@@ -258,6 +252,16 @@ ion-select::part(icon) {
 
 html.ios {
     --ion-default-font: -apple-system, BlinkMacSystemFont, $font-family;
+}
+
+html.ios ion-alert {
+    --background: var(--ion-background-color);
+    --color: var(--ion-text-color);
+
+    .alert-wrapper {
+        background: var(--ion-background-color);
+        color: var(--ion-text-color);
+    }
 }
 
 html.md {
@@ -389,6 +393,7 @@ formly-input-section {
 .alertController {
     .alert-head {
         text-align: center !important;
+        color: var(--ion-text-color) !important;
 
         .alert-sub-title {
             font-size: large;
@@ -399,6 +404,14 @@ formly-input-section {
 
     .alert-message {
         text-align: center;
+    }
+
+    .alert-checkbox-label {
+        color: var(--ion-text-color) !important;
+    }
+
+    .alert-checkbox-icon {
+        border-color: var(--ion-color-primary) !important;
     }
 
     .alert-wrapper {
@@ -415,6 +428,17 @@ formly-input-section {
     }
 }
 
+:root[data-theme="dark"] .alertController {
+    .alert-message {
+        color: var(--ion-card-content);
+    }
+
+    .alert-checkbox-group {
+        border-top-color: #444444;
+        border-bottom-color: #444444;
+    }
+}
+
 :root {
     ion-text {
         small {
@@ -423,7 +447,6 @@ formly-input-section {
     }
 
     ion-card {
-
         ion-card-title,
         ion-card-subtitle {
             color: var(--ion-text-color);

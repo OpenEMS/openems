@@ -5,9 +5,13 @@ import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.bui
 import static io.openems.edge.controller.ess.timeofusetariff.Mode.OFF;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.CHARGE_GRID;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_DISCHARGE;
+import static io.openems.edge.controller.ess.timeofusetariff.Utils.MAX_SOC_CHARGE_FROM_GRID;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateApplyMode;
-import static io.openems.edge.energy.api.Version.V2_ENERGY_SCHEDULABLE;
+import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateChargeFromGridPower;
 import static io.openems.edge.energy.api.handler.RescheduleMode.OPTIMIZE_CURRENT_PERIOD;
+import static java.lang.Math.abs;
+import static java.lang.Math.max;
+import static java.lang.Math.min;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MANDATORY;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MULTIPLE;
 import static org.osgi.service.component.annotations.ReferenceCardinality.OPTIONAL;
@@ -17,8 +21,9 @@ import static org.osgi.service.component.annotations.ReferencePolicyOption.GREED
 
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.osgi.service.cm.ConfigurationAdmin;
@@ -30,35 +35,32 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
-import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
-import io.openems.edge.common.meta.GridBuySoftLimit;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.controller.api.Controller;
-import io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve;
 import io.openems.edge.controller.ess.gridoptimizedcharge.ControllerEssGridOptimizedCharge;
-import io.openems.edge.controller.ess.limiter14a.ControllerEssLimiter14a;
-import io.openems.edge.controller.ess.limittotaldischarge.ControllerEssLimitTotalDischarge;
-import io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.OptimizationContext;
 import io.openems.edge.controller.ess.timeofusetariff.Utils.ApplyMode;
 import io.openems.edge.controller.ess.timeofusetariff.jsonrpc.GetScheduleRequest;
 import io.openems.edge.controller.ess.timeofusetariff.jsonrpc.GetScheduleResponse;
-import io.openems.edge.controller.ess.timeofusetariff.v1.EnergyScheduleHandlerV1;
-import io.openems.edge.controller.ess.timeofusetariff.v1.EnergyScheduleHandlerV1.ContextV1;
-import io.openems.edge.controller.ess.timeofusetariff.v1.UtilsV1;
 import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.energy.api.handler.EshWithDifferentModes;
+import io.openems.edge.ess.api.HybridEss;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssController.EmptyOptimizationContext;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssControllerOptimizationContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.EssRunControl;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
 import io.openems.edge.timedata.api.Timedata;
 import io.openems.edge.timedata.api.TimedataProvider;
 import io.openems.edge.timedata.api.utils.CalculateActiveTime;
@@ -70,14 +72,10 @@ import io.openems.edge.timeofusetariff.api.TariffManager;
 		immediate = true, //
 		configurationPolicy = ConfigurationPolicy.REQUIRE)
 @GenerateTargetsFromReferences({ "ess", "CtrlGridOptimizedCharge" })
-@SuppressWarnings("deprecation")
 public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent implements TimeOfUseTariffController,
-		EnergySchedulable, Controller, OpenemsComponent, TimedataProvider, ComponentJsonApi {
+		EnergySchedulable, EssController.WithSetPoint<EmptyOptimizationContext, EmptyScheduleContext>, EssRunControl,
+		Controller, OpenemsComponent, TimedataProvider, ComponentJsonApi {
 
-	private final Logger log = LoggerFactory.getLogger(TimeOfUseTariffControllerImpl.class);
-
-	@Deprecated
-	private final EnergyScheduleHandlerV1 energyScheduleHandlerV1;
 	private final CalculateActiveTime calculateDelayedTime = new CalculateActiveTime(this,
 			TimeOfUseTariffController.ChannelId.DELAYED_TIME);
 	private final CalculateActiveTime calculateChargedTime = new CalculateActiveTime(this,
@@ -101,56 +99,34 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 	@Reference(policyOption = GREEDY, cardinality = OPTIONAL)
 	private volatile Timedata timedata;
 
-	@Deprecated
-	@Reference(policyOption = GREEDY, cardinality = MULTIPLE, target = "(&(enabled=true)(isReserveSocEnabled=true))")
-	private volatile List<ControllerEssEmergencyCapacityReserve> ctrlEmergencyCapacityReserves = new CopyOnWriteArrayList<>();
-
-	@Deprecated
-	@Reference(policyOption = GREEDY, cardinality = MULTIPLE, target = "(enabled=true)")
-	private volatile List<ControllerEssLimitTotalDischarge> ctrlLimitTotalDischarges = new CopyOnWriteArrayList<>();
-
-	@Deprecated
-	@Reference(policyOption = GREEDY, cardinality = MULTIPLE, target = "(enabled=true)")
-	private volatile List<ControllerEssLimiter14a> ctrlLimiter14as = new CopyOnWriteArrayList<>();
-
 	@Reference(policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, target = "(&(enabled=true)(id=${config.ess_id}))")
 	private ManagedSymmetricEss ess;
 
-	@Deprecated
-	@Reference(policy = DYNAMIC, cardinality = OPTIONAL)
-	private volatile io.openems.edge.energy.api.EnergyScheduler energyScheduler;
+	private volatile boolean isRunEnabled = true;
+	private ApplyMode providedMode;
 
 	private final List<ControllerEssGridOptimizedCharge> ctrlGridOptimizedCharges = new CopyOnWriteArrayList<>();
 
-	@Reference(policy = DYNAMIC, //
-			policyOption = GREEDY, //
-			cardinality = MULTIPLE, //
+	@Reference(policy = DYNAMIC, policyOption = GREEDY, cardinality = MULTIPLE, //
 			target = "(&(ess.id=${config.ess_id})(enabled=true))")
-	@SuppressWarnings("unused")
 	private void bindCtrlGridOptimizedCharge(ControllerEssGridOptimizedCharge ctrl) {
 		this.ctrlGridOptimizedCharges.add(ctrl);
-		this.energyScheduleHandler.triggerReschedule(//
-				"TimeOfUseTariffControllerImpl::bindCtrlGridOptimizedCharge", //
-				OPTIMIZE_CURRENT_PERIOD);
+		this.triggerReschedule("TimeOfUseTariffControllerImpl::bindCtrlGridOptimizedCharge");
 	}
 
 	@SuppressWarnings("unused")
 	private void updatedCtrlGridOptimizedCharge(ControllerEssGridOptimizedCharge ctrl) {
-		this.energyScheduleHandler.triggerReschedule(//
-				"TimeOfUseTariffControllerImpl::updatedCtrlGridOptimizedCharge", //
-				OPTIMIZE_CURRENT_PERIOD);
+		this.triggerReschedule("TimeOfUseTariffControllerImpl::updatedCtrlGridOptimizedCharge");
 	}
 
 	@SuppressWarnings("unused")
 	private void unbindCtrlGridOptimizedCharge(ControllerEssGridOptimizedCharge ctrl) {
 		this.ctrlGridOptimizedCharges.remove(ctrl);
-		ctrl.enableRun();
-		this.energyScheduleHandler.triggerReschedule(//
-				"TimeOfUseTariffControllerImpl::unbindCtrlGridOptimizedCharge", //
-				OPTIMIZE_CURRENT_PERIOD);
+		ctrl.setRunEnabledByTimeOfUse(true);
+		this.triggerReschedule("TimeOfUseTariffControllerImpl::unbindCtrlGridOptimizedCharge");
 	}
 
-	private EshWithDifferentModes<StateMachine, OptimizationContext, Void> energyScheduleHandler;
+	private EshWithDifferentModes<StateMachine, EnergyScheduler.OptimizationContext, Void> energyScheduleHandler;
 	private Config config = null;
 
 	public TimeOfUseTariffControllerImpl() {
@@ -159,12 +135,6 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 				Controller.ChannelId.values(), //
 				TimeOfUseTariffController.ChannelId.values() //
 		);
-
-		this.energyScheduleHandlerV1 = new EnergyScheduleHandlerV1(//
-				() -> this.config.controlMode().modesArray, //
-				() -> new ContextV1(this.ctrlEmergencyCapacityReserves, this.ctrlLimitTotalDischarges,
-						this.ctrlLimiter14as, this.ess, this.config.controlMode(),
-						this.config.maxChargePowerFromGrid()));
 	}
 
 	@Activate
@@ -190,8 +160,7 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 			this.enableRunOnGridOptimizedChargeControllers();
 		}
 
-		this.energyScheduleHandler.triggerReschedule("TimeOfUseTariffControllerImpl::modified()",
-				OPTIMIZE_CURRENT_PERIOD);
+		this.triggerReschedule("TimeOfUseTariffControllerImpl::modified()");
 	}
 
 	@Override
@@ -203,66 +172,39 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 
 	@Override
 	public void run() throws OpenemsNamedException {
-		if (this.energyScheduler == null) {
-			this.logWarn(this.log, "EnergyScheduler reference is not available");
+		if (!this.isRunEnabled) {
+			this.updateState(
+					this.providedMode != null ? this.providedMode : new ApplyMode(StateMachine.BALANCING, null));
+			this.providedMode = null;
 			return;
 		}
 
-		var version = this.energyScheduler.getImplementationVersion();
-		if (version == null) {
-			return;
-		}
-
-		if (version != V2_ENERGY_SCHEDULABLE || this.config.mode() == OFF) {
+		if (this.config.mode() == OFF) {
 			this.enableRunOnGridOptimizedChargeControllers();
 		} else {
 			this.disableRunOnGridOptimizedChargeControllers();
 		}
 
-		// NOTE gridBuySoftLimit is nullable to handle deprecation of Config
-		// maxChargePowerFromGrid
-		final var gridBuySoftLimit = Optional.ofNullable(this.meta.getGridBuySoftLimit().getActiveOneTask()) //
-				.map(OneTask::payload) //
-				.map(GridBuySoftLimit::power) //
-				.orElse(this.config.maxChargePowerFromGrid());
-		final int gridSellHardLimit = this.meta.getGridSellHardLimitWithBuffer();
-
+		final var gridLimit = this.meta.getGridLimit();
 		final var clock = this.componentManager.getClock();
 		final var currentPeriod = this.energyScheduleHandler.getCurrentPeriod();
 
-		// Version and Mode given from the configuration.
-		final var am = switch (this.energyScheduler.getImplementationVersion()) {
-
-		case V1_ESS_ONLY //
-			-> switch (this.config.mode()) {
-			case AUTOMATIC //
-				-> UtilsV1.calculateAutomaticMode(this.energyScheduleHandlerV1, //
-						this.sum, this.ess, this.ctrlLimiter14as, //
-						this.config.maxChargePowerFromGrid(), //
-						null /* forceState */);
-			case MANUAL //
-				-> UtilsV1.calculateAutomaticMode(this.energyScheduleHandlerV1, //
-						this.sum, this.ess, this.ctrlLimiter14as, //
-						this.config.maxChargePowerFromGrid(), //
-						validateManualModeV1(this.config.manualMode()) /* forceState */);
-			case OFF //
-				-> new ApplyMode(StateMachine.BALANCING, null);
-			};
-
-		case V2_ENERGY_SCHEDULABLE //
-			-> switch (this.config.mode()) {
-			case AUTOMATIC //
-				->
-				calculateApplyMode(this.sum, this.ess, gridBuySoftLimit, gridSellHardLimit, currentPeriod, null, clock);
-			case MANUAL -> //
-				calculateApplyMode(this.sum, this.ess, gridBuySoftLimit, gridSellHardLimit, currentPeriod,
-						this.config.manualMode(), clock);
-			case OFF //
-				-> new ApplyMode(StateMachine.BALANCING, null);
-			};
+		final var am = switch (this.config.mode()) {
+		case AUTOMATIC //
+			-> calculateApplyMode(this.sum, this.ess, gridLimit, currentPeriod, null, clock);
+		case MANUAL //
+			-> calculateApplyMode(this.sum, this.ess, gridLimit, currentPeriod, this.config.manualMode(), clock);
+		case OFF //
+			-> new ApplyMode(StateMachine.BALANCING, null);
 		};
 
-		// Update Channels
+		this.updateState(am);
+
+		// Apply ActivePower set-point
+		this.ess.setActivePowerEqualsWithFilter(am.setPoint());
+	}
+
+	private void updateState(ApplyMode am) {
 		this._setStateMachine(am.actualMode());
 		this.calculateChargedTime.update(am.actualMode() == CHARGE_GRID);
 		this.calculateDelayedTime.update(am.actualMode() == DELAY_DISCHARGE);
@@ -270,9 +212,123 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 		final var gridBuyPrice = this.tariffManager.getGridBuyDayAheadPrices()//
 				.getAt(this.componentManager.getClock().instant());
 		this._setQuarterlyPrices(gridBuyPrice);
+	}
 
-		// Apply ActivePower set-point
-		this.ess.setActivePowerEqualsWithFilter(am.setPoint());
+	@Override
+	public Set<EssMode> getEssModes() {
+		if (!this.isEnabled() || this.config.mode() == Mode.OFF) {
+			return Set.of();
+		}
+
+		final var modes = EnumSet.of(EssMode.DELAY_DISCHARGE);
+
+		if (this.config.controlMode().modes.contains(CHARGE_GRID) && this.meta.getIsEssChargeFromGridAllowed()) {
+			modes.addAll(EnumSet.of(//
+					EssMode.CHARGE_FROM_GRID_25, //
+					EssMode.CHARGE_FROM_GRID_50, //
+					EssMode.CHARGE_FROM_GRID_75, //
+					EssMode.CHARGE_FROM_GRID_100));
+		}
+
+		return modes;
+	}
+
+	@Override
+	public SetPointControllerEnergyScheduleHandler<EmptyOptimizationContext, EmptyScheduleContext> buildSetPointControllerEnergyScheduleHandler(
+			EssControllerOptimizationContext context) {
+		return EnergyScheduler.buildSetPointControllerEnergyScheduleHandler(this.getEssModes());
+	}
+
+	@Override
+	public Integer getSetPoint(EssMode mode, EmptyOptimizationContext optimizationContext) {
+		if (!this.getEssModes().contains(mode)) {
+			return null;
+		}
+
+		final Integer gridActivePower = this.sum.getGridActivePower().get();
+		final Integer essActivePower = this.ess.getActivePower().get();
+
+		if (gridActivePower == null || essActivePower == null) {
+			return null;
+		}
+
+		final Integer setPoint = switch (mode) {
+		case DELAY_DISCHARGE //
+			-> resolveDelayDischargeSetPoint(gridActivePower, essActivePower, this.ess);
+
+		case CHARGE_FROM_GRID_25, //
+				CHARGE_FROM_GRID_50, //
+				CHARGE_FROM_GRID_75, //
+				CHARGE_FROM_GRID_100 //
+			-> resolveChargeFromGridSetPoint(mode, gridActivePower, essActivePower, this.ess);
+
+		default //
+			-> throw new IllegalArgumentException("Unsupported ESS mode: " + mode);
+		};
+
+		if (setPoint == null) {
+			return null;
+		}
+
+		this.providedMode = new ApplyMode(//
+				mode == EssMode.DELAY_DISCHARGE //
+						? DELAY_DISCHARGE //
+						: CHARGE_GRID, //
+				setPoint);
+
+		return setPoint;
+	}
+
+	private static Integer resolveDelayDischargeSetPoint(//
+			int gridActivePower, //
+			int essActivePower, //
+			ManagedSymmetricEss ess) {
+
+		final int balancingSetPoint = gridActivePower + essActivePower;
+
+		final int delayDischargeSetPoint = switch (ess) {
+		case HybridEss e //
+			-> max(0, essActivePower - e.getDcDischargePower().orElse(0));
+
+		default //
+			-> 0;
+		};
+
+		// Allow charging of ESS
+		return min(delayDischargeSetPoint, balancingSetPoint);
+	}
+
+	private static Integer resolveChargeFromGridSetPoint(//
+			EssMode mode, //
+			int gridActivePower, //
+			int essActivePower, //
+			ManagedSymmetricEss ess) {
+
+		final Integer allowedChargePower = ess.getAllowedChargePower().get();
+
+		if (allowedChargePower == null) {
+			return null;
+		}
+
+		final int balancingSetPoint = gridActivePower + essActivePower;
+
+		final int targetChargePower = calculateChargeFromGridPower(mode, abs(allowedChargePower));
+
+		final int chargeFromGridSetPoint = switch (ess) {
+		case HybridEss e //
+			-> max(0, essActivePower - e.getDcDischargePower().orElse(0)) - targetChargePower;
+
+		default //
+			-> -targetChargePower;
+		};
+
+		final Integer soc = ess.getSoc().get();
+
+		if (soc != null && soc >= MAX_SOC_CHARGE_FROM_GRID) {
+			return balancingSetPoint;
+		}
+
+		return min(balancingSetPoint, chargeFromGridSetPoint);
 	}
 
 	@Override
@@ -283,62 +339,60 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 	@Override
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		builder.handleRequest(GetScheduleRequest.METHOD, call -> {
-			if (this.energyScheduler == null) {
-				this.logWarn(this.log, "EnergyScheduler reference is not available");
-				throw new IllegalStateException("No EnergyScheduler reference available");
-			}
-
-			var version = this.energyScheduler.getImplementationVersion();
-			if (version == null) {
-				throw new IllegalStateException("No EnergyScheduler version available");
-			}
-
-			return switch (version) {
-			case V1_ESS_ONLY //
-				-> this.energyScheduler.handleGetScheduleRequestV1(call, this.id());
-			case V2_ENERGY_SCHEDULABLE //
-				-> GetScheduleResponse.from(call.getRequest().getId(), //
-						this.id(), this.componentManager.getClock(), this.ess, this.timedata,
-						this.energyScheduleHandler);
-			};
+			return GetScheduleResponse.from(call.getRequest().getId(), this.id(), this.componentManager.getClock(),
+					this.ess, this.timedata, this.energyScheduleHandler);
 		});
 	}
 
 	@Override
 	public String debugLog() {
-		if (this.energyScheduler == null) {
-			return null;
-		}
-
 		var b = new StringBuilder() //
 				.append(this.getStateMachine()); //
 
-		var version = this.energyScheduler.getImplementationVersion();
-		if (version != null) {
-			switch (version) {
-			case V1_ESS_ONLY -> {
-				if (this.energyScheduleHandlerV1 == null || this.energyScheduleHandlerV1.getCurrentState() == null) {
-					b.append("|No Schedule available");
-				}
-			}
-			case V2_ENERGY_SCHEDULABLE -> {
-				if (this.energyScheduleHandler.getCurrentPeriod() == null) {
-					b.append("|No Schedule available");
-				}
-			}
-			}
+		if (this.energyScheduleHandler.getCurrentPeriod() == null) {
+			b.append("|No Schedule available");
 		}
+
 		return b.toString();
 	}
 
 	@Override
-	public EshWithDifferentModes<StateMachine, OptimizationContext, Void> getEnergyScheduleHandler() {
+	public EshWithDifferentModes<StateMachine, EnergyScheduler.OptimizationContext, Void> getEnergyScheduleHandler() {
 		return this.energyScheduleHandler;
 	}
 
 	@Override
-	public EnergyScheduleHandlerV1 getEnergyScheduleHandlerV1() {
-		return this.energyScheduleHandlerV1;
+	public boolean isEnergySchedulingEnabled() {
+		return this.isRunEnabled;
+	}
+
+	@Override
+	public void enableRun() {
+		this.setRunEnabled(true);
+	}
+
+	@Override
+	public void disableRun() {
+		this.setRunEnabled(false);
+	}
+
+	@Override
+	public String getEssId() {
+		return this.config.ess_id();
+	}
+
+	private void setRunEnabled(boolean enabled) {
+		if (this.isRunEnabled == enabled) {
+			return;
+		}
+		this.isRunEnabled = enabled;
+		this.providedMode = null;
+	}
+
+	private void triggerReschedule(String reason) {
+		if (this.isRunEnabled && this.energyScheduleHandler != null) {
+			this.energyScheduleHandler.triggerReschedule(reason, OPTIMIZE_CURRENT_PERIOD);
+		}
 	}
 
 	private EnergyScheduler.Config buildEnergySchedulerConfig() {
@@ -361,11 +415,11 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 	}
 
 	private void enableRunOnGridOptimizedChargeControllers() {
-		this.ctrlGridOptimizedCharges.forEach(ctrl -> ctrl.enableRun());
+		this.ctrlGridOptimizedCharges.forEach(ctrl -> ctrl.setRunEnabledByTimeOfUse(true));
 	}
 
 	private void disableRunOnGridOptimizedChargeControllers() {
-		this.ctrlGridOptimizedCharges.forEach(ctrl -> ctrl.disableRun());
+		this.ctrlGridOptimizedCharges.forEach(ctrl -> ctrl.setRunEnabledByTimeOfUse(false));
 	}
 
 	private List<StateMachine> getActiveModes() {
@@ -379,13 +433,5 @@ public class TimeOfUseTariffControllerImpl extends AbstractOpenemsComponent impl
 					StateMachine.DISCHARGE_CONSUMPTION));
 		}
 		return List.copyOf(activeModes);
-	}
-
-	private static StateMachine validateManualModeV1(StateMachine manualMode) {
-		return switch (manualMode) {
-		case DELAY_DISCHARGE -> StateMachine.DELAY_DISCHARGE;
-		case CHARGE_GRID -> StateMachine.CHARGE_GRID;
-		default -> null;
-		};
 	}
 }

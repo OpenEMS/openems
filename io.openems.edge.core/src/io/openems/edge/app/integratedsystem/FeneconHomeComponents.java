@@ -29,6 +29,8 @@ import io.openems.edge.core.appmanager.OpenemsAppCategory;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
 import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.dependency.DependencyDeclaration;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentDef;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration;
 
 public final class FeneconHomeComponents {
@@ -473,6 +475,21 @@ public final class FeneconHomeComponents {
 		return new EdgeConfig.Component("_power", "", "Ess.Power", JsonUtils.buildJsonObject() //
 				.addProperty("enablePid", false) //
 				.build());
+	}
+
+	/**
+	 * Creates a default power component for a FENECON Home.
+	 *
+	 * @param enablePidPriority the priority of the PID controller for not being
+	 *                          enabled
+	 * @return the {@link ComponentDef}
+	 */
+	public static ComponentDef power(int enablePidPriority) {
+		return new ComponentDef("_power", "", "Ess.Power", new ComponentProperties(List.of(//
+				ComponentProperties.Property.of("enablePid") //
+						.withValue(false) //
+						.withPriority(enablePidPriority))),
+				ComponentDef.Configuration.defaultConfig());
 	}
 
 	/**
@@ -1019,12 +1036,19 @@ public final class FeneconHomeComponents {
 	private FeneconHomeComponents() {
 	}
 
-	private static boolean isHardwareGen2OrGen3(OpenemsAppInstance deviceHardware) {
+	/**
+	 * Checks if the provided device hardware is a TechbaseCm4sGen2 or
+	 * TechbaseCm4sGen3.
+	 * 
+	 * @param deviceHardware the device hardware
+	 * @return true if the device hardware is a TechbaseCm4sGen2 or
+	 *         TechbaseCm4sGen3; else false
+	 */
+	public static boolean isHardwareGen2OrGen3(OpenemsAppInstance deviceHardware) {
 		if (deviceHardware == null) {
 			return false;
 		}
 		return deviceHardware.appId.equals(TechbaseCm4sGen2.APPID)
 				|| deviceHardware.appId.equals(TechbaseCm4sGen3.APPID);
 	}
-
 }

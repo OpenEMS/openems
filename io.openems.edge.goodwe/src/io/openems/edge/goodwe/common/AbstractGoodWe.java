@@ -1,20 +1,20 @@
 package io.openems.edge.goodwe.common;
 
-import static io.openems.common.utils.IntUtils.fitWithin;
+import static io.openems.common.utils.GathererUtils.filterIsInstance;
 import static io.openems.common.utils.IntUtils.maxInt;
 import static io.openems.common.utils.IntUtils.minInteger;
 import static io.openems.common.utils.IntUtils.sumInt;
 import static io.openems.common.utils.IntUtils.sumInteger;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.INVERT;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SCALE_FACTOR_2;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SCALE_FACTOR_MINUS_1;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SCALE_FACTOR_MINUS_2;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SET_NULL_FOR_DEFAULT;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.chain;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.DIRECT_1_TO_1;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.INVERT;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_2;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_1;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_2;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SET_NULL_FOR_DEFAULT;
 import static io.openems.edge.bridge.modbus.api.ModbusUtils.readElementOnce;
 import static io.openems.edge.bridge.modbus.api.ModbusUtils.readElementsOnce;
 import static io.openems.edge.bridge.modbus.api.ModbusUtils.FunctionCode.FC3;
-import static io.openems.edge.common.channel.ChannelUtils.setValue;
 import static java.lang.Math.min;
 
 import java.util.ArrayList;
@@ -22,8 +22,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -55,13 +55,16 @@ import io.openems.edge.bridge.modbus.api.element.UnsignedDoublewordElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedWordElement;
 import io.openems.edge.bridge.modbus.api.task.FC16WriteRegistersTask;
 import io.openems.edge.bridge.modbus.api.task.FC3ReadRegistersTask;
+import io.openems.edge.bridge.modbus.api.task.ReadTask;
 import io.openems.edge.bridge.modbus.api.task.Task;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.ChannelId.ChannelIdImpl;
+import io.openems.edge.common.channel.ChannelUtils;
 import io.openems.edge.common.channel.Doc;
 import io.openems.edge.common.channel.EnumReadChannel;
 import io.openems.edge.common.channel.IntegerReadChannel;
 import io.openems.edge.common.channel.internal.OpenemsTypeDoc;
+import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.common.sum.GridMode;
@@ -69,11 +72,13 @@ import io.openems.edge.common.taskmanager.Priority;
 import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.ess.api.HybridEss;
 import io.openems.edge.ess.api.SymmetricEss;
+import io.openems.edge.goodwe.battery.cluster.AbstractGoodWeBatteryCluster;
 import io.openems.edge.goodwe.charger.GoodWeCharger;
 import io.openems.edge.goodwe.charger.twostring.GoodWeChargerTwoString;
 import io.openems.edge.goodwe.common.GoodWeStateDefinitions.GwState;
 import io.openems.edge.goodwe.common.GoodWeStateDefinitions.GwStateTask;
 import io.openems.edge.goodwe.common.enums.BatteryMode;
+import io.openems.edge.goodwe.common.enums.BatteryPort;
 import io.openems.edge.goodwe.common.enums.EmsPowerMode;
 import io.openems.edge.goodwe.common.enums.GoodWeType;
 import io.openems.edge.goodwe.genset.GoodWeStsBoxGensetMeter;
@@ -106,6 +111,10 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 	protected final Set<GoodWeCharger> chargers = new HashSet<>();
 
 	protected final ApplyPowerHandler applyPowerHandler = new ApplyPowerHandler(this);
+	private final GridModeStabilityFilter gridModeStabilityFilter = new GridModeStabilityFilter(
+			this::readC50MeterCommunicateStatus);
+
+	protected ReadTask firmwareVersionReadTask;
 
 	protected AbstractGoodWe(//
 			io.openems.edge.common.channel.ChannelId activePowerChannelId, //
@@ -125,6 +134,19 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		this.calculateAcDischargeEnergy = new CalculateEnergyFromPower(this, activeDischargeEnergyChannelId);
 		this.calculateDcChargeEnergy = new CalculateEnergyFromPower(this, dcChargeEnergyChannelId);
 		this.calculateDcDischargeEnergy = new CalculateEnergyFromPower(this, dcDischargeEnergyChannelId);
+
+		ChannelUtils.<AbstractGoodWe, Integer, Integer>subscribeOnSetNextValue(this, //
+				GoodWe.ChannelId.RATE_POWER, GoodWe.ChannelId.AC_RATE_POWER, //
+				values -> this.channel(SymmetricEss.ChannelId.MAX_APPARENT_POWER).setNextValue(//
+						calculateMaxApparentPower(values.a(), values.b())));
+	}
+
+	@Override
+	protected void deactivate() {
+		if (this.getGoodweType() == GoodWeType.FENECON_50K) {
+			this.gridModeStabilityFilter.applyC50(GridMode.UNDEFINED);
+		}
+		super.deactivate();
 	}
 
 	@Override
@@ -132,12 +154,12 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		var protocol = new ModbusProtocol(this, //
 
 				new FC3ReadRegistersTask(35001, Priority.LOW, //
-						m(SymmetricEss.ChannelId.MAX_APPARENT_POWER, new UnsignedWordElement(35001)), //
+						m(GoodWe.ChannelId.RATE_POWER, new UnsignedWordElement(35001)), //
 						new DummyRegisterElement(35002), //
 						m(GoodWe.ChannelId.SERIAL_NUMBER, new StringWordElement(35003, 8)) //
 				),
 
-				new FC3ReadRegistersTask(35016, Priority.LOW, //
+				this.firmwareVersionReadTask = new FC3ReadRegistersTask(35016, Priority.HIGH, //
 						m(GoodWe.ChannelId.DSP_FM_VERSION_MASTER, new UnsignedWordElement(35016)), //
 						m(GoodWe.ChannelId.DSP_FM_VERSION_SLAVE, new UnsignedWordElement(35017)), //
 						m(GoodWe.ChannelId.DSP_BETA_VERSION, new UnsignedWordElement(35018)), //
@@ -159,21 +181,19 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 						m(GoodWe.ChannelId.P_PV4, new UnsignedDoublewordElement(35117),
 								chain(SET_NULL_FOR_DEFAULT(0xFFFFFFFFL), SCALE_FACTOR_MINUS_1)), //
 
-						m(GoodWe.ChannelId.PV_MODE, new UnsignedDoublewordElement(35119)), //
-						// Registers for Grid Smart-Meter (35121 to 35135) are read via GridMeter
-						// implementation
-						new DummyRegisterElement(35121, 35135),
-						m(SymmetricEss.ChannelId.GRID_MODE, new UnsignedWordElement(35136), //
-								new ElementToChannelConverter(value -> {
-									Integer intValue = TypeUtils.<Integer>getAsType(OpenemsType.INTEGER, value);
-									final var goodWeType = this.getGoodweType();
-									final var isGensetActive = this.getGensetOperatingMode().isDefined()
-											&& this.getGensetOperatingMode().get();
+						m(GoodWe.ChannelId.PV_MODE, new UnsignedDoublewordElement(35119))), //
 
-									final var gridMode = mapGridMode(goodWeType, intValue, isGensetActive);
-									setValue(this, GoodWe.ChannelId.GRID_MODE_FAULT, gridMode == GridMode.UNDEFINED);
-									return gridMode;
-								}))), //
+				new FC3ReadRegistersTask(35136, Priority.HIGH, //
+						m(new UnsignedWordElement(35136).onUpdateCallback(value -> {
+							var gridMode = this.computeRawGridMode(value);
+							ChannelUtils.setValue(this, GoodWe.ChannelId.GRID_MODE_FAULT,
+									gridMode == GridMode.UNDEFINED);
+							if (this.getGoodweType() != GoodWeType.FENECON_50K) {
+								this.channel(SymmetricEss.ChannelId.GRID_MODE).setNextValue(gridMode);
+							}
+						})) //
+								.m(GoodWe.ChannelId.RAW_GRID_MODE, DIRECT_1_TO_1) //
+								.build()), //
 
 				new FC3ReadRegistersTask(35137, Priority.LOW, //
 						m(GoodWe.ChannelId.TOTAL_INV_POWER, new SignedDoublewordElement(35137)), //
@@ -845,11 +865,6 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 				// TODO .debug()
 				), //
 
-				new FC3ReadRegistersTask(47618, Priority.LOW, //
-						m(GoodWe.ChannelId.BATTERY_2_PROTOCOL, new UnsignedWordElement(47618))), //
-				new FC16WriteRegistersTask(47618, //
-						m(GoodWe.ChannelId.BATTERY_2_PROTOCOL, new UnsignedWordElement(47618))), //
-
 				// Real-Time BMS Data for EMS Control (the data directly from BMS. Please refer
 				// to the comments on registers 45352~45358)
 				new FC16WriteRegistersTask(47900, //
@@ -1125,20 +1140,25 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 				this.handleDefaultEmsPower(protocol);
 				this.handleMultipleStringChargers(protocol);
 				this.handleExtendedFeedPower(protocol);
-				this.handleNewFixPfRegisters(protocol);
-				this.handleEnablePfCurve(protocol);
 				this.handleGensetOperatingMode(protocol);
 			}
 
 			case FENECON_100K -> {
 				this.handleMultipleStringChargers(protocol);
 				this.handleExtendedFeedPower(protocol);
-				this.handleNewFixPfRegisters(protocol);
 				this.handleNewEmsPower(protocol);
 				this.handleGensetOperatingMode(protocol);
+				this.handleExtendedMaxApparentPower(protocol);
+				this.handleBattery2Protocol(protocol);
+				this.handlePvConnectMode(protocol);
 			}
 
-			case FENECON_FHI_20_DAH, FENECON_FHI_29_9_DAH -> {
+			case FENECON_FHI_29_9_DAH -> {
+				this.handleMultipleStringChargers(protocol);
+				this.handleDefaultEmsPower(protocol);
+				this.handleExtendedFeedPower(protocol);
+			}
+			case FENECON_FHI_20_DAH -> {
 				this.handleMultipleStringChargers(protocol);
 				this.handleDefaultEmsPower(protocol);
 			}
@@ -1159,7 +1179,31 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 			// Set charger information for MPPTs having more than one PV e.g.
 			// GoodWeChargerTwoString.
 			this.setMultipleStringChannels();
+
+			this.handleGridModeBeforeProcessImage();
+			break;
 		}
+	}
+
+	private void handleGridModeBeforeProcessImage() {
+		if (this.getGoodweType() != GoodWeType.FENECON_50K) {
+			return;
+		}
+		IntegerReadChannel rawGridModeChannel = this.channel(GoodWe.ChannelId.RAW_GRID_MODE);
+		var rawGridMode = this.computeRawGridMode(rawGridModeChannel.getNextValue().get());
+		this.channel(SymmetricEss.ChannelId.GRID_MODE).setNextValue(this.gridModeStabilityFilter.applyC50(rawGridMode));
+	}
+
+	@VisibleForTesting
+	CompletableFuture<Integer> readC50MeterCommunicateStatus() {
+		return readElementOnce(FC3, this.getModbusProtocol(), ModbusUtils::doNotRetry, new UnsignedWordElement(36004)) //
+				.whenComplete((status, error) -> {
+					if (error != null) {
+						this.log.warn("C50 OFF_GRID meter communication status read failed", error);
+					} else if (status == null) {
+						this.log.warn("C50 OFF_GRID meter communication status read returned an undefined value");
+					}
+				});
 	}
 
 	/**
@@ -1212,6 +1256,30 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 				.orElse(GoodWeType.UNDEFINED);
 	}
 
+	private void handleBattery2Protocol(ModbusProtocol protocol) {
+		protocol.addTasks(//
+				new FC3ReadRegistersTask(47618, Priority.LOW, //
+						m(GoodWe.ChannelId.BATTERY_2_PROTOCOL, new UnsignedWordElement(47618))), //
+				new FC16WriteRegistersTask(47618, //
+						m(GoodWe.ChannelId.BATTERY_2_PROTOCOL, new UnsignedWordElement(47618))) //
+		);
+	}
+
+	private void handlePvConnectMode(ModbusProtocol protocol) {
+		protocol.addTasks(//
+				new FC3ReadRegistersTask(45291, Priority.LOW, //
+						m(GoodWe.ChannelId.PV_CONNECT_MODE, new UnsignedWordElement(45291))), //
+				new FC16WriteRegistersTask(45291, //
+						m(GoodWe.ChannelId.PV_CONNECT_MODE, new UnsignedWordElement(45291))) //
+		);
+	}
+
+	private void handleExtendedMaxApparentPower(ModbusProtocol protocol) {
+		protocol.addTasks(new FC3ReadRegistersTask(33009, Priority.LOW, //
+				m(GoodWe.ChannelId.AC_RATE_POWER, new UnsignedDoublewordElement(33009)) //
+		));
+	}
+
 	private void handleExtendedFeedPower(ModbusProtocol protocol) {
 		protocol.addTask(//
 				new FC3ReadRegistersTask(42003, Priority.LOW, //
@@ -1226,21 +1294,6 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 				) //
 		);
 
-	}
-
-	private void handleNewFixPfRegisters(ModbusProtocol protocol) {
-		protocol.addTask(//
-				new FC3ReadRegistersTask(45539, Priority.LOW, //
-						m(GoodWe.ChannelId.ENABLE_FIXED_POWER_FACTOR_V2, new UnsignedWordElement(45539)), //
-						m(GoodWe.ChannelId.FIXED_POWER_FACTOR_V2, new UnsignedWordElement(45540)) //
-				) //
-		);
-		protocol.addTask(//
-				new FC16WriteRegistersTask(45539,
-						m(GoodWe.ChannelId.ENABLE_FIXED_POWER_FACTOR_V2, new UnsignedWordElement(45539)), //
-						m(GoodWe.ChannelId.FIXED_POWER_FACTOR_V2, new UnsignedWordElement(45540)) //
-				) //
-		);
 	}
 
 	private void handleDefaultEmsPower(ModbusProtocol protocol) {
@@ -1269,21 +1322,6 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		);
 	}
 
-	private void handleEnablePfCurve(ModbusProtocol protocol) {
-		protocol.addTasks(//
-				new FC3ReadRegistersTask(45751, Priority.LOW,
-						m(GoodWePowerSetting.ChannelId.V2_APM_ENABLE_PF_OVERFREQUENZY_CURVE,
-								new UnsignedWordElement(45751)),
-						new DummyRegisterElement(45752, 45775),
-						m(GoodWePowerSetting.ChannelId.V2_APM_ENABLE_PF_UNDERFREQUENZY_CURVE,
-								new UnsignedWordElement(45776))),
-				new FC16WriteRegistersTask(45751,
-						m(GoodWePowerSetting.ChannelId.V2_APM_ENABLE_PF_OVERFREQUENZY_CURVE,
-								new UnsignedWordElement(45751))),
-				new FC16WriteRegistersTask(45776, m(GoodWePowerSetting.ChannelId.V2_APM_ENABLE_PF_UNDERFREQUENZY_CURVE,
-						new UnsignedWordElement(45776))));
-	}
-
 	private void handleGensetOperatingMode(ModbusProtocol protocol) {
 		protocol.addTask(//
 				new FC3ReadRegistersTask(36197, Priority.HIGH,
@@ -1310,28 +1348,20 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		 */
 		protocol.addTask(//
 				new FC3ReadRegistersTask(35103, Priority.HIGH, //
-						m(GoodWe.ChannelId.TWO_S_PV1_V, new UnsignedWordElement(35103),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV1_I, new UnsignedWordElement(35104),
-								ElementToChannelConverter.SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV1_V, new UnsignedWordElement(35103), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV1_I, new UnsignedWordElement(35104), SCALE_FACTOR_2),
 
 						// Power having wrong values for two-string charger
 						new DummyRegisterElement(35105, 35106),
 
-						m(GoodWe.ChannelId.TWO_S_PV2_V, new UnsignedWordElement(35107),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV2_I, new UnsignedWordElement(35108),
-								ElementToChannelConverter.SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV2_V, new UnsignedWordElement(35107), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV2_I, new UnsignedWordElement(35108), SCALE_FACTOR_2),
 						new DummyRegisterElement(35109, 35110),
-						m(GoodWe.ChannelId.TWO_S_PV3_V, new UnsignedWordElement(35111),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV3_I, new UnsignedWordElement(35112),
-								ElementToChannelConverter.SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV3_V, new UnsignedWordElement(35111), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV3_I, new UnsignedWordElement(35112), SCALE_FACTOR_2),
 						new DummyRegisterElement(35113, 35114),
-						m(GoodWe.ChannelId.TWO_S_PV4_V, new UnsignedWordElement(35115),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV4_I, new UnsignedWordElement(35116),
-								ElementToChannelConverter.SCALE_FACTOR_2)) //
+						m(GoodWe.ChannelId.TWO_S_PV4_V, new UnsignedWordElement(35115), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV4_I, new UnsignedWordElement(35116), SCALE_FACTOR_2)) //
 		);
 
 		/*
@@ -1340,54 +1370,30 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		 */
 		protocol.addTask(//
 				new FC3ReadRegistersTask(35304, Priority.HIGH, //
-						m(GoodWe.ChannelId.TWO_S_PV5_V, new UnsignedWordElement(35304),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV5_I, new UnsignedWordElement(35305),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV6_V, new UnsignedWordElement(35306),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV6_I, new UnsignedWordElement(35307),
-								ElementToChannelConverter.SCALE_FACTOR_2), //
-						m(GoodWe.ChannelId.TWO_S_PV7_V, new UnsignedWordElement(35308),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV7_I, new UnsignedWordElement(35309),
-								ElementToChannelConverter.SCALE_FACTOR_2), //
-						m(GoodWe.ChannelId.TWO_S_PV8_V, new UnsignedWordElement(35310),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV8_I, new UnsignedWordElement(35311),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV9_V, new UnsignedWordElement(35312),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV9_I, new UnsignedWordElement(35313),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV10_V, new UnsignedWordElement(35314),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV10_I, new UnsignedWordElement(35315),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV11_V, new UnsignedWordElement(35316),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV11_I, new UnsignedWordElement(35317),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV12_V, new UnsignedWordElement(35318),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV12_I, new UnsignedWordElement(35319),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV13_V, new UnsignedWordElement(35320),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV13_I, new UnsignedWordElement(35321),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV14_V, new UnsignedWordElement(35322),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV14_I, new UnsignedWordElement(35323),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV15_V, new UnsignedWordElement(35324),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV15_I, new UnsignedWordElement(35325),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV16_V, new UnsignedWordElement(35326),
-								ElementToChannelConverter.SCALE_FACTOR_2),
-						m(GoodWe.ChannelId.TWO_S_PV16_I, new UnsignedWordElement(35327),
-								ElementToChannelConverter.SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV5_V, new UnsignedWordElement(35304), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV5_I, new UnsignedWordElement(35305), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV6_V, new UnsignedWordElement(35306), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV6_I, new UnsignedWordElement(35307), SCALE_FACTOR_2), //
+						m(GoodWe.ChannelId.TWO_S_PV7_V, new UnsignedWordElement(35308), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV7_I, new UnsignedWordElement(35309), SCALE_FACTOR_2), //
+						m(GoodWe.ChannelId.TWO_S_PV8_V, new UnsignedWordElement(35310), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV8_I, new UnsignedWordElement(35311), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV9_V, new UnsignedWordElement(35312), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV9_I, new UnsignedWordElement(35313), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV10_V, new UnsignedWordElement(35314), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV10_I, new UnsignedWordElement(35315), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV11_V, new UnsignedWordElement(35316), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV11_I, new UnsignedWordElement(35317), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV12_V, new UnsignedWordElement(35318), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV12_I, new UnsignedWordElement(35319), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV13_V, new UnsignedWordElement(35320), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV13_I, new UnsignedWordElement(35321), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV14_V, new UnsignedWordElement(35322), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV14_I, new UnsignedWordElement(35323), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV15_V, new UnsignedWordElement(35324), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV15_I, new UnsignedWordElement(35325), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV16_V, new UnsignedWordElement(35326), SCALE_FACTOR_2),
+						m(GoodWe.ChannelId.TWO_S_PV16_I, new UnsignedWordElement(35327), SCALE_FACTOR_2),
 						new DummyRegisterElement(35328, 35336),
 
 						m(GoodWe.ChannelId.MPPT1_P, new UnsignedWordElement(35337)), //
@@ -1400,29 +1406,28 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 						m(GoodWe.ChannelId.MPPT8_P, new UnsignedWordElement(35344)), //
 
 						m(GoodWe.ChannelId.MPPT1_I, new UnsignedWordElement(35345), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT2_I, new UnsignedWordElement(35346), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT3_I, new UnsignedWordElement(35347), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT4_I, new UnsignedWordElement(35348), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT5_I, new UnsignedWordElement(35349), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT6_I, new UnsignedWordElement(35350), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT7_I, new UnsignedWordElement(35351), //
-								ElementToChannelConverter.SCALE_FACTOR_2),
+								SCALE_FACTOR_2),
 						m(GoodWe.ChannelId.MPPT8_I, new UnsignedWordElement(35352), //
-								ElementToChannelConverter.SCALE_FACTOR_2)));
+								SCALE_FACTOR_2)));
 	}
 
 	// TODO: Can be removed when GoodWeChargerTwoStringImpl has been deleted
 	private void setMultipleStringChannels() {
 
 		this.chargers.stream() //
-				.filter(GoodWeChargerTwoString.class::isInstance) //
-				.map(GoodWeChargerTwoString.class::cast) //
+				.gather(filterIsInstance(GoodWeChargerTwoString.class)) //
 				.forEach(charger -> {
 					var pvPort = charger.pvPort();
 
@@ -1978,29 +1983,39 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		return productionPower;
 	}
 
-	protected void updatePowerAndEnergyChannels(Integer soc, Integer batteryCurrent) {
-		final var productionPower = this.calculatePvProduction();
-		final Channel<Integer> pBattery1Channel = this.channel(GoodWe.ChannelId.P_BATTERY1);
-		final Channel<Integer> pBattery2Channel = this.channel(GoodWe.ChannelId.P_BATTERY2);
-		var dcDischargePower = pBattery1Channel.value().asOptional() //
-				.map(t -> t + pBattery2Channel.value().orElse(0)) //
-				.orElse(pBattery2Channel.value().get());
+	public record BatteryValues(Integer soc, Integer current) {
 
+	}
+
+	private record EmsPowerSettings(EmsPowerMode mode, Long powerSet) {
+
+	}
+
+	protected void updatePowerAndEnergyChannels(Integer soc) {
+		this.updatePowerAndEnergyChannels(Map.of(BatteryPort.PORT_1, new BatteryValues(soc, null)));
+	}
+
+	protected void updatePowerAndEnergyChannels(Map<BatteryPort, BatteryValues> batteryValuesByPort) {
 		final IntegerReadChannel dcDischargePowerChannel = this.channel(this.dcDischargePowerChannelId);
+		final var productionPower = this.calculatePvProduction();
 
-		/*
-		 * Ignore impossible values of P_BATTERY
-		 */
-		dcDischargePower = postprocessPBattery1(dcDischargePower, this.getWbmsVoltage().get(),
-				this.getGoodweType().maxDcCurrent.apply(null),
-				state -> this.channel(GoodWe.ChannelId.IGNORE_IMPOSSIBLE_P_BATTERY_VALUE).setNextValue(state),
-				dcDischargePowerChannel.value().asOptional());
-
-		dcDischargePower = ignoreImpossibleMinPower(dcDischargePower, soc, batteryCurrent,
+		final var emsSettings = new EmsPowerSettings(
 				((EnumReadChannel) this.channel(GoodWe.ChannelId.EMS_POWER_MODE)).getNextValue().asEnum(),
 				this.getEmsPowerSetChannel().getNextValue().get());
 
-		var acActivePower = sumInteger(productionPower, dcDischargePower);
+		final var pBattery1Value = this.getAndSetPBatteryValue(GoodWe.ChannelId.P_BATTERY1,
+				GoodWe.ChannelId.DC_DISCHARGE_POWER_BATTERY_1, this.getWbmsVoltage(),
+				GoodWe.ChannelId.IGNORE_IMPOSSIBLE_P_BATTERY_VALUE, batteryValuesByPort.get(BatteryPort.PORT_1),
+				emsSettings);
+
+		final var pBattery2Value = this.getAndSetPBatteryValue(GoodWe.ChannelId.P_BATTERY2,
+				GoodWe.ChannelId.DC_DISCHARGE_POWER_BATTERY_2,
+				this.<Channel<Integer>>channel(GoodWe.ChannelId.WBMS_VOLTAGE_2).value(),
+				GoodWe.ChannelId.IGNORE_IMPOSSIBLE_P_BATTERY_2_VALUE, batteryValuesByPort.get(BatteryPort.PORT_2),
+				emsSettings);
+
+		final var dcDischargePower = sumInteger(pBattery1Value, pBattery2Value);
+		final var acActivePower = sumInteger(productionPower, dcDischargePower);
 
 		/*
 		 * Update AC Active Power
@@ -2048,6 +2063,32 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		}
 	}
 
+	private Integer getAndSetPBatteryValue(//
+			io.openems.edge.common.channel.ChannelId pBatteryChannelId, //
+			io.openems.edge.common.channel.ChannelId activeBatteryPowerChannelId, //
+			Value<Integer> wbmsVoltage, GoodWe.ChannelId ignoreImpossiblePBattery2Value, //
+			BatteryValues batteryValues, //
+			EmsPowerSettings emsPowerSettings //
+	) {
+		final var batteryPower = this.<Channel<Integer>>channel(activeBatteryPowerChannelId);
+		if (batteryValues == null) {
+			// no battery connected on this port
+			batteryPower.setNextValue(null);
+			return null;
+		}
+
+		final var pBatteryChannel = this.<Channel<Integer>>channel(pBatteryChannelId).value().get();
+
+		var value = postprocessPBattery(pBatteryChannel, wbmsVoltage.get(),
+				this.getGoodweType().maxDcCurrent.apply(null),
+				state -> this.channel(ignoreImpossiblePBattery2Value).setNextValue(state), batteryPower.value().get());
+
+		value = ignoreImpossibleMinPower(value, batteryValues, emsPowerSettings);
+
+		batteryPower.setNextValue(value);
+		return value;
+	}
+
 	/**
 	 * Postprocess PBattery1 value.
 	 * 
@@ -2066,9 +2107,9 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 	 * @param prevPBattery previous battery power
 	 * @return possible battery power
 	 */
-	protected static Integer postprocessPBattery1(Integer pBattery, Integer dcVoltage, Integer maxDcCurrent,
-			Consumer<Boolean> setState, Optional<Integer> prevPBattery) {
-
+	protected static Integer postprocessPBattery(//
+			Integer pBattery, Integer dcVoltage, Integer maxDcCurrent, Consumer<Boolean> setState, Integer prevPBattery //
+	) {
 		/*
 		 * Values above maximum charge/discharge power
 		 */
@@ -2080,8 +2121,8 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 
 			if (pBattery < impossibleDcChargePower * -1 || pBattery > impossibleDcDischargePower) {
 				stateIgnoreImpossiblePBatteryValue = true;
-				pBattery = prevPBattery
-						.orElse(fitWithin(maxDcCurrent * dcVoltage * -1, maxDcCurrent * dcVoltage, pBattery));
+				final int maxDcPower = maxDcCurrent * dcVoltage;
+				pBattery = prevPBattery != null ? prevPBattery : Math.clamp(pBattery, -maxDcPower, maxDcPower);
 			}
 		}
 
@@ -2105,14 +2146,22 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 	 */
 	protected static Integer ignoreImpossibleMinPower(Integer goodweDcPower, Integer soc, Integer cBattery,
 			EmsPowerMode powerMode, Long powerSet) {
-		if (cBattery == null || soc == null || goodweDcPower == null || cBattery != 0 || powerMode == null
-				|| powerSet == null) {
+		return ignoreImpossibleMinPower(goodweDcPower, new BatteryValues(soc, cBattery),
+				new EmsPowerSettings(powerMode, powerSet));
+	}
+
+	private static Integer ignoreImpossibleMinPower(Integer goodweDcPower, BatteryValues batteryValues,
+			EmsPowerSettings emsPowerSettings) {
+		if (batteryValues == null || batteryValues.soc == null || batteryValues.current == null
+				|| batteryValues.current != 0 //
+				|| emsPowerSettings == null || emsPowerSettings.mode == null || emsPowerSettings.powerSet == null //
+				|| goodweDcPower == null) {
 			return goodweDcPower;
 		}
 
-		final var batFullOrEmpty = soc >= 100 || soc <= 0;
-		final var emsTargetOfZero = (powerMode == EmsPowerMode.CHARGE_BAT || powerMode == EmsPowerMode.DISCHARGE_BAT)
-				&& powerSet == 0;
+		final var batFullOrEmpty = batteryValues.soc >= 100 || batteryValues.soc <= 0;
+		final var emsTargetOfZero = (emsPowerSettings.mode == EmsPowerMode.CHARGE_BAT
+				|| emsPowerSettings.mode == EmsPowerMode.DISCHARGE_BAT) && emsPowerSettings.powerSet == 0;
 
 		if (batFullOrEmpty || emsTargetOfZero) {
 			return Math.abs(goodweDcPower) < 100 /* W */ ? 0 : goodweDcPower;
@@ -2138,7 +2187,8 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 	 */
 	protected void handleMaxAcPower(int maxApparentPower, Battery battery) {
 		this.handleMaxAcPower(maxApparentPower, battery.getChargeMaxCurrent().get(),
-				battery.getDischargeMaxCurrent().get(), battery.getVoltage().get());
+				battery.getDischargeMaxCurrent().get(), battery.getVoltage().get(),
+				getNumberOfSeparateConnectedBatteries(battery));
 	}
 
 	/**
@@ -2149,26 +2199,37 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 	 * getStaticConstraints()
 	 * </p>
 	 * 
-	 * @param maxApparentPower       the max apparent power
-	 * @param batChargeMaxCurrent    the charge max current of the battery
-	 * @param batDischargeMaxCurrent the discharge max current of the battery
-	 * @param batVoltage             the voltage of the battery
+	 * @param maxApparentPower                   the max apparent power
+	 * @param batChargeMaxCurrent                the charge max current of the
+	 *                                           battery
+	 * @param batDischargeMaxCurrent             the discharge max current of the
+	 *                                           battery
+	 * @param batVoltage                         the voltage of the battery
+	 * @param numberOfSeparateConnectedBatteries the number of separate connected
+	 *                                           batteries
 	 */
 	protected void handleMaxAcPower(int maxApparentPower, Integer batChargeMaxCurrent, Integer batDischargeMaxCurrent,
-			Integer batVoltage) {
+			Integer batVoltage, int numberOfSeparateConnectedBatteries) {
 
 		final var result = calculateMaxAcPower(//
 				maxApparentPower, //
 				batChargeMaxCurrent, //
 				batDischargeMaxCurrent, //
 				batVoltage, //
-				this.getGoodweType().maxBatChargeP, //
-				this.getGoodweType().maxBatDischargeP, //
+				TypeUtils.multiply(this.getGoodweType().maxBatChargeP, numberOfSeparateConnectedBatteries), //
+				TypeUtils.multiply(this.getGoodweType().maxBatDischargeP, numberOfSeparateConnectedBatteries), //
 				this.calculatePvProduction());
 
 		// Set Channels
 		this._setMaxAcImport(result.maxAcImport);
 		this._setMaxAcExport(result.maxAcExport);
+	}
+
+	protected static int getNumberOfSeparateConnectedBatteries(Battery battery) {
+		if (!(battery instanceof AbstractGoodWeBatteryCluster cluster)) {
+			return 1;
+		}
+		return cluster.getBatteries().size();
 	}
 
 	/**
@@ -2292,6 +2353,20 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		return bitsElement;
 	}
 
+	/**
+	 * Maps the raw register-35136 value to a {@link GridMode}, without applying the
+	 * {@link #gridModeStabilityFilter}.
+	 *
+	 * @param value the raw register value
+	 * @return the unfiltered {@link GridMode}
+	 */
+	private GridMode computeRawGridMode(Object value) {
+		Integer intValue = TypeUtils.<Integer>getAsType(OpenemsType.INTEGER, value);
+		final var goodWeType = this.getGoodweType();
+		final var isGensetActive = this.getGensetOperatingMode().isDefined() && this.getGensetOperatingMode().get();
+		return mapGridMode(goodWeType, intValue, isGensetActive);
+	}
+
 	@VisibleForTesting
 	static GridMode mapGridMode(GoodWeType goodWeType, Integer value, boolean isGensetActive) {
 		if (value == null) {
@@ -2325,10 +2400,21 @@ public abstract class AbstractGoodWe extends AbstractOpenemsModbusComponent
 		};
 	}
 
+	private static Integer calculateMaxApparentPower(Value<Integer> ratePower, Value<Integer> acRatePower) {
+		if (acRatePower != null && acRatePower.isDefined()) {
+			return acRatePower.get();
+		}
+
+		return ratePower != null ? ratePower.get() : null;
+	}
+
 	protected static void removeTasks(//
 			ModbusProtocol protocol, //
 			List<Task> removingTasks //
 	) {
+		if (removingTasks == null) {
+			return;
+		}
 		removingTasks.stream() //
 				.forEach(protocol::removeTask);
 	}

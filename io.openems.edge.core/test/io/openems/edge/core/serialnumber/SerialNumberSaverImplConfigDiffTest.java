@@ -2,8 +2,8 @@ package io.openems.edge.core.serialnumber;
 
 import static io.openems.common.utils.FunctionUtils.apply;
 import static java.util.Collections.emptyList;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
@@ -123,7 +123,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 		assertEquals(1, diff.addedOrModifiedValues().size());
 		assertEquals(0, diff.removedValues().size());
 
-		final var changedElement = diff.addedOrModifiedValues().get(0);
+		final var changedElement = diff.addedOrModifiedValues().getFirst();
 		assertEquals(new ChannelAddress("key", "value1Key"), changedElement.getKey());
 		assertEquals(new JsonPrimitive("newValue"), changedElement.getValue());
 	}
@@ -145,7 +145,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 		assertEquals(0, diff.addedOrModifiedValues().size());
 		assertEquals(1, diff.removedValues().size());
 
-		final var removedElement = diff.removedValues().get(0);
+		final var removedElement = diff.removedValues().getFirst();
 		assertEquals(new ChannelAddress("key", "value2Key"), removedElement);
 	}
 
@@ -190,7 +190,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 		assertEquals(1, diff.addedOrModifiedValues().size());
 		assertEquals(0, diff.removedValues().size());
 
-		final var addedElement = diff.addedOrModifiedValues().get(0);
+		final var addedElement = diff.addedOrModifiedValues().getFirst();
 		assertEquals(new ChannelAddress("key", "value2Key"), addedElement.getKey());
 		assertEquals(new JsonPrimitive("value2"), addedElement.getValue());
 	}
@@ -210,7 +210,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 		assertEquals(1, diff.addedOrModifiedValues().size());
 		assertEquals(0, diff.removedValues().size());
 
-		final var addedElement = diff.addedOrModifiedValues().get(0);
+		final var addedElement = diff.addedOrModifiedValues().getFirst();
 		assertEquals(new ChannelAddress("key2", "value1Key"), addedElement.getKey());
 		assertEquals(new JsonPrimitive("value"), addedElement.getValue());
 	}

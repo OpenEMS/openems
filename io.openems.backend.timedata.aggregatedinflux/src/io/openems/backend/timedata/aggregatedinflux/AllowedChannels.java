@@ -62,6 +62,12 @@ public final class AllowedChannels {
 				.put("_sum/GridBuyPrice", DataType.DOUBLE) //
 				.put("_sum/GridSellPrice", DataType.DOUBLE) //
 				.put("_sum/UnmanagedConsumptionActivePower", DataType.LONG) //
+				.put("_sum/ProductionToConsumptionPower", DataType.LONG) //
+				.put("_sum/ProductionToGridPower", DataType.LONG) //
+				.put("_sum/ProductionToEssPower", DataType.LONG) //
+				.put("_sum/GridToConsumptionPower", DataType.LONG) //
+				.put("_sum/EssToConsumptionPower", DataType.LONG) //
+				.put("_sum/GridToEssPower", DataType.LONG) //
 				.putAll(multiChannels(ctrlIoHeatPump, "Status", DataType.LONG)) //
 				.putAll(multiChannels(ess, "Soc", DataType.LONG)) //
 				.putAll(multiChannels(ess, "ActivePower", DataType.LONG)) //
@@ -107,6 +113,7 @@ public final class AllowedChannels {
 				.put("ctrlGridOptimizedCharge0/SellToGridLimitMinimumChargeLimit", DataType.LONG) //
 				.put("ctrlEssTimeOfUseTariff0/QuarterlyPrices", DataType.DOUBLE) //
 				.put("ctrlEssTimeOfUseTariff0/StateMachine", DataType.LONG) //
+				.put("ctrlEssSingle0/ActualMode", DataType.LONG) //
 				.putAll(multiChannels(evcs, "ChargePower", DataType.LONG)) //
 				.putAll(multiChannels(evcs, "ActivePower", DataType.LONG)) //
 				.putAll(multiChannels(evcs, "ActivePowerL", 1, 4, DataType.LONG)) //
@@ -146,6 +153,13 @@ public final class AllowedChannels {
 				.put("_sum/GridModeOffGridTime", DataType.LONG) //
 				.put("_sum/EssActiveChargeEnergy", DataType.LONG) //
 				.put("_sum/EssActiveDischargeEnergy", DataType.LONG) //
+				.put("_sum/ProductionToConsumptionEnergy", DataType.LONG) //
+				.put("_sum/ProductionToGridEnergy", DataType.LONG) //
+				.put("_sum/ProductionToEssEnergy", DataType.LONG) //
+				.put("_sum/GridToConsumptionEnergy", DataType.LONG) //
+				.put("_sum/EssToConsumptionEnergy", DataType.LONG) //
+				.put("_sum/GridToEssEnergy", DataType.LONG) //
+				.put("_sum/EssToGridEnergy", DataType.LONG) //
 				.put("ctrlEssTimeOfUseTariffDischarge0/DelayedTime", DataType.LONG) //
 				.put("ctrlEssTimeOfUseTariff0/DelayedTime", DataType.LONG) //
 				.put("ctrlEssTimeOfUseTariff0/ChargedTime", DataType.LONG) //
@@ -172,6 +186,9 @@ public final class AllowedChannels {
 				.putAll(multiChannels(ctrlIoHeatingElement, "Level1CumulatedTime", DataType.LONG)) //
 				.putAll(multiChannels(ctrlIoHeatingElement, "Level2CumulatedTime", DataType.LONG)) //
 				.putAll(multiChannels(ctrlIoHeatingElement, "Level3CumulatedTime", DataType.LONG)) //
+				.putAll(multiChannels(ctrlIoHeatingElement, "Level4CumulatedTime", DataType.LONG)) //
+				.putAll(multiChannels(ctrlIoHeatingElement, "Level5CumulatedTime", DataType.LONG)) //
+				.putAll(multiChannels(ctrlIoHeatingElement, "Level6CumulatedTime", DataType.LONG)) //
 				.put("ctrlChpSoc0/CumulatedActiveTime", DataType.LONG) //
 				.put("ctrlFixActivePower0/CumulatedActiveTime", DataType.LONG) //
 				.putAll(multiChannels("ctrlChannelThreshold", 0, 5, "CumulatedActiveTime", DataType.LONG)) //
@@ -321,7 +338,9 @@ public final class AllowedChannels {
 		return IntStream.range(from, to) //
 				.mapToObj(componentNumber -> {
 					return component + componentNumber + "/" + channelOfComponent;
-				}).collect(Collectors.toMap(t -> t, t -> type)).entrySet();
+				}) //
+				.collect(Collectors.toMap(t -> t, _ -> type)) //
+				.entrySet();
 	}
 
 	protected static Iterable<Entry<String, DataType>> multiChannels(//
@@ -353,7 +372,10 @@ public final class AllowedChannels {
 							.mapToObj(channelNumber -> {
 								return component + componentNumber + "/" + channelOfComponent + channelNumber;
 							});
-				}).flatMap(t -> t).collect(Collectors.toMap(t -> t, t -> type)).entrySet();
+				}) //
+				.flatMap(t -> t) //
+				.collect(Collectors.toMap(t -> t, _ -> type)) //
+				.entrySet();
 	}
 
 }

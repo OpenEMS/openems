@@ -10,8 +10,8 @@ import static io.openems.common.types.OpenemsType.SHORT;
 import static io.openems.common.types.OpenemsType.STRING;
 import static io.openems.edge.common.type.TypeUtils.getAsJson;
 import static io.openems.edge.common.type.TypeUtils.sum;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Optional;
 
@@ -71,14 +71,6 @@ public class TypeUtilsTest {
 
 		// mixed values
 		assertEquals(Integer.valueOf(3), TypeUtils.averageRounded(2, null, 3));
-	}
-
-	@Test
-	public void testFitWithin() {
-		assertEquals(5.0, TypeUtils.fitWithin(2.5, 7.5, 5.0), 0.0);
-		assertEquals(0F, TypeUtils.fitWithin(0F, 100F, -99.005F), 0F);
-		assertEquals(100F, TypeUtils.fitWithin(0F, 100F, 100.005F), 0F);
-		assertEquals(50F, TypeUtils.fitWithin(0F, 100F, 50F), 0F);
 	}
 
 	@Test
@@ -308,7 +300,7 @@ public class TypeUtilsTest {
 	private static void assertException(ThrowingRunnable<Exception> runnable) {
 		try {
 			runnable.run();
-			assertEquals("Expecting an Exception!", true, false);
+			assertEquals(true, false, "Expecting an Exception!");
 		} catch (Exception e) {
 			// ok
 		}

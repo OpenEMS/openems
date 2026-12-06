@@ -1,16 +1,10 @@
 package io.openems.edge.common.jsonapi;
 
-import java.io.IOException;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
+import java.util.List;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
-import org.osgi.service.cm.ConfigurationAdmin;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import io.openems.common.OpenemsConstants;
+import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.jscalendar.AddTask;
 import io.openems.common.jscalendar.DeleteTask;
 import io.openems.common.jscalendar.GetAllTasks;
@@ -19,18 +13,36 @@ import io.openems.common.jscalendar.GetTask;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jscalendar.JSCalendar.Tasks;
 import io.openems.common.jscalendar.UpdateTask;
+import io.openems.common.jsonrpc.request.UpdateComponentConfigRequest;
 import io.openems.common.jsonrpc.serialization.EmptyObject;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
+import io.openems.common.jsonrpc.type.UpdateComponentConfig;
+import io.openems.common.session.Role;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.user.User;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.common.userevent.manager.UserEventManager;
 
 // CHECKSTYLE:OFF
 public class JSCalendarApi {
 	// CHECKSTYLE:ON
 
-	private static final Logger LOG = LoggerFactory.getLogger(JSCalendarApi.class);
-
 	private JSCalendarApi() {
+	}
+
+	/**
+	 * Adds Request Handlers to {@link JsonApiBuilder} for {@link JSCalendar}
+	 * operations.
+	 *
+	 * @param <PAYLOAD>         the type of the Payload
+	 * @param builder           the {@link JsonApiBuilder}
+	 * @param payloadSerializer a {@link JsonSerializer} for the Payload
+	 * @param tasksSupplier     a {@link Supplier} for {@link JSCalendar.Tasks}
+	 * @param storeHandler      a {@link EventStoreHandler} for storing events
+	 */
+	public static <PAYLOAD> void buildJsonApiRoutes(JsonApiBuilder builder, JsonSerializer<PAYLOAD> payloadSerializer,
+			Supplier<JSCalendar.Tasks<PAYLOAD>> tasksSupplier, EventStoreHandler<PAYLOAD> storeHandler) {
+		buildJsonApiRoutes(builder, payloadSerializer, tasksSupplier, storeHandler, true);
 	}
 
 	/**
@@ -41,33 +53,42 @@ public class JSCalendarApi {
 	 * @param builder           the {@link JsonApiBuilder}
 	 * @param payloadSerializer a {@link JsonSerializer} for the Payload
 	 * @param tasksSupplier     a {@link Supplier} for {@link JSCalendar.Tasks}
-	 * @param ur                a {@link Supplier} for
-	 *                          {@link UpdateJsCalendarRecord}
+	 * @param storeHandler      a {@link EventStoreHandler} for storing events
+	 * @param addGetOneTasks    whether to add the GetOneTasks handler
 	 */
 	public static <PAYLOAD> void buildJsonApiRoutes(JsonApiBuilder builder, JsonSerializer<PAYLOAD> payloadSerializer,
-			Supplier<JSCalendar.Tasks<PAYLOAD>> tasksSupplier, Supplier<UpdateJsCalendarRecord> ur) {
-		builder.handleRequest(new AddTask<PAYLOAD>(payloadSerializer), call -> {
+			Supplier<JSCalendar.Tasks<PAYLOAD>> tasksSupplier, EventStoreHandler<PAYLOAD> storeHandler,
+			boolean addGetOneTasks) {
+		builder.handleRequest(new AddTask<PAYLOAD>(payloadSerializer), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.OWNER));
+		}, call -> {
 			var newTask = call.getRequest().task();
 			var updatedTasks = tasksSupplier.get().withAddedTask(newTask);
-			updateJsCalendarProperty(payloadSerializer, ur.get(), call.get(EdgeKeys.USER_KEY), updatedTasks);
+			storeHandler.storeEvents(payloadSerializer, call.get(EdgeKeys.USER_KEY), updatedTasks);
 			return new AddTask.Response(newTask.uid());
 		});
 
-		builder.handleRequest(new UpdateTask<PAYLOAD>(payloadSerializer), call -> {
+		builder.handleRequest(new UpdateTask<PAYLOAD>(payloadSerializer), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.OWNER));
+		}, call -> {
 			var updatedTask = call.getRequest().task();
 			var updatedTasks = tasksSupplier.get().withUpdatedTask(updatedTask);
-			updateJsCalendarProperty(payloadSerializer, ur.get(), call.get(EdgeKeys.USER_KEY), updatedTasks);
+			storeHandler.storeEvents(payloadSerializer, call.get(EdgeKeys.USER_KEY), updatedTasks);
 			return EmptyObject.INSTANCE;
 		});
 
-		builder.handleRequest(new DeleteTask(), call -> {
+		builder.handleRequest(new DeleteTask(), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.OWNER));
+		}, call -> {
 			var uidToRemove = call.getRequest().uid();
 			var updatedTasks = tasksSupplier.get().withRemovedTask(uidToRemove);
-			updateJsCalendarProperty(payloadSerializer, ur.get(), call.get(EdgeKeys.USER_KEY), updatedTasks);
+			storeHandler.storeEvents(payloadSerializer, call.get(EdgeKeys.USER_KEY), updatedTasks);
 			return EmptyObject.INSTANCE;
 		});
 
-		builder.handleRequest(new GetTask<PAYLOAD>(payloadSerializer), call -> {
+		builder.handleRequest(new GetTask<PAYLOAD>(payloadSerializer), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
+		}, call -> {
 			var uid = call.getRequest().uid();
 			var task = tasksSupplier.get().tasks.stream()//
 					.filter(t -> t.uid().equals(uid))//
@@ -81,41 +102,99 @@ public class JSCalendarApi {
 			return new GetTask.Response<PAYLOAD>(task);
 		});
 
-		builder.handleRequest(new GetAllTasks<PAYLOAD>(payloadSerializer), call -> {
+		builder.handleRequest(new GetAllTasks<PAYLOAD>(payloadSerializer), def -> {
+			def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
+		}, _ -> {
 			return new GetAllTasks.Response<PAYLOAD>(tasksSupplier.get().tasks);
 		});
 
-		builder.handleRequest(new GetOneTasks<PAYLOAD>(payloadSerializer), call -> {
-			var from = call.getRequest().from();
-			var to = call.getRequest().to();
-			var oneTasks = tasksSupplier.get().getOneTasksBetween(from, to);
-			return new GetOneTasks.Response<PAYLOAD>(oneTasks);
-		});
+		if (addGetOneTasks) {
+			builder.handleRequest(new GetOneTasks<PAYLOAD>(payloadSerializer), def -> {
+				def.setGuards(EdgeGuards.roleIsAtleast(Role.GUEST));
+			}, call -> {
+				var from = call.getRequest().from();
+				var to = call.getRequest().to();
+				var oneTasks = tasksSupplier.get().getOneTasksBetween(from, to);
+				return new GetOneTasks.Response<PAYLOAD>(oneTasks);
+			});
+		}
 	}
 
-	public static record UpdateJsCalendarRecord(ConfigurationAdmin cm, ComponentManager componentManager,
-			String servicePid, String propertyKey) {
+	/**
+	 * Interface for handling the storage of user events. Implementations of this
+	 * interface should define how user events are stored, e.g., in a database or
+	 * in-memory.
+	 *
+	 * @param <PAYLOAD> The type of the payload associated with the user event.
+	 */
+	public interface EventStoreHandler<PAYLOAD> {
+		/**
+		 * Stores the given tasks for the specified user using the provided payload
+		 * serializer.
+		 *
+		 * @param payloadSerializer The serializer used to serialize the payload.
+		 * @param user              The user associated with the tasks.
+		 * @param tasks             The tasks to be stored.
+		 */
+		void storeEvents(JsonSerializer<PAYLOAD> payloadSerializer, User user, Tasks<PAYLOAD> tasks)
+				throws OpenemsError.OpenemsNamedException;
 	}
 
-	private static synchronized <PAYLOAD> void updateJsCalendarProperty(JsonSerializer<PAYLOAD> payloadSerializer,
-			UpdateJsCalendarRecord ur, User user, Tasks<PAYLOAD> tasks) {
-		try {
-			var config = ur.cm.getConfiguration(ur.servicePid, "?");
-			var properties = config.getProperties();
+	/**
+	 * An implementation of the EventStoreHandler interface that stores user events
+	 * in an OSGi configuration. This class uses the guarded
+	 * {@link ComponentManager#handleUpdateComponentConfigRequestGuarded} method to
+	 * update the configuration with the new tasks; the user who made the change and
+	 * the timestamp are recorded as part of that update.
+	 *
+	 * @param <PAYLOAD> The type of the payload associated with the user event.
+	 */
+	public static class OsgiEventStoreHandler<PAYLOAD> implements EventStoreHandler<PAYLOAD> {
+		private final ComponentManager componentManager;
+		private final String componentId;
+		private final String propertyKey;
 
-			properties.put(ur.propertyKey, tasks.toJson(payloadSerializer).toString());
+		public OsgiEventStoreHandler(ComponentManager componentManager, String componentId, String propertyKey) {
+			this.componentManager = componentManager;
+			this.componentId = componentId;
+			this.propertyKey = propertyKey;
+		}
 
-			var lastChangeBy = (user != null) //
-					? user.getId() + ": " + user.getName() //
-					: "UNDEFINED";
-			properties.put(OpenemsConstants.PROPERTY_LAST_CHANGE_BY, lastChangeBy);
-			properties.put(OpenemsConstants.PROPERTY_LAST_CHANGE_AT,
-					LocalDateTime.now(ur.componentManager.getClock()).truncatedTo(ChronoUnit.SECONDS).toString());
+		@Override
+		public synchronized void storeEvents(JsonSerializer<PAYLOAD> payloadSerializer, User user, Tasks<PAYLOAD> tasks)
+				throws OpenemsError.OpenemsNamedException {
+			final var property = new UpdateComponentConfigRequest.Property(this.propertyKey,
+					tasks.toJson(payloadSerializer).toString());
+			this.componentManager.handleUpdateComponentConfigRequestGuarded(user,
+					new UpdateComponentConfig.Request(this.componentId, List.of(property)));
+		}
+	}
 
-			config.update(properties);
+	/**
+	 * An implementation of the EventStoreHandler interface that stores user events
+	 * in an OSGi configuration and informs the EventManager about changed events.
+	 *
+	 * <p>
+	 * This class uses the guarded
+	 * {@link ComponentManager#handleUpdateComponentConfigRequestGuarded} method to
+	 * update the configuration with the new tasks (recording the user who made the
+	 * change along with the timestamp) and informs the event manager about changed
+	 * events.
+	 */
+	public static class EventManagerStoreHandler extends OsgiEventStoreHandler<StoredUserEvent.GenericPayload> {
+		private final UserEventManager<?, ?, ?> eventManager;
 
-		} catch (IOException e) {
-			LOG.error(ur.servicePid + ": Unable to update JSCalendar Property. " + e.getMessage());
+		public EventManagerStoreHandler(UserEventManager<?, ?, ?> eventManager, ComponentManager componentManager,
+				String componentId, String propertyKey) {
+			super(componentManager, componentId, propertyKey);
+			this.eventManager = eventManager;
+		}
+
+		@Override
+		public synchronized void storeEvents(JsonSerializer<StoredUserEvent.GenericPayload> payloadSerializer,
+				User user, Tasks<StoredUserEvent.GenericPayload> tasks) throws OpenemsError.OpenemsNamedException {
+			super.storeEvents(payloadSerializer, user, tasks);
+			this.eventManager.setStoredEventsByJsCalendar(tasks.tasks);
 		}
 	}
 }

@@ -7,28 +7,36 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.types.CurrencyConfig.EUR;
 import static io.openems.common.utils.JsonUtils.buildJsonArray;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
+import static io.openems.edge.common.test.DummyUser.DUMMY_GUEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.mock;
 
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.junit.jupiter.MockitoExtension;
 
+import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
+import io.openems.common.jscalendar.GetAllTasks;
+import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
+import io.openems.common.jsonrpc.base.JsonrpcRequest;
+import io.openems.common.jsonrpc.base.JsonrpcResponse;
 import io.openems.common.oem.DummyOpenemsEdgeOem;
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.component.ComponentManager;
+import io.openems.edge.common.jsonapi.Call;
+import io.openems.edge.common.jsonapi.EdgeKeys;
+import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
+import io.openems.edge.common.meta.types.Environment;
+import io.openems.edge.common.meta.types.EnvironmentStatus;
+import io.openems.edge.common.meta.types.GridLimit;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
+import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 
 class MetaImplTest {
 
@@ -63,7 +71,7 @@ class MetaImplTest {
 						.setGridConnectionPointFuseLimit(32) //
 						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
 						.setMaximumGridFeedInLimit(12345) //
-						.setGridSoftLimit(buildJsonArray() //
+						.setGridBuySoftLimit(buildJsonArray() //
 								.add(buildJsonObject() //
 										.addProperty("@type", "Task") //
 										.addProperty("uid", UID_1) //
@@ -102,7 +110,11 @@ class MetaImplTest {
 								.build().toString()) //
 						.build());
 
-		final var ots = sut.getGridBuySoftLimit() //
+		assertEquals(Environment.STABLE, sut.getEnvironment());
+		assertEquals(EnvironmentStatus.STABLE.name(), //
+				cm.getConfiguration(Meta.SINGLETON_SERVICE_PID, "?").getProperties().get("environmentStatus"));
+
+		final var ots = sut.getGridLimit().gridBuySoftLimit() //
 				.getOneTasksBetween(clock.now(), clock.now().plusHours(48)).iterator();
 		{
 			// from 00:00 to 08:00: defined fallback task
@@ -134,7 +146,7 @@ class MetaImplTest {
 			assertEquals(UID_2, ot.parentTask().uid());
 			assertEquals("2020-01-01T10:00Z", ot.start().toString());
 			assertEquals("PT1H", ot.duration().toString());
-			assertEquals(22170, ot.payload().power());
+			assertEquals(16170, ot.payload().power());
 		}
 		{
 			// from 11:00: fallback task
@@ -146,9 +158,10 @@ class MetaImplTest {
 		}
 
 		// Validate Hard Limits
-		assertEquals(22170, sut.getGridBuyHardLimit());
-		assertEquals(12345, sut.getGridSellHardLimit());
-		assertEquals(12345, sut.getEssDischargeToGridLimit());
+		assertEquals(22170, sut.getGridLimit().gridBuyHardLimit());
+		assertEquals(16170, sut.getGridLimit().gridBuyHardLimitWithBuffer());
+		assertEquals(12345, sut.getGridLimit().gridSellHardLimit());
+		assertEquals(11728, sut.getGridLimit().gridSellHardLimitWithBuffer());
 
 		// Test Live Channels
 		test //
@@ -161,6 +174,44 @@ class MetaImplTest {
 						.timeleap(clock, 1, ChronoUnit.HOURS) //
 						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, 10000)) //
 				.deactivate();
+	}
+
+	@Test
+	void testEnvironmentStatusIsUpdatedWhenBetaComponentBindsAndUnbinds() throws Exception {
+		final var cm = new DummyConfigurationAdmin();
+		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
+
+		final var clock = createDummyClock();
+		final var factory = ofBridgeImpl(//
+				DummyBridgeHttpFactory::dummyEndpointFetcher, //
+				() -> dummyBridgeHttpExecutor(clock, true));
+
+		final var sut = new MetaImpl();
+		final var test = new ComponentTest(sut) //
+				.addReference("cm", cm) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("oem", new DummyOpenemsEdgeOem()) //
+				.addReference("httpBridgeFactory", factory) //
+				.activate(MyConfig.create() //
+						.setCurrency(EUR) //
+						.setEnvironment(Environment.BETA) //
+						.build());
+
+		assertEquals(EnvironmentStatus.BETA_MANUAL.name(), //
+				cm.getConfiguration(Meta.SINGLETON_SERVICE_PID, "?").getProperties().get("environmentStatus"));
+		assertEquals(Environment.BETA, sut.getEnvironment());
+
+		final var betaComponent = mock(EvseChargePoint.class);
+		sut.bindBetaComponent(betaComponent);
+		assertEquals(EnvironmentStatus.BETA_ENFORCED.name(), //
+				cm.getConfiguration(Meta.SINGLETON_SERVICE_PID, "?").getProperties().get("environmentStatus"));
+
+		sut.unbindBetaComponent(betaComponent);
+		assertEquals(EnvironmentStatus.BETA_MANUAL.name(), //
+				cm.getConfiguration(Meta.SINGLETON_SERVICE_PID, "?").getProperties().get("environmentStatus"));
+		assertEquals(Environment.BETA, sut.getEnvironment());
+
+		test.deactivate();
 	}
 
 	@Test
@@ -188,11 +239,13 @@ class MetaImplTest {
 						.build());
 
 		// Grid sell hard limit should be clamped to 0 (zero export enforced)
-		assertEquals(0, sut.getGridSellHardLimit());
+		assertEquals(0, sut.getGridLimit().gridSellHardLimit());
+		assertEquals(0, sut.getGridLimit().gridSellHardLimitWithBuffer());
 	}
 
-	@Test
-	void testGetGridSellHardLimitWithNoFixedLimitDynamicLimitation() throws Exception {
+	@ParameterizedTest
+	@CsvSource({ "-1", "-1000" })
+	void testGetGridSellHardLimitWithInvalidDynamicLimitation(int configuredLimit) throws Exception {
 		final var cm = new DummyConfigurationAdmin();
 		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
 
@@ -212,16 +265,19 @@ class MetaImplTest {
 						.setCurrency(EUR) //
 						.setGridConnectionPointFuseLimit(32) // → 22,170 W
 						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
-						.setMaximumGridFeedInLimit(-1) // No fixed limit
+						.setMaximumGridFeedInLimit(configuredLimit) //
 						.build());
 
 		// Grid sell hard limit should fall back to fuse limit when no fixed limit is
 		// set
-		assertEquals(22170, sut.getGridSellHardLimit());
+		assertEquals(22170, sut.getGridLimit().gridSellHardLimit());
+		assertEquals(21061, sut.getGridLimit().gridSellHardLimitWithBuffer());
 	}
 
-	@Test
-	void testGetGridSellHardLimitWithPositiveLimitDynamicLimitation() throws Exception {
+	@ParameterizedTest
+	@CsvSource({ "12345,12345", "40000,22170" })
+	void testGetGridSellHardLimitWithPositiveLimitDynamicLimitation(int configuredLimit, int hardLimit)
+			throws Exception {
 		final var cm = new DummyConfigurationAdmin();
 		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
 
@@ -241,11 +297,11 @@ class MetaImplTest {
 						.setCurrency(EUR) //
 						.setGridConnectionPointFuseLimit(32) // → 22,170 W
 						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
-						.setMaximumGridFeedInLimit(12345) // Configured limit is lower than fuse limit
+						.setMaximumGridFeedInLimit(configuredLimit) //
 						.build());
 
 		// Grid sell hard limit should be the minimum of configured and fuse limits
-		assertEquals(12345, sut.getGridSellHardLimit());
+		assertEquals(hardLimit, sut.getGridLimit().gridSellHardLimit());
 	}
 
 	@Test
@@ -274,27 +330,40 @@ class MetaImplTest {
 
 		// Grid sell hard limit should be fuse limit (configured limit is ignored with
 		// NO_LIMITATION)
-		assertEquals(22170, sut.getGridSellHardLimit());
+		assertEquals(22170, sut.getGridLimit().gridSellHardLimit());
+		assertEquals(21061, sut.getGridLimit().gridSellHardLimitWithBuffer());
 	}
 
-	@Nested
-	@ExtendWith(MockitoExtension.class)
-	@DisplayName("getGridSellHardLimitWithBuffer()")
-	class GetGridSellHardLimitWithBufferTest {
+	@ParameterizedTest(name = "gridSellHardLimit={0} -> expected={1}")
+	@CsvSource({ //
+			"1000,850", // 5% = 50 -> min buffer 150
+			"10000,9500", // 5% = 500
+			"3333,3166" // 5% = 166.65 -> round(3166.35) = 3166
+	})
+	void testGridSellLimitWithBuffer(int gridSellHardLimit, int expected) throws Exception {
+		final var cm = new DummyConfigurationAdmin();
+		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
 
-		@ParameterizedTest(name = "gridSellHardLimit={0} -> expected={1}")
-		@CsvSource({ "1000,850", // 5% = 50 -> min buffer 150
-				"10000,9500", // 5% = 500
-				"3333,3166" // 5% = 166.65 -> round(3166.35) = 3166
-		})
-		void shouldApplyConfiguredBufferLogic(int gridSellHardLimit, int expected) {
-			final var sut = spy(MetaImpl.class);
-			doReturn(gridSellHardLimit).when(sut).getGridSellHardLimit();
+		final var clock = createDummyClock();
+		final var factory = ofBridgeImpl(//
+				DummyBridgeHttpFactory::dummyEndpointFetcher, //
+				() -> dummyBridgeHttpExecutor(clock, true));
 
-			final int result = sut.getGridSellHardLimitWithBuffer();
+		final var sut = new MetaImpl();
+		final var test = new ComponentTest(sut) //
+				.addReference("cm", cm) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("oem", new DummyOpenemsEdgeOem()) //
+				.addReference("httpBridgeFactory", factory) //
+				.activate(MyConfig.create() //
+						.setCurrency(EUR) //
+						.setGridConnectionPointFuseLimit(32) //
+						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
+						.setMaximumGridFeedInLimit(gridSellHardLimit) //
+						.build());
 
-			assertEquals(expected, result);
-		}
+		assertEquals(expected, sut.getGridLimit().gridSellHardLimitWithBuffer());
+		test.deactivate();
 	}
 
 	@Test
@@ -322,6 +391,127 @@ class MetaImplTest {
 						.setMaximumGridFeedInLimit(12345) //
 						.build());
 
-		assertEquals(0, sut.getEssDischargeToGridLimit());
+		assertEquals(0, sut.getGridLimit().essDischargeToGridLimit());
+	}
+
+	@Test
+	void testStaticGridBuySoftLimitAndScheduleHierarchy() throws Exception {
+		final var cm = new DummyConfigurationAdmin();
+		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
+		final var clock = createDummyClock();
+		final var factory = ofBridgeImpl(//
+				DummyBridgeHttpFactory::dummyEndpointFetcher, //
+				() -> dummyBridgeHttpExecutor(clock, true));
+		final var sut = new MetaImpl();
+		final var test = new ComponentTest(sut) //
+				.addReference("cm", cm) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("oem", new DummyOpenemsEdgeOem()) //
+				.addReference("httpBridgeFactory", factory) //
+				.activate(MyConfig.create() //
+						.setCurrency(EUR) //
+						.setGridConnectionPointFuseLimit(32) // HardLimitWithBuffer = 16,170 W
+						.setStaticGridBuySoftLimit(10000) //
+						.setGridBuySoftLimit(buildJsonArray() //
+								.add(buildJsonObject() //
+										.addProperty("@type", "Task") //
+										.addProperty("uid", UID_1) //
+										.addProperty("start", "08:00:00") //
+										.addProperty("duration", "PT1H") //
+										.add("recurrenceRules", buildJsonArray() //
+												.add(buildJsonObject().addProperty("frequency", "daily").build()) //
+												.build()) //
+										.add("openems.io:payload", buildJsonObject() //
+												.addProperty("power", 6000) //
+												.build()) //
+										.build()) //
+								.add(buildJsonObject() //
+										.addProperty("@type", "Task") //
+										.addProperty("uid", UID_2) //
+										.addProperty("start", "10:00:00") //
+										.addProperty("duration", "PT1H") //
+										.add("recurrenceRules", buildJsonArray() //
+												.add(buildJsonObject().addProperty("frequency", "daily").build()) //
+												.build()) //
+										.add("openems.io:payload", buildJsonObject() //
+												.addProperty("power", 14000) // > staticGridBuySoftLimit (10,000 W)
+												.build()) //
+										.build()) //
+								.build().toString()) //
+						.build());
+
+		assertEquals(10000, sut.getGridLimit().activeGridBuySoftLimit());
+
+		final var tasks = sut.getGridLimit().gridBuySoftLimit() //
+				.getOneTasksBetween(clock.now(), clock.now().plusHours(12)).iterator();
+		// 00:00 - 08:00: fallback to staticGridBuySoftLimit
+		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
+		// 08:00 - 09:00: scheduled task below staticGridBuySoftLimit
+		assertEquals(new GridLimit.Power(6000), tasks.next().payload());
+		// 09:00 - 10:00: fallback to staticGridBuySoftLimit
+		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
+		// 10:00 - 11:00: scheduled task capped at staticGridBuySoftLimit
+		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
+		// 11:00 - 12:00: fallback to staticGridBuySoftLimit
+		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
+
+		// JSCalendarApi only exposes raw configured schedule tasks
+		final var routes = new JsonApiBuilder();
+		sut.buildJsonApiRoutes(routes);
+		final var allCall = new Call<JsonrpcRequest, JsonrpcResponse>(
+				new GenericJsonrpcRequest("getAllTasks", buildJsonObject().build()));
+		allCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
+		routes.handle(allCall);
+		final var all = GetAllTasks.Response.serializer(GridLimit.Power.serializer()) //
+				.deserialize(allCall.getResponse().toJsonObject().get("result"));
+		assertEquals(2, all.tasks().size());
+		assertEquals(UID_1, all.tasks().get(0).uid());
+		assertEquals(new GridLimit.Power(14000), all.tasks().get(1).payload());
+
+		test //
+				.next(new TestCase() //
+						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, 10000)) //
+				.next(new TestCase() //
+						.timeleap(clock, 8, ChronoUnit.HOURS) //
+						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, 6000)) //
+				.next(new TestCase() //
+						.timeleap(clock, 2, ChronoUnit.HOURS) //
+						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, 10000)) //
+				.deactivate();
+	}
+
+	@ParameterizedTest
+	@CsvSource({ //
+			"-1,16170", // no fixed soft limit -> falls back to hardLimitWithBuffer
+			"-1000,16170", // negative -> normalized to no fixed soft limit
+			"0,0", // zero buy soft limit
+			"10000,10000", // within hardLimitWithBuffer
+			"20000,16170" // capped at hardLimitWithBuffer
+	})
+	void testStaticGridBuySoftLimitBoundaries(int configuredLimit, int expectedLimit) throws Exception {
+		final var cm = new DummyConfigurationAdmin();
+		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
+		final var clock = createDummyClock();
+		final var factory = ofBridgeImpl(//
+				DummyBridgeHttpFactory::dummyEndpointFetcher, //
+				() -> dummyBridgeHttpExecutor(clock, true));
+
+		final var sut = new MetaImpl();
+		final var test = new ComponentTest(sut) //
+				.addReference("cm", cm) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("oem", new DummyOpenemsEdgeOem()) //
+				.addReference("httpBridgeFactory", factory) //
+				.activate(MyConfig.create() //
+						.setCurrency(EUR) //
+						.setGridConnectionPointFuseLimit(32) // HardLimitWithBuffer = 16,170 W
+						.setStaticGridBuySoftLimit(configuredLimit) //
+						.build());
+
+		assertEquals(expectedLimit, sut.getGridLimit().activeGridBuySoftLimit());
+		test //
+				.next(new TestCase() //
+						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, expectedLimit)) //
+				.deactivate();
 	}
 }

@@ -29,7 +29,7 @@ public final class JsonSerializerUtil {
 	public static <T> JsonSerializer<T> emptyObjectSerializer(//
 			Supplier<T> object //
 	) {
-		return jsonObjectSerializer(json -> object.get(), json -> new JsonObject());
+		return jsonObjectSerializer(_ -> object.get(), _ -> new JsonObject());
 	}
 
 	/**
@@ -39,6 +39,24 @@ public final class JsonSerializerUtil {
 	 */
 	public static JsonSerializer<String> stringSerializer() {
 		return jsonSerializer(String.class, JsonElementPath::getAsString, JsonPrimitive::new);
+	}
+
+	/**
+	 * Returns a {@link JsonSerializer} for a {@link Boolean}.
+	 *
+	 * @return the created {@link JsonSerializer}
+	 */
+	public static JsonSerializer<Boolean> booleanSerializer() {
+		return jsonSerializer(Boolean.class, JsonElementPath::getAsBoolean, JsonPrimitive::new);
+	}
+
+	/**
+	 * Returns a {@link JsonSerializer} for a {@link Long}.
+	 *
+	 * @return the created {@link JsonSerializer}
+	 */
+	public static JsonSerializer<Long> longSerializer() {
+		return jsonSerializer(Long.class, JsonElementPath::getAsLong, JsonPrimitive::new);
 	}
 
 	/**
