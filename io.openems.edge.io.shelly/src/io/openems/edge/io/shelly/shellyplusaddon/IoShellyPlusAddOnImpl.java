@@ -56,6 +56,9 @@ public class IoShellyPlusAddOnImpl extends AbstractOpenemsComponent
 	private static final Set<String> KNOWN_PREFIXES = Set.of(//
 			"temperature", "humidity", "voltmeter", "input");
 
+	/** AddOn sensors use instance ids >= 100; the Shelly host device uses ids < 100. */
+	private static final int ADDON_MIN_ID = 100;
+
 	private final Logger log = LoggerFactory.getLogger(IoShellyPlusAddOnImpl.class);
 
 	/** Dynamically created sensor channels, keyed by Shelly status key (e.g. "temperature:100"). */
@@ -207,16 +210,42 @@ public class IoShellyPlusAddOnImpl extends AbstractOpenemsComponent
 			return;
 		}
 
-		// Auto-detection: every reported sensor key, unless excluded.
+		// Auto-detection: every reported AddOn sensor, unless excluded. AddOn sensors
+		// use instance ids >= 100; the Shelly host device numbers its own components
+		// from 0 (e.g. input:0, switch:0) - those belong to the Shelly itself and are
+		// not read here, but can still be forced via additionalSensors.
 		if (this.autoDetect) {
 			for (var entry : status.entrySet()) {
-				this.readSensor(status, entry.getKey());
+				if (isAddOnSensorKey(entry.getKey())) {
+					this.readSensor(status, entry.getKey());
+				}
 			}
 		}
 		// Forced sensors (manual override): always read, even if auto-detection is off
 		// or the device did not report them in this cycle.
 		for (var key : this.additionalSensors) {
 			this.readSensor(status, key);
+		}
+	}
+
+	/**
+	 * Returns true if the status key is a sensor of the AddOn itself. The Shelly
+	 * AddOn numbers its sensors with instance ids >= 100, while the host Shelly
+	 * device numbers its own components from 0. Used to limit auto-detection to the
+	 * AddOn's sensors; forced sensors (additionalSensors) bypass this.
+	 *
+	 * @param key the Shelly status key, e.g. "temperature:100" or "input:0"
+	 * @return true for a known sensor prefix with id >= 100
+	 */
+	private static boolean isAddOnSensorKey(String key) {
+		final var colon = key.indexOf(':');
+		if (colon < 0 || !KNOWN_PREFIXES.contains(key.substring(0, colon))) {
+			return false;
+		}
+		try {
+			return Integer.parseInt(key.substring(colon + 1)) >= ADDON_MIN_ID;
+		} catch (NumberFormatException e) {
+			return false;
 		}
 	}
 
