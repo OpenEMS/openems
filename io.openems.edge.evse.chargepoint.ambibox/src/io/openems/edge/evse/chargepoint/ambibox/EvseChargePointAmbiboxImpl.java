@@ -66,7 +66,7 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	private static final int MIN_DC_POWER = 600;
 
 	/*
-	 * Factor to convert an AC set-point in W to the DC-side .limitChargePower. in W.
+	 * Factor to convert an AC set-point to the DC-side limitChargePower.
 	 */
 	private static final double EFFICIENCY_AC_TO_DC = 0.95;
 
@@ -105,14 +105,10 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 	private Config config;
 	private MqttSubscription subscription;
 
-	private volatile BridgeMqtt mqttBridge;
-
 	@Reference(//
 			policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, //
 			target = "(&(id=${config.mqtt_id})(enabled=true))")
-	protected void setMqttBridge(BridgeMqtt mqttBridge) {
-		this.mqttBridge = mqttBridge;
-	}
+	private BridgeMqtt mqttBridge;
 
 	public EvseChargePointAmbiboxImpl() {
 		super(//
@@ -177,7 +173,7 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 				setValue(this, EvseChargePointAmbibox.ChannelId.POWER_DC, (int) Math.round(-parseDouble(payload)));
 			case TOPIC_CURRENT_DC -> // negative while charging -> invert for OpenEMS
 				setValue(this, EvseChargePointAmbibox.ChannelId.CURRENT_DC, -parseDouble(payload));
-			case TOPIC_VOLTAGE_DC ->
+			case TOPIC_VOLTAGE_DC -> //
 				setValue(this, EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, parseDouble(payload));
 			case TOPIC_VOLTAGE_AC -> // V -> mV
 				setValue(this, ElectricityMeter.ChannelId.VOLTAGE, (int) Math.round(parseDouble(payload) * 1000));
@@ -203,8 +199,8 @@ public class EvseChargePointAmbiboxImpl extends EvseChargePointAmbibox
 					(long) Math.round(parseDouble(payload)));
 			case TOPIC_ENERGY_IMPORT_SESSION -> setValue(this, EvseChargePointAmbibox.ChannelId.ENERGY_SESSION,
 					(long) Math.round(parseDouble(payload)));
-			case TOPIC_INVERTER_TEMPERATURE -> setValue(this, EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE,
-					parseDouble(payload));
+			case TOPIC_INVERTER_TEMPERATURE -> //
+				setValue(this, EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, parseDouble(payload));
 			case TOPIC_SOC ->
 				setValue(this, EvseChargePointAmbibox.ChannelId.EV_SOC, (int) Math.round(parseDouble(payload)));
 			case TOPIC_EV_CONNECTED ->
