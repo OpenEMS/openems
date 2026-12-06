@@ -1,5 +1,6 @@
 package io.openems.edge.victron.battery;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_1;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_2;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_1;
@@ -102,13 +103,12 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 	@Activate
 	protected void activate(ComponentContext context, Config config) throws OpenemsNamedException {
 		this.config = config;
-		if (config.nominalBatteryVoltage() <= 0) {
-			throw new IllegalArgumentException("Nominal battery voltage must be greater than zero.");
-		}
-		if (config.batterySource() == BatterySource.DBUS_AGGREGATOR && (!Double.isFinite(config.dischargeMinVoltage())
-				|| config.dischargeMinVoltage() <= 0 || config.dischargeMinVoltage() > Integer.MAX_VALUE)) {
-			throw new IllegalArgumentException(
-					"Minimum discharge voltage must be a positive, finite value within the supported range for the D-Bus battery aggregator.");
+		checkArgument(config.nominalBatteryVoltage() > 0, "Nominal battery voltage must be greater than zero.");
+		if (config.batterySource() == BatterySource.DBUS_AGGREGATOR) {
+			final var dischargeMinVoltage = config.dischargeMinVoltage();
+			checkArgument(Double.isFinite(dischargeMinVoltage) && dischargeMinVoltage > 0 //
+					&& dischargeMinVoltage <= Integer.MAX_VALUE, //
+					"Minimum discharge voltage must be a positive, finite value for the D-Bus battery aggregator.");
 		}
 		super.activate(context, config.id(), config.alias(), config.enabled(), config.modbusUnitId());
 
