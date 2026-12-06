@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "3-fase",
                     "HYSTERESIS": "Minimale omschakeltijd van het laadstation actief",
                     "HYSTERESIS_INFO": "Om laadonderbrekingen als gevolg van te vaak starten/pauzeren van het laadproces te voorkomen, wordt de huidige laadmodus nog enkele minuten voortgezet.",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er momenteel een fout optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „Automatisch“ met „Minimale lading garanderen“ te activeren. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „{{ automaticMode }}“ met „{{ minChargingOption }}“ te activeren. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "MAX_ENERGY_RESTRICTION": "Beperk de maximale energie per lading",
                     "MINIMUM": "PV-overschot met gegarandeerde lading",
                     "NOT_AUTHORIZED": "Geen bevoegdheid",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Basismodus",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er een fout optreden in combinatie met de KEBA P40. Wij adviseren deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „PV-overschot met gegarandeerde lading“ of „Snel laden“ te gebruiken. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „{{ minimumMode }}“ of „{{ forceChargeMode }}“ te gebruiken. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Taak toevoegen",
                         "SCHEDULE": "Tijdschema"
@@ -735,6 +735,7 @@
         "GRID": "Net",
         "GRID_BUY": "Netafname",
         "GRID_BUY_ADVANCED": "Netafname",
+        "GRID_BUY_LIMIT": "Netafname limiet",
         "GRID_BUY_PRICE": "Stroomprijs",
         "GRID_SELL": "Netteruglevering",
         "GRID_SELL_ADVANCED": "Netteruglevering",
@@ -875,6 +876,7 @@
         "NO_EDGE_AVAILABLE": "U heeft nog geen {{edgeShortName}} toegevoegd.",
         "NO_EDGE_FOR_USER": "Helaas is er nog geen {{ edgeShortName }} gekoppeld aan uw account.",
         "OFFLINE_SINCE": "Offline sinds",
+        "REMOVE_ALL": "Alles verwijderen",
         "TO_ENERGYMONITOR": "Naar Energiemonitor...",
         "TYPE": "Type",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nadat uw {{ edgeShortName }} door een installateur in bedrijf is gesteld, ziet u deze op deze plek."
@@ -913,6 +915,7 @@
         "ACCESS_LEVEL": "Toegangsniveau",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "instellingen",
         "EDGE_SYSTEM_SETTINGS": "Systeeminstellingen",
         "FAVORITES": "Favorieten",
@@ -1081,6 +1084,24 @@
             "UPDATE_SEARCH": "Zoeken naar updates...",
             "UPDATE_TIME": "(Dit kan tot {{minutes}} minuten duren)",
             "WARNING": "Na de systeemupdate wordt de software opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

@@ -9,7 +9,6 @@ import static org.osgi.service.component.annotations.ReferenceCardinality.MANDAT
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -44,7 +43,6 @@ import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.taskmanager.Priority;
@@ -85,17 +83,13 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY);
 
 	private final StateMachine stateMachine;
-	private EshWithDifferentModes<Mode, EnergyScheduler.OptimizationContext,
-			EnergyScheduler.ScheduleContext> energyScheduleHandler;
+	private EshWithDifferentModes<Mode, EnergyScheduler.OptimizationContext, EnergyScheduler.ScheduleContext> energyScheduleHandler;
 
 	private volatile Config config = null;
 	private volatile JSCalendar.Tasks<HeatAskomaPayload> tasks = JSCalendar.Tasks.empty();
 
 	@Reference(policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY, cardinality = ReferenceCardinality.OPTIONAL)
 	private volatile Timedata timedata = null;
-
-	@Reference
-	private ConfigurationAdmin configurationAdmin;
 
 	@Reference
 	private ComponentManager componentManager;
@@ -311,7 +305,7 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatAskomaPayload.serializer(), //
 				() -> this.tasks, //
-				() -> new UpdateJsCalendarRecord(this.configurationAdmin, this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatAskomaPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
 	}
 

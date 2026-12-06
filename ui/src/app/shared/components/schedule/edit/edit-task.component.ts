@@ -1,16 +1,16 @@
 import { Location } from "@angular/common";
-import { Component, inject, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, Input, model } from "@angular/core";
 import { v4 as uuidv4 } from "uuid";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { validateTaskInputs } from "src/app/shared/components/schedule/form/task-form-validation";
+import { PayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { JsonRpcUtils } from "src/app/shared/jsonrpc/jsonrpcutils";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { DeleteTask } from "src/app/shared/jsonrpc/request/deleteTaskRequest";
 import { GetAllTasks } from "src/app/shared/jsonrpc/request/getAllTasks";
-import { TSignalValue } from "src/app/shared/type/utility";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { DateUtils } from "src/app/shared/utils/date/dateutils";
 import { EdgeConfig } from "../../edge/edgeconfig";
@@ -33,28 +33,40 @@ import { JsCalendar } from "../js-calendar-task";
     ],
 })
 export class EditTaskComponent extends JsCalendarEditTaskComponent {
-    public payload = model<JsCalendar.OpenEMSPayload<string> | null>(null);
-    public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>([]);
-    public recurrenceRuleByDay = model<JsCalendar.Types.UpdateTask["recurrenceRules"][number] | null>(null);
+    @Input({ required: true }) public payloadFactory!: PayloadFactory;
+    @Input() public allowedPeriods: JsCalendar.Types.RecurrenceRule["frequency"][] = ["daily", "weekly", "monthly"];
+    public readonly componentId = input<string | null>(null);
+
     public startTime = model<string | null>(null);
     public endTime = model<string | null>(null);
+    public payload = model<JsCalendar.OpenEMSPayload<unknown>>(new JsCalendar.BaseOpenEMSPayload());
+    public recurrenceRuleByDay = model<JsCalendar.Types.RecurrenceRule | null>(null);
 
     protected readonly spinnerId: string = uuidv4();
-    protected componentId: string | null = null;
+    protected resolvedComponentId: string | null = null;
     protected uid: string | null = null;
+    protected initialized: boolean = false;
 
-    private location: Location = inject(Location);
+    private readonly location = inject(Location);
 
-    public override async onIsInitialized(): Promise<void> {
+    public override onIsInitialized() {
+        this.initialize().then(
+            () => {},
+            (err) => {
+                console.error("Failed to initialize task edit", err);
+            },
+        );
+    }
+
+    protected async initialize() {
         const url = this.routeService.currentUrl();
         if (url === null) {
             return;
         }
 
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.resolvedComponentId;
         const taskId = this.routeService.getQueryParam<string>("taskId");
 
-        this.componentId = componentId;
         this.uid = taskId;
 
         if (this.edge === null) {
@@ -86,14 +98,19 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        this.startTime.set(task.start);
-        this.endTime.set(JsCalendar.Utils.calculateEndTimeFromDuration(task?.start ?? null, task?.duration ?? null));
-        this.payload.update((el) => el?.update(el, task) ?? null);
-        this.recurrenceRuleByDay.update((el) => task.recurrenceRules?.[0]);
+        const start = JsCalendar.Utils.normalizeDateString(task.start);
+
+        this.startTime.set(start);
+        this.endTime.set(JsCalendar.Utils.calculateEndTimeFromDuration(start, task?.duration ?? null));
+        this.recurrenceRuleByDay.set(task.recurrenceRules?.[0] ?? null);
+        this.payload.set(this.payloadFactory.decodePayloadFromTask(task) ?? this.payloadFactory.createDefaultPayload());
+
+        this.initialized = true;
     }
 
     protected override updateComponent(config: EdgeConfig): void {
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.componentId() ?? this.routeService.getRouteParam<string>("componentId");
+        this.resolvedComponentId = componentId;
         if (componentId == null) {
             return;
         }
@@ -104,15 +121,21 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
         const startTime = this.startTime();
         const endTime = this.endTime();
         const payload = this.payload();
-        if (this.validateInputs() == false) {
+        if (!this.validateInputs()) {
             return;
         }
 
-        if (startTime === null || endTime === null || payload === null) {
+        if (payload === null || endTime === null || (payload.hasStartDate() && startTime === null)) {
             return;
         }
 
-        const startDate = DateUtils.stringToDate(startTime);
+        const validatorResult = payload.validator(this.translate);
+        if (!validatorResult.valid) {
+            this.service.toast(validatorResult.errors.map((el) => el.message).join(","), "danger");
+            return;
+        }
+
+        const startDate = payload.hasStartDate() ? DateUtils.stringToDate(startTime) : DateUtils.stringToDate(endTime);
         const endDate = DateUtils.stringToDate(endTime);
 
         if (DateUtils.isDateBefore(endDate, startDate)) {
@@ -124,7 +147,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             JsCalendar.Utils.formatIsoLocalDateTime(startDate),
             JsCalendar.Utils.computeIsoDuration(startDate, endDate),
         ];
-        if (start == null || duration == null) {
+        if (start == null) {
             this.service.toast(this.translate.instant("JS_SCHEDULE.VALIDATION_ERROR_7"), "danger");
             return;
         }
@@ -144,7 +167,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.resolvedComponentId;
 
         if (this.edge === null || componentId === null) {
             return;
@@ -174,7 +197,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             return;
         }
 
-        if (this.componentId === null || this.uid === null) {
+        if (this.resolvedComponentId === null || this.uid === null) {
             return;
         }
 
@@ -182,7 +205,7 @@ export class EditTaskComponent extends JsCalendarEditTaskComponent {
             this.edge.sendRequest(
                 this.websocket,
                 new ComponentJsonApiRequest({
-                    componentId: this.componentId,
+                    componentId: this.resolvedComponentId,
                     payload: new DeleteTask.Request({ uid: this.uid }),
                 }),
             ),

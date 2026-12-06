@@ -44,12 +44,13 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
     private minChargePower: number = 4140; // Default, updated from hardware
     private maxChargePower: number = 22100; // Default, updated from hardware
 
-    public static generateView(
+    private static generateView(
         translate: TranslateService,
         component: EdgeConfig.Component,
         ctrl: EdgeConfig.Component | null,
         minChargePower: number,
         maxChargePower: number,
+        getNumberOfPhases: () => number,
     ): OeFormlyView<EvcsSettingsViewModel> {
         const IS_NOT_READ_WRITE = (el: EvcsSettingsViewModel) => !el.isReadWrite;
         const IS_NOT_FORCE_CHARGE = (el: EvcsSettingsViewModel) => el.chargeMode !== "FORCE_CHARGE";
@@ -69,6 +70,17 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
         const minPowerTotal = hwPower("minHwPower", 1, Math.ceil);
         const maxPowerTotal = hwPower("maxHwPower", 1, Math.floor);
         const hasHwPowerConfig = minPowerPerPhase != null || maxPowerPerPhase != null;
+        // Without hardware power config the sliders hold the config value and the total power over all phases is shown
+        // The hardware limits are total power, the sliders hold the per phase config value
+        const WATT_PER_AMPERE = 230;
+        const minChargePowerPerPhase = Math.round(minChargePower / getNumberOfPhases());
+        // Floored to full ampere, e.g. 22100 W / 3 = 7366 W -> 32 A = 7360 W
+        const maxChargePowerPerPhase =
+            Math.floor(maxChargePower / getNumberOfPhases() / WATT_PER_AMPERE) * WATT_PER_AMPERE;
+        const CONVERT_CONFIG_POWER_TO_SHOWN_POWER: Converter = (value) =>
+            Converter.POWER_IN_WATT(
+                hasHwPowerConfig || typeof value !== "number" ? value : value * getNumberOfPhases(),
+            );
 
         const lines: OeFormlyField<EvcsSettingsViewModel>[] = [
             // Read-only status
@@ -126,11 +138,14 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
             {
                 type: "info-line",
                 html: translate.instant("EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING", {
-                    environment: environment.edgeLongName,
+                    edgeShortName: environment.edgeShortName,
+                    edgeLongName: environment.edgeLongName,
                     link: DocsUtils.replaceDocsLanguage(
                         environment.links.REDIRECT.EVCS_KEBA_HELP,
                         Language.getDocsLang(translate.getCurrentLang()),
                     ),
+                    automaticMode: translate.instant("GENERAL.AUTOMATIC"),
+                    minChargingOption: translate.instant("EDGE.INDEX.WIDGETS.EVCS.OPTIMIZED_CHARGE_MODE.MIN_CHARGING"),
                 }),
                 customClass: "ion-border-danger ion-font-color-danger ion-font-size-larger",
                 hide: (el) => SHOW_WARNING_MIN_GUARANTEE(el) || ctrl == null || component.factoryId !== "Evcs.Keba.P40",
@@ -145,15 +160,15 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
                         : "EDGE.INDEX.WIDGETS.EVCS.FORCE_CHARGE_MODE.MAX_CHARGING",
                 ),
                 controlName: "forceChargeMinPower",
-                converter: Converter.POWER_IN_WATT,
+                converter: CONVERT_CONFIG_POWER_TO_SHOWN_POWER,
                 hide: (el) => IS_NOT_FORCE_CHARGE(el) || ctrl == null,
             },
             {
                 type: "range-button-from-form-control-line",
                 controlName: "forceChargeMinPower",
                 properties: {
-                    tickMin: minPowerPerPhase ?? minChargePower,
-                    tickMax: maxPowerPerPhase ?? maxChargePower,
+                    tickMin: minPowerPerPhase ?? minChargePowerPerPhase,
+                    tickMax: maxPowerPerPhase ?? maxChargePowerPerPhase,
                     step: 100,
                     unit: "W",
                     pinFormatter: (val: number) => Converter.POWER_IN_WATT(val),
@@ -172,15 +187,15 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
                 type: "value-from-form-control-line",
                 name: translate.instant("EDGE.INDEX.WIDGETS.EVCS.OPTIMIZED_CHARGE_MODE.MIN_CHARGE_POWER"),
                 controlName: "defaultChargeMinPower",
-                converter: Converter.POWER_IN_WATT,
+                converter: CONVERT_CONFIG_POWER_TO_SHOWN_POWER,
                 hide: (el) => IS_NO_MIN_GUARANTEE(el) || ctrl == null,
             },
             {
                 type: "range-button-from-form-control-line",
                 controlName: "defaultChargeMinPower",
                 properties: {
-                    tickMin: minPowerTotal ?? minChargePower,
-                    tickMax: maxPowerTotal ?? maxChargePower,
+                    tickMin: minPowerTotal ?? minChargePowerPerPhase,
+                    tickMax: maxPowerTotal ?? maxChargePowerPerPhase,
                     step: 100,
                     unit: "W",
                     pinFormatter: (val: number) => Converter.POWER_IN_WATT(val),
@@ -264,6 +279,7 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
                 ctrl,
                 this.minChargePower,
                 this.maxChargePower,
+                () => this.numberOfPhases,
             ),
             edge,
         };
@@ -319,10 +335,10 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
 
         AssertionUtils.assertIsDefined(component);
 
-        this.numberOfPhases = currentData.allComponents[component.id + "/Phases"] ?? 3;
+        const phases: number | null = currentData.allComponents[component.id + "/Phases"] ?? null;
+        this.numberOfPhases = phases != null && phases > 0 ? phases : 3;
 
         // Extract and store hardware power limits for reference
-        // Hardware limits are per-phase, so multiply by numberOfPhases
         const rawMinChargePower = currentData.allComponents[component.id + "/MinimumHardwarePower"];
         const rawMaxChargePower = currentData.allComponents[component.id + "/MaximumHardwarePower"];
 

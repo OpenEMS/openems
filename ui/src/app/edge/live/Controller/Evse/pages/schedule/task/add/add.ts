@@ -1,12 +1,9 @@
-import { ChangeDetectionStrategy, Component, model } from "@angular/core";
-import { Mode } from "src/app/edge/live/Controller/Evse/pages/chargemode/chargemode";
+import { ChangeDetectionStrategy, Component, inject, model } from "@angular/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { AddTaskComponent } from "src/app/shared/components/schedule/add/add-task.component";
-import { TaskFormComponent } from "src/app/shared/components/schedule/form/task-form.component";
 import { JsCalendarAddTaskComponent } from "src/app/shared/components/schedule/js-calendar-add-task";
-import { TSignalValue } from "src/app/shared/type/utility";
-import { ControllerEvseSingleShared } from "../../../../shared/shared";
-import { EvseManualPayload } from "../../js-calender-utils";
+import { UserService } from "src/app/shared/service/user.service";
+import { EvseManualPayload, EvsePayload, EvsePayloadFactory } from "../payloads/evse-payloads";
 
 @Component({
     selector: "oe-evse",
@@ -15,17 +12,14 @@ import { EvseManualPayload } from "../../js-calender-utils";
     imports: [AddTaskComponent, CommonUiModule],
 })
 export class EvseAddTaskComponent extends JsCalendarAddTaskComponent {
-    public payload = model<EvseManualPayload>(new EvseManualPayload());
-    public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>(["daily", "weekly", "monthly"]);
-    protected modeOptions: { value: Mode; label: string }[] = Object.values(Mode).map((mode) => ({
-        value: mode,
-        label: ControllerEvseSingleShared.CONVERT_TO_MODE_LABEL(this.translate)(mode),
-    }));
+    public payload = model<EvsePayload<unknown>>(new EvseManualPayload());
 
-    setValue(event: CustomEvent) {
-        this.payload.update((el) => {
-            el.setValue({ class: "Manual", mode: event.detail.value });
-            return el;
-        });
+    private payloadFactory: EvsePayloadFactory | null = null;
+
+    private userService = inject(UserService);
+
+    protected override onIsInitialized() {
+        super.onIsInitialized();
+        this.payloadFactory = new EvsePayloadFactory(this.edge, this.userService);
     }
 }

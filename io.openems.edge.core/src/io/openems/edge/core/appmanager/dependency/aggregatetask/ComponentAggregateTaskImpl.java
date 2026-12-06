@@ -399,7 +399,8 @@ public class ComponentAggregateTaskImpl implements ComponentAggregateTask {
 	}
 
 	private void deleteComponent(User user, ComponentDef comp) throws OpenemsNamedException {
-		this.componentManager.handleDeleteComponentConfigRequestNonGuarded(user, new DeleteComponentConfig.Request(comp.id()));
+		this.componentManager.handleDeleteComponentConfigRequestNonGuarded(user,
+				new DeleteComponentConfig.Request(comp.id()));
 	}
 
 	private void createComponent(User user, ComponentDef comp) throws OpenemsNamedException {

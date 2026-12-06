@@ -18,6 +18,8 @@
         }
       </ion-row>
     </ion-grid>
-    <oe-components-scheduler-one-tasks [(payload)]="payload"></oe-components-scheduler-one-tasks>
+    @if (payloadFactory != null) {
+      <oe-components-scheduler-one-tasks [payloadFactory]="payloadFactory"></oe-components-scheduler-one-tasks>
+    }
   </oe-navigation-view>
 }

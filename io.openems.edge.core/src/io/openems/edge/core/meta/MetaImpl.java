@@ -46,7 +46,6 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.currency.Currency;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.ThirdPartyUsageAcceptance;
@@ -237,7 +236,7 @@ public class MetaImpl extends AbstractOpenemsComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, GridLimit.Power.serializer(), //
 				() -> this.configuredGridBuySoftLimit, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.id(),
 						"gridBuySoftLimit"));
 
 		builder.handleRequest(new GeocodeJsonRpcEndpoint(), endpoint -> {

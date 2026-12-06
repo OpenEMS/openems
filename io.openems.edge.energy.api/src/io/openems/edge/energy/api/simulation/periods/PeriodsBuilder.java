@@ -120,7 +120,7 @@ public class PeriodsBuilder {
 							gridBuySoftLimitSum += rawPeriod.gridBuySoftLimit();
 						}
 
-						quarterPeriodsBuilder.add(new GlobalOptimizationContext.Period.Quarter(j, rawPeriod.time(),
+						quarterPeriodsBuilder.add(new GlobalOptimizationContext.Period.Quarter(index, rawPeriod.time(),
 								rawPeriod.gridBuySoftLimit(), periodData));
 					}
 				}

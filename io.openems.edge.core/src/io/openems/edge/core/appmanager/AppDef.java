@@ -370,6 +370,7 @@ public class AppDef<APP extends OpenemsApp, //
 		def.label = otherDef.label;
 		def.description = otherDef.description;
 		def.defaultValue = otherDef.defaultValue;
+		def.required = otherDef.required;
 		def.field = otherDef.field;
 		def.isAllowedToSave = otherDef.isAllowedToSave;
 		def.bidirectionalValue = otherDef.bidirectionalValue;

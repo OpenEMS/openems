@@ -260,6 +260,28 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
+	public void testCreateMoveExistingIdMoreThanOnePositionToTheFront() throws Exception {
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id0", "alias", "factoryId", JsonUtils.buildJsonObject().build()));
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id1", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id2", "alias", "factoryId2", JsonUtils.buildJsonObject().build()));
+
+		this.testBundle.scheduler.setSchedulerIds(DUMMY_ADMIN, "id1", "id2", "id0");
+
+		final var config = new SchedulerByCentralOrderConfiguration(//
+				new SchedulerComponent("id0", "factoryId", "appId") //
+		);
+
+		this.task.aggregate(config, null);
+		this.task.create(DUMMY_ADMIN, emptyList());
+
+		this.testBundle.scheduler.assertExactSchedulerOrder("Id got not moved correctly in Scheduler", "id0", "id1",
+				"id2");
+	}
+
+	@Test
 	public void testDelete() throws Exception {
 		final var config = new SchedulerByCentralOrderConfiguration(//
 				new SchedulerComponent("id0", "factoryId1", "appId") //

@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import { Subscription } from "rxjs";
@@ -7,7 +7,7 @@ import { CurrentData } from "src/app/shared/components/edge/currentdata";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { UnitvaluePipe } from "src/app/shared/pipe/unitvalue/unitvalue.pipe";
 import { environment } from "src/environments";
-import { Service, Utils } from "../../../../../shared/shared";
+import { Edge, Service, Utils } from "../../../../../shared/shared";
 import { DefaultTypes } from "../../../../../shared/type/defaulttypes";
 import { AbstractSection, EnergyFlow, Ratio, SubValueProperties, SvgEnergyFlow, SvgSquare, SvgSquarePosition, } from "./abstractsection.component";
 import { AnimationService } from "./animation.service";
@@ -20,6 +20,7 @@ import { AnimationService } from "./animation.service";
     standalone: false,
 })
 export class StorageSectionComponent extends AbstractSection implements OnInit, OnDestroy {
+    public edgeInput = input<Edge>();
     public chargeAnimationTrigger: boolean = false;
     public dischargeAnimationTrigger: boolean = false;
     public svgStyle: string;
@@ -76,98 +77,97 @@ export class StorageSectionComponent extends AbstractSection implements OnInit, 
         this.dischargeAnimationTrigger = true;
     }
 
-    public _updateCurrentData(sum: DefaultTypes.Summary): void {
-        this.service.getCurrentEdge().then(async (edge) => {
-            edge.currentData.subscribe((curr) => {
-                const maxDischargePower = curr.channel["_sum/EssMaxDischargePower"];
-                const minDischargePower = curr.channel["_sum/EssMinDischargePower"];
-                sum.storage.powerRatio = CurrentData.getEssPowerRatio(
-                    maxDischargePower,
-                    minDischargePower,
-                    sum.storage.effectivePower,
-                );
+    public override async _updateCurrentData(sum: DefaultTypes.Summary) {
+        const edge = this.edgeInput() ?? (await this.service.getCurrentEdge());
+        edge.currentData.subscribe((curr) => {
+            const maxDischargePower = curr.channel["_sum/EssMaxDischargePower"];
+            const minDischargePower = curr.channel["_sum/EssMinDischargePower"];
+            sum.storage.powerRatio = CurrentData.getEssPowerRatio(
+                maxDischargePower,
+                minDischargePower,
+                sum.storage.effectivePower,
+            );
 
-                if (sum.storage.effectiveChargePower != null) {
-                    let arrowIndicate: number;
-                    // only reacts to kW values (50 W => 0.1 kW rounded)
-                    if (sum.storage.effectiveChargePower > 49) {
-                        if (!this.chargeAnimationTrigger) {
-                            this.toggleCharge();
-                        }
-                        arrowIndicate = Utils.divideSafely(sum.storage.effectiveChargePower, sum.system.totalPower);
-                    } else {
-                        arrowIndicate = 0;
+            if (sum.storage.effectiveChargePower != null) {
+                let arrowIndicate: number;
+                // only reacts to kW values (50 W => 0.1 kW rounded)
+                if (sum.storage.effectiveChargePower > 49) {
+                    if (!this.chargeAnimationTrigger) {
+                        this.toggleCharge();
                     }
-
-                    this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE_CHARGE");
-                    super.updateSectionData(sum.storage.effectiveChargePower, sum.storage.powerRatio, arrowIndicate);
-                } else if (sum.storage.effectiveDischargePower != null) {
-                    let arrowIndicate: number;
-                    if (sum.storage.effectiveDischargePower > 49) {
-                        if (!this.dischargeAnimationTrigger) {
-                            this.toggleDischarge();
-                        }
-                        arrowIndicate = Utils.multiplySafely(
-                            Utils.divideSafely(sum.storage.effectiveDischargePower, sum.system.totalPower),
-                            -1,
-                        );
-                    } else {
-                        arrowIndicate = 0;
-                    }
-                    this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE_DISCHARGE");
-                    super.updateSectionData(sum.storage.effectiveDischargePower, sum.storage.powerRatio, arrowIndicate);
+                    arrowIndicate = Utils.divideSafely(sum.storage.effectiveChargePower, sum.system.totalPower);
                 } else {
-                    this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE");
-                    super.updateSectionData(null, null, null);
+                    arrowIndicate = 0;
                 }
 
-                this.socPercentage = this.calculateSubValueProperties(sum.storage.soc);
-
-                if (this.square) {
-                    this.square.image.image = this.getImagePath();
-                    this.svgStyle = "storage-" + Utils.getStorageSocSegment(sum.storage.soc);
+                this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE_CHARGE");
+                super.updateSectionData(sum.storage.effectiveChargePower, sum.storage.powerRatio, arrowIndicate);
+            } else if (sum.storage.effectiveDischargePower != null) {
+                let arrowIndicate: number;
+                if (sum.storage.effectiveDischargePower > 49) {
+                    if (!this.dischargeAnimationTrigger) {
+                        this.toggleDischarge();
+                    }
+                    arrowIndicate = Utils.multiplySafely(
+                        Utils.divideSafely(sum.storage.effectiveDischargePower, sum.system.totalPower),
+                        -1,
+                    );
+                } else {
+                    arrowIndicate = 0;
                 }
-            });
+                this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE_DISCHARGE");
+                super.updateSectionData(sum.storage.effectiveDischargePower, sum.storage.powerRatio, arrowIndicate);
+            } else {
+                this.name = this.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE");
+                super.updateSectionData(null, null, null);
+            }
+
+            this.socPercentage = this.calculateSubValueProperties(sum.storage.soc);
+
+            if (this.square) {
+                this.square.image.image = this.getImagePath();
+                this.svgStyle = "storage-" + Utils.getStorageSocSegment(sum.storage.soc);
+            }
         });
     }
 
-    protected getStartAngle(): number {
+    protected override getStartAngle(): number {
         return 136;
     }
 
-    protected getEndAngle(): number {
+    protected override getEndAngle(): number {
         return 224;
     }
 
-    protected getRatioType(): Ratio {
+    protected override getRatioType(): Ratio {
         return "Negative and Positive [-1,1]";
     }
 
-    protected getSquarePosition(square: SvgSquare, innerRadius: number): SvgSquarePosition {
+    protected override getSquarePosition(square: SvgSquare, innerRadius: number): SvgSquarePosition {
         const x = (square.length / 2) * -1;
         const y = innerRadius - 5 - square.length;
         return new SvgSquarePosition(x, y);
     }
 
-    protected getImagePath(): string {
+    protected override getImagePath(): string {
         return environment.icons.COMMON.STORAGE;
     }
 
-    protected getValueText(value: number | null): string {
+    protected override getValueText(value: number | null): string {
         if (value == null || Number.isNaN(value)) {
             return "";
         }
         return this.unitpipe.transform(value, "kW");
     }
 
-    protected initEnergyFlow(radius: number): EnergyFlow {
+    protected override initEnergyFlow(radius: number): EnergyFlow {
         return new EnergyFlow(radius, { x1: "50%", y1: "0%", x2: "50%", y2: "100%" });
     }
 
     // no adjustments needed
-    protected setElementHeight() {}
+    protected override setElementHeight() {}
 
-    protected getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
+    protected override getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
         const v = Math.abs(ratio);
         const r = radius;
         const p = {
@@ -188,7 +188,7 @@ export class StorageSectionComponent extends AbstractSection implements OnInit, 
         return p;
     }
 
-    protected getSvgAnimationEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
+    protected override getSvgAnimationEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
         const v = Math.abs(ratio);
         const r = radius;
         const animationWidth = r - v;

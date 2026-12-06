@@ -4,9 +4,11 @@ This bundle provides manually configurable time-of-use-tariffs.
 
 Implementations:
 
-== Fixed Grid-Sell
+== Fixed Grid-Buy and Grid-Sell
 
-Implementation of a grid-sell tariff with a fixed grid-sell price.
+Constant buy/sell prices for a rolling 48-hour period, without a spot tariff provider.
+Component configuration uses the currency configured in `Core.Meta` per MWh; App Center inputs use Cent/kWh, Rappen/kWh, or Öre/kWh.
+For example: 300 EUR/MWh = 30 Cent/kWh. Include variable taxes and fees in the buy price.
 
 == EEG 2025
 

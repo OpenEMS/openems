@@ -104,6 +104,15 @@ export namespace DummyConfig {
     }
 
     export namespace Factory {
+        export const META: Factory = {
+            id: "Core.Meta",
+            natureIds: [
+                "io.openems.edge.common.jsonapi.ComponentJsonApi",
+                "io.openems.edge.common.modbusslave.ModbusSlave",
+                "io.openems.edge.common.component.OpenemsComponent",
+                "io.openems.edge.common.meta.Meta",
+            ],
+        };
         export const SUM: Factory = {
             id: "Core.Sum",
             natureIds: [
@@ -565,6 +574,16 @@ export namespace DummyConfig {
 
     /** Naming should be according to Factory id */
     export namespace Component {
+        export const META = (id: string = "_meta", alias?: string): Component => ({
+            id: id,
+            alias: alias ?? id,
+            factoryId: "Core.Meta",
+            factory: Factory.META,
+            properties: {
+                enabled: "true",
+            },
+            channels: {},
+        });
         export const SUM = (id: string = "_sum", alias?: string): Component => ({
             id: id,
             alias: alias ?? id,

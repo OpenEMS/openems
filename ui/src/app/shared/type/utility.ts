@@ -86,3 +86,5 @@ export type TUniqueValues<T extends Record<string, string>> = {
 export function defineUniqueValues<const T extends Record<string, string>>(values: T & TUniqueValues<T>): T {
     return values;
 }
+
+export type TypeGuard<T> = (value: unknown) => value is T;

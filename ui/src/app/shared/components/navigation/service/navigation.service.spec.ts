@@ -27,6 +27,7 @@ import { NavigationService } from "./navigation.service";
 describe("NavigationService", () => {
     const dummConfigComponents: TComponent[] = [
         // common
+        DummyConfig.Component.META(),
         DummyConfig.Component.SUM(),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger0"),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger1"),
@@ -171,7 +172,6 @@ describe("NavigationService", () => {
             const edge = DummyConfig.dummyEdge({});
             edge["_config"] = signal(edgeConfig([]));
             const navigationTree = await NavigationService.createNavigationTree(translateService, edge, service, user);
-
             await testRoutes(navigationTree, harness);
         });
     });
