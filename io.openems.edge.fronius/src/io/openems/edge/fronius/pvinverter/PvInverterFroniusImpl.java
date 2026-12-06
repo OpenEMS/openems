@@ -33,7 +33,6 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.modbusslave.ModbusSlave;
 import io.openems.edge.common.modbusslave.ModbusSlaveTable;
 import io.openems.edge.common.taskmanager.Priority;
-import io.openems.edge.common.type.Phase.SingleOrAllPhase;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.pvinverter.api.ManagedSymmetricPvInverter;
 
@@ -84,7 +83,7 @@ public class PvInverterFroniusImpl extends AbstractSunSpecPvInverter implements 
 	@Activate
 	private void activate(ComponentContext context, Config config) throws OpenemsException {
 		super.activate(context, config.id(), config.alias(), config.enabled(), config.readOnly(), config.modbusUnitId(),
-				READ_FROM_MODBUS_BLOCK, SingleOrAllPhase.ALL);
+				READ_FROM_MODBUS_BLOCK, config.phase());
 	}
 
 	@Override

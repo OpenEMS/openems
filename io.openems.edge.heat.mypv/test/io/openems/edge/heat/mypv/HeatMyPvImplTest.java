@@ -10,7 +10,6 @@ import java.time.temporal.ChronoUnit;
 
 import org.junit.jupiter.api.Test;
 
-import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.api.ChannelMetaInfo;
 import io.openems.edge.bridge.modbus.api.task.FC3ReadRegistersTask;
 import io.openems.edge.bridge.modbus.api.task.FC6WriteRegisterTask;
@@ -35,7 +34,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testReadOnlyActivation() throws Exception {
 		new ComponentTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -49,7 +47,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testWritableActivation() throws Exception {
 		new ComponentTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -65,7 +62,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testReadOnlyControlNotAllowed() throws Exception {
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -80,7 +76,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testWritableControlAllowed() throws Exception {
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -97,7 +92,6 @@ class HeatMyPvImplTest {
 	void testTargetActivePowerClamping() throws Exception {
 		var sut = new HeatMyPvImpl();
 		new ComponentTest(sut) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -128,7 +122,6 @@ class HeatMyPvImplTest {
 	void testDefineModbusProtocolReadOnly() throws Exception {
 		var sut = new HeatMyPvImpl();
 		new ComponentTest(sut) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -151,7 +144,6 @@ class HeatMyPvImplTest {
 	void testDefineModbusProtocolNotReadOnly() throws Exception {
 		var sut = new HeatMyPvImpl();
 		new ComponentTest(sut) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -176,7 +168,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testModeOff() throws Exception {
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -194,7 +185,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testModeFastHeat() throws Exception {
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(createDummyClock())) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -213,7 +203,6 @@ class HeatMyPvImplTest {
 	@Test
 	void testRemainingHeatEnergyIsCalculatedFromTemperatures() throws Exception {
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(createDummyClock())) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -238,7 +227,6 @@ class HeatMyPvImplTest {
 	void testSchedulerActiveTaskOverridesConfigMode() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -264,7 +252,6 @@ class HeatMyPvImplTest {
 	void testSchedulerInactiveTaskFallsBackToConfigMode() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -295,7 +282,6 @@ class HeatMyPvImplTest {
 	void testReadOnlyModeFastHeat() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -316,7 +302,6 @@ class HeatMyPvImplTest {
 	void testFastHeatStopsWhenExpired() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -357,7 +342,6 @@ class HeatMyPvImplTest {
 	void testFastHeatPowerNotAppliedWarningDelayAndReset() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -426,7 +410,6 @@ class HeatMyPvImplTest {
 		var remainingUpdateDelay = 5;
 
 		new ControllerTest(new HeatMyPvImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.addReference("sum", new DummySum()) //
 				.activate(MyConfig.create() //

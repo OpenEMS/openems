@@ -5,13 +5,6 @@
                 "LABEL": "Modo actual"
             },
             "ENERGY_SINCE_START": "Energía desde el último inicio de carga",
-            "MODE": {
-                "FORCE": "Rápido",
-                "LABEL": "Modo básico",
-                "MINIMUM": "Mínimo",
-                "SURPLUS": "PV",
-                "ZERO": "Apagado"
-            },
             "POWER": "Potencia",
             "STATE_MACHINE": {
                 "CHARGING": "Cargando",
@@ -31,6 +24,7 @@
             "ADD": "Añadir",
             "ADD_ERROR": "No se pudo añadir la tarea",
             "ADD_SUCCESS": "Tarea añadida correctamente",
+            "BATTERY_CAPACITY_PERCENTAGE": "Cantidad de carga",
             "DAY": {
                 "FRIDAY": "Viernes",
                 "MONDAY": "Lunes",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "No se pudo personalizar la tarea",
             "EDIT_SUCCESS": "Tarea ajustada correctamente",
             "END": "Fin",
+            "ENERGY_EQUIVALENT": "Equivale a una carga parcial de {{energy}} (batería del vehículo: {{capacity}})",
             "FREQ": {
                 "DAILY": "Diaria",
                 "MONTHLY": "Mensual",
@@ -55,8 +50,20 @@
                 "YEARLY": "Anual"
             },
             "FREQUENCY": "Repetir",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Establece un modo de carga fijo entre dos momentos.",
+                "TITLE": "Manual"
+            },
+            "MISSING_BATTERY_CAPACITY": "La capacidad configurada de la batería del vehículo no está disponible o no es válida.",
+            "MISSING_SESSION_ENERGY": "La cantidad de carga no es válida o falta. Corrija la entrada.",
             "MODE": "Modo de carga",
             "MODE_SELECTION_PLACEHOLDER": "Seleccionar",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Carga el coche según la programación hasta una hora determinada.",
+                "TASK_PROGRESS": "Inteligente: {{chargedWh}} / {{totalWhToCharge}} cargado",
+                "TASK_TITLE": "Carga inteligente de {{kwh}} kWh",
+                "TITLE": "Carga inteligente"
+            },
             "SMART_EVENT_TITLE": "Carga inteligente de {{kwh}} kWh",
             "START": "Inicio",
             "VALIDATION_ERROR_1": "Especifique la hora de inicio",

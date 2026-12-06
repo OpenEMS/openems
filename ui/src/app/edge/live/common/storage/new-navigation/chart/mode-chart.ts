@@ -1,191 +1,161 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
-
-import { ReactiveFormsModule } from "@angular/forms";
-import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
-import { Chart, ChartDataset, LegendItem, TooltipItem } from "chart.js";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { TranslateService } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
-import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
-import { ScheduleChartComponent } from "src/app/shared/components/chart/schedule-chart/schedule-chart";
+import { ModeDataset, ScheduleModeChartComponent, } from "src/app/shared/components/chart/schedule-mode-chart/schedule-mode-chart";
+import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { HistoryDataErrorModule } from "src/app/shared/components/history-data-error/history-data-error.module";
 import { ChartConstants } from "src/app/shared/shared";
 import { TimeOfUseTariffUtils } from "src/app/shared/utils/utils";
+import { EssMode, EssModeSource, SharedEssModes } from "../../shared/ess-mode";
+
+type ModeDefinition = Omit<ModeDataset, "data"> & {
+    matches: (value: number | null) => boolean;
+};
 
 @Component({
     selector: "oe-common-storage-mode-chart",
     templateUrl: "../../../../../history/abstracthistorychart.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [
-        BaseChartDirective,
-        ReactiveFormsModule,
-        IonicModule,
-        TranslateModule,
-        ChartComponentsModule,
-        HistoryDataErrorModule,
-        NgxSpinnerModule,
-    ],
+    imports: [BaseChartDirective, HistoryDataErrorModule, NgxSpinnerModule],
 })
-export class ModeChartComponent extends ScheduleChartComponent {
-    protected override buildDatasets(): ScheduleChartComponent.Dataset[] {
-        // Parse a number value to a Mode object
-        const valueToModes = (v: number | null) => {
-            return {
-                DelayDischarge: v === TimeOfUseTariffUtils.State.DelayDischarge ? true : null,
-                Balancing: v === TimeOfUseTariffUtils.State.Balancing ? true : null,
-                ChargeGrid: v === TimeOfUseTariffUtils.State.ChargeGrid ? true : null,
-                DischargeGrid: v === TimeOfUseTariffUtils.State.DischargeGrid ? true : null,
-                PeakShaving: v === TimeOfUseTariffUtils.State.PeakShaving ? true : null,
-                DelayCharge: v === TimeOfUseTariffUtils.State.DelayCharge ? true : null,
-                LimitCharge: v === TimeOfUseTariffUtils.State.LimitCharge ? true : null,
-                AvoidGridSellLimit: v === TimeOfUseTariffUtils.State.AvoidGridSellLimit ? true : null,
-                DischargeConsumption: v === TimeOfUseTariffUtils.State.DischargeConsumption ? true : null,
-            };
-        };
-        // Convert data to array of Mode objects
-        const modes = this.data.data24h.map((e) => {
-            return valueToModes(e.eshs.find((esh) => esh.id === "ctrlEssTimeOfUseTariff0")?.mode ?? null);
-        });
-        // Postprocess data to fill gaps
-        ScheduleChartComponent.normalizeBooleanLines(modes);
+export class ModeChartComponent extends ScheduleModeChartComponent {
+    public readonly modeSource = input.required<EssModeSource>();
 
-        // Separate History and Prediction data
-        const emptyMode = valueToModes(null);
-        const data = modes.map((mode, index) => {
-            const isHistory = index <= this.data.data24hLastHistoryIndex;
-            const isPrediction = index >= this.data.data24hLastHistoryIndex;
-            return {
-                history: isHistory ? mode : emptyMode,
-                prediction: isPrediction ? mode : emptyMode,
-            };
-        });
+    public static getDatasets(
+        schedule: GetSchedule.Response,
+        source: EssModeSource,
+        translate: TranslateService,
+    ): ModeDataset[] {
+        const singleModeDefinitions =
+            source.type === "single-controller" ? SharedEssModes.getModeDefinitions(translate) : null;
+        const definitions: ModeDefinition[] =
+            singleModeDefinitions != null
+                ? [
+                      {
+                          ...singleModeDefinitions[EssMode.DelayDischarge],
+                          matches: (value) => value === EssMode.DelayDischarge,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.Balancing],
+                          matches: (value) => value === EssMode.Balancing,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.ChargeFromGrid25],
+                          matches: (value) => SharedEssModes.isChargeFromGridMode(value),
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.DischargeToGrid],
+                          matches: (value) => value === EssMode.DischargeToGrid,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.DelayCharge],
+                          matches: (value) => value === EssMode.DelayCharge,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.LimitCharge],
+                          matches: (value) => value === EssMode.LimitCharge,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.GridSellLimit],
+                          matches: (value) => value === EssMode.GridSellLimit,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.DischargeConsumption],
+                          matches: (value) => value === EssMode.DischargeConsumption,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.Zero],
+                          matches: (value) => value === EssMode.Zero,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.GridBuyLimit],
+                          matches: (value) => value === EssMode.GridBuyLimit,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.EmergencyCapacityReserve],
+                          matches: (value) => value === EssMode.EmergencyCapacityReserve,
+                      },
+                  ]
+                : [
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_DELAY_DISCHARGE,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_DISCHARGE"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.DelayDischarge,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_BALANCING,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.BALANCING"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.Balancing,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_CHARGE_FROM_GRID,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.CHARGE_GRID"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.ChargeGrid,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_DISCHARGE_TO_GRID,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_GRID"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.DischargeGrid,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_GRID_BUY_LIMIT,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.PeakShaving,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_DELAY_CHARGE,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_CHARGE"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.DelayCharge,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_LIMIT_CHARGE,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.LIMIT_CHARGE"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.LimitCharge,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_GRID_SELL_LIMIT,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.AVOID_GRID_SELL_LIMIT"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.AvoidGridSellLimit,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_CONSUMPTION"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.DischargeConsumption,
+                      },
+                  ];
+        const values = schedule.data24h.map(
+            (entry) => entry.eshs.find((esh) => esh.id === source.component.id)?.mode ?? null,
+        );
+        const isUnknownMode = (value: number | null): boolean =>
+            value != null && definitions.some((definition) => definition.matches(value) === true) === false;
+        const allDefinitions =
+            values.some(isUnknownMode) === true
+                ? [
+                      ...definitions,
+                      {
+                          ...(singleModeDefinitions != null
+                              ? singleModeDefinitions[EssMode.Undefined]
+                              : {
+                                    color: ChartConstants.Colors.GREY,
+                                    label: translate.instant("GENERAL.STATE_MACHINE.UNDEFINED"),
+                                }),
+                          matches: isUnknownMode,
+                      },
+                  ]
+                : definitions;
 
-        const hasValues = (values: (number | boolean | null)[]): boolean => values.some((value) => value != null);
-
-        const datasets: ScheduleChartComponent.Dataset[] = [];
-
-        const addDatasetPair = (
-            color: string,
-            label: string,
-            historyData: (number | boolean | null)[],
-            predictionData: (number | boolean | null)[],
-        ): void => {
-            if (!hasValues(historyData) && !hasValues(predictionData)) {
-                return;
-            }
-
-            datasets.push(
-                {
-                    color,
-                    data: historyData,
-                    label: label,
-                    stepped: true,
-                    opacity: ScheduleChartComponent.OPACITY_NONE,
-                    borderWidth: 0,
-                },
-                {
-                    color,
-                    label: label,
-                    data: predictionData,
-                    stepped: true,
-                    opacity: ScheduleChartComponent.OPACITY_NONE,
-                    pattern: "plus",
-                    borderWidth: 0,
-                },
-            );
-        };
-
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_DELAY_DISCHARGE,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_DISCHARGE"),
-            data.map((d) => d.history.DelayDischarge),
-            data.map((d) => d.prediction.DelayDischarge),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_BALANCING,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.BALANCING"),
-            data.map((d) => d.history.Balancing),
-            data.map((d) => d.prediction.Balancing),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_CHARGE_GRID,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.CHARGE_GRID"),
-            data.map((d) => d.history.ChargeGrid),
-            data.map((d) => d.prediction.ChargeGrid),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_DISCHARGE_GRID,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_GRID"),
-            data.map((d) => d.history.DischargeGrid),
-            data.map((d) => d.prediction.DischargeGrid),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_PEAK_SHAVING,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
-            data.map((d) => d.history.PeakShaving),
-            data.map((d) => d.prediction.PeakShaving),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_DELAY_CHARGE,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_CHARGE"),
-            data.map((d) => d.history.DelayCharge),
-            data.map((d) => d.prediction.DelayCharge),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_LIMIT_CHARGE,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.LIMIT_CHARGE"),
-            data.map((d) => d.history.LimitCharge),
-            data.map((d) => d.prediction.LimitCharge),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_AVOID_FEED_IN_LIMIT,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.AVOID_GRID_SELL_LIMIT"),
-            data.map((d) => d.history.AvoidGridSellLimit),
-            data.map((d) => d.prediction.AvoidGridSellLimit),
-        );
-        addDatasetPair(
-            ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
-            this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_CONSUMPTION"),
-            data.map((d) => d.history.DischargeConsumption),
-            data.map((d) => d.prediction.DischargeConsumption),
-        );
-
-        return datasets;
+        return allDefinitions
+            .map<ModeDataset>((definition) => ({
+                color: definition.color,
+                label: definition.label,
+                data: values.map((value) => (definition.matches(value) === true ? 1 : null)),
+            }))
+            .filter((dataset) => dataset.data.includes(1) === true);
     }
 
-    protected override generateLegendLabels(chart: Chart): LegendItem[] {
-        const chartLegendLabelItems: LegendItem[] = [];
-        chart.data.datasets.forEach((dataset: ChartDataset, index) => {
-            // Remove duplicates like from legend
-            if (chartLegendLabelItems.some((element) => element["text"] === (dataset.label ?? ""))) {
-                return;
-            }
-
-            const backgroundColor = Array.isArray(dataset.backgroundColor)
-                ? dataset.backgroundColor[0]
-                : dataset.backgroundColor;
-
-            chartLegendLabelItems.push({
-                text: dataset.label ?? "",
-                datasetIndex: index,
-                fillStyle: backgroundColor?.toString() ?? "transparent",
-                strokeStyle: backgroundColor?.toString() ?? "transparent",
-                lineWidth: 0,
-            });
-        });
-
-        setTimeout(() => {
-            if (!(chart as any)._updated) {
-                (chart as any)._updated = true;
-                chart.update();
-            }
-        }, 0);
-
-        return chartLegendLabelItems;
-    }
-
-    protected override getTooltipLabelCallback(): (item: TooltipItem<any>) => string {
-        return (item: TooltipItem<any>) => item.dataset.label ?? "";
+    protected override buildModeDatasets(): ModeDataset[] {
+        return ModeChartComponent.getDatasets(this.data, this.modeSource(), this.translate);
     }
 }

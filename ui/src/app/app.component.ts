@@ -29,6 +29,7 @@ export class AppComponent implements OnInit, OnDestroy {
     public isSystemLogEnabled: boolean = false;
 
     protected isUserAllowedToSeeOverview: boolean = false;
+    protected isUserAllowedToSeeDashboard: boolean = false;
     protected isUserAllowedToSeeFooter: boolean = false;
     protected isHistoryDetailView: boolean = false;
     protected latestIncident: { message: string | null; id: string } | null = null;
@@ -63,6 +64,7 @@ export class AppComponent implements OnInit, OnDestroy {
         this.subscription.add(
             this.service.metadata.pipe(filter((metadata) => !!metadata)).subscribe((metadata) => {
                 this.isUserAllowedToSeeOverview = UserPermission.isUserAllowedToSeeOverview(metadata.user);
+                this.isUserAllowedToSeeDashboard = UserPermission.isUserAllowedToSeeDashboard(metadata.user);
                 this.isUserAllowedToSeeFooter = UserPermission.isUserAllowedToSeeFooter(metadata.user);
             }),
         );

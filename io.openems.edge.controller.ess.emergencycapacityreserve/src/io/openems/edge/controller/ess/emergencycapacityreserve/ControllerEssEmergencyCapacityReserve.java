@@ -7,6 +7,8 @@ import static io.openems.common.types.OpenemsType.FLOAT;
 import static io.openems.common.types.OpenemsType.INTEGER;
 
 import io.openems.common.channel.Level;
+import io.openems.common.channel.PersistencePriority;
+import io.openems.common.types.OpenemsType;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.Doc;
 import io.openems.edge.common.channel.FloatReadChannel;
@@ -16,56 +18,70 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.StateMachine;
 import io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.StateMachine.State;
+import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssController;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssRunControl;
 
-public interface ControllerEssEmergencyCapacityReserve extends Controller, OpenemsComponent {
+public interface ControllerEssEmergencyCapacityReserve extends Controller, OpenemsComponent, EssRunControl,
+		EnergySchedulable, EssController.WithLimit<EnergyScheduler.OptimizationContext, EmptyScheduleContext> {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
 		/**
 		 * Current state of the StateMachine.
 		 */
-		STATE_MACHINE(Doc.of(State.values()) //
-				.text("Current State of State-Machine") //
+		STATE_MACHINE(Doc.of(State.values())//
+				.text("Current State of State-Machine")//
 				.persistencePriority(HIGH)), //
 
 		/**
 		 * Holds {@link ManagedSymmetricEss.ChannelId#SET_ACTIVE_POWER_LESS_OR_EQUALS}
 		 * for debug purpose.
 		 */
-		DEBUG_SET_ACTIVE_POWER_LESS_OR_EQUALS(Doc.of(INTEGER) //
-				.unit(WATT) //
+		DEBUG_SET_ACTIVE_POWER_LESS_OR_EQUALS(Doc.of(INTEGER)//
+				.unit(WATT)//
 				.text("The debug SetActivePowerLessOrEquals")), //
 
 		/**
 		 * Holds target power to reach.
 		 */
-		DEBUG_TARGET_POWER(Doc.of(FLOAT) //
-				.unit(WATT) //
-				.text("The debug target power to reach") //
-				.persistencePriority(HIGH) //
+		DEBUG_TARGET_POWER(Doc.of(FLOAT)//
+				.unit(WATT)//
+				.text("The debug target power to reach")//
+				.persistencePriority(HIGH)//
 		), //
 
 		/**
 		 * Holds power to increase/decrease ramp for every cycle.
 		 */
-		DEBUG_RAMP_POWER(Doc.of(FLOAT) //
-				.unit(WATT) //
+		DEBUG_RAMP_POWER(Doc.of(FLOAT)//
+				.unit(WATT)//
 				.text("The debug ramp power to decrease power")), //
 
 		/**
 		 * Configured reserve SoC is out of range [5,100].
 		 */
-		RANGE_OF_RESERVE_SOC_OUTSIDE_ALLOWED_VALUE(Doc.of(Level.WARNING) //
+		RANGE_OF_RESERVE_SOC_OUTSIDE_ALLOWED_VALUE(Doc.of(Level.WARNING)//
 				.text("Reserve SoC does not fit in range 5 to 100")),
 
 		/**
 		 * Holds the actual reserve soc value. Holds null if reserve soc is disabled.
 		 */
-		ACTUAL_RESERVE_SOC(Doc.of(INTEGER) //
-				.unit(PERCENT) //
-				.text("The reserve soc value") //
-				.persistencePriority(HIGH)); //
+		ACTUAL_RESERVE_SOC(Doc.of(INTEGER)//
+				.unit(PERCENT)//
+				.text("The reserve soc value")//
+				.persistencePriority(HIGH)), //
+
+		/**
+		 * Enable state of the controller run execution.
+		 */
+		RUN_ENABLED(Doc.of(OpenemsType.BOOLEAN)//
+				.text("Enable state of the controller run execution.")//
+				.persistencePriority(PersistencePriority.HIGH)), //
+
+		;
 
 		private final Doc doc;
 

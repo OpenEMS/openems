@@ -2,7 +2,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { ChartDataset } from "chart.js";
 import { ChartConstants } from "src/app/shared/shared";
 import { ColorUtils } from "src/app/shared/utils/color/color.utils";
-import { ChartAxis, TimeOfUseTariffUtils, Utils, } from "src/app/shared/utils/utils";
+import { ChartAxis, TimeOfUseTariffUtils, Utils } from "src/app/shared/utils/utils";
 
 export namespace Controller_Ess_TimeOfUseTariffUtils {
     export type ScheduleChartData = {
@@ -53,9 +53,7 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         const barDischargeConsumption = Array(size).fill(null);
 
         for (let index = 0; index < size; index++) {
-            const quarterlyPrice = TimeOfUseTariffUtils.formatPrice(
-                prices[index],
-            );
+            const quarterlyPrice = TimeOfUseTariffUtils.formatPrice(prices[index]);
             const state = states[index];
             labels.push(new Date(timestamps[index]));
 
@@ -91,9 +89,7 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         // Set datasets
         datasets.push({
             type: "bar",
-            label: translate.instant(
-                "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.BALANCING",
-            ),
+            label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.BALANCING"),
             data: barBalancing,
             hidden: false,
             order: 1,
@@ -104,29 +100,23 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         // Set dataset for ChargeGrid.
         if (
             !barChargeGrid.every((v) => v === null) ||
-            controlMode ==
-                Controller_Ess_TimeOfUseTariffUtils.ControlMode
-                    .CHARGE_CONSUMPTION
+            controlMode == Controller_Ess_TimeOfUseTariffUtils.ControlMode.CHARGE_CONSUMPTION
         ) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.CHARGE_GRID",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.CHARGE_GRID"),
                 data: barChargeGrid,
                 hidden: false,
                 order: 1,
-                backgroundColor: ChartConstants.Colors.ESS_MODE_CHARGE_GRID,
-                borderColor: ChartConstants.Colors.ESS_MODE_CHARGE_GRID,
+                backgroundColor: ChartConstants.Colors.ESS_MODE_CHARGE_FROM_GRID,
+                borderColor: ChartConstants.Colors.ESS_MODE_CHARGE_FROM_GRID,
             });
         }
 
         // Set dataset for DelayDischarge.
         datasets.push({
             type: "bar",
-            label: translate.instant(
-                "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_DISCHARGE",
-            ),
+            label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_DISCHARGE"),
             data: barDelayDischarge,
             hidden: false,
             order: 1,
@@ -138,14 +128,12 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         if (barPeakShaving.some((v) => v !== null)) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
                 data: barPeakShaving,
                 hidden: false,
                 order: 1,
-                backgroundColor: ChartConstants.Colors.ESS_MODE_PEAK_SHAVING,
-                borderColor: ChartConstants.Colors.ESS_MODE_PEAK_SHAVING,
+                backgroundColor: ChartConstants.Colors.ESS_MODE_GRID_BUY_LIMIT,
+                borderColor: ChartConstants.Colors.ESS_MODE_GRID_BUY_LIMIT,
             });
         }
 
@@ -153,9 +141,7 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         if (barDelayCharge.some((v) => v !== null)) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_CHARGE",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_CHARGE"),
                 data: barDelayCharge,
                 hidden: false,
                 order: 1,
@@ -168,9 +154,7 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         if (barLimitCharge.some((v) => v !== null)) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.LIMIT_CHARGE",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.LIMIT_CHARGE"),
                 data: barLimitCharge,
                 hidden: false,
                 order: 1,
@@ -183,15 +167,12 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         if (barAvoidGridSellLimit.some((v) => v !== null)) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.AVOID_GRID_SELL_LIMIT",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.AVOID_GRID_SELL_LIMIT"),
                 data: barAvoidGridSellLimit,
                 hidden: false,
                 order: 1,
-                backgroundColor:
-                    ChartConstants.Colors.ESS_MODE_AVOID_FEED_IN_LIMIT,
-                borderColor: ChartConstants.Colors.ESS_MODE_AVOID_FEED_IN_LIMIT,
+                backgroundColor: ChartConstants.Colors.ESS_MODE_GRID_SELL_LIMIT,
+                borderColor: ChartConstants.Colors.ESS_MODE_GRID_SELL_LIMIT,
             });
         }
 
@@ -199,16 +180,12 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         if (barDischargeConsumption.some((v) => v !== null)) {
             datasets.push({
                 type: "bar",
-                label: translate.instant(
-                    "EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_CONSUMPTION",
-                ),
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_CONSUMPTION"),
                 data: barDischargeConsumption,
                 hidden: false,
                 order: 1,
-                backgroundColor:
-                    ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
-                borderColor:
-                    ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
+                backgroundColor: ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
+                borderColor: ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
             });
         }
 
@@ -236,27 +213,20 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
                 ChartConstants.Colors.BLUE_GREY,
                 ChartConstants.Colors.LEGEND_LABEL_BG_OPACITY,
             ),
-            borderColor: ColorUtils.rgbStringToRgba(
-                ChartConstants.Colors.BLUE_GREY,
-                1,
-            ),
+            borderColor: ColorUtils.rgbStringToRgba(ChartConstants.Colors.BLUE_GREY, 1),
         });
         colors.push({
             backgroundColor: ColorUtils.rgbStringToRgba(
                 ChartConstants.Colors.BLUE_GREY,
                 ChartConstants.Colors.LEGEND_LABEL_BG_OPACITY,
             ),
-            borderColor: ColorUtils.rgbStringToRgba(
-                ChartConstants.Colors.BLUE_GREY,
-                1,
-            ),
+            borderColor: ColorUtils.rgbStringToRgba(ChartConstants.Colors.BLUE_GREY, 1),
         });
 
-        const scheduleChartData: Controller_Ess_TimeOfUseTariffUtils.ScheduleChartData =
-            {
-                datasets: datasets,
-                labels: labels,
-            };
+        const scheduleChartData: Controller_Ess_TimeOfUseTariffUtils.ScheduleChartData = {
+            datasets: datasets,
+            labels: labels,
+        };
 
         return scheduleChartData;
     }
