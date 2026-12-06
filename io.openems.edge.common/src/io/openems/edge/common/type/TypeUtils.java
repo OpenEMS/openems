@@ -135,7 +135,12 @@ public class TypeUtils {
 				try {
 					yield Short.valueOf(Short.parseShort(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					// allow decimal strings, e.g. "231.100" -> 231
+					try {
+						yield Short.valueOf((short) Math.round(Double.parseDouble(s)));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -180,7 +185,12 @@ public class TypeUtils {
 				try {
 					yield Integer.valueOf(Integer.parseInt(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					// allow decimal strings, e.g. "231.100" -> 231
+					try {
+						yield Integer.valueOf((int) Math.round(Double.parseDouble(s)));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -217,7 +227,12 @@ public class TypeUtils {
 				try {
 					yield Long.valueOf(Long.parseLong(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					// allow decimal strings, e.g. "231.100" -> 231
+					try {
+						yield Long.valueOf(Math.round(Double.parseDouble(s)));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
