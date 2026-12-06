@@ -20,18 +20,16 @@ import { AnimationService } from "./animation.service";
     standalone: false,
 })
 export class GridSectionComponent extends AbstractSection implements OnInit, OnDestroy {
-    public buyAnimationTrigger: boolean = false;
-    public sellAnimationTrigger: boolean = false;
+    private buyAnimationTrigger: boolean = false;
+    private sellAnimationTrigger: boolean = false;
 
-    protected sellAnimationClass: string = "grid-sell-hide";
-    protected buyAnimationClass: string = "grid-buy-hide";
-    protected gridBuyPrice: SubValueProperties | null = null;
+    private sellAnimationClass: string = "grid-sell-hide";
+    private buyAnimationClass: string = "grid-buy-hide";
+    private gridBuyPrice: SubValueProperties | null = null;
 
-    // Applied lazily in _updateCurrentData because gridBuyPrice is set async.
-    private priceOffsetApplied: boolean = false;
     private savedValueTextY: number | null = null;
 
-    private subShow?: Subscription;
+    private subShow: Subscription | null = null;
 
     constructor(
         translate: TranslateService,
@@ -155,17 +153,15 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
         this.gridBuyPrice = this.calculateSubValueProperties(value);
 
         if (this.square) {
-            const hasBuyPrice = this.gridBuyPrice !== null;
-            if (hasBuyPrice !== this.priceOffsetApplied) {
-                if (hasBuyPrice) {
-                    this.savedValueTextY = this.square.valueText.y;
-                    this.square.valueText.y -= 25;
-                    this.gridBuyPrice = this.calculateSubValueProperties(value);
-                } else if (this.savedValueTextY !== null) {
-                    this.square.valueText.y = this.savedValueTextY;
-                    this.savedValueTextY = null;
-                }
-                this.priceOffsetApplied = hasBuyPrice;
+            if (this.gridBuyPrice !== null) {
+                // Match the price line spacing so both labels stay above the unchanged icon at any widget size.
+                this.savedValueTextY ??= this.square.valueText.y;
+                const priceLineHeight = this.gridBuyPrice.yPosition - this.square.valueText.y;
+                this.square.valueText.y = this.savedValueTextY - priceLineHeight;
+                this.gridBuyPrice = this.calculateSubValueProperties(value);
+            } else if (this.savedValueTextY !== null) {
+                this.square.valueText.y = this.savedValueTextY;
+                this.savedValueTextY = null;
             }
             // Set Grid-Mode
             this.square.image.image = this.getImagePath();
@@ -221,7 +217,6 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
         this.square.valueText.y = this.square.valueText.y - this.square.valueText.y * 0.3;
         this.square.image.y = this.square.image.y - this.square.image.y * 0.3;
         // Reset so _updateCurrentData re-applies the text offset after window resize.
-        this.priceOffsetApplied = false;
         this.savedValueTextY = null;
     }
 
