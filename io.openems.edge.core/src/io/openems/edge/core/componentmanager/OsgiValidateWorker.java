@@ -176,11 +176,8 @@ public class OsgiValidateWorker extends ComponentManagerWorker {
 					defectDetails = "Undefined failure [" + configuration.state + "];";
 				}
 
-				var componentId = MapUtils.getAsOptionalString(configuration.properties, "id");
-				if (componentId.isEmpty()) {
-					continue; // Component without 'id' property -> ignore
-				}
-				defectiveComponents.put(componentId.get(), defectDetails);
+				var componentId = MapUtils.getAsOptionalString(configuration.properties, "id").orElseThrow();
+				defectiveComponents.put(componentId, defectDetails);
 			}
 		}
 	}
