@@ -1,14 +1,14 @@
 package io.openems.edge.bridge.mqtt;
 
 import static io.openems.common.utils.FunctionUtils.doNothing;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ExecutionException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
 import io.openems.edge.bridge.mqtt.api.QoS;
@@ -42,8 +42,6 @@ public class Mqtt5ConnectionHandlerTest {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V5) //
-				
-				
 				.setUri("ssl://localhost:8883") //
 				.setClientId("test-client-ssl") //
 				.build();

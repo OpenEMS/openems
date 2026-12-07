@@ -183,9 +183,15 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 		setValue(this, channelId, value * factor);
 	}
 
-	private void handleSessionState(String state) {
+	private void handleSessionState(String payload) {
+		var state = Optional.ofNullable(EnumUtils.toEnum(SessionState.class, payload)) //
+				.orElse(SessionState.UNDEFINED);
 		setValue(this, EvseChargePointAmbibox.ChannelId.SESSION_STATE, state);
-		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, "ERROR".equalsIgnoreCase(state));
+		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, //
+				switch (state) {
+				case ERROR -> true;
+				case CHARGE_LOOP, SESSION_SETUP, STOPPED, UNDEFINED -> false;
+				});
 	}
 
 	private void handleControlMode(String payload) {
@@ -263,8 +269,10 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 	}
 
 	private boolean isCharging() {
-		var state = this.getSessionStateChannel().value().orElse("");
-		return state.toUpperCase().contains("CHARGE");
+		return switch (this.getSessionStateChannel().value().get()) {
+		case CHARGE_LOOP -> true;
+		case UNDEFINED, STOPPED, SESSION_SETUP, ERROR -> false;
+		};
 	}
 
 	@Override

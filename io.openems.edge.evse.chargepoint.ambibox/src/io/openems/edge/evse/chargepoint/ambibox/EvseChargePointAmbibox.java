@@ -13,7 +13,6 @@ import static io.openems.common.types.OpenemsType.BOOLEAN;
 import static io.openems.common.types.OpenemsType.FLOAT;
 import static io.openems.common.types.OpenemsType.INTEGER;
 import static io.openems.common.types.OpenemsType.LONG;
-import static io.openems.common.types.OpenemsType.STRING;
 
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.Doc;
@@ -48,9 +47,9 @@ public interface EvseChargePointAmbibox extends EvseChargePoint, ElectricityMete
 				.persistencePriority(HIGH)//
 				.text("An Electric-Vehicle is connected. Via MQTT topic 'evConnected'.")), //
 
-		SESSION_STATE(Doc.of(STRING)//
+		SESSION_STATE(Doc.of(SessionState.values())//
 				.persistencePriority(HIGH)//
-				.text("Session state of the charger as reported via MQTT topic 'sessionState' (e.g. STOPPED, CHARGE_LOOP, ERROR).")), //
+				.text("Session state of the charger as reported via MQTT topic 'sessionState'.")), //
 
 		CONTROL_MODE(Doc.of(ControlMode.values())//
 				.persistencePriority(HIGH)//
@@ -101,7 +100,7 @@ public interface EvseChargePointAmbibox extends EvseChargePoint, ElectricityMete
 	 *
 	 * @return the Channel
 	 */
-	public default Channel<String> getSessionStateChannel() {
+	public default Channel<SessionState> getSessionStateChannel() {
 		return this.channel(ChannelId.SESSION_STATE);
 	}
 

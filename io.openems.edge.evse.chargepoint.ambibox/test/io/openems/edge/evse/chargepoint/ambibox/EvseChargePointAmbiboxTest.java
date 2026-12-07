@@ -117,7 +117,7 @@ class EvseChargePointAmbiboxTest {
 						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13.0f) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, true) //
-						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, "CHARGE_LOOP") //
+						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, SessionState.CHARGE_LOOP) //
 						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.CONTROLLABLE) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false) //
 						.output(EvseChargePointAmbibox.ChannelId.SLEEP, false) //
