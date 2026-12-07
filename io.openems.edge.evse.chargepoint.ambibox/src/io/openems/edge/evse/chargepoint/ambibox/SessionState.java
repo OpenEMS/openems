@@ -4,14 +4,18 @@ import io.openems.common.types.OptionsEnum;
 
 /**
  * Session state of the Ambibox charger, as reported via MQTT topic
- * 'sessionState' (e.g. STOPPED, SESSION_SETUP, CHARGE_LOOP, ERROR).
+ * 'sessionState'.
  */
 public enum SessionState implements OptionsEnum {
 	UNDEFINED(-1, "Undefined"), //
-	STOPPED(0, "Stopped"), //
-	SESSION_SETUP(1, "Session setup"), //
-	CHARGE_LOOP(2, "Charge loop"), //
-	ERROR(3, "Error") //
+	STOPPED(10, "Stopped"), //
+	SESSION_SETUP(20, "Session setup"), //
+	CABLE_CHECK(30, "Cable check"), //
+	CHARGE_PARAMETER_DISCOVERY(40, "Charge parameter discovery"), //
+	PRE_CHARGE(50, "Pre-charge"), //
+	CHARGE_LOOP(60, "Charge loop"), //
+	POST_CHARGE(70, "Post-charge"), //
+	ERROR(80, "Error") //
 	;
 
 	private final int value;

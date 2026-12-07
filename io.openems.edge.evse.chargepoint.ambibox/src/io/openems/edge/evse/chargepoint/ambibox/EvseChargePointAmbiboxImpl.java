@@ -190,8 +190,11 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 		setValue(this, EvseChargePointAmbibox.ChannelId.SESSION_STATE, state);
 		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_SESSION_ERROR, //
 				switch (state) {
-				case ERROR -> true;
-				case CHARGE_LOOP, SESSION_SETUP, STOPPED, UNDEFINED -> false;
+				case ERROR //
+					-> true;
+				case CHARGE_LOOP, SESSION_SETUP, STOPPED, UNDEFINED, CABLE_CHECK, CHARGE_PARAMETER_DISCOVERY,
+						PRE_CHARGE, POST_CHARGE //
+					-> false;
 				});
 	}
 
@@ -272,7 +275,9 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 	private boolean isCharging() {
 		return switch (this.getSessionStateChannel().value().<SessionState>asEnum()) {
 		case CHARGE_LOOP -> true;
-		case UNDEFINED, STOPPED, SESSION_SETUP, ERROR -> false;
+		case UNDEFINED, STOPPED, SESSION_SETUP, ERROR, CABLE_CHECK, CHARGE_PARAMETER_DISCOVERY, PRE_CHARGE,
+				POST_CHARGE ->
+			false;
 		};
 	}
 
