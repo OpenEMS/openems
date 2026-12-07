@@ -349,7 +349,7 @@ tasks.register("copyBundleReadmes") {
 		val targetEntries = mutableMapOf<String, MutableList<Map<String, String>>>()
 
 		subprojects.forEach { proj ->
-			val bundleDocFolder = proj.file("doc/adoc")
+			val bundleDocFolder = proj.file("doc/openems.io")
 			val bundleReadme = proj.file("readme.adoc")
 			if (!bundleDocFolder.isDirectory && !bundleReadme.isFile) {
 				return@forEach
@@ -435,7 +435,7 @@ tasks.register("copyBundleReadmes") {
 			if (bundleDocFolder.isDirectory) {
 				copy {
 					from(bundleDocFolder)
-					into("$basePath$target")
+					into("$basePath$target/$bundle")
 				}
 
 				// Find adoc files and add them to navigation
@@ -449,7 +449,7 @@ tasks.register("copyBundleReadmes") {
 							r.readLine().replaceFirst(Regex("^= "), "")
 						}
 						targetEntries.getOrPut(targetKey) { mutableListOf() }
-							.add(mapOf("path" to "$target/$relativePath", "title" to title))
+							.add(mapOf("path" to "$target/$bundle/$relativePath", "title" to title))
 					}
 			}
 		}
