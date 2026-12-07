@@ -319,7 +319,7 @@ tasks.register<Javadoc>("buildAggregatedJavadocs") {
 }
 
 /*
- * Copies Bundle readme.adoc files to doc.
+ * Copies Bundle documentation files to doc.
  */
 tasks.register("copyBundleReadmes") {
 	doLast {
@@ -341,7 +341,7 @@ tasks.register("copyBundleReadmes") {
 		val basePath = "${projectDir.path}/doc/modules/ROOT/pages/"
 		targets.values.forEach { target ->
 			delete(fileTree("$basePath$target") {
-				include("**/*.adoc")
+				include("**/*")
 			})
 		}
 
@@ -349,84 +349,108 @@ tasks.register("copyBundleReadmes") {
 		val targetEntries = mutableMapOf<String, MutableList<Map<String, String>>>()
 
 		subprojects.forEach { proj ->
-			// in each subproject (= bundle)...
-			proj.file(".").listFiles()?.forEach { sourceFile ->
-				// find the 'readme.adoc' file
-				if (sourceFile.name.equals("readme.adoc", ignoreCase = true)) {
-					val title = sourceFile.bufferedReader().use { r ->
-						r.readLine().replaceFirst(Regex("^= "), "")
-					}
+			val bundleDocFolder = proj.file("doc/adoc")
+			val bundleReadme = proj.file("readme.adoc")
+			if (!bundleDocFolder.isDirectory && !bundleReadme.isFile) {
+				return@forEach
+			}
 
-					val bundle = sourceFile.parentFile.name
-					if (bundle in listOf("io.openems.edge.core", "io.openems.core.referencetarget")) {
-						return@forEach
-					}
+			val bundle = proj.name
+			if (bundle in listOf("io.openems.edge.core", "io.openems.core.referencetarget")) {
+				return@forEach
+			}
 
-					var targetKey: String? = null
+			var targetKey: String? = null
 
-					if (bundle.startsWith("io.openems.edge.")) {
-						val edgeBundle = bundle.removePrefix("io.openems.edge.")
-						targetKey = when {
-							edgeBundle in listOf(
-								"energy",
-								"evcs.ocpp.common",
-								"ess.cluster",
-								"evcs.cluster",
-								"evcs.core",
-								"evse.electricvehicle",
-								"ess.generic",
-								"evcs.ocpp.server",
-								"simulator",
-								"pvinverter.cluster"
-							) -> "core"
-							edgeBundle.endsWith(".api") -> "nature"
-							edgeBundle.startsWith("controller.") -> "controller"
-							edgeBundle.startsWith("scheduler.") -> "scheduler"
-							edgeBundle.startsWith("bridge.") -> "bridge"
-							edgeBundle.startsWith("predictor.") -> "predictor"
-							edgeBundle.startsWith("timeofusetariff.") -> "tariff"
-							edgeBundle.startsWith("timedata.") -> "timedata"
-							else -> "deviceService"
-						}
-					} else if (bundle.startsWith("io.openems.backend.")) {
-						val backendBundle = bundle.removePrefix("io.openems.backend.")
-						targetKey = when {
-							backendBundle.startsWith("timedata.") -> "backendService"
-							backendBundle.startsWith("metadata.") -> "backendService"
-							else -> null
-						}
-						if (targetKey == null) {
-							return@forEach
-						}
-					} else if (bundle.startsWith("io.openems.common.")) {
-						val commonBundle = bundle.removePrefix("io.openems.common.")
-						if (commonBundle.startsWith("tariff.")) {
-							targetKey = "tariff"
-						} else if (commonBundle.startsWith("bridge.")) {
-							return@forEach
-						}
-					} else if (bundle.startsWith("io.openems.wrapper") || bundle.startsWith("io.openems.oem.")) {
-						return@forEach
-					}
-
-					if (targetKey == null) {
-						throw Exception("Bundle type is unknown for $bundle")
-					}
-
-					val target = targets.getValue(targetKey)
-
-					// copy the bundle readme file to target folder
-					val readmeFile = "$bundle.adoc"
-					copy {
-						from(sourceFile.toPath())
-						into("$basePath$target")
-						rename { readmeFile }
-					}
-
-					// collect entries for target
-					targetEntries.getOrPut(targetKey) { mutableListOf() }
-						.add(mapOf("path" to "$target/$readmeFile", "title" to title))
+			if (bundle.startsWith("io.openems.edge.")) {
+				val edgeBundle = bundle.removePrefix("io.openems.edge.")
+				targetKey = when {
+					edgeBundle in listOf(
+						"energy",
+						"common",
+						"evcs.ocpp.common",
+						"ess.cluster",
+						"evcs.cluster",
+						"evcs.core",
+						"evse.electricvehicle",
+						"ess.generic",
+						"evcs.ocpp.server",
+						"simulator",
+						"pvinverter.cluster"
+					) -> "core"
+					edgeBundle.endsWith(".api") -> "nature"
+					edgeBundle.startsWith("controller.") -> "controller"
+					edgeBundle.startsWith("scheduler.") -> "scheduler"
+					edgeBundle.startsWith("bridge.") -> "bridge"
+					edgeBundle.startsWith("predictor.") -> "predictor"
+					edgeBundle.startsWith("timeofusetariff.") -> "tariff"
+					edgeBundle.startsWith("timedata.") -> "timedata"
+					else -> "deviceService"
 				}
+			} else if (bundle.startsWith("io.openems.backend.")) {
+				val backendBundle = bundle.removePrefix("io.openems.backend.")
+				targetKey = when {
+					backendBundle.startsWith("timedata.") -> "backendService"
+					backendBundle.startsWith("metadata.") -> "backendService"
+					else -> null
+				}
+				if (targetKey == null) {
+					return@forEach
+				}
+			} else if (bundle.startsWith("io.openems.common.")) {
+				val commonBundle = bundle.removePrefix("io.openems.common.")
+				if (commonBundle.startsWith("tariff.")) {
+					targetKey = "tariff"
+				} else if (commonBundle.startsWith("bridge.")) {
+					return@forEach
+				}
+			} else if (bundle.startsWith("io.openems.wrapper") || bundle.startsWith("io.openems.oem.")) {
+				return@forEach
+			}
+
+			if (targetKey == null) {
+				throw Exception("Bundle type is unknown for $bundle")
+			}
+
+			val target = targets.getValue(targetKey)
+
+			// Find readme.adoc from the bundle's directory
+			if (bundleReadme.isFile) {
+				val readmeFile = "$bundle.adoc"
+				val title = bundleReadme.bufferedReader().use { r ->
+					r.readLine().replaceFirst(Regex("^= "), "")
+				}
+				copy {
+					from(bundleReadme.toPath())
+					into("$basePath$target")
+					rename { readmeFile }
+				}
+
+				// collect entries for target
+				targetEntries.getOrPut(targetKey) { mutableListOf() }
+					.add(mapOf("path" to "$target/$readmeFile", "title" to title))
+			}
+
+			// Copy docs folder
+			if (bundleDocFolder.isDirectory) {
+				copy {
+					from(bundleDocFolder)
+					into("$basePath$target")
+				}
+
+				// Find adoc files and add them to navigation
+				bundleDocFolder.walkTopDown()
+					.filter { it.isFile && it.extension.equals("adoc", ignoreCase = true) }
+					.forEach { sourceFile ->
+						val relativePath = bundleDocFolder.toPath()
+							.relativize(sourceFile.toPath())
+							.joinToString("/")
+						val title = sourceFile.bufferedReader().use { r ->
+							r.readLine().replaceFirst(Regex("^= "), "")
+						}
+						targetEntries.getOrPut(targetKey) { mutableListOf() }
+							.add(mapOf("path" to "$target/$relativePath", "title" to title))
+					}
 			}
 		}
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide documents the standard structure and process for creating and updating `readme.adoc` files for OpenEMS bundles. The standardization ensures:
+This guide documents the standard structure and process for creating and updating `readme.adoc` and `doc/adoc/*.adoc` files for OpenEMS bundles. The rules apply equally to both documentation locations. The standardization ensures:
 
 - **Human discoverability**: Consistent structure makes it easier to navigate and learn about features
 - **Agent context**: Coding agents have rich context for understanding bundle capabilities
@@ -10,7 +10,7 @@ This guide documents the standard structure and process for creating and updatin
 
 ## Standard Structure
 
-All bundle readmes must follow this AsciiDoc structure:
+All bundle-level `readme.adoc` files and bundle documentation files under `doc/adoc/*.adoc` must follow this AsciiDoc structure:
 
 ```
 = Bundle Title
@@ -152,7 +152,12 @@ grep "@AttributeDefinition" $config_file -A 1
 # Shows all configuration parameters with defaults
 ```
 
-### Step 3: Create/Update readme.adoc
+### Step 3: Create/Update the AsciiDoc Documentation
+
+Apply the rules to both supported bundle documentation locations:
+
+- `<bundle>/readme.adoc`
+- `<bundle>/doc/adoc/*.adoc`
 
 Use the standard template above, filling in:
 
@@ -407,7 +412,8 @@ Anchors must:
 ```
 
 ### Documentation doesn't appear in Antora
-- Check that readme.adoc is in bundle root directory (not in src/ or doc/)
+- Check that `readme.adoc` is in the bundle root or that topic documentation is under `doc/adoc/*.adoc`
+- Do not place bundle documentation under `src/` or another unsupported directory
 - Verify bundle is included in Antora configuration
 - Check no AsciiDoc syntax errors in build output
 
@@ -429,8 +435,11 @@ grep "@AttributeDefinition" /path/to/bundle/src/**/Config.java -A 1
 # Build and check
 cd /home/stefan/git/openems && ./gradlew buildAntoraDocs --quiet
 
-# Count lines (goal: 50-300 depending on complexity)
+# Count lines in readme.adoc (goal: 50-300 depending on complexity)
 wc -l /path/to/bundle/readme.adoc
+
+# Find additional bundle documentation files covered by this guide
+find /path/to/bundle/doc/adoc -name "*.adoc" -type f
 ```
 
 ## Related Resources
@@ -444,7 +453,7 @@ wc -l /path/to/bundle/readme.adoc
 
 ## Contributing
 
-When standardizing a new bundle:
+When standardizing a new bundle or updating its `doc/adoc/*.adoc` files:
 
 1. Follow this guide exactly
 2. Test build with `./gradlew buildAntoraDocs --quiet`
