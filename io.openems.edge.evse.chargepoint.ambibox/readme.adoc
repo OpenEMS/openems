@@ -1,4 +1,4 @@
-= Ambibox ambiCHARGE Home (MQTT)
+= Ambibox ambiCHARGE Home
 
 Bidirectional EV charger, integrated via its MQTT (IPC) interface.
 
