@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide documents the standard structure and process for creating and updating `readme.adoc` and `doc/adoc/*.adoc` files for OpenEMS bundles. The rules apply equally to both documentation locations. The standardization ensures:
+This guide documents the standard structure and process for creating and updating `readme.adoc` and `doc/openems.io/*.adoc` files for OpenEMS bundles. The rules apply equally to both documentation locations. The standardization ensures:
 
 - **Human discoverability**: Consistent structure makes it easier to navigate and learn about features
 - **Agent context**: Coding agents have rich context for understanding bundle capabilities
@@ -10,7 +10,7 @@ This guide documents the standard structure and process for creating and updatin
 
 ## Standard Structure
 
-All bundle-level `readme.adoc` files and bundle documentation files under `doc/adoc/*.adoc` must follow this AsciiDoc structure:
+All bundle-level `readme.adoc` files and bundle documentation files under `doc/openems.io/*.adoc` must follow this AsciiDoc structure:
 
 ```
 = Bundle Title
@@ -157,7 +157,7 @@ grep "@AttributeDefinition" $config_file -A 1
 Apply the rules to both supported bundle documentation locations:
 
 - `<bundle>/readme.adoc`
-- `<bundle>/doc/adoc/*.adoc`
+- `<bundle>/doc/openems.io/*.adoc`
 
 Use the standard template above, filling in:
 
@@ -412,7 +412,7 @@ Anchors must:
 ```
 
 ### Documentation doesn't appear in Antora
-- Check that `readme.adoc` is in the bundle root or that topic documentation is under `doc/adoc/*.adoc`
+- Check that `readme.adoc` is in the bundle root or that topic documentation is under `doc/openems.io/*.adoc`
 - Do not place bundle documentation under `src/` or another unsupported directory
 - Verify bundle is included in Antora configuration
 - Check no AsciiDoc syntax errors in build output
@@ -439,7 +439,7 @@ cd /home/stefan/git/openems && ./gradlew buildAntoraDocs --quiet
 wc -l /path/to/bundle/readme.adoc
 
 # Find additional bundle documentation files covered by this guide
-find /path/to/bundle/doc/adoc -name "*.adoc" -type f
+find /path/to/bundle/doc/openems.io -name "*.adoc" -type f
 ```
 
 ## Related Resources
@@ -453,7 +453,7 @@ find /path/to/bundle/doc/adoc -name "*.adoc" -type f
 
 ## Contributing
 
-When standardizing a new bundle or updating its `doc/adoc/*.adoc` files:
+When standardizing a new bundle or updating its `doc/openems.io/*.adoc` files:
 
 1. Follow this guide exactly
 2. Test build with `./gradlew buildAntoraDocs --quiet`

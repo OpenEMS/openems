@@ -1,3 +1,4 @@
+import org.gradle.api.InvalidUserDataException
 import org.gradle.api.Project
 import org.gradle.api.plugins.quality.Checkstyle
 import org.gradle.api.plugins.quality.CheckstyleExtension
@@ -321,7 +322,7 @@ tasks.register<Javadoc>("buildAggregatedJavadocs") {
 /*
  * Copies Bundle documentation files to doc.
  */
-tasks.register("copyBundleReadmes") {
+tasks.register("copyBundleDocs") {
 	doLast {
 		// define target files
 		val targets = mapOf(
@@ -409,7 +410,7 @@ tasks.register("copyBundleReadmes") {
 			}
 
 			if (targetKey == null) {
-				throw Exception("Bundle type is unknown for $bundle")
+				throw InvalidUserDataException("Bundle type is unknown for $bundle")
 			}
 
 			val target = targets.getValue(targetKey)
@@ -472,9 +473,9 @@ tasks.register("copyBundleReadmes") {
 tasks.register("buildAntoraDocs") {
 	group = "Documentation"
 	dependsOn(":doc:buildAntoraDocs")
-	dependsOn(":copyBundleReadmes")
+	dependsOn(":copyBundleDocs")
 
-	mustRunAfter(":copyBundleReadmes")
+	mustRunAfter(":copyBundleDocs")
 
 	val source = file("doc/build/www")
 	val output = layout.buildDirectory.dir("www").get().asFile
