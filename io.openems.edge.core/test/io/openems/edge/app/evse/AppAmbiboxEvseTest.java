@@ -34,7 +34,7 @@ class AppAmbiboxEvseTest {
 
 	@Test
 	void testHasOnlyExpectedProperties() {
-		assertEquals(10, AppAmbiboxEvse.Property.values().length);
+		assertEquals(9, AppAmbiboxEvse.Property.values().length);
 		this.appManagerTestBundle //
 				.withApp(this.ambiboxEvse) //
 				.hasOnlyProperties(//
@@ -44,7 +44,6 @@ class AppAmbiboxEvseTest {
 						AppAmbiboxEvse.Property.ALIAS, //
 						AppAmbiboxEvse.Property.ELECTRIC_VEHICLE_ID, //
 						AppAmbiboxEvse.Property.MQTT_URI, //
-						AppAmbiboxEvse.Property.MQTT_CLIENT_ID, //
 						AppAmbiboxEvse.Property.MQTT_USERNAME, //
 						AppAmbiboxEvse.Property.MQTT_PASSWORD, //
 						AppAmbiboxEvse.Property.READ_ONLY);
@@ -67,7 +66,6 @@ class AppAmbiboxEvseTest {
 				new EdgeConfig.Component("mqtt0", null, "Bridge.Mqtt", JsonUtils.buildJsonObject() //
 						.addProperty("uri", "tcp://192.168.123.45:1883") //
 						.addProperty("mqttVersion", "V5") //
-						.addProperty("clientId", "openems") //
 						.addProperty("username", "ems") //
 						.addProperty("password", "secret") //
 						.build()), //
@@ -91,7 +89,6 @@ class AppAmbiboxEvseTest {
 	private static JsonObject properties(String vehicleId) {
 		return JsonUtils.buildJsonObject() //
 				.addProperty("MQTT_URI", "tcp://192.168.123.45:1883") //
-				.addProperty("MQTT_CLIENT_ID", "openems") //
 				.addProperty("MQTT_USERNAME", "ems") //
 				.addProperty("MQTT_PASSWORD", "secret") //
 				.addProperty("ELECTRIC_VEHICLE_ID", vehicleId) //

@@ -75,9 +75,6 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 				.setTranslatedDescriptionWithAppPrefix(".mqttUri.description")//
 				.setRequired(true)//
 				.setDefaultValue("tcp://192.168.0.100:1883")),
-		MQTT_CLIENT_ID(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".mqttClientId.label")//
-				.setDefaultValue("openems")),
 		MQTT_USERNAME(AppDef.copyOfGeneric(defaultDef())//
 				.setTranslatedLabelWithAppPrefix(".mqttUsername.label")),
 		MQTT_PASSWORD(AppDef.copyOfGeneric(defaultDef(), def -> def//
@@ -161,7 +158,6 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 							JsonUtils.buildJsonObject() //
 									.addProperty("uri", this.getString(p, Property.MQTT_URI)) //
 									.addProperty("mqttVersion", "V5") //
-									.addProperty("clientId", this.getString(p, Property.MQTT_CLIENT_ID)) //
 									.onlyIf(mqttUsername != null && !mqttUsername.isEmpty(),
 											b -> b.addProperty("username", mqttUsername)) //
 									.onlyIf(mqttPassword != null && !mqttPassword.equals(CommonProps.MASKED_PASSWORD),
