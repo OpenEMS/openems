@@ -100,8 +100,8 @@ class EvseChargePointAmbiboxTest {
 				.next(new TestCase() //
 						.output(ElectricityMeter.ChannelId.ACTIVE_POWER, 10434) //
 						.output(EvseChargePointAmbibox.ChannelId.POWER_DC, 9800) //
-						.output(EvseChargePointAmbibox.ChannelId.CURRENT_DC, 28.7f) //
-						.output(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, 342.9f) //
+						.output(EvseChargePointAmbibox.ChannelId.CURRENT_DC, 28700) //
+						.output(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, 342900) //
 						.output(ElectricityMeter.ChannelId.VOLTAGE, 231500) //
 						.output(ElectricityMeter.ChannelId.VOLTAGE_L1, 235800) //
 						.output(ElectricityMeter.ChannelId.VOLTAGE_L2, 233300) //
@@ -114,7 +114,7 @@ class EvseChargePointAmbiboxTest {
 						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 123456L) //
 						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 789L) //
 						.output(EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, 640L) //
-						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13.0f) //
+						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_CONNECTED, true) //
 						.output(EvseChargePointAmbibox.ChannelId.SESSION_STATE, SessionState.CHARGE_LOOP) //

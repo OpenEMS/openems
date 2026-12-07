@@ -29,7 +29,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
-import io.openems.common.types.OpenemsType;
 import io.openems.common.utils.EnumUtils;
 import io.openems.edge.bridge.mqtt.api.BridgeMqtt;
 import io.openems.edge.bridge.mqtt.api.BridgeMqtt.MqttSubscription;
@@ -37,7 +36,6 @@ import io.openems.edge.bridge.mqtt.api.MqttMessage;
 import io.openems.edge.bridge.mqtt.api.QoS;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.OpenemsComponent;
-import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointAbilities;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointActions;
@@ -125,10 +123,10 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 			-> this.setIntValueWithFactor(ElectricityMeter.ChannelId.ACTIVE_POWER, payload, -1);
 		case MqttTopic.POWER_DC // negative while charging -> invert
 			-> this.setIntValueWithFactor(EvseChargePointAmbibox.ChannelId.POWER_DC, payload, -1);
-		case MqttTopic.CURRENT_DC // negative while charging -> invert
-			-> this.setIntValueWithFactor(EvseChargePointAmbibox.ChannelId.CURRENT_DC, payload, -1);
-		case MqttTopic.VOLTAGE_DC //
-			-> setValue(this, EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, payload);
+		case MqttTopic.CURRENT_DC // negative while charging -> invert, A -> mA
+			-> this.setIntValueWithFactor(EvseChargePointAmbibox.ChannelId.CURRENT_DC, payload, -1000);
+		case MqttTopic.VOLTAGE_DC // V -> mV
+			-> this.setIntValueWithFactor(EvseChargePointAmbibox.ChannelId.VOLTAGE_DC, payload, 1000);
 		case MqttTopic.VOLTAGE_AC // V -> mV
 			-> this.setIntValueWithFactor(ElectricityMeter.ChannelId.VOLTAGE, payload, 1000);
 		case MqttTopic.VOLTAGE_AC_L1 // V -> mV
@@ -154,7 +152,7 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 		case MqttTopic.ENERGY_IMPORT_SESSION //
 			-> setValue(this, EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, payload);
 		case MqttTopic.INVERTER_TEMPERATURE //
-			-> setValue(this, EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, payload);
+			-> this.setIntValueWithFactor(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, payload, 1);
 		case MqttTopic.SOC //
 			-> setValue(this, EvseChargePointAmbibox.ChannelId.EV_SOC, payload);
 		case MqttTopic.EV_CONNECTED //
@@ -176,11 +174,14 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 
 	private void setIntValueWithFactor(io.openems.edge.common.channel.ChannelId channelId, String payload,
 			float factor) {
-		final Integer value = TypeUtils.getAsType(OpenemsType.INTEGER, payload);
-		if (value == null) {
-			setValue(this, channelId, null);
+		Integer value = null;
+		try {
+			value = Math.round(Float.parseFloat(payload) * factor);
+		} catch (Exception e) {
+			this.log.warn("Failed to parse payload [{}] for channel [{}]: {}", //
+					payload, channelId.name(), e.getMessage());
 		}
-		setValue(this, channelId, value * factor);
+		setValue(this, channelId, value);
 	}
 
 	private void handleSessionState(String payload) {
@@ -269,7 +270,7 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 	}
 
 	private boolean isCharging() {
-		return switch (this.getSessionStateChannel().value().get()) {
+		return switch (this.getSessionStateChannel().value().<SessionState>asEnum()) {
 		case CHARGE_LOOP -> true;
 		case UNDEFINED, STOPPED, SESSION_SETUP, ERROR -> false;
 		};

@@ -3,14 +3,13 @@ package io.openems.edge.evse.chargepoint.ambibox;
 import static io.openems.common.channel.Level.FAULT;
 import static io.openems.common.channel.Level.WARNING;
 import static io.openems.common.channel.PersistencePriority.HIGH;
-import static io.openems.common.channel.Unit.AMPERE;
 import static io.openems.common.channel.Unit.DEGREE_CELSIUS;
+import static io.openems.common.channel.Unit.MILLIAMPERE;
+import static io.openems.common.channel.Unit.MILLIVOLT;
 import static io.openems.common.channel.Unit.PERCENT;
-import static io.openems.common.channel.Unit.VOLT;
 import static io.openems.common.channel.Unit.WATT;
 import static io.openems.common.channel.Unit.WATT_HOURS;
 import static io.openems.common.types.OpenemsType.BOOLEAN;
-import static io.openems.common.types.OpenemsType.FLOAT;
 import static io.openems.common.types.OpenemsType.INTEGER;
 import static io.openems.common.types.OpenemsType.LONG;
 
@@ -27,15 +26,15 @@ public interface EvseChargePointAmbibox extends EvseChargePoint, ElectricityMete
 				.unit(WATT)//
 				.text("Power DC in [W]; positive value = charging the EV. Via MQTT topic 'powerDc' (the charger reports a negative value while charging, the sign is inverted).")), //
 
-		CURRENT_DC(Doc.of(FLOAT)//
-				.unit(AMPERE)//
-				.text("Current DC in [A]; positive value = charging the EV. Via MQTT topic 'currentDc' (sign inverted, see POWER_DC).")), //
+		CURRENT_DC(Doc.of(INTEGER)//
+				.unit(MILLIAMPERE)//
+				.text("Current DC in [mA]; positive value = charging the EV. Via MQTT topic 'currentDc' (sign inverted, see POWER_DC).")), //
 
-		VOLTAGE_DC(Doc.of(FLOAT)//
-				.unit(VOLT)//
-				.text("Voltage DC in [V]. Via MQTT topic 'voltageDc'.")), //
+		VOLTAGE_DC(Doc.of(INTEGER)//
+				.unit(MILLIVOLT)//
+				.text("Voltage DC in [mV]. Via MQTT topic 'voltageDc'.")), //
 
-		INVERTER_TEMPERATURE(Doc.of(FLOAT)//
+		INVERTER_TEMPERATURE(Doc.of(INTEGER)//
 				.unit(DEGREE_CELSIUS)//
 				.text("Inverter temperature in [°C]. Via MQTT topic 'inverterTemperature'.")), //
 
