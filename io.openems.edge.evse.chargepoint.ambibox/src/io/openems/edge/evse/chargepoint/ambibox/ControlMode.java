@@ -1,21 +1,23 @@
-package io.openems.edge.evse.chargepoint.ambibox.enums;
+package io.openems.edge.evse.chargepoint.ambibox;
 
 import io.openems.common.types.OptionsEnum;
 
 /**
- * Control Mode of the charger.
+ * Control mode of the Ambibox charger, as reported via MQTT topic
+ * 'controlMode'. The 'limitChargePower' limit is accepted in LIMITABLE and
+ * CONTROLLABLE; only DISABLED ignores it.
  */
 public enum ControlMode implements OptionsEnum {
-
 	UNDEFINED(-1, "Undefined"), //
 	DISABLED(0, "Disabled"), //
-	CONTROLLABLE(1, "Controllable"), //
-	LIMITABLE(2, "Limitable");
+	LIMITABLE(1, "Limitable"), //
+	CONTROLLABLE(2, "Controllable") //
+	;
 
 	private final int value;
 	private final String name;
 
-	private ControlMode(int value, String name) {
+	ControlMode(int value, String name) {
 		this.value = value;
 		this.name = name;
 	}
@@ -32,6 +34,6 @@ public enum ControlMode implements OptionsEnum {
 
 	@Override
 	public OptionsEnum getUndefined() {
-		return UNDEFINED;
+		return ControlMode.UNDEFINED;
 	}
 }

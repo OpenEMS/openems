@@ -1,8 +1,8 @@
 package io.openems.edge.bridge.mqtt;
 
 import static io.openems.common.utils.FunctionUtils.doNothing;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttMessage;
 import io.openems.edge.bridge.mqtt.api.QoS;
@@ -73,7 +73,7 @@ public class BridgeMqttImplSubscriptionTest {
 	private BridgeMqttImpl bridge;
 	private FakeConnectionHandler broker;
 
-	@Before
+	@BeforeEach
 	public void setUp() throws Exception {
 		this.bridge = new BridgeMqttImpl();
 		// Disabled: activates without connecting to a real broker.
@@ -99,7 +99,7 @@ public class BridgeMqttImplSubscriptionTest {
 
 		assertEquals(List.of("ok"), first);
 		assertEquals(List.of("ok"), second);
-		assertEquals("one broker subscription is shared", List.of("device/ack"), this.broker.subscribed);
+		assertEquals(List.of("device/ack"), this.broker.subscribed, "one broker subscription is shared");
 	}
 
 	@Test
@@ -115,7 +115,7 @@ public class BridgeMqttImplSubscriptionTest {
 		assertEquals(List.of("ok"), second);
 
 		secondSubscription.unsubscribe().get();
-		assertEquals("the last one removes the broker subscription", List.of("device/ack"), this.broker.unsubscribed);
+		assertEquals(List.of("device/ack"), this.broker.unsubscribed, "the last one removes the broker subscription");
 	}
 
 	@Test

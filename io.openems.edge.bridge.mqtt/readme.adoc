@@ -27,9 +27,7 @@ MQTT is a perfect alternative to direct device protocols when devices support br
 * `mqttVersion` (MqttVersion): Protocol version (V3_1, V3_1_1, V5_0); default: `V3_1_1`
 
 .Broker Connection
-* `host` (String): MQTT broker hostname or IP; default: `"localhost"`
-* `port` (Integer): MQTT broker port; default: `1883` (use 8883 for TLS)
-* `secureConnect` (Boolean): Use SSL/TLS encryption; default: `false`
+* `uri` (String): MQTT broker URI, e.g. `tcp://localhost:1883` (plain) or `ssl://localhost:8883` (TLS); default: `tcp://localhost:1883`
 
 .Authentication
 * `username` (String): Broker authentication username (optional)
