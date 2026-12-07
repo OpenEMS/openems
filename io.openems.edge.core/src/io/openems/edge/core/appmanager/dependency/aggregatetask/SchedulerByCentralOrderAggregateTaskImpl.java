@@ -125,6 +125,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 					.thenByFactoryId("Controller.TimeslotPeakshaving") //
 					.thenByFactoryId("Controller.Symmetric.PeakShaving") //
 					.thenByFactoryId("Controller.Asymmetric.PeakShaving") //
+					.thenByFactoryId("Controller.Ortsnetz-Auslastung") //
 					.thenByFactoryId("Controller.Ess.GridOptimizedCharge") //
 					.thenByFactoryId("Controller.Ess.Hybrid.Surplus-Feed-To-Grid") //
 					.thenByFactoryId("Controller.Evcs") //

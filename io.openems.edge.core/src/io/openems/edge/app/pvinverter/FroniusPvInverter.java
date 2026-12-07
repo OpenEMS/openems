@@ -18,6 +18,7 @@ import io.openems.common.session.Language;
 import io.openems.common.types.EdgeConfig;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.app.common.props.CommonProps;
+import io.openems.edge.app.enums.Phase;
 import io.openems.edge.app.pvinverter.FroniusPvInverter.Property;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.core.appmanager.AbstractOpenemsApp;
@@ -25,6 +26,7 @@ import io.openems.edge.core.appmanager.AbstractOpenemsAppWithProps;
 import io.openems.edge.core.appmanager.AppConfiguration;
 import io.openems.edge.core.appmanager.AppDef;
 import io.openems.edge.core.appmanager.AppDescriptor;
+import io.openems.edge.core.appmanager.ComponentManagerSupplier;
 import io.openems.edge.core.appmanager.ComponentUtil;
 import io.openems.edge.core.appmanager.ConfigurationTarget;
 import io.openems.edge.core.appmanager.OpenemsApp;
@@ -49,7 +51,8 @@ import io.openems.edge.core.appmanager.dependency.Tasks;
     	"MODBUS_ID": "modbus0",
     	"IP": "192.168.178.85",
     	"PORT": "502",
-    	"MODBUS_UNIT_ID": 1
+    	"MODBUS_UNIT_ID": 1,
+    	"PHASE": {@link Phase}
     },
     "appDescriptor": {
     	"websiteUrl": {@link AppDescriptor#getWebsiteUrl()}
@@ -71,6 +74,8 @@ public class FroniusPvInverter extends
 		PORT(PvInverterProps.port()), //
 		MODBUS_UNIT_ID(AppDef.copyOfGeneric(PvInverterProps.modbusUnitId(), def -> def//
 				.setDefaultValue(1))), //
+		PHASE(AppDef.copyOfGeneric(PvInverterProps.phase(), def -> def//
+				.bidirectional(PV_INVERTER_ID, "phase", ComponentManagerSupplier::getComponentManager))), //
 		;
 
 		private final AppDef<? super FroniusPvInverter, ? super Property, ? super BundleParameter> def;
@@ -111,12 +116,14 @@ public class FroniusPvInverter extends
 			final var ip = this.getString(p, Property.IP);
 			final var port = this.getInt(p, Property.PORT);
 			final var modbusUnitId = this.getInt(p, Property.MODBUS_UNIT_ID);
+			final var phase = this.getEnum(p, Phase.class, Property.PHASE);
 
 			final var components = List.of(//
 					new EdgeConfig.Component(pvInverterId, alias, "PV-Inverter.Fronius", //
 							JsonUtils.buildJsonObject() //
 									.addProperty("modbus.id", modbusId) //
 									.addProperty("modbusUnitId", modbusUnitId) //
+									.addProperty("phase", phase) //
 									.build()), //
 					new EdgeConfig.Component(modbusId, alias, "Bridge.Modbus.Tcp", JsonUtils.buildJsonObject() //
 							.addProperty("ip", ip) //
