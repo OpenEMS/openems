@@ -1,0 +1,328 @@
+= User Event Manager
+:sectnums:
+:sectnumlevels: 4
+:toclevels: 4
+:experimental:
+:keywords: AsciiDoc
+:source-highlighter: highlight.js
+:icons: font
+
+Reusable infrastructure for scheduling and executing component-specific user events.
+
+== Overview
+
+The `UserEventManager` (`io.openems.edge.common.userevent.manager`) manages time-based JSCalendar events and provides the currently active event to an OpenEMS component. The generic base class delegates event types, schedule context and scheduling range to component-specific implementations. The same schedule can be used by live component cycles and the Energy Scheduler, which makes interactive and simulated behavior consistent.
+
+== Features
+
+* *One definition, many events:* A user-created event definition is resolved by the manager into several concrete events with calculated times. Example Peak Shaving: The user creates a definition "Peak Shaving Mon-Fri 17:00-19:00". For each day this results in (a) a _Peak Shaving event_ that activates Peak Shaving during the event time (17:00-19:00), and (b) if required, a preceding _Smart event_ that charges the storage to a target SOC before the start.
+* *State inside the event:* An event can store its own information, e.g. for the Smart event how much energy has already been charged. This state is preserved even when the schedule is recalculated (`applyStateFromExistingEvent`).
+* *Reusable:* New components or event types only need their own manager variant or definition; the core logic stays the same.
+* *One logic for live and simulation:* The same events run in the cycle and in the Energy Scheduler; the optimizer already considers user requirements during planning.
+* *Simple usage:* The component only asks "Which event is active right now?" - recurrences, time ranges and completion are handled by the manager.
+* *Reliable completion:* Completed events are remembered and do not reappear.
+* *Thread-safe & performant:* The schedule is calculated in the background; the cycle and the optimizer read stable snapshots.
+* *Decoupled:* Event logic (e.g. `run`, `isExecutionPossible` of `EvseUserEvent`) is separated from the component and can be tested individually.
+* *Reactive:* Schedule changes can be subscribed to via `getOnUpdatedSchedule()`.
+
+== Key points
+
+=== The central classes
+
+[cols="1,3",options="header"]
+|===
+|Class |What is it?
+
+|`UserEventManager`
+|Abstract base class that manages all events of a component. Accepts the stored events created by the user, builds the schedule from them and provides the currently active event. Subclasses implement `buildScheduleContext()` and `buildTimeSpan()` (e.g. `EvseUserEventManager`, which covers today and tomorrow).
+
+|`UserEvents`
+|Interface with the read access to the events (`getActiveEvent()`, `getActiveSchedule()`, `completeEvent()`, `createEshSnapshot()`). Implemented by the manager and by the snapshots returned from `createSnapshot()`.
+
+|`UserEventDefinition`
+|Describes a _type_ of event (e.g. "Manual", "Smart"). The user creates a definition via the UI (type, time range, recurrence, payload) and it is stored as a `StoredUserEvent`. `UserEventDefinition.schedule(stored, builder, scheduleContext)` registers the concrete events on the `ScheduleBuilder` (`scheduleRepeatingEvent()` / `scheduleOneTimeEvent()`) using an `EventFactory` that has a priority and creates the events with calculated times. The key of the definition matches the type in the stored payload.
+
+|`ScheduledUserEvent`
+|A _concrete_ event at a specific point in time. Uniquely identified by its `Key` (stored event ID + component specific part, e.g. time). The interface only defines `getKey()` and `applyStateFromExistingEvent()`; the execution logic is defined by the component specific base class (EVSE: `EvseUserEvent` with `isExecutionPossible()`, `run()`, `trackChargedEnergy()`, `buildEshDetails()`, `evaluateWholeEshRun()`).
+
+|`UserEventScheduleContext`
+|Component specific information that is passed to the `UserEventDefinition` while scheduling (EVSE: `EvseUserEventManager.ScheduleContext` with the `EvseState`).
+
+|`Schedule`
+|The calculated schedule in 15-minute resolution (`getActiveEvent()`, `getEventAtTime()`, `getEventByKey()`, `getEventsByTimeRange()`).
+|===
+
+*Relationship:* user definition (stored) -> `UserEventDefinition.schedule()` registers `EventFactory` instances on the `ScheduleBuilder` -> the builder creates multiple `ScheduledUserEvent` instances -> the `UserEventManager` keeps them in the `Schedule` and provides the active one.
+
+=== The key points
+
+. *One active event:* At any point in time at most _one_ event is active, even if several events overlap. The priority assigned by the `UserEventDefinition` during scheduling decides which one wins (higher value = higher priority; EVSE: "Manual" = 2, "Smart" = 1). `getActiveEvent()` returns only this one event; once it is completed, the next one in priority order becomes active.
+. *Populate:* The events come from the config (`jsCalendar`) and are set with `setStoredEventsByJsCalendar(...)`.
+. *Update:* If a state relevant for scheduling changes, the component must tell the manager (EVSE: `setEvseState(...)`).
+. *Read:* In each cycle, get the active event via `createSnapshot()` or `getActiveEvent()`; it may be `null`. In EVSE the single controller passes the snapshot to the cluster controller via `Params.userEvents()`.
+. *Execute:* Check the event (`isExecutionPossible`) and run it (`run`); the result is in the RunContext. In EVSE this is done by the cluster controller (`ControllerEvseClusterImpl`), which also forwards the charged energy via `trackChargedEnergy(...)`.
+. *Complete:* An event finishes via `ScheduleEditor.markEventAsCompleted()` / `completeEvent(event)`; afterwards it is no longer active.
+. *Observe:* React to new schedules via `getOnUpdatedSchedule()`.
+. *Clean up:* `dispose()` in `@Deactivate` is mandatory.
+
+== Integrating into a component
+
+=== Create (@Activate)
+
+[source,java]
+----
+this.userEventManager = new EvseUserEventManager(this.componentManager.getClock(), this.buildEventState());
+this.applyConfig(config);
+----
+
+=== Load events from the config (@Activate and @Modified)
+
+[source,java]
+----
+var tasks = JSCalendar.Tasks.fromStringOrEmpty(this.componentManager.getClock(),
+    config.jsCalendar(), StoredUserEvent.GenericPayload.serializer());
+this.userEventManager.setStoredEventsByJsCalendar(tasks.tasks);
+----
+
+WARNING: `setStoredEvents(...)` and `setStoredEventsByJsCalendar(...)` block until the schedule has been recalculated.
+
+=== Keep the state up to date
+
+[source,java]
+----
+// e.g. every cycle or on channel onChange
+this.userEventManager.setEvseState(this.buildEventState());
+----
+
+=== Pass a snapshot to other components
+
+[source,java]
+----
+new Params(..., this.userEventManager.createSnapshot());
+----
+
+The snapshot (`UserEvents`) retains the schedule at the time of creation and offers `getActiveEvent()`, `getActiveSchedule()`, `completeEvent()` and `createEshSnapshot(periods)`. Completions are forwarded to the manager.
+
+=== Run the active event in the cycle
+
+Reference: `ControllerEvseClusterImpl.runEvent(...)`.
+
+[source,java]
+----
+var active = params.userEvents().getActiveEvent();
+if (active != null) {
+  active.trackChargedEnergy(chargedWhSinceLastCycle);
+
+  var context = new EvseUserEventManager.RunContext(eshMode, params.mode(), applySetPointAbility, isEvConnected);
+  if (active.isExecutionPossible(context)) {
+    active.run(context, new ScheduleEditor() {
+      @Override public void markEventAsCompleted() {
+        params.userEvents().completeEvent(active);
+        params.chargeSession().markUserEventAsCompleted(active.getKey());
+      }
+    });
+  }
+}
+var targetMode = context.getModeToApply() != null ? context.getModeToApply() : params.mode();
+----
+
+=== Energy Scheduler (ESH)
+
+The Energy Scheduler simulates many variants over all periods. The user events must run through the same logic as at runtime, but must not modify the live schedule of the manager. Three types exist for this:
+
+[cols="1,3",options="header"]
+|===
+|Type |Role
+
+|`UserEventsEsh`
+|Created once per optimization run (`createEshSnapshot`). Provides `getBaseEventInstances()` and `createRun()`.
+
+|`EshSchedule`
+|A copy of the schedule per simulation (`createRun()`), with its own completion state.
+
+|`EshContext`
+|Defined by the component (EVSE: `EvseUserEventManager.EshContext`), not part of the common `UserEventsEsh`. The component creates it and lets the base events fill it via `buildEshDetails(...)`, e.g. `addModesToOptimizer()`.
+|===
+
+==== Flow
+
+. *OptimizationContext:* Create one snapshot per component. The optimizer's periods are passed in as `ScheduleBuilder.PeriodInfo` list (`goc.periods().toUserEventPeriodInfos()`). The component creates its `EshContext` and the base events (`getBaseEventInstances()`) fill it.
+. *ScheduleContext:* For each simulation (and component) get an `EshSchedule` copy via `createRun()`.
+. *Simulator:* For each period find the event, run it and mark completion in the copy.
+. *Evaluator:* In the last period evaluate all events via `getEvents()` (fitness).
+
+==== Snapshot in the OptimizationContext
+
+[source,java]
+----
+.setOptimizationContext(goc -> {
+  var singles = ImmutableList.<OptimizationContextSingle>builder();
+  for (var params : clusterConfig.singleParams().values()) {
+    var userEventsEsh = params.userEvents().createEshSnapshot(goc.periods().toUserEventPeriodInfos());
+
+    var eshContext = new EvseUserEventManager.EshContext();   // e.g. isRequiresJeneticsModes()
+    for (var event : userEventsEsh.getBaseEventInstances()) {
+      event.buildEshDetails(eshContext);
+    }
+    singles.add(new OptimizationContextSingle(params, userEventsEsh, eshContext));
+  }
+  ...
+})
+----
+
+If no schedule exists yet, the snapshot is empty (no events) - the code does not need to handle this separately.
+
+==== Own schedule copy per simulation
+
+[source,java]
+----
+public SingleScheduleContext(OptimizationContextSingle singleCoc, Clock clock) {
+  this.userEventsEshSchedule = singleCoc.userEventsEsh().createRun();
+  ...
+}
+----
+
+WARNING: Always call `createRun()` per simulation and do not share the copy between simulations, otherwise the completion state influences other simulations.
+
+==== Simulator: run the event per period
+
+[source,java]
+----
+var event = single.userEventsEshSchedule.getEventByPeriod(period.indexRange());
+if (event != null) {
+  var runContext = new EvseUserEventManager.RunContext(eshMode, baseMode,
+      applySetPointForAllPhases, isEvConnected);
+
+  if (event.isExecutionPossible(runContext)) {
+    event.run(runContext, new ScheduleEditor() {
+      @Override public void markEventAsCompleted() {
+        single.userEventsEshSchedule.markEventAsCompleted(period.indexRange(), event);
+      }
+    });
+  }
+}
+var targetMode = runContext.getModeToApply() != null ? runContext.getModeToApply() : baseMode;
+----
+
+* The flow matches the live cycle; instead of `completeEvent`, `markEventAsCompleted(range, event)` is called on the *copy*.
+* `getEventByPeriod(indexRange)` only considers uncompleted events and prefers an event spanning multiple sub-periods.
+* Completion applies from the given period onwards to all following periods.
+* The RunContext must be built from simulated values (e.g. the ESH mode of the period), not from live values.
+* Simulated charged energy is passed to the active event via `trackChargedEnergy(...)` after the power distribution of the period.
+
+==== Evaluator: assessment after the run
+
+[source,java]
+----
+if (period == gsc.goc.periods().getLast()) {
+  for (var event : single.userEventsEshSchedule.getEvents()) {
+      event.evaluateWholeEshRun(fitness);
+  }
+}
+----
+
+`getEvents()` returns all events including completed ones. This allows events to assess the whole run (e.g. a constraint if a target was not reached).
+
+==== ESH method overview
+
+[cols="1,1",options="header"]
+|===
+|Method |Purpose
+
+|`createEshSnapshot(periods)`
+|Snapshot for the optimization run.
+
+|`UserEventsEsh.getBaseEventInstances()`
+|Base events, e.g. to fill the component specific `EshContext`.
+
+|`UserEventsEsh.createRun()`
+|New `EshSchedule` copy per simulation.
+
+|`EshSchedule.getEventByPeriod(int \| IndexRange)`
+|Active (uncompleted) event of the period(s).
+
+|`EshSchedule.markEventAsCompleted(period, event)`
+|Mark event as completed from the period onwards.
+
+|`EshSchedule.isEventCompleted(period, event)`
+|Query the completion state.
+
+|`EshSchedule.getEvents()`
+|All events, e.g. for the fitness evaluation.
+|===
+
+Reference: `EvseEnergyScheduler.buildEnergyScheduleHandler(...)`.
+
+=== React to schedule changes (optional)
+
+[source,java]
+----
+manager.getOnUpdatedSchedule().subscribe(this.onScheduleUpdate);
+// when removing:
+manager.getOnUpdatedSchedule().unsubscribe(this.onScheduleUpdate);
+----
+
+=== Store via the UI (JSON API)
+
+[source,java]
+----
+JSCalendarApi.buildJsonApiRoutes(builder, StoredUserEvent.GenericPayload.serializer(),
+    new JSCalendarApi.EventManagerStoreHandler(this.userEventManager, this.componentManager, this.id(), ...));
+----
+
+=== Clean up (@Deactivate)
+
+[source,java]
+----
+if (this.userEventManager != null) {
+  this.userEventManager.dispose();
+}
+----
+
+== Public API overview
+
+[cols="1,1",options="header"]
+|===
+|Method |Usage
+
+|`setStoredEventsByJsCalendar(tasks)` / `setStoredEvents(list)`
+|Set events (blocking).
+
+|`updateSchedule()`
+|Trigger a recalculation, returns `CompletableFuture<Void>`.
+
+|`getActiveEvent()` / `getActiveSchedule()`
+|Current event / schedule; `null` if none.
+
+|`completeEvent(event)`
+|Mark event as completed.
+
+|`createSnapshot()`
+|Frozen view (`UserEvents`) to pass on; completions are forwarded to the manager.
+
+|`buildScheduleContext()` / `buildTimeSpan()`
+|Abstract, `protected`; implemented by the component specific manager. A `null` context results in an empty schedule.
+
+|`createEshSnapshot(periods)`
+|Data for the Energy Scheduler (`UserEventsEsh`).
+
+|`getOnUpdatedSchedule()`
+|Subscribable for schedule updates.
+
+|`getEventDefinitions()`
+|Supported event types.
+
+|`dispose()`
+|Release resources.
+|===
+
+== Pitfalls
+
+* The schedule only updates on new events, completion or explicit trigger - so report state changes (`setEvseState` / `updateSchedule()`).
+* As long as the state (EvseState) is `null`, the schedule is empty and there is no active event.
+* Always check `getActiveEvent()` for `null`.
+* Do not forget `dispose()`.
+* `updateSchedule()` after `dispose()` returns a failed future.
+* Test templates: `EvseManualUserEventTest`, `EvseSmartUserEventTest`, `UserEventManagerTest`.
+
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.common/src/io/openems/edge/common/userevent/manager[Source Code icon:github[]]
