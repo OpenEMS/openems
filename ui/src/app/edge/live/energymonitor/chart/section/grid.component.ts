@@ -158,7 +158,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
                 this.savedValueTextY ??= this.square.valueText.y;
                 const priceLineHeight = this.gridBuyPrice.yPosition - this.square.valueText.y;
                 this.square.valueText.y = this.savedValueTextY - priceLineHeight;
-                this.gridBuyPrice = this.calculateSubValueProperties(value);
+                this.gridBuyPrice.yPosition = this.savedValueTextY;
             } else if (this.savedValueTextY !== null) {
                 this.square.valueText.y = this.savedValueTextY;
                 this.savedValueTextY = null;

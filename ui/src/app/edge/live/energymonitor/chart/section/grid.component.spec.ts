@@ -103,6 +103,25 @@ describe("GridSectionComponent – grid buy price text offset", () => {
         expect(component["square"].valueText.y).toBeCloseTo(yAfterFirst);
     });
 
+    it("calculates price properties only once per update, including price changes and resizes", async () => {
+        const component = makeComponent();
+        const layout = component as unknown as {
+            calculateSubValueProperties: (typeof component)["calculateSubValueProperties"];
+        };
+        const calculate = spyOn(layout, "calculateSubValueProperties").and.callThrough();
+
+        for (const price of [0.05, 0.05, 0, -0.05, null, null, 0.05]) {
+            calculate.calls.reset();
+            await component._updateCurrentData(makeMockSummary(price));
+            expect(calculate).toHaveBeenCalledTimes(1);
+        }
+
+        component.updateOnWindowResize(140, 120, 240, 240);
+        calculate.calls.reset();
+        await component._updateCurrentData(makeMockSummary(0.05));
+        expect(calculate).toHaveBeenCalledTimes(1);
+    });
+
     it("restores original y when price disappears", async () => {
         const component = makeComponent();
         const originalY = component["square"].valueText.y as number;
