@@ -1,0 +1,14 @@
+= Thermometer Channel
+
+Exposes the value of any OpenEMS link:../io.openems.edge.thermometer.api[Thermometer] Channel as a dedicated Thermometer component.
+
+This makes a temperature that is only available as a Channel of some other Component (e.g. a battery module temperature, an inverter sensor, a Modbus register) usable wherever a `Thermometer` component is required - for example as floor or ambient thermometer in the link:../io.openems.edge.controller.io.heating.room[Controller IO Heating Room].
+
+The source value is read once per Cycle and converted to the Thermometer unit [0.1 °C]:
+
+* `AUTO` (default): the unit of the source Channel is read from its definition and converted automatically (°C or 0.1 °C).
+* `DEGREE_CELSIUS` / `DEZIDEGREE_CELSIUS`: the source unit is set explicitly.
+
+If the source Channel cannot be resolved or has no temperature unit, a warning State Channel is set and the temperature is left undefined.
+
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.thermometer.channel[Source Code icon:github[]]
