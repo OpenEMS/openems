@@ -135,7 +135,7 @@ export class TotalChartComponent extends AbstractHistoryChart {
                 // ProductionMeters
                 const productionMeterColors: string[] = [
                     "rgb(253,197,7)",
-                    "rgb(202, 158, 6",
+                    "rgb(202, 158, 6)",
                     "rgb(228, 177, 6)",
                     "rgb(177, 138, 5)",
                     "rgb(152, 118, 4)",
