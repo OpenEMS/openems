@@ -36,6 +36,28 @@ class EvseEnergySchedulerTest {
 	private static final String CTRL_NOT_READY = "ctrlEvseSingle4";
 
 	@Test
+	void testExternalLimitsAreIncludedInScheduledConsumption() {
+		final var clock = TestUtils.createDummyClock();
+		final var capped = createSingleCtrl(clock).setCtrlSingleId("capped").setMode(Mode.FORCE)
+				.setExternalMaxChargePower(6_000).build();
+		final var fixed = createSingleCtrl(clock).setCtrlSingleId("fixed").setMode(Mode.SURPLUS)
+				.setExternalStaticChargePower(8_000).build();
+		final var stopped = createSingleCtrl(clock).setCtrlSingleId("stopped").setMode(Mode.FORCE)
+				.setExternalMaxChargePower(0).build();
+		final var ctrl = new DummyEnergySchedulable<>("Evse.Controller.Cluster", "ctrlEvseCluster0",
+				cmp -> EvseEnergyScheduler.buildEnergyScheduleHandler(cmp, () -> clock,
+						() -> EvseEnergyScheduler.ClusterEshConfig.from(DistributionStrategy.EQUAL_POWER,
+								LogVerbosity.NONE,
+								ImmutableList.of(capped.getParams(), fixed.getParams(), stopped.getParams()))));
+		final var period = EnergyScheduleTester.from(ctrl.getEnergyScheduleHandler()).simulatePeriodIndex(0, 0);
+
+		assertEquals(1_500, period.ef().getManagedConsumption("capped"));
+		assertEquals(2_000, period.ef().getManagedConsumption("fixed"));
+		assertEquals(0, period.ef().getManagedConsumption("stopped"));
+		assertEquals(3_500, period.ef().getManagedConsumption());
+	}
+
+	@Test
 	void testEshRun() {
 		final var clock = TestUtils.createDummyClock();
 

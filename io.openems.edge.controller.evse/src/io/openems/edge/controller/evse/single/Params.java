@@ -60,8 +60,19 @@ public record Params(//
 		 * The CombinedAbilities of Charge-Point and Electric-Vehicle.
 		 */
 		CombinedAbilities combinedAbilities, //
+		Integer externalMinChargePower, //
+		Integer externalMaxChargePower, //
+		Integer externalStaticChargePower, //
 		UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents //
 ) {
+
+	public Params(String ctrlSingleId, String chargePointId, Mode mode, Integer activePower, ChargeSession chargeSession,
+			Integer sessionEnergyLimit, History history, EvseSingleState state, PhaseSwitching phaseSwitching,
+			CombinedAbilities combinedAbilities,
+			UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents) {
+		this(ctrlSingleId, chargePointId, mode, activePower, chargeSession, sessionEnergyLimit, history, state,
+				phaseSwitching, combinedAbilities, null, null, null, userEvents);
+	}
 
 	/**
 	 * Return if it's currently possible to do a phase switch.
@@ -119,6 +130,51 @@ public record Params(//
 		return oppositeApplySetPoint;
 	}
 
+	/**
+	 * Applies the external charge-power limits to an apply set-point.
+	 *
+	 * @param mode              the effective mode
+	 * @param baseApplySetPoint the apply set-point before external limits
+	 * @return the limited apply set-point
+	 */
+	public ApplySetPoint.Ability.Watt applyExternalSetPoint(Mode mode,
+			ApplySetPoint.Ability.Watt baseApplySetPoint) {
+		var min = baseApplySetPoint.min();
+		var max = baseApplySetPoint.max();
+		if (this.externalMaxChargePower != null) {
+			max = Math.clamp(this.externalMaxChargePower, min, max);
+		}
+		if (mode.isSurplusOrMinimum() && this.externalMinChargePower != null) {
+			min = Math.clamp(this.externalMinChargePower, baseApplySetPoint.min(), max);
+		}
+		if (this.externalStaticChargePower != null && this.externalStaticChargePower > 0) {
+			final var staticChargePower = Math.clamp(this.externalStaticChargePower, min, max);
+			min = staticChargePower;
+			max = staticChargePower;
+		}
+
+		return new ApplySetPoint.Ability.Watt(baseApplySetPoint.phase(), min, max, baseApplySetPoint.step());
+	}
+
+	/**
+	 * Returns whether an external set-point disallows charging.
+	 *
+	 * @return true if charging is externally disabled
+	 */
+	public boolean isExternalChargeDisallowed() {
+		return this.externalMaxChargePower != null && this.externalMaxChargePower <= 0
+				|| this.externalStaticChargePower != null && this.externalStaticChargePower <= 0;
+	}
+
+	/**
+	 * Returns whether an external static charge-power set-point is active.
+	 *
+	 * @return true if a positive static set-point is active
+	 */
+	public boolean hasExternalStaticChargePower() {
+		return this.externalStaticChargePower != null && this.externalStaticChargePower > 0;
+	}
+
 	public static JsonSerializer<Params> serializer(Clock clock) {
 		return jsonObjectSerializer(json -> {
 			final var combinedAbilities = json.getObject("combinedAbilities", CombinedAbilities.serializer());
@@ -140,6 +196,9 @@ public record Params(//
 					json.getOptionalEnum("state", EvseSingleState.class).orElse(null),
 					json.getEnum("phaseSwitching", PhaseSwitching.class), //
 					combinedAbilities, //
+					json.getOptionalInt("externalMinChargePower").orElse(null), //
+					json.getOptionalInt("externalMaxChargePower").orElse(null), //
+					json.getOptionalInt("externalStaticChargePower").orElse(null), //
 					eventManager); //
 		}, obj -> {
 			return buildJsonObject() //
@@ -153,6 +212,9 @@ public record Params(//
 					.addProperty("state", obj.state) //
 					.addProperty("phaseSwitching", obj.phaseSwitching) //
 					.add("combinedAbilities", CombinedAbilities.serializer().serialize(obj.combinedAbilities)) //
+					.addProperty("externalMinChargePower", obj.externalMinChargePower) //
+					.addProperty("externalMaxChargePower", obj.externalMaxChargePower) //
+					.addProperty("externalStaticChargePower", obj.externalStaticChargePower) //
 					.build();
 		});
 	}
