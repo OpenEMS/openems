@@ -97,7 +97,24 @@ public record GlobalOptimizationContext(//
 			/** ESS Max Charge Power [W] */
 			int maxChargePower, //
 			/** ESS Max Discharge Power [W] */
-			int maxDischargePower) {
+			int maxDischargePower, //
+			/**
+			 * ESS Round-Trip Efficiency [%] (AC to AC); null to use the built-in
+			 * charging efficiency model
+			 */
+			Integer roundTripEfficiency) {
+
+		/**
+		 * Creates an {@link Ess} that uses the built-in charging efficiency model.
+		 *
+		 * @param currentEnergy     ESS Currently Available Energy (SoC in [Wh])
+		 * @param totalEnergy       ESS Total Energy (Capacity) [Wh]
+		 * @param maxChargePower    ESS Max Charge Power [W]
+		 * @param maxDischargePower ESS Max Discharge Power [W]
+		 */
+		public Ess(int currentEnergy, int totalEnergy, int maxChargePower, int maxDischargePower) {
+			this(currentEnergy, totalEnergy, maxChargePower, maxDischargePower, null);
+		}
 
 		/**
 		 * Returns a {@link JsonSerializer} for a {@link Ess}.
@@ -110,13 +127,15 @@ public record GlobalOptimizationContext(//
 						json.getInt("currentEnergy"), //
 						json.getInt("totalEnergy"), //
 						json.getInt("maxChargePower"), //
-						json.getInt("maxDischargePower"));
+						json.getInt("maxDischargePower"), //
+						json.getOptionalInt("roundTripEfficiency").orElse(null));
 			}, obj -> {
 				return buildJsonObject() //
 						.addProperty("currentEnergy", obj.currentEnergy) //
 						.addProperty("totalEnergy", obj.totalEnergy) //
 						.addProperty("maxChargePower", obj.maxChargePower) //
 						.addProperty("maxDischargePower", obj.maxDischargePower) //
+						.addPropertyIfNotNull("roundTripEfficiency", obj.roundTripEfficiency) //
 						.build();
 			});
 		}
