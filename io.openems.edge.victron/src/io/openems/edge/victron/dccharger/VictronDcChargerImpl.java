@@ -2,8 +2,10 @@ package io.openems.edge.victron.dccharger;
 
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_1;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_2;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_3;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_1;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_2;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SET_NULL_FOR_DEFAULT;
 import static org.osgi.service.component.annotations.ConfigurationPolicy.REQUIRE;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MANDATORY;
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
@@ -20,10 +22,12 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.bridge.modbus.api.AbstractOpenemsModbusComponent;
 import io.openems.edge.bridge.modbus.api.BridgeModbus;
+import io.openems.edge.bridge.modbus.api.ElementToChannelConverter;
 import io.openems.edge.bridge.modbus.api.ModbusComponent;
 import io.openems.edge.bridge.modbus.api.ModbusProtocol;
 import io.openems.edge.bridge.modbus.api.element.DummyRegisterElement;
 import io.openems.edge.bridge.modbus.api.element.SignedWordElement;
+import io.openems.edge.bridge.modbus.api.element.UnsignedDoublewordElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedWordElement;
 import io.openems.edge.bridge.modbus.api.task.FC3ReadRegistersTask;
 import io.openems.edge.common.component.OpenemsComponent;
@@ -91,7 +95,8 @@ public class VictronDcChargerImpl extends AbstractOpenemsModbusComponent
 						this.m(VictronDcCharger.ChannelId.CHARGER_ON_OFF, new UnsignedWordElement(774)),
 						this.m(VictronDcCharger.ChannelId.CHARGE_STATE, new UnsignedWordElement(775)),
 						this.m(EssDcCharger.ChannelId.VOLTAGE, new UnsignedWordElement(776), SCALE_FACTOR_1),
-						this.m(EssDcCharger.ChannelId.CURRENT, new UnsignedWordElement(777), SCALE_FACTOR_1)),
+						this.m(EssDcCharger.ChannelId.CURRENT, new SignedWordElement(777),
+								ElementToChannelConverter.chain(SET_NULL_FOR_DEFAULT(-1), SCALE_FACTOR_2))),
 				new FC3ReadRegistersTask(778, Priority.LOW,
 						this.m(VictronDcCharger.ChannelId.EQUALIZATION_PENDING, new UnsignedWordElement(778)),
 						this.m(VictronDcCharger.ChannelId.EQUALIZATION_TIME_REMAINING, new UnsignedWordElement(779),
@@ -107,8 +112,7 @@ public class VictronDcChargerImpl extends AbstractOpenemsModbusComponent
 								SCALE_FACTOR_MINUS_1),
 						this.m(VictronDcCharger.ChannelId.MAX_CHARGE_POWER_YESTERDAY, new UnsignedWordElement(787)),
 						this.m(VictronDcCharger.ChannelId.ERROR_CODE, new UnsignedWordElement(788)),
-						this.m(EssDcCharger.ChannelId.ACTUAL_POWER, new UnsignedWordElement(789), SCALE_FACTOR_MINUS_1),
-						this.m(EssDcCharger.ChannelId.ACTUAL_ENERGY, new UnsignedWordElement(790), SCALE_FACTOR_2),
+						new DummyRegisterElement(789, 790),
 						this.m(VictronDcCharger.ChannelId.MPP_OPERATION_MODE, new UnsignedWordElement(791))),
 				new FC3ReadRegistersTask(3700, Priority.LOW,
 						this.m(VictronDcCharger.ChannelId.PV_VOLTAGE_TRACKER_0, new UnsignedWordElement(3700),
@@ -151,17 +155,16 @@ public class VictronDcChargerImpl extends AbstractOpenemsModbusComponent
 						this.m(VictronDcCharger.ChannelId.MAX_CHARGE_POWER_YESTERDAY_TRACKER_2,
 								new UnsignedWordElement(3722)),
 						this.m(VictronDcCharger.ChannelId.MAX_CHARGE_POWER_YESTERDAY_TRACKER_3,
-								new UnsignedWordElement(3723))
-				// ILLEGAL DATA ADDRESS
-				// m(VictronSolarcharger.ChannelId.PV_POWER_TRACKER_0, new
-				// UnsignedWordElement(3724)),
-				// m(VictronSolarcharger.ChannelId.PV_POWER_TRACKER_1, new
-				// UnsignedWordElement(3725)),
-				// m(VictronSolarcharger.ChannelId.PV_POWER_TRACKER_2, new
-				// UnsignedWordElement(3726)),
-				// m(VictronSolarcharger.ChannelId.PV_POWER_TRACKER_3, new
-				// UnsignedWordElement(3727))
-				)); //
+								new UnsignedWordElement(3723))),
+				new FC3ReadRegistersTask(3724, Priority.LOW,
+						this.m(VictronDcCharger.ChannelId.PV_POWER_TRACKER_0, new UnsignedWordElement(3724)),
+						this.m(VictronDcCharger.ChannelId.PV_POWER_TRACKER_1, new UnsignedWordElement(3725)),
+						this.m(VictronDcCharger.ChannelId.PV_POWER_TRACKER_2, new UnsignedWordElement(3726)),
+						this.m(VictronDcCharger.ChannelId.PV_POWER_TRACKER_3, new UnsignedWordElement(3727))),
+				new FC3ReadRegistersTask(3728, Priority.LOW,
+						this.m(EssDcCharger.ChannelId.ACTUAL_ENERGY, new UnsignedDoublewordElement(3728),
+								SCALE_FACTOR_3),
+						this.m(EssDcCharger.ChannelId.ACTUAL_POWER, new UnsignedWordElement(3730)))); //
 
 	}
 
