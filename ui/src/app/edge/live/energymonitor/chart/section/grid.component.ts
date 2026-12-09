@@ -20,14 +20,14 @@ import { AnimationService } from "./animation.service";
     standalone: false,
 })
 export class GridSectionComponent extends AbstractSection implements OnInit, OnDestroy {
-    public buyAnimationTrigger: boolean = false;
-    public sellAnimationTrigger: boolean = false;
+    private buyAnimationTrigger: boolean = false;
+    private sellAnimationTrigger: boolean = false;
 
-    protected sellAnimationClass: string = "grid-sell-hide";
-    protected buyAnimationClass: string = "grid-buy-hide";
-    protected gridBuyPrice: SubValueProperties | null = null;
+    private sellAnimationClass: string = "grid-sell-hide";
+    private buyAnimationClass: string = "grid-buy-hide";
+    private gridBuyPrice: GridBuyPriceProperties | null = null;
 
-    private subShow?: Subscription;
+    private subShow: Subscription | null = null;
 
     constructor(
         translate: TranslateService,
@@ -148,7 +148,9 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
             sum.grid.gridBuyPrice !== null
                 ? Utils.CONVERT_PRICE_TO_CENT_PER_KWH(0, currencyLabel)(sum.grid.gridBuyPrice)
                 : null;
-        this.gridBuyPrice = this.calculateSubValueProperties(value);
+        const properties = this.calculateSubValueProperties(value);
+        this.gridBuyPrice = properties === null ? null : { ...properties, valueTextYPosition: 0 };
+        this.updateGridBuyPricePositions();
 
         if (this.square) {
             // Set Grid-Mode
@@ -170,10 +172,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
 
     protected getSquarePosition(square: SvgSquare, innerRadius: number): SvgSquarePosition {
         const x = (innerRadius - 5) * -1;
-        const y =
-            (square.length / 2) * -1 -
-            // Move up for grid-buy-price
-            (this.gridBuyPrice !== null ? 6 : 0);
+        const y = (square.length / 2) * -1;
         return new SvgSquarePosition(x, y);
     }
 
@@ -205,12 +204,10 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
     }
 
     protected setElementHeight() {
+        const iconPadding = 4;
         this.square.valueText.y = this.square.valueText.y - this.square.valueText.y * 0.3;
-        this.square.image.y =
-            this.square.image.y -
-            this.square.image.y * 0.3 +
-            // Move down for grid-buy-price
-            (this.gridBuyPrice !== null ? 12 : 0);
+        this.square.image.y = this.square.image.y - this.square.image.y * 0.3 + iconPadding;
+        this.updateGridBuyPricePositions();
     }
 
     protected getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
@@ -263,4 +260,18 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
         }
         return p;
     }
+    private updateGridBuyPricePositions() {
+        if (this.gridBuyPrice === null || !this.square) {
+            return;
+        }
+
+        this.gridBuyPrice.fontsize = Math.max(11, this.square.valueText.fontsize * 0.7);
+        const lineSpacing = 3 + this.gridBuyPrice.fontsize * 1.1;
+        this.gridBuyPrice.valueTextYPosition = this.square.valueText.y - lineSpacing;
+        this.gridBuyPrice.yPosition = this.square.valueText.y;
+    }
+}
+
+interface GridBuyPriceProperties extends SubValueProperties {
+    valueTextYPosition: number;
 }
