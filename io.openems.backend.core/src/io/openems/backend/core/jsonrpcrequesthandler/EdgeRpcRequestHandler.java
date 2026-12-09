@@ -15,8 +15,10 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
 import io.openems.backend.common.metadata.AppCenterHandler;
+import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.common.metadata.Metadata.GenericSystemLog;
 import io.openems.backend.common.metadata.User;
+import io.openems.common.event.EventBuilder;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -41,6 +43,7 @@ import io.openems.common.timedata.Resolution;
 import io.openems.common.timedata.XlsxExportDetailData.XlsxExportDataEntry.HistoricTimedataSaveType;
 import io.openems.common.timedata.XlsxExportUtil;
 import io.openems.common.types.ChannelAddress;
+import io.openems.common.types.EdgeConfig;
 
 public class EdgeRpcRequestHandler {
 
@@ -84,7 +87,7 @@ public class EdgeRpcRequestHandler {
 				edgeId, user, QueryHistoricTimeseriesExportXlxsRequest.from(request));
 
 		case GetEdgeConfigRequest.METHOD ->
-			this.handleGetEdgeConfigRequest(edgeId, user, GetEdgeConfigRequest.from(request));
+			this.handleGetEdgeConfigRequest(edgeId, user, role, GetEdgeConfigRequest.from(request));
 
 		case ComponentJsonApiRequest.METHOD -> {
 			final var componentRequest = ComponentJsonApiRequest.from(request);
@@ -313,15 +316,36 @@ public class EdgeRpcRequestHandler {
 	 *
 	 * @param edgeId  the Edge-ID
 	 * @param user    the {@link User} - no specific level required
+	 * @param role    the {@link Role} of the user to this edge
 	 * @param request the {@link GetEdgeConfigRequest}
 	 * @return the Future JSON-RPC Response
 	 * @throws OpenemsNamedException on error
 	 */
-	private CompletableFuture<JsonrpcResponseSuccess> handleGetEdgeConfigRequest(String edgeId, User user,
+	private CompletableFuture<JsonrpcResponseSuccess> handleGetEdgeConfigRequest(String edgeId, User user, Role role,
 			GetEdgeConfigRequest request) throws OpenemsNamedException {
 		var config = this.parent.metadata.edge().getEdgeConfig(edgeId);
 
-		// JSON-RPC response
+		// Self-heal: if the cached config has no factories but the Edge is online, fetch
+		// the live config directly from the Edge. This covers the case where the Backend
+		// restarted and the Edge reconnected without re-firing onOpen (e.g. 1006/1008
+		// close codes), so the config cache was never populated.
+		if (config.getFactories().isEmpty()
+				&& this.parent.metadata.getEdge(edgeId).map(Edge::isOnline).orElse(false)) {
+			return this.parent.edgeManager.send(edgeId, user, role,
+					new ComponentJsonApiRequest("_componentManager", request)) //
+					.<JsonrpcResponseSuccess>thenApply(response -> {
+						var liveConfig = EdgeConfig.fromJson(response.getResult().getAsJsonObject());
+						this.parent.metadata.getEdge(edgeId).ifPresent(edge -> {
+							EventBuilder.from(this.parent.metadata.getEventAdmin(), Edge.Events.ON_SET_CONFIG) //
+									.addArg(Edge.Events.OnSetConfig.EDGE, edge) //
+									.addArg(Edge.Events.OnSetConfig.CONFIG, liveConfig) //
+									.send();
+						});
+						return new GetEdgeConfigResponse(request.getId(), liveConfig);
+					}) //
+					.exceptionally(e -> new GetEdgeConfigResponse(request.getId(), config));
+		}
+
 		return CompletableFuture.completedFuture(new GetEdgeConfigResponse(request.getId(), config));
 	}
 
