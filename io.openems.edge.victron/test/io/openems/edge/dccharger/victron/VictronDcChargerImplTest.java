@@ -17,8 +17,13 @@ public class VictronDcChargerImplTest {
 	private static final String MODBUS_ID = "modbus0";
 
 	private static final ChannelAddress ACTUAL_POWER = new ChannelAddress(CHARGER_ID, "ActualPower");
+	private static final ChannelAddress ACTUAL_ENERGY = new ChannelAddress(CHARGER_ID, "ActualEnergy");
 	private static final ChannelAddress VOLTAGE = new ChannelAddress(CHARGER_ID, "Voltage");
 	private static final ChannelAddress CURRENT = new ChannelAddress(CHARGER_ID, "Current");
+	private static final ChannelAddress PV_POWER_TRACKER_0 = new ChannelAddress(CHARGER_ID, "PvPowerTracker0");
+	private static final ChannelAddress PV_POWER_TRACKER_1 = new ChannelAddress(CHARGER_ID, "PvPowerTracker1");
+	private static final ChannelAddress PV_POWER_TRACKER_2 = new ChannelAddress(CHARGER_ID, "PvPowerTracker2");
+	private static final ChannelAddress PV_POWER_TRACKER_3 = new ChannelAddress(CHARGER_ID, "PvPowerTracker3");
 
 	@Test
 	public void test() throws Exception {
@@ -62,10 +67,8 @@ public class VictronDcChargerImplTest {
 								2800,
 								// ERROR_CODE (register 788)
 								0,
-								// ACTUAL_POWER (register 789) - 25000 = 2500.0W
-								25000,
-								// ACTUAL_ENERGY (register 790)
-								100,
+								// 16-bit power and energy (registers 789-790), not read
+								0, 0,
 								// MPP_OPERATION_MODE (register 791)
 								2)
 						.withRegisters(3700,
@@ -109,7 +112,21 @@ public class VictronDcChargerImplTest {
 								// MAX_CHARGE_POWER_YESTERDAY_TRACKER_2 (register 3722)
 								0,
 								// MAX_CHARGE_POWER_YESTERDAY_TRACKER_3 (register 3723)
-								0)) //
+								0)
+						.withRegisters(3724,
+								// PV_POWER_TRACKER_0 (register 3724) - 2500W
+								2500,
+								// PV_POWER_TRACKER_1 (register 3725)
+								0,
+								// PV_POWER_TRACKER_2 (register 3726)
+								0,
+								// PV_POWER_TRACKER_3 (register 3727)
+								0)
+						.withRegisters(3728,
+								// ACTUAL_ENERGY (registers 3728-3729) - 1234kWh
+								0, 1234,
+								// ACTUAL_POWER (register 3730) - 2500W
+								2500)) //
 				.activate(MyConfig.create() //
 						.setId(CHARGER_ID) //
 						.setAlias("Victron BlueSolar") //
@@ -117,11 +134,109 @@ public class VictronDcChargerImplTest {
 						.setModbusId(MODBUS_ID) //
 						.setModbusUnitId(229) //
 						.build()) //
-				.next(new TestCase()) // First cycle to read registers
+				.next(new TestCase(), 5) // One LOW priority task per cycle
 				.next(new TestCase() //
-						.output(ACTUAL_POWER, 2500) // 25000 / 10 (SCALE_FACTOR_MINUS_1) = 2500W
+						.output(ACTUAL_POWER, 2500) //
+						.output(ACTUAL_ENERGY, 1_234_000L) // 1234 * 1000 (SCALE_FACTOR_3) = 1234000Wh
 						.output(VOLTAGE, 3800) // 380 * 10 (SCALE_FACTOR_1) = 3800mV
-						.output(CURRENT, 150)); // 15 * 10 (SCALE_FACTOR_1) = 150mA
+						.output(CURRENT, 1500) // 15 * 100 (SCALE_FACTOR_2) = 1500mA
+						.output(PV_POWER_TRACKER_0, 2500) //
+						.output(PV_POWER_TRACKER_1, 0) //
+						.output(PV_POWER_TRACKER_2, 0) //
+						.output(PV_POWER_TRACKER_3, 0));
+	}
+
+	@Test
+	public void testMultiTracker() throws Exception {
+		// A charger with several trackers has no single PV voltage: the GX reports 0V
+		// and 0xFFFF as current, which is calculated as power / voltage.
+		new ComponentTest(new VictronDcChargerImpl()) //
+				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID) //
+						.withRegisters(771,
+								// BATTERY_VOLTAGE, BATTERY_CURRENT, BATTERY_TEMPERATURE (registers 771-773)
+								5200, 40, 250,
+								// CHARGER_ON_OFF, CHARGE_STATE (registers 774-775)
+								1, 3,
+								// VOLTAGE (register 776)
+								0,
+								// CURRENT (register 777)
+								0xFFFF)
+						.withRegisters(778,
+								// registers 778-788
+								0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+								// 16-bit power and energy (registers 789-790), not read
+								2480, 12340,
+								// MPP_OPERATION_MODE (register 791)
+								2)
+						.withRegisters(3700,
+								// PV_VOLTAGE_TRACKER_0-3 (registers 3700-3703)
+								30000, 30100, 30200, 30300)
+						.withRegisters(3708,
+								// registers 3708-3723
+								0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+						.withRegisters(3724,
+								// PV_POWER_TRACKER_0-3 (registers 3724-3727)
+								23, 24, 95, 106,
+								// ACTUAL_ENERGY (registers 3728-3729) - 1234kWh
+								0, 1234,
+								// ACTUAL_POWER (register 3730) - 248W
+								248)) //
+				.activate(MyConfig.create() //
+						.setId(CHARGER_ID) //
+						.setAlias("Victron SmartSolar MPPT RS") //
+						.setEnabled(true) //
+						.setModbusId(MODBUS_ID) //
+						.setModbusUnitId(100) //
+						.build()) //
+				.next(new TestCase(), 5) // One LOW priority task per cycle
+				.next(new TestCase() //
+						.output(VOLTAGE, 0) //
+						.output(CURRENT, null) //
+						.output(PV_POWER_TRACKER_0, 23) //
+						.output(PV_POWER_TRACKER_1, 24) //
+						.output(PV_POWER_TRACKER_2, 95) //
+						.output(PV_POWER_TRACKER_3, 106));
+	}
+
+	@Test
+	public void testPowerAndEnergyAbove16Bit() throws Exception {
+		// 11000W and 70000kWh exceed the 16-bit registers 789 (0.1W) and 790 (0.1kWh)
+		new ComponentTest(new VictronDcChargerImpl()) //
+				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID) //
+						.withRegisters(771,
+								// registers 771-777
+								5200, 2000, 250, 1, 3, 0, 0xFFFF)
+						.withRegisters(778,
+								// registers 778-788
+								0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+								// 16-bit power and energy (registers 789-790), truncated
+								110_000 % 65_536, 700_000 % 65_536,
+								// MPP_OPERATION_MODE (register 791)
+								2)
+						.withRegisters(3700,
+								// registers 3700-3703
+								40000, 40000, 40000, 40000)
+						.withRegisters(3708,
+								// registers 3708-3723
+								0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+						.withRegisters(3724,
+								// PV_POWER_TRACKER_0-3 (registers 3724-3727)
+								2750, 2750, 2750, 2750,
+								// ACTUAL_ENERGY (registers 3728-3729) - 70000kWh
+								1, 70_000 - 65_536,
+								// ACTUAL_POWER (register 3730) - 11000W
+								11_000)) //
+				.activate(MyConfig.create() //
+						.setId(CHARGER_ID) //
+						.setAlias("Victron SmartSolar MPPT RS") //
+						.setEnabled(true) //
+						.setModbusId(MODBUS_ID) //
+						.setModbusUnitId(100) //
+						.build()) //
+				.next(new TestCase(), 5) // One LOW priority task per cycle
+				.next(new TestCase() //
+						.output(ACTUAL_POWER, 11_000) //
+						.output(ACTUAL_ENERGY, 70_000_000L));
 	}
 
 	@Test
