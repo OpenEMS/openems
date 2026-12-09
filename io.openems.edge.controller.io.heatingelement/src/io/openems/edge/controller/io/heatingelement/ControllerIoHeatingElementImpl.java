@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import org.osgi.service.component.ComponentContext;
@@ -39,17 +40,21 @@ import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.common.types.ChannelAddress;
+import io.openems.common.types.OpenemsType;
 import io.openems.common.utils.DateUtils;
 import io.openems.edge.common.channel.IntegerReadChannel;
+import io.openems.edge.common.channel.LongReadChannel;
 import io.openems.edge.common.channel.WriteChannel;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.type.Phase.SinglePhase;
+import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.io.heatingelement.Utils.CumulatedActiveTimes;
 import io.openems.edge.controller.io.heatingelement.Utils.HeatingPhases;
+import io.openems.edge.controller.io.heatingelement.Utils.TemperatureControl;
 import io.openems.edge.controller.io.heatingelement.enums.Distribution;
 import io.openems.edge.controller.io.heatingelement.enums.Level;
 import io.openems.edge.controller.io.heatingelement.enums.Mode;
@@ -57,6 +62,7 @@ import io.openems.edge.controller.io.heatingelement.enums.NumberOfHeatingElement
 import io.openems.edge.controller.io.heatingelement.enums.Status;
 import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.meter.api.ElectricityMeter;
+import io.openems.edge.thermometer.api.Thermometer;
 import io.openems.edge.timedata.api.Timedata;
 import io.openems.edge.timedata.api.TimedataProvider;
 import io.openems.edge.timedata.api.utils.CalculateActiveTime;
@@ -67,7 +73,7 @@ import io.openems.edge.timedata.api.utils.CalculateActiveTime;
 		immediate = true, //
 		configurationPolicy = REQUIRE //
 )
-@GenerateTargetsFromReferences("meter")
+@GenerateTargetsFromReferences({ "meter", "waterThermometer" })
 public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		implements ControllerIoHeatingElement, Controller, OpenemsComponent, TimedataProvider {
 
@@ -78,6 +84,10 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	private static final double PERCENTAGE_ENERGYLIMIT_TO_NOT_TURN_UP = 0.01;
 	private static final Duration SHOWING_DONE_FOR_HALF_AN_HOUR = Duration.ofMinutes(30);
 	private static final int CALIBRATION_SECONDS = 4;
+	/** Legionella: heating is stopped above Legionella temperature + band [d°C]. */
+	private static final int LEGIONELLEN_TEMPERATURE_BAND = 20;
+	/** Legionella: pause after an aborted heating until the next try. */
+	private static final Duration LEGIONELLEN_RETRY_PAUSE = Duration.ofDays(1);
 	private static final double SECONDS_PER_HOUR = Duration.ofHours(1).toSeconds();
 	private static final Duration FORCE_HEATING_BUFFER = Duration.ofMinutes(10);
 	private static final Duration FAST_HEAT_DURATION = Duration.ofHours(5);
@@ -133,6 +143,10 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			target = "(&(id=${config.meter_id})(enabled=true))")
 	private volatile ElectricityMeter meter;
 
+	@Reference(cardinality = OPTIONAL, policyOption = GREEDY, //
+			target = "(&(id=${config.waterThermometer_id})(enabled=true))")
+	private volatile Thermometer waterThermometer;
+
 	@Reference(policy = DYNAMIC, policyOption = GREEDY, cardinality = OPTIONAL)
 	private volatile Timedata timedata = null;
 
@@ -184,6 +198,27 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 	/** The configured endTime in the mode time. */
 	private LocalTime endTimeWorkModeTime;
+	/** Remaining hours until the next Legionella heating is required. */
+	private int legionellenCountdownHours = 0;
+	/** Last time the Legionella countdown was updated. */
+	private LocalDateTime lastLegionellenCheck = LocalDateTime.MIN;
+	/** Time since the water is at or above the Legionella temperature. */
+	private LocalDateTime legionellenHoldStart = null;
+	/** Start of the current Legionella heating; null if not heating. */
+	private LocalDateTime legionellenHeatingStart = null;
+	/** Time the last Legionella heating was aborted; null if not aborted. */
+	private LocalDateTime legionellenAbortTime = null;
+
+	/** Steps of restoring the last Legionella success from {@link Timedata}. */
+	private enum RestoreState {
+		NOT_STARTED, RUNNING, FINISHED, APPLIED
+	}
+
+	private volatile RestoreState legionellenRestoreState = RestoreState.NOT_STARTED;
+	/** Last Legionella success [s since epoch] read from Timedata; null if none. */
+	private volatile Long legionellenRestoredEpochSeconds = null;
+	/** True if the missing water thermometer was already logged. */
+	private boolean sensorErrorLogged = false;
 	private Config config;
 	private Instant fastHeatPhaseStartedAt;
 	private boolean fastHeatProtectionPaused;
@@ -200,6 +235,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	@Activate
 	protected void activate(ComponentContext context, Config config) throws OpenemsNamedException {
 		super.activate(context, config.id(), config.alias(), config.enabled());
+		this.legionellenRestoreState = RestoreState.NOT_STARTED;
+		this.legionellenRestoredEpochSeconds = null;
 		this.updateConfig(config);
 	}
 
@@ -217,6 +254,7 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	}
 
 	private void updateConfig(Config config) throws OpenemsNamedException {
+		validateTemperatureConfig(config);
 		final var newSteps = StepBuilder.buildSteps(config);
 		if (this.config != null && this.config.mode() != config.mode()) {
 			this.resetFastHeat();
@@ -239,6 +277,8 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		this.config = config;
 		this.steps = newSteps;
 		this.usePhaseBasicLogic = config.numberOfHeatingElements() == NumberOfHeatingElements.ONE;
+		this.sensorErrorLogged = false;
+		this.initLegionellenCountdown();
 		this.minimumTotalPhaseTime = calculateMinimumTotalPhaseTime(config);
 		this.schedule = JSCalendar.Tasks.fromStringOrEmpty(this.componentManager.getClock(), config.schedule(),
 				Payload.serializer());
@@ -250,6 +290,10 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 	@Override
 	public void run() throws OpenemsNamedException {
+		// Restore independently of water-temperature checks and operating mode.
+		if (this.config.hasWaterThermometer() && this.config.enableLegionellenProtection()) {
+			this.restoreLegionellenFromTimedata();
+		}
 
 		// Handle the selected operating mode.
 		var runState = switch (this.config.mode()) {
@@ -321,10 +365,14 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			protectionPaused = !protectionPaused;
 			phaseStartedAt = now;
 		}
-		this.applyLevel(protectionPaused ? Level.LEVEL_0 : Level.fromValue(this.steps.size()));
+		var level = protectionPaused ? Level.LEVEL_0 : this.limitByTemperature(Level.fromValue(this.steps.size()));
+		this.applyLevel(level);
 		this.fastHeatPhaseStartedAt = phaseStartedAt;
 		this.fastHeatProtectionPaused = protectionPaused;
-		return protectionPaused ? Status.FAST_HEAT_PROTECTION_PAUSE : Status.ACTIVE;
+		if (protectionPaused) {
+			return Status.FAST_HEAT_PROTECTION_PAUSE;
+		}
+		return this.config.hasWaterThermometer() && level == Level.LEVEL_0 ? Status.INACTIVE : Status.ACTIVE;
 	}
 
 	private void resetFastHeat() {
@@ -335,14 +383,17 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	/**
 	 * Handle Mode "Manual On".
 	 *
+	 * @return run state
 	 * @throws OpenemsNamedException    on error
 	 * @throws IllegalArgumentException on error
 	 */
-	private void modeManualOn() throws IllegalArgumentException, OpenemsNamedException {
+	private Status modeManualOn() throws IllegalArgumentException, OpenemsNamedException {
 		if (this.isPowerCapturedByMeter()) {
 			setValue(this, ControllerIoHeatingElement.ChannelId.WAITING_FOR_CALIBRATION, false);
 		}
-		this.applyLevel(this.config.defaultLevel());
+		var level = this.limitByTemperature(this.config.defaultLevel());
+		this.applyLevel(level);
+		return this.config.hasWaterThermometer() ? this.getStateFromLevel(level) : Status.ACTIVE;
 	}
 
 	/**
@@ -352,6 +403,9 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 	 * @throws IllegalArgumentException on error
 	 */
 	private void modeManualOff() throws IllegalArgumentException, OpenemsNamedException {
+		if (this.config.hasWaterThermometer()) {
+			this.readWaterTemperature();
+		}
 		this.applyLevel(Level.LEVEL_0);
 	}
 
@@ -391,6 +445,16 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		Level targetLevel = this.getRequiredLevel(excessPower);
 		this.runState = this.getStateFromLevel(targetLevel);
 
+		var temperatureControl = this.config.hasWaterThermometer() //
+				? this.getTemperatureControl() //
+				: TemperatureControl.NONE;
+		if (temperatureControl.isFinal()) {
+			this.runState = this.getStateFromLevel(temperatureControl.level());
+			this.applyLevel(temperatureControl.level());
+			this.lastRunState = this.runState;
+			return this.runState;
+		}
+
 		// Example with schedule
 		if (this.isScheduleConfigured()) {
 			targetLevel = this.getLevelFromSchedule(targetLevel);
@@ -401,6 +465,14 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 			case WorkMode.NONE -> targetLevel;
 			};
 		}
+
+		// Heating demanded by the temperature control has priority over work mode and
+		// schedule
+		if (temperatureControl.level() != null) {
+			targetLevel = temperatureControl.level();
+			this.runState = this.getStateFromLevel(targetLevel);
+		}
+
 		targetLevel = switch (this.runState) {
 		case ACTIVE_FORCED_LIMIT, ACTIVE_FORCED, UNREACHABLE -> targetLevel;
 		case UNDEFINED, INACTIVE, ACTIVE, DONE, CALIBRATION, FAST_HEAT_PROTECTION_PAUSE ->
@@ -995,6 +1067,301 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 		case LEVEL_6 -> remainingTotalPhaseTime /= 6;
 		}
 		return endTime.minusSeconds(remainingTotalPhaseTime);
+	}
+
+	/**
+	 * Gets the highest {@link Level} that is available with the configured heating
+	 * elements.
+	 *
+	 * @return the maximum {@link Level}
+	 */
+	private Level getMaxLevel() {
+		return Level.fromValue(this.steps.size());
+	}
+
+	/**
+	 * Limits the given {@link Level} by a final demand of the temperature control,
+	 * e.g. the maximum water temperature or a sensor error.
+	 *
+	 * @param level the requested {@link Level}
+	 * @return the {@link Level} to apply
+	 */
+	private Level limitByTemperature(Level level) {
+		if (!this.config.hasWaterThermometer()) {
+			return level;
+		}
+		var temperatureControl = this.getTemperatureControl();
+		return temperatureControl.isFinal() ? temperatureControl.level() : level;
+	}
+
+	/**
+	 * Validates the configuration of the temperature control.
+	 *
+	 * @param config the {@link Config}
+	 * @throws OpenemsException if the configuration is invalid
+	 */
+	private static void validateTemperatureConfig(Config config) throws OpenemsException {
+		if (!config.hasWaterThermometer()) {
+			return;
+		}
+		if (config.waterThermometer_id().isEmpty()) {
+			throw new OpenemsException("Water Thermometer-ID must be set");
+		}
+		if (config.lowWaterTemperature() >= config.highWaterTemperature()) {
+			throw new OpenemsException("Low water temperature must be below high water temperature");
+		}
+		if (config.highWaterTemperature() > config.maxWaterTemperature()) {
+			throw new OpenemsException("High water temperature must not be above maximum water temperature");
+		}
+		if (config.enableLegionellenProtection()) {
+			if (config.legionellenInterval() <= 0) {
+				throw new OpenemsException("Legionella interval must be greater than zero");
+			}
+			if (config.minLegionellenTime() < 0) {
+				throw new OpenemsException("Minimum Legionella time must not be negative");
+			}
+			if (config.legionellenMaxHeatingTime() <= config.minLegionellenTime()) {
+				throw new OpenemsException(
+						"Maximum Legionella heating time must be greater than minimum Legionella time");
+			}
+			if (config.legionellenWaterTemperature() > config.maxWaterTemperature()) {
+				throw new OpenemsException("Legionella water temperature must not be above maximum water temperature");
+			}
+		}
+	}
+
+	/**
+	 * Reads the water temperature and updates the related Channels.
+	 *
+	 * @return the temperature in [d°C]; null if the thermometer is not available
+	 */
+	private Integer readWaterTemperature() {
+		var thermometer = this.waterThermometer;
+		var temperature = thermometer == null ? null : thermometer.getTemperature().get();
+		var isAvailable = temperature != null;
+
+		setValue(this, ControllerIoHeatingElement.ChannelId.WATER_THERMOMETER_NOT_AVAILABLE, !isAvailable);
+		setValue(this, ControllerIoHeatingElement.ChannelId.WATER_ACTUAL,
+				isAvailable ? Math.round(temperature / 10F) : null);
+		setValue(this, ControllerIoHeatingElement.ChannelId.WATER_TARGET, this.config.highWaterTemperature());
+
+		if (isAvailable) {
+			this.sensorErrorLogged = false;
+		} else if (!this.sensorErrorLogged) {
+			this.log.warn("Water thermometer [" + this.config.waterThermometer_id()
+					+ "] is not available. Using sensor error level [" + this.config.sensorErrorLevel() + "].");
+			this.sensorErrorLogged = true;
+		}
+		return temperature;
+	}
+
+	/**
+	 * Gets the demand of the temperature control.
+	 *
+	 * @return the {@link TemperatureControl}
+	 */
+	private TemperatureControl getTemperatureControl() {
+		var temperature = this.readWaterTemperature();
+		if (temperature == null) {
+			var sensorErrorLevel = this.config.sensorErrorLevel();
+			if (sensorErrorLevel.getValue() > this.getMaxLevel().getValue()) {
+				sensorErrorLevel = this.getMaxLevel();
+			}
+			return new TemperatureControl(sensorErrorLevel, true);
+		}
+
+		if (temperature >= this.config.maxWaterTemperature() * 10) {
+			this.log.warn("Water temperature safety limit reached: " + temperature / 10F + " °C");
+			return new TemperatureControl(Level.LEVEL_0, true);
+		}
+
+		if (this.config.enableLegionellenProtection()) {
+			var legionellenControl = this.getLegionellenControl(temperature);
+			if (legionellenControl != null) {
+				return legionellenControl;
+			}
+		}
+
+		if (temperature >= this.config.highWaterTemperature() * 10) {
+			return new TemperatureControl(Level.LEVEL_0, true);
+		}
+
+		if (temperature < this.config.lowWaterTemperature() * 10) {
+			return new TemperatureControl(this.getMaxLevel(), false);
+		}
+
+		return TemperatureControl.NONE;
+	}
+
+	/**
+	 * Gets the demand of the Legionella protection.
+	 *
+	 * @param temperature the water temperature in [d°C]
+	 * @return the {@link TemperatureControl}; null if the Legionella protection
+	 *         does not demand anything
+	 */
+	private TemperatureControl getLegionellenControl(int temperature) {
+		var now = LocalDateTime.now(this.componentManager.getClock());
+		this.updateLegionellenCountdown(temperature);
+
+		if (this.legionellenCountdownHours > 0) {
+			// Protection is not due or was completed
+			this.legionellenHeatingStart = null;
+			this.legionellenAbortTime = null;
+			setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_PROTECTION_FAILED, false);
+			return null;
+		}
+
+		if (this.legionellenAbortTime != null) {
+			if (Duration.between(this.legionellenAbortTime, now).compareTo(LEGIONELLEN_RETRY_PAUSE) < 0) {
+				// Waiting for the next try
+				setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_PROTECTION_FAILED, true);
+				return null;
+			}
+			this.legionellenAbortTime = null;
+		}
+
+		if (this.legionellenHeatingStart == null) {
+			this.legionellenHeatingStart = now;
+		}
+		var maxHeatingTime = Duration.ofHours(this.config.legionellenMaxHeatingTime());
+		if (Duration.between(this.legionellenHeatingStart, now).compareTo(maxHeatingTime) > 0) {
+			this.log.warn("Legionella protection aborted: the temperature of "
+					+ this.config.legionellenWaterTemperature() + " °C was not held in time. Retry in "
+					+ LEGIONELLEN_RETRY_PAUSE.toHours() + " h.");
+			this.legionellenAbortTime = now;
+			this.legionellenHeatingStart = null;
+			this.legionellenHoldStart = null;
+			setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_PROTECTION_FAILED, true);
+			return null;
+		}
+
+		setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_PROTECTION_FAILED, false);
+		setValue(this, ControllerIoHeatingElement.ChannelId.WATER_TARGET, this.config.legionellenWaterTemperature());
+		if (temperature >= this.config.legionellenWaterTemperature() * 10 + LEGIONELLEN_TEMPERATURE_BAND) {
+			// Keep the temperature slightly above the Legionella temperature
+			return new TemperatureControl(Level.LEVEL_0, false);
+		}
+		return new TemperatureControl(this.getMaxLevel(), false);
+	}
+
+	/**
+	 * Starts the Legionella countdown if the protection is enabled and no countdown
+	 * is running.
+	 */
+	private void initLegionellenCountdown() {
+		if (!this.config.hasWaterThermometer() || !this.config.enableLegionellenProtection()) {
+			this.legionellenCountdownHours = 0;
+			this.lastLegionellenCheck = LocalDateTime.MIN;
+			this.legionellenHoldStart = null;
+			this.legionellenHeatingStart = null;
+			this.legionellenAbortTime = null;
+			return;
+		}
+		if (this.legionellenCountdownHours == 0) {
+			this.legionellenCountdownHours = this.config.legionellenInterval() * 24;
+			this.lastLegionellenCheck = LocalDateTime.now(this.componentManager.getClock());
+		}
+	}
+
+	/**
+	 * Restores the remaining Legionella countdown after a restart from the last
+	 * success stored in {@link Timedata}. Without Timedata the countdown starts
+	 * again with the full interval.
+	 */
+	private void restoreLegionellenFromTimedata() {
+		if (this.legionellenRestoreState == RestoreState.APPLIED) {
+			return;
+		}
+		if (this.legionellenRestoreState == RestoreState.NOT_STARTED) {
+			var timedata = this.timedata;
+			if (timedata == null) {
+				// Wait for the optional Timedata service
+				this.logInfo(this.log, "Legionella restore: Timedata service not (yet) available");
+				return;
+			}
+			this.legionellenRestoreState = RestoreState.RUNNING;
+			this.logInfo(this.log, "Legionella restore: querying Timedata " + timedata.getClass().getSimpleName());
+			timedata.getLatestValue(new ChannelAddress(this.id(),
+					ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS.id()))
+					.whenComplete((valueOpt, throwable) -> {
+						if (throwable != null) {
+							this.logWarn(this.log, "Unable to read last Legionella success from Timedata: "
+									+ throwable.getMessage());
+						} else if (valueOpt == null || valueOpt.isEmpty()) {
+							this.logInfo(this.log, "No stored Legionella success found in Timedata");
+						} else {
+							try {
+								this.legionellenRestoredEpochSeconds = TypeUtils.getAsType(OpenemsType.LONG,
+										valueOpt.get());
+							} catch (IllegalArgumentException e) {
+								this.logWarn(this.log, "Unable to convert stored Legionella success ["
+										+ valueOpt.get() + "]: " + e.getMessage());
+							}
+						}
+						this.legionellenRestoreState = RestoreState.FINISHED;
+					});
+		}
+		if (this.legionellenRestoreState != RestoreState.FINISHED) {
+			return;
+		}
+		this.legionellenRestoreState = RestoreState.APPLIED;
+
+		final var epochSeconds = this.legionellenRestoredEpochSeconds;
+		if (epochSeconds == null) {
+			return;
+		}
+		final var clock = this.componentManager.getClock();
+		final var now = Instant.now(clock);
+		final var lastSuccess = Instant.ofEpochSecond(epochSeconds);
+		if (lastSuccess.isAfter(now)) {
+			this.logWarn(this.log, "Ignoring stored Legionella success in the future: " + lastSuccess);
+			return;
+		}
+		LongReadChannel channel = this.channel(ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS);
+		var current = channel.value().get();
+		if (current != null && current >= epochSeconds) {
+			// A newer success was already recorded in this run
+			return;
+		}
+		var hoursSince = Duration.between(lastSuccess, now).toHours();
+		this.legionellenCountdownHours = (int) Math.max(0, this.config.legionellenInterval() * 24L - hoursSince);
+		this.lastLegionellenCheck = LocalDateTime.now(clock);
+		setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS, epochSeconds);
+		this.logInfo(this.log, "Restored last Legionella success [" + lastSuccess + "]; remaining interval ["
+				+ this.legionellenCountdownHours + " h]");
+	}
+
+	/**
+	 * Updates the Legionella countdown; it is restarted as soon as the water stayed
+	 * at or above the Legionella temperature for the minimum Legionella time.
+	 *
+	 * @param temperature the water temperature in [d°C]
+	 */
+	private void updateLegionellenCountdown(int temperature) {
+		var now = LocalDateTime.now(this.componentManager.getClock());
+		if (temperature >= this.config.legionellenWaterTemperature() * 10) {
+			if (this.legionellenHoldStart == null) {
+				this.legionellenHoldStart = now;
+			}
+			var minTime = Duration.ofHours(this.config.minLegionellenTime());
+			if (Duration.between(this.legionellenHoldStart, now).compareTo(minTime) >= 0) {
+				this.lastLegionellenCheck = now;
+				this.legionellenCountdownHours = this.config.legionellenInterval() * 24;
+				setValue(this, ControllerIoHeatingElement.ChannelId.LEGIONELLEN_LAST_SUCCESS,
+						Instant.now(this.componentManager.getClock()).getEpochSecond());
+			}
+			return;
+		}
+
+		// Temperature was not held long enough
+		this.legionellenHoldStart = null;
+
+		var hoursSinceLastCheck = ChronoUnit.HOURS.between(this.lastLegionellenCheck, now);
+		if (hoursSinceLastCheck >= 1) {
+			this.legionellenCountdownHours = (int) Math.max(0, this.legionellenCountdownHours - hoursSinceLastCheck);
+			this.lastLegionellenCheck = now;
+		}
 	}
 
 	/**
