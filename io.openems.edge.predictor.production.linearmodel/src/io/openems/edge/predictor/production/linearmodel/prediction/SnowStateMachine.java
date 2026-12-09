@@ -70,6 +70,10 @@ public class SnowStateMachine {
 			throw new PredictionException(PredictionError.NO_WEATHER_DATA, e);
 		}
 
+		if (forecast == null || forecast.isEmpty()) {
+			throw new PredictionException(PredictionError.NO_WEATHER_DATA, "Weather data is null or empty");
+		}
+
 		this.currentState = switch (this.currentState) {
 		case NORMAL -> {
 			if (isSnowFalling(forecast) && willSnowStay(forecast)) {

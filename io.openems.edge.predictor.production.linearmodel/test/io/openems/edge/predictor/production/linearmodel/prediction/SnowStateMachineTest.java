@@ -236,6 +236,33 @@ public class SnowStateMachineTest {
 		assertEquals(PredictionError.NO_WEATHER_DATA, exception.getError());
 	}
 
+	@Test
+	public void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInNormalState() throws Exception {
+		when(this.weather.getQuarterlyWeatherForecast(anyInt())).thenReturn(List.of());
+
+		this.sut.setCurrentState(State.NORMAL);
+		var exception = assertThrows(PredictionException.class, () -> {
+			this.sut.run();
+		});
+		assertEquals(PredictionError.NO_WEATHER_DATA, exception.getError());
+		assertEquals(State.NORMAL, this.sut.getCurrentState());
+	}
+
+	@Test
+	public void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInSnowState() throws Exception {
+		when(this.weather.getQuarterlyWeatherForecast(anyInt())).thenReturn(List.of());
+
+		this.sut.setCurrentState(State.SNOW);
+		var snowStart = roundDownToQuarter(ZonedDateTime.now(this.clock).minus(Duration.ofDays(2)));
+		this.sut.setSnowStart(snowStart);
+		var exception = assertThrows(PredictionException.class, () -> {
+			this.sut.run();
+		});
+		assertEquals(PredictionError.NO_WEATHER_DATA, exception.getError());
+		assertEquals(State.SNOW, this.sut.getCurrentState());
+		assertEquals(snowStart, this.sut.getSnowStart());
+	}
+
 	private List<QuarterlyWeatherSnapshot> buildWeatherData(List<Double> snowfalls, List<Double> snowDepths) {
 		int size = Math.min(snowfalls.size(), snowDepths.size());
 		var result = new ArrayList<QuarterlyWeatherSnapshot>();
