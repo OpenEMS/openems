@@ -358,8 +358,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	 * charge. Values are inverted when writing to hardware.
 	 *
 	 * <p>
-	 * AC-Out consumption is subtracted during charging to ensure accurate battery
-	 * power control.
+	 * AC-Out consumption is subtracted during charging and at 0 W to ensure
+	 * accurate battery power control.
 	 */
 	@Override
 	public void applyPower(int activePowerTargetL1, int reactivePowerTargetL1, int activePowerTargetL2,
@@ -387,41 +387,38 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		// if we are in symmetric mode we have to device the wanted power by 3
 		// In single phase
 
+		// AC-out power (Reg 23, 24, 25); GX consumption would include loads on AC-in
+		var acOutL1 = this.getActivePowerOutputL1().orElse(0);
+		var acOutL2 = this.getActivePowerOutputL2().orElse(0);
+		var acOutL3 = this.getActivePowerOutputL3().orElse(0);
+
 		this.logDebug(this.log,
 				"OpenEMS Apply Power L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2 + "|L3: "
-						+ activePowerTargetL3 + " \n Substract AC Out Power "
-						+ this.batteryInverter.getAcConsumptionPowerL1().orElse(0) + "|L2: "
-						+ this.batteryInverter.getAcConsumptionPowerL2().orElse(0) + "|L3: "
-						+ this.batteryInverter.getAcConsumptionPowerL3().orElse(0));
+						+ activePowerTargetL3 + " \n Substract AC Out Power " + acOutL1 + "|L2: " + acOutL2
+						+ "|L3: " + acOutL3);
 		// at this point we add AC Out power values
 		// i.e. -300W (charge battery)
 		// 100W AC Out we have to draw 300W from grid
 
-		if (activePowerTargetL1 == 0 && activePowerTargetL2 == 0 && activePowerTargetL3 == 0) {
-			this.logDebug(this.log, "\n Disabling Charging / Discharging");
-			this._setDisableChargeFlag(EnableDisable.ENABLE);
-			this._setDisableDischargeFlag(EnableDisable.ENABLE);
-		} else {
-			if (this.getDisableChargeFlag() != EnableDisable.DISABLE
-					|| this.getDisableDischargeFlag() != EnableDisable.DISABLE) {
-				this._setDisableChargeFlag(EnableDisable.DISABLE);
-				this._setDisableDischargeFlag(EnableDisable.DISABLE);
-			}
+		if (this.getDisableChargeFlag() != EnableDisable.DISABLE
+				|| this.getDisableDischargeFlag() != EnableDisable.DISABLE) {
+			this._setDisableChargeFlag(EnableDisable.DISABLE);
+			this._setDisableDischargeFlag(EnableDisable.DISABLE);
 		}
 
-		if (activePowerTargetL1 < 0) {
-			// CHARGE: AC-Out draws power from battery additionally
-			activePowerTargetL1 -= this.batteryInverter.getAcConsumptionPowerL1().orElse(0);
+		if (activePowerTargetL1 <= 0) {
+			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
+			activePowerTargetL1 -= activePowerTargetL1 == 0 ? Math.max(0, acOutL1) : acOutL1;
 		}
 
-		if (activePowerTargetL2 < 0) {
-			// CHARGE: AC-Out draws power from battery additionally
-			activePowerTargetL2 -= this.batteryInverter.getAcConsumptionPowerL2().orElse(0);
+		if (activePowerTargetL2 <= 0) {
+			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
+			activePowerTargetL2 -= activePowerTargetL2 == 0 ? Math.max(0, acOutL2) : acOutL2;
 		}
 
-		if (activePowerTargetL3 < 0) {
-			// CHARGE: AC-Out draws power from battery additionally
-			activePowerTargetL3 -= this.batteryInverter.getAcConsumptionPowerL3().orElse(0);
+		if (activePowerTargetL3 <= 0) {
+			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
+			activePowerTargetL3 -= activePowerTargetL3 == 0 ? Math.max(0, acOutL3) : acOutL3;
 		}
 
 		// Falls 1p: die nicht genutzten Phasen auf 0 setzen
@@ -499,20 +496,19 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 
 		this.logDebug(this.log, "Symm. PowerWanted: " + activePowerTarget);
 
-		// AC Output power (Reg 23, 24, 25) is always positive
-		int acOutputActivePowerSum = this.getActivePowerOutputL1().orElse(0) + this.getActivePowerOutputL2().orElse(0)
-				+ this.getActivePowerOutputL3().orElse(0);
+		// AC-out power (Reg 23, 24, 25) is signed. At 0 W only loads are compensated: a
+		// negative value without PV on AC-out is a measurement offset.
+		var acOutL1 = this.getActivePowerOutputL1().orElse(0);
+		var acOutL2 = this.getActivePowerOutputL2().orElse(0);
+		var acOutL3 = this.getActivePowerOutputL3().orElse(0);
+		int acOutputActivePowerSum = activePowerTarget == 0 //
+				? Math.max(0, acOutL1) + Math.max(0, acOutL2) + Math.max(0, acOutL3) //
+				: acOutL1 + acOutL2 + acOutL3;
 
-		if (activePowerTarget == 0) {
-			this.logDebug(this.log, "\n Disabling Charging / Discharging");
-			this._setDisableChargeFlag(EnableDisable.ENABLE);
-			this._setDisableDischargeFlag(EnableDisable.ENABLE);
-		} else {
-			if (this.getDisableChargeFlag() != EnableDisable.DISABLE
-					|| this.getDisableDischargeFlag() != EnableDisable.DISABLE) {
-				this._setDisableChargeFlag(EnableDisable.DISABLE);
-				this._setDisableDischargeFlag(EnableDisable.DISABLE);
-			}
+		if (this.getDisableChargeFlag() != EnableDisable.DISABLE
+				|| this.getDisableDischargeFlag() != EnableDisable.DISABLE) {
+			this._setDisableChargeFlag(EnableDisable.DISABLE);
+			this._setDisableDischargeFlag(EnableDisable.DISABLE);
 		}
 
 		activePowerTarget = calculateAcInSetpoint(activePowerTarget, acOutputActivePowerSum, this.maxChargePower,
@@ -571,7 +567,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	 *
 	 * @param activePowerTarget      the requested battery power (negative=charge,
 	 *                               positive=discharge)
-	 * @param acOutputActivePowerSum the total AC-out load (always positive)
+	 * @param acOutputActivePowerSum the total AC-out power (negative if power flows
+	 *                               into AC-out)
 	 * @param maxChargePower         the maximum charge power (positive value)
 	 * @param maxDischargePower      the maximum discharge power (positive value)
 	 * @return the adjusted AC-in setpoint
@@ -586,8 +583,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 			activePowerTarget = maxDischargePower;
 		}
 
-		// CHARGE: AC-Out draws power from battery, subtract from target
-		if (activePowerTarget < 0) {
+		// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
+		if (activePowerTarget <= 0) {
 			activePowerTarget -= acOutputActivePowerSum;
 		}
 
