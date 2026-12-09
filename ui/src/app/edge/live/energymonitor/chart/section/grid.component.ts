@@ -25,9 +25,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
 
     private sellAnimationClass: string = "grid-sell-hide";
     private buyAnimationClass: string = "grid-buy-hide";
-    private gridBuyPrice: SubValueProperties | null = null;
-
-    private savedValueTextY: number | null = null;
+    private gridBuyPrice: GridBuyPriceProperties | null = null;
 
     private subShow: Subscription | null = null;
 
@@ -150,19 +148,11 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
             sum.grid.gridBuyPrice !== null
                 ? Utils.CONVERT_PRICE_TO_CENT_PER_KWH(0, currencyLabel)(sum.grid.gridBuyPrice)
                 : null;
-        this.gridBuyPrice = this.calculateSubValueProperties(value);
+        const properties = this.calculateSubValueProperties(value);
+        this.gridBuyPrice = properties === null ? null : { ...properties, valueTextYPosition: 0 };
+        this.updateGridBuyPricePositions();
 
         if (this.square) {
-            if (this.gridBuyPrice !== null) {
-                // Match the price line spacing so both labels stay above the unchanged icon at any widget size.
-                this.savedValueTextY ??= this.square.valueText.y;
-                const priceLineHeight = this.gridBuyPrice.yPosition - this.square.valueText.y;
-                this.square.valueText.y = this.savedValueTextY - priceLineHeight;
-                this.gridBuyPrice.yPosition = this.savedValueTextY;
-            } else if (this.savedValueTextY !== null) {
-                this.square.valueText.y = this.savedValueTextY;
-                this.savedValueTextY = null;
-            }
             // Set Grid-Mode
             this.square.image.image = this.getImagePath();
         }
@@ -214,10 +204,10 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
     }
 
     protected setElementHeight() {
+        const iconPadding = 4;
         this.square.valueText.y = this.square.valueText.y - this.square.valueText.y * 0.3;
-        this.square.image.y = this.square.image.y - this.square.image.y * 0.3;
-        // Reset so _updateCurrentData re-applies the text offset after window resize.
-        this.savedValueTextY = null;
+        this.square.image.y = this.square.image.y - this.square.image.y * 0.3 + iconPadding;
+        this.updateGridBuyPricePositions();
     }
 
     protected getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow {
@@ -270,4 +260,18 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
         }
         return p;
     }
+    private updateGridBuyPricePositions() {
+        if (this.gridBuyPrice === null || !this.square) {
+            return;
+        }
+
+        this.gridBuyPrice.fontsize = Math.max(11, this.square.valueText.fontsize * 0.7);
+        const lineSpacing = 3 + this.gridBuyPrice.fontsize * 1.1;
+        this.gridBuyPrice.valueTextYPosition = this.square.valueText.y - lineSpacing;
+        this.gridBuyPrice.yPosition = this.square.valueText.y;
+    }
+}
+
+interface GridBuyPriceProperties extends SubValueProperties {
+    valueTextYPosition: number;
 }

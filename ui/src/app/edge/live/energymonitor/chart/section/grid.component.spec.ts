@@ -76,14 +76,14 @@ describe("GridSectionComponent – grid buy price text offset", () => {
 
         await component._updateCurrentData(makeMockSummary(0.05));
 
-        expect(component["square"].valueText.y).toBeCloseTo(
+        expect(component["gridBuyPrice"]!.valueTextYPosition).toBeCloseTo(
             originalY - (3 + component["gridBuyPrice"]!.fontsize * 1.1),
         );
         expect(component["gridBuyPrice"]!.yPosition).toBeCloseTo(originalY);
-        expect(component["savedValueTextY"]).toBe(originalY);
+        expect(component["square"].valueText.y).toBe(originalY);
     });
 
-    it("recalculates gridBuyPrice.yPosition from the shifted y", async () => {
+    it("positions the price above the icon without changing the square baseline", async () => {
         const component = makeComponent();
         const iconY = component["square"].image.y as number;
 
@@ -96,11 +96,11 @@ describe("GridSectionComponent – grid buy price text offset", () => {
     it("does not shift again on subsequent calls when price stays", async () => {
         const component = makeComponent();
         await component._updateCurrentData(makeMockSummary(0.05));
-        const yAfterFirst = component["square"].valueText.y as number;
+        const yAfterFirst = component["gridBuyPrice"]!.valueTextYPosition;
 
         await component._updateCurrentData(makeMockSummary(0.05));
 
-        expect(component["square"].valueText.y).toBeCloseTo(yAfterFirst);
+        expect(component["gridBuyPrice"]!.valueTextYPosition).toBeCloseTo(yAfterFirst);
     });
 
     it("calculates price properties only once per update, including price changes and resizes", async () => {
@@ -130,7 +130,7 @@ describe("GridSectionComponent – grid buy price text offset", () => {
         await component._updateCurrentData(makeMockSummary(null));
 
         expect(component["square"].valueText.y).toBe(originalY);
-        expect(component["savedValueTextY"]).toBeNull();
+        expect(component["gridBuyPrice"]).toBeNull();
     });
 
     for (const radius of [40, 120, 400]) {
@@ -142,9 +142,14 @@ describe("GridSectionComponent – grid buy price text offset", () => {
             const unshiftedY = component["square"].valueText.y;
             const iconY = component["square"].image.y;
             const fontsize = Math.max(11, component["square"].valueText.fontsize * 0.7);
+            // Resize must update both labels immediately, without waiting for another data tick.
+            expect(component["gridBuyPrice"]!.fontsize).toBe(fontsize);
+            expect(component["gridBuyPrice"]!.valueTextYPosition).toBeCloseTo(unshiftedY - (3 + fontsize * 1.1));
+            expect(component["gridBuyPrice"]!.yPosition).toBeCloseTo(unshiftedY);
             await component._updateCurrentData(makeMockSummary(0.05));
 
-            expect(component["square"].valueText.y).toBeCloseTo(unshiftedY - (3 + fontsize * 1.1));
+            expect(component["gridBuyPrice"]!.valueTextYPosition).toBeCloseTo(unshiftedY - (3 + fontsize * 1.1));
+            expect(component["square"].valueText.y).toBe(unshiftedY);
             expect(component["gridBuyPrice"]!.yPosition).toBeCloseTo(unshiftedY);
             expect(component["gridBuyPrice"]!.yPosition).toBeLessThan(iconY);
             expect(component["square"].image.y).toBe(iconY);
@@ -160,7 +165,8 @@ describe("GridSectionComponent – grid buy price text offset", () => {
             await component._updateCurrentData(makeMockSummary(price));
             expect(component["gridBuyPrice"]).not.toBeNull();
             expect(component["gridBuyPrice"]!.yPosition).toBeCloseTo(originalY);
-            expect(component["square"].valueText.y).toBeLessThan(originalY);
+            expect(component["gridBuyPrice"]!.valueTextYPosition).toBeLessThan(originalY);
+            expect(component["square"].valueText.y).toBe(originalY);
         });
     }
 
@@ -173,6 +179,19 @@ describe("GridSectionComponent – grid buy price text offset", () => {
             await component._updateCurrentData(makeMockSummary(null));
             expect(component["square"].valueText.y).toBe(originalY);
         }
+    });
+
+    it("adds the requested icon padding on resize", () => {
+        const component = makeComponent();
+        const originalY = component["square"].image.y;
+        component["setElementHeight"]();
+        expect(component["square"].image.y).toBeCloseTo(originalY * 0.7 + 4);
+    });
+
+    it("ignores position updates when no square is available", () => {
+        const component = makeComponent();
+        Object.assign(component, { square: null });
+        expect(() => component["updateGridBuyPricePositions"]()).not.toThrow();
     });
 
     it("does not shift texts when no price is available", async () => {
