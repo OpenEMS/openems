@@ -223,6 +223,23 @@ public class VictronEssImplTest {
 	}
 
 	/**
+	 * At 0 W a negative AC-out offset must not turn into an export.
+	 */
+	@Test
+	public void testApplyPowerSymmetricZeroIgnoresNegativeAcOut() throws Exception {
+		var ess = activatedOperationalEss();
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, -70);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -10);
+
+		ess.applyPower(0, 0);
+
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 0);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0);
+	}
+
+	/**
 	 * Same for the asymmetric {@code applyPower(p1, q1, p2, q2, p3, q3)}.
 	 */
 	@Test

@@ -493,9 +493,14 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 
 		this.logDebug(this.log, "Symm. PowerWanted: " + activePowerTarget);
 
-		// AC Output power (Reg 23, 24, 25) is always positive
-		int acOutputActivePowerSum = this.getActivePowerOutputL1().orElse(0) + this.getActivePowerOutputL2().orElse(0)
-				+ this.getActivePowerOutputL3().orElse(0);
+		// AC-out power (Reg 23, 24, 25) is signed. At 0 W only loads are compensated: a
+		// negative value without PV on AC-out is a measurement offset.
+		var acOutL1 = this.getActivePowerOutputL1().orElse(0);
+		var acOutL2 = this.getActivePowerOutputL2().orElse(0);
+		var acOutL3 = this.getActivePowerOutputL3().orElse(0);
+		int acOutputActivePowerSum = activePowerTarget == 0 //
+				? Math.max(0, acOutL1) + Math.max(0, acOutL2) + Math.max(0, acOutL3) //
+				: acOutL1 + acOutL2 + acOutL3;
 
 		if (this.getDisableChargeFlag() != EnableDisable.DISABLE
 				|| this.getDisableDischargeFlag() != EnableDisable.DISABLE) {
@@ -559,7 +564,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	 *
 	 * @param activePowerTarget      the requested battery power (negative=charge,
 	 *                               positive=discharge)
-	 * @param acOutputActivePowerSum the total AC-out load (always positive)
+	 * @param acOutputActivePowerSum the total AC-out power (negative if power flows
+	 *                               into AC-out)
 	 * @param maxChargePower         the maximum charge power (positive value)
 	 * @param maxDischargePower      the maximum discharge power (positive value)
 	 * @return the adjusted AC-in setpoint
