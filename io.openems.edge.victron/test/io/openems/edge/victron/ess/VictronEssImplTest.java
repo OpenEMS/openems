@@ -240,19 +240,40 @@ public class VictronEssImplTest {
 	}
 
 	/**
-	 * Same for the asymmetric {@code applyPower(p1, q1, p2, q2, p3, q3)}.
+	 * Same for the asymmetric {@code applyPower(p1, q1, p2, q2, p3, q3)}; it uses
+	 * AC-out per phase, not the GX consumption.
 	 */
 	@Test
 	public void testApplyPowerAsymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
 		var ess = activatedOperationalEss();
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70);
 
 		ess.applyPower(0, 0, 0, 0, 0, 0);
 
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 100);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 100);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 100);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0);
 		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE.getValue());
 		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE.getValue());
+	}
+
+	/**
+	 * Charge targets on the asymmetric path compensate the signed AC-out power.
+	 */
+	@Test
+	public void testApplyPowerAsymmetricChargeCompensatesAcOut() throws Exception {
+		var ess = activatedOperationalEss();
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
+		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70);
+
+		ess.applyPower(-1000, 0, -1000, 0, -1000, 0);
+
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1150);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1000);
+		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 930);
 	}
 
 	/**
@@ -371,8 +392,8 @@ public class VictronEssImplTest {
 	}
 
 	/**
-	 * Activates an operational three-phase {@link VictronEssImpl}; the battery
-	 * inverter reports 100 W AC consumption per phase.
+	 * Activates an operational three-phase {@link VictronEssImpl}; the GX reports
+	 * 1 kW consumption per phase (loads on the AC-in side).
 	 *
 	 * @return the activated component
 	 * @throws Exception on error
@@ -382,9 +403,9 @@ public class VictronEssImplTest {
 		when(batteryInverter.getMaxApparentPower()).thenReturn(new Value<>(null, 5000));
 		when(batteryInverter.getMaxChargePower()).thenReturn(3000);
 		when(batteryInverter.getMaxDischargePower()).thenReturn(3000);
-		when(batteryInverter.getAcConsumptionPowerL1()).thenReturn(new Value<>(null, 100));
-		when(batteryInverter.getAcConsumptionPowerL2()).thenReturn(new Value<>(null, 100));
-		when(batteryInverter.getAcConsumptionPowerL3()).thenReturn(new Value<>(null, 100));
+		when(batteryInverter.getAcConsumptionPowerL1()).thenReturn(new Value<>(null, 1000));
+		when(batteryInverter.getAcConsumptionPowerL2()).thenReturn(new Value<>(null, 1000));
+		when(batteryInverter.getAcConsumptionPowerL3()).thenReturn(new Value<>(null, 1000));
 
 		var ess = new VictronEssImpl();
 		new ComponentTest(ess) //

@@ -387,12 +387,15 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		// if we are in symmetric mode we have to device the wanted power by 3
 		// In single phase
 
+		// AC-out power (Reg 23, 24, 25); GX consumption would include loads on AC-in
+		var acOutL1 = this.getActivePowerOutputL1().orElse(0);
+		var acOutL2 = this.getActivePowerOutputL2().orElse(0);
+		var acOutL3 = this.getActivePowerOutputL3().orElse(0);
+
 		this.logDebug(this.log,
 				"OpenEMS Apply Power L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2 + "|L3: "
-						+ activePowerTargetL3 + " \n Substract AC Out Power "
-						+ this.batteryInverter.getAcConsumptionPowerL1().orElse(0) + "|L2: "
-						+ this.batteryInverter.getAcConsumptionPowerL2().orElse(0) + "|L3: "
-						+ this.batteryInverter.getAcConsumptionPowerL3().orElse(0));
+						+ activePowerTargetL3 + " \n Substract AC Out Power " + acOutL1 + "|L2: " + acOutL2
+						+ "|L3: " + acOutL3);
 		// at this point we add AC Out power values
 		// i.e. -300W (charge battery)
 		// 100W AC Out we have to draw 300W from grid
@@ -405,17 +408,17 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 
 		if (activePowerTargetL1 <= 0) {
 			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
-			activePowerTargetL1 -= this.batteryInverter.getAcConsumptionPowerL1().orElse(0);
+			activePowerTargetL1 -= activePowerTargetL1 == 0 ? Math.max(0, acOutL1) : acOutL1;
 		}
 
 		if (activePowerTargetL2 <= 0) {
 			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
-			activePowerTargetL2 -= this.batteryInverter.getAcConsumptionPowerL2().orElse(0);
+			activePowerTargetL2 -= activePowerTargetL2 == 0 ? Math.max(0, acOutL2) : acOutL2;
 		}
 
 		if (activePowerTargetL3 <= 0) {
 			// CHARGE and IDLE: AC-Out is supplied via AC-In, not from battery
-			activePowerTargetL3 -= this.batteryInverter.getAcConsumptionPowerL3().orElse(0);
+			activePowerTargetL3 -= activePowerTargetL3 == 0 ? Math.max(0, acOutL3) : acOutL3;
 		}
 
 		// Falls 1p: die nicht genutzten Phasen auf 0 setzen
