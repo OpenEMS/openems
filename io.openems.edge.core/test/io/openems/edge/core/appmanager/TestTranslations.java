@@ -18,9 +18,11 @@ import io.openems.common.oem.DummyOpenemsEdgeOem;
 import io.openems.common.session.Language;
 import io.openems.common.types.CurrencyConfig;
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.app.common.props.CommonProps;
 import io.openems.edge.app.core.GridFeedInLimitationType;
 import io.openems.edge.app.enums.Phase;
 import io.openems.edge.app.hardware.GpioHardwareType;
+import io.openems.edge.app.integratedsystem.FeneconPro912.GridMeterType;
 import io.openems.edge.app.integratedsystem.GoodWeGridMeterCategory;
 import io.openems.edge.app.integratedsystem.TestFeneconHome10;
 import io.openems.edge.app.integratedsystem.TestFeneconHome10Gen2;
@@ -74,7 +76,7 @@ class TestTranslations {
 					.addProperty("GRID_CODE", "VDE_4105") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.feneconProHybrid10(t), true, JsonUtils.buildJsonObject() //
-					.addProperty("USER_KEY", "xxx") //
+					.addProperty("USER_KEY", CommonProps.MASKED_PASSWORD) //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.feneconProHybridGW(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("HAS_DC_PV1", "true") //
@@ -90,9 +92,29 @@ class TestTranslations {
 					.addProperty("ESS_PHASE", Phase.L1) //
 					.addProperty("ESS_READ_ONLY", true) //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.feneconPro912(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("GRID_METER_TYPE", GridMeterType.CARLO_GAVAZZI) //
+					.addProperty("HAS_TOTAL_LIMIT_DISCHARGE", true) //
+					.addProperty("FORCE_CHARGE_SOC", 15) //
+					.addProperty("MIN_SOC", 20) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.feneconPro912Cluster(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("GRID_METER_TYPE", GridMeterType.SOCOMEC_THREEPHASE) //
+					.addProperty("HAS_TOTAL_LIMIT_DISCHARGE_1", true) //
+					.addProperty("FORCE_CHARGE_SOC_1", 15) //
+					.addProperty("MIN_SOC_1", 20) //
+					.addProperty("HAS_TOTAL_LIMIT_DISCHARGE_2", false) //
+					.addProperty("HAS_THIRD_ESS", false) //
+					.build()));
 			this.apps.add(new TestTranslation(Apps.ancillaryCosts(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("FIXED_ELECTRICITY_TARIFF", 0.0) //
 					.addProperty("GERMAN_DSO", GermanDSO.BAYERNWERK) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridBuyTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_BUY_PRICE", 30.0) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridSellTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_SELL_PRICE", 8.0) //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.luoxEnergy(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.awattarHourly(t), true, new JsonObject()));
@@ -100,6 +122,10 @@ class TestTranslations {
 					.addProperty("BIDDING_ZONE", "GERMANY") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.groupeE(t), true, JsonUtils.buildJsonObject() //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.spotTariffVendor(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("PRICE_SOURCE", "ENTSOE") //
+					.addProperty("ACCESS_TOKEN", "token") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.octopusGo(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("STANDARD_PRICE", 27.6) //
@@ -141,6 +167,7 @@ class TestTranslations {
 							"https://push.clever-pv.com/api/v1/first-id/electricMeters/fenecon/"
 									+ "second-id?code=code") //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.ortsnetzAuslastung(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadOnly(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadWrite(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("API_TIMEOUT", 60) //
@@ -214,6 +241,10 @@ class TestTranslations {
 					.build()));
 			this.apps.add(new TestTranslation(Apps.thresholdControl(t), true, JsonUtils.buildJsonObject() //
 					.add("OUTPUT_CHANNELS", JsonUtils.buildJsonArray().add("io0/Relay1").build()) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.braiinsOsDiy(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("IP", "192.168.178.100") //
+					.addProperty("USERNAME", "root") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.shellyMeterDiy(t), true, JsonUtils.buildJsonObject() //
 					.add("DEVICE", JsonUtils.buildJsonObject() //
@@ -310,6 +341,9 @@ class TestTranslations {
 			this.apps.add(new TestTranslation(Apps.limiter14a(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("ESS_ID", "ess0") //
 					.addProperty("INPUT_CHANNEL_ADDRESS", "io0/Relay1") //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.essSingle(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("ESS_ID", "ess0") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.heatMyPv(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("IP", "192.168.178.152") //

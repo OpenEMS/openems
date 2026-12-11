@@ -135,7 +135,12 @@ public class TypeUtils {
 				try {
 					yield Short.valueOf(Short.parseShort(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -180,7 +185,12 @@ public class TypeUtils {
 				try {
 					yield Integer.valueOf(Integer.parseInt(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -217,7 +227,12 @@ public class TypeUtils {
 				try {
 					yield Long.valueOf(Long.parseLong(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -741,54 +756,6 @@ public class TypeUtils {
 			return nullableValue;
 		}
 		return alternativeValue;
-	}
-
-	/**
-	 * Fits a value within a lower and upper boundary.
-	 *
-	 * @param lowLimit  the long lower boundary
-	 * @param highLimit the long upper boundary
-	 * @param value     the long actual value
-	 * @return the adjusted long value
-	 */
-	public static long fitWithin(long lowLimit, long highLimit, long value) {
-		if (lowLimit > highLimit) {
-			throw new IllegalArgumentException("lowLimit must be <= highLimit");
-		}
-		return Math.max(lowLimit, //
-				Math.min(highLimit, value));
-	}
-
-	/**
-	 * Fits a value within a lower and upper boundary.
-	 *
-	 * @param lowLimit  the double lower boundary
-	 * @param highLimit the double upper boundary
-	 * @param value     the double actual value
-	 * @return the adjusted double value
-	 */
-	public static double fitWithin(double lowLimit, double highLimit, double value) {
-		if (lowLimit > highLimit) {
-			throw new IllegalArgumentException("lowLimit must be <= highLimit");
-		}
-		return Math.max(lowLimit, //
-				Math.min(highLimit, value));
-	}
-
-	/**
-	 * Fits a value within a lower and upper boundary.
-	 *
-	 * @param lowLimit  the float lower boundary
-	 * @param highLimit the float upper boundary
-	 * @param value     the float actual value
-	 * @return the adjusted float value
-	 */
-	public static float fitWithin(float lowLimit, float highLimit, float value) {
-		if (lowLimit > highLimit) {
-			throw new IllegalArgumentException("lowLimit must be <= highLimit");
-		}
-		return Math.max(lowLimit, //
-				Math.min(highLimit, value));
 	}
 
 	/**

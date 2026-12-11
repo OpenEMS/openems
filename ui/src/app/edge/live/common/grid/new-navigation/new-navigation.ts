@@ -1,14 +1,26 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector, runInInjectionContext } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
+import { OneTasksComponent } from "src/app/shared/components/schedule/one-tasks/one-tasks";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, ChartConstants, Currency, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { LiveDataService } from "../../../livedataservice";
+import { GridLimitPayload } from "../settings/buy-limit/grid-limit-payload";
+import cz from "../settings/buy-limit/i18n/cz.json";
+import de from "../settings/buy-limit/i18n/de.json";
+import en from "../settings/buy-limit/i18n/en.json";
+import es from "../settings/buy-limit/i18n/es.json";
+import fr from "../settings/buy-limit/i18n/fr.json";
+import ja from "../settings/buy-limit/i18n/ja.json";
+import lt from "../settings/buy-limit/i18n/lt.json";
+import nl from "../settings/buy-limit/i18n/nl.json";
+import sv from "../settings/buy-limit/i18n/sv.json";
 import { SharedGrid } from "../shared/shared";
 import { GridBuySellChartComponent } from "./chart/buy-sell-chart";
 import { GridBuyPriceChartComponent } from "./chart/price-buy-price-chart";
@@ -23,14 +35,33 @@ import { GridSellPriceChartComponent } from "./chart/price-sell-price-chart";
 })
 export class CommonGridHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
+    constructor() {
+        super();
+        Language.normalizeAdditionalTranslationFiles({
+            cs: cz,
+            de: de,
+            en: en,
+            es: es,
+            fr: fr,
+            ja: ja,
+            lt: lt,
+            nl: nl,
+            sv: sv,
+        }).then((translations) => {
+            for (const { lang, translation, shouldMerge } of translations) {
+                this.translate.setTranslation(lang, translation, shouldMerge);
+            }
+        });
+    }
 
     public static async getFormlyGeneralView(
-        translate: TranslateService,
-        service: Service,
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        injector: Injector,
     ): Promise<OeFormlyView> {
+        const service = injector.get(Service);
+        const translate = injector.get(TranslateService);
         await energyScheduler?.updateSchedule(edge, service.websocket);
 
         const meta = config.getComponentSafely("_meta");
@@ -140,6 +171,17 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
             view.lines.unshift(...lines);
         }
 
+        const oneTasks: OeFormlyField = {
+            type: "component-line",
+            component: OneTasksComponent,
+            inputs: {
+                componentId: "_meta",
+                payload: runInInjectionContext(injector, () => new GridLimitPayload()),
+            },
+        };
+
+        view.lines.push(oneTasks);
+
         return view;
     }
 
@@ -150,7 +192,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
 
         const energy = new EnergyScheduler(config);
 
-        return await CommonGridHomeComponent.getFormlyGeneralView(this.translate, this.service, edge, config, energy);
+        return await CommonGridHomeComponent.getFormlyGeneralView(edge, config, energy, this.injector);
     }
 }
 

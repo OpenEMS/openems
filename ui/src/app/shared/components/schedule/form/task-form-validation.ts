@@ -9,12 +9,11 @@ export interface ValidationResult {
 export function validateTaskInputs<T>(
     startTime: string | null,
     endTime: string | null,
-    addtionalProps: JsCalendar.OpenEMSPayload<T> | null,
+    payload: JsCalendar.OpenEMSPayload<T> | null,
     recurrenceRuleByDay: JsCalendar.Task["recurrenceRules"][number] | null,
     translate: TranslateService,
 ): ValidationResult {
-
-    if (startTime === null) {
+    if ((payload == null || payload.hasStartDate()) && startTime === null) {
         return {
             valid: false,
             message: translate.instant("JS_SCHEDULE.VALIDATION_ERROR_1"),
@@ -36,7 +35,6 @@ export function validateTaskInputs<T>(
     }
 
     if (recurrenceRuleByDay?.frequency === "monthly") {
-
         if (recurrenceRuleByDay?.byDay?.length == 0) {
             return {
                 valid: false,
@@ -45,7 +43,7 @@ export function validateTaskInputs<T>(
         }
     }
 
-    if (addtionalProps === null) {
+    if (payload === null) {
         return {
             valid: false,
             message: translate.instant("JS_SCHEDULE.VALIDATION_ERROR_3"),

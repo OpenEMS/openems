@@ -1,4 +1,4 @@
-<oe-components-scheduler-edit-task [(payload)]="payload" [(allowedPeriods)]="allowedPeriods">
+<oe-components-scheduler-edit-task [(payload)]="payload" [payloadFactory]="payloadFactory">
   <ion-item content>
     <ion-select [label]="'GENERAL.MODE' | translate" [placeholder]="'HEAT.SCHEDULE.MODE_SELECTION_PLACEHOLDER' | translate" [value]="payload()?.value?.baseMode ?? null" (ionChange)="setValue($event)">
       @for (option of baseModeOptions; track option) {

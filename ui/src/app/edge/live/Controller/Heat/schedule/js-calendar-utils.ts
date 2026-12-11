@@ -1,13 +1,16 @@
+import { Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
-import { Mode } from "src/app/edge/live/Controller/Heat/settings/settings";
 import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
 import { OneTask } from "src/app/shared/jsonrpc/response/getOneTasksResponse";
-import { CONVERT_TO_MODE_LABEL } from "../shared/shared";
+import { CONVERT_TO_MODE_LABEL, PropertyMode } from "../shared/shared";
 
-export class HeatManualPayload extends JsCalendar.OpenEMSPayload<{ mode: Mode }> {
-
-    public override toOneTasks<T extends { mode?: string | null; }>(task: OneTask<T>, translate: TranslateService): string | null {
-        return CONVERT_TO_MODE_LABEL(translate)(task?.payload?.mode ?? null);
+export class HeatManualPayload extends JsCalendar.OpenEMSPayload<{ mode: PropertyMode }> {
+    public override toOneTasks<T extends { mode?: string | null }>(
+        task: OneTask<T>,
+        injector: Injector,
+    ): string | null {
+        const translateService = injector.get(TranslateService);
+        return CONVERT_TO_MODE_LABEL(translateService)(task?.payload?.mode ?? null);
     }
 
     public toOpenEMSPayload(): {} {
@@ -16,21 +19,16 @@ export class HeatManualPayload extends JsCalendar.OpenEMSPayload<{ mode: Mode }>
         };
     }
 
-    public override update(payload: JsCalendar.OpenEMSPayload<{ mode: Mode }>, task: JsCalendar.Task<ReturnType<typeof this.toOpenEMSPayload>>) {
-        const taskPayload = "openems.io:payload" in task ? task["openems.io:payload"] as { mode: string } : null;
-        const value = taskPayload != null && "mode" in taskPayload ? taskPayload["mode"] : null;
+    public override update(task: JsCalendar.Task) {
+        const taskPayload = task["openems.io:payload"] as { mode: string };
+        const value = taskPayload && "mode" in taskPayload ? taskPayload["mode"] : null;
         if (value != null) {
-            payload.setValue({ mode: value as Mode });
+            this.setValue({ mode: value as PropertyMode });
         }
-        return payload;
     }
 
-    public override toPayloadText<T extends { mode?: string | null; }>(translate: TranslateService): JsCalendar.Types.TaskParser<T> {
-        return (value: JsCalendar.Task<T>) => {
-            if (value == null) {
-                return null;
-            }
-            return CONVERT_TO_MODE_LABEL(translate)(value?.["openems.io:payload"]?.mode ?? null);
-        };
+    public override toPayloadText(injector: Injector): string | null {
+        const translateService = injector.get(TranslateService);
+        return CONVERT_TO_MODE_LABEL(translateService)(this.value?.mode ?? null);
     }
 }

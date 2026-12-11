@@ -14,6 +14,7 @@ import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Utils } from "s
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { LiveDataService } from "../../../livedataservice";
+import { SharedEssModes } from "../shared/ess-mode";
 import { SharedStorage } from "../shared/shared";
 import { ChargeDischargeChartComponent } from "./chart/charge-discharge-chart";
 import { ModeChartComponent } from "./chart/mode-chart";
@@ -42,7 +43,7 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
             helpKey: "REDIRECT.COMMON_STORAGE",
             lines: await CommonStorageHomeComponent.getLines(translate, service, edge, config, energyScheduler),
             component: new EdgeConfig.Component(),
-            isCommonWidget: true,
+            useCiFont: true,
         };
     }
 
@@ -59,15 +60,16 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
             [essId: string]: EdgeConfig.Component;
         } = config
             .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-            .filter(component => component.isEnabled)
+            .filter((component) => component.isEnabled)
             .reduce((result, component) => {
                 return {
                     ...result,
                     [component.properties["ess.id"]]: component,
                 };
             }, {});
-        const prepareBatteryExtensionCtrl: { [essId: string]: EdgeConfig.Component } = config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-            .filter(component => component.isEnabled)
+        const prepareBatteryExtensionCtrl: { [essId: string]: EdgeConfig.Component } = config
+            .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
+            .filter((component) => component.isEnabled)
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -196,36 +198,37 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
                     },
                 },
             );
+        }
 
-            if (config.hasFactories(["Controller.Ess.Time-Of-Use-Tariff"])) {
-                lines.push(
-                    {
-                        type: "channel-line",
-                        name: translate.instant("GENERAL.MODE"),
-                        channel: new ChannelAddress("ctrlEssTimeOfUseTariff0", "StateMachine").toString(),
-                        converter: Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(translate),
-                        style: {
-                            name: { fontSize: "large" },
-                            value: { fontSize: "large" },
-                        },
-                        cssClass: "ion-padding-top",
-                    },
-                    {
-                        type: "component-line",
-                        component: ModeChartComponent,
-                        inputs: {
-                            edge: edge,
-                            refresh: false,
-                            data: energyScheduler.schedule,
-                        },
-                    },
-                );
-
+        const hasSchedule = energyScheduler.schedule !== GetSchedule.Response.empty;
+        const source = SharedEssModes.getSource(config);
+        if (source != null && (source.type === "single-controller" || hasSchedule)) {
+            const component = source.component;
+            lines.push({
+                type: "channel-line",
+                name: translate.instant("GENERAL.MODE"),
+                channel: new ChannelAddress(
+                    component.id,
+                    source.type === "single-controller" ? "ActualMode" : "StateMachine",
+                ).toString(),
+                converter:
+                    source.type === "single-controller"
+                        ? SharedEssModes.createModeLabelConverter(translate)
+                        : Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(translate),
+                style: { name: { fontSize: "large" }, value: { fontSize: "large" } },
+                cssClass: "ion-padding-top",
+            });
+            if (hasSchedule) {
                 lines.push({
-                    type: "horizontal-line",
+                    type: "component-line",
+                    component: ModeChartComponent,
+                    inputs: { edge, refresh: false, data: energyScheduler.schedule, modeSource: source },
                 });
             }
+            lines.push({ type: "horizontal-line" });
+        }
 
+        if (hasSchedule || source?.type === "single-controller") {
             lines.push({
                 type: "name-line",
                 name: translate.instant("GENERAL.DETAILS"),
@@ -264,7 +267,6 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         );
     }
 
-
     protected override onCurrentData(currentData: CurrentData): void {
         this.setFormControlSafelyWithValue(this.form(), "soc", currentData.allComponents["_sum/EssSoc"]);
     }
@@ -272,7 +274,6 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
     protected override getChannelAddresses(): Promise<ChannelAddress[]> {
         return Promise.resolve([new ChannelAddress("_sum", "EssSoc")]);
     }
-
 }
 
 export const ESS_CHARGE_OR_DISCHARGE =

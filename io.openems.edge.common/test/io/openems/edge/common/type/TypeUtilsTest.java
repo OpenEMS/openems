@@ -74,14 +74,6 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void testFitWithin() {
-		assertEquals(5.0, TypeUtils.fitWithin(2.5, 7.5, 5.0), 0.0);
-		assertEquals(0F, TypeUtils.fitWithin(0F, 100F, -99.005F), 0F);
-		assertEquals(100F, TypeUtils.fitWithin(0F, 100F, 100.005F), 0F);
-		assertEquals(50F, TypeUtils.fitWithin(0F, 100F, 50F), 0F);
-	}
-
-	@Test
 	public void testSumDouble() {
 		assertNull(sum((Double) null, null));
 		assertEquals(4.0, sum(1.5, 2.5), 0.1);
@@ -167,6 +159,7 @@ public class TypeUtilsTest {
 			assertNull(getAsShort(""));
 			assertException(() -> getAsShort("foo"));
 			assertEquals(expected, getAsShort("123"));
+			assertEquals(Short.valueOf((short) 231), getAsShort("231.100")); // decimal string, rounded
 			assertException(() -> getAsShort(new Object()));
 		}
 
@@ -192,6 +185,7 @@ public class TypeUtilsTest {
 			assertNull(getAsInteger(""));
 			assertException(() -> getAsInteger("foo"));
 			assertEquals(expected, getAsInteger("123"));
+			assertEquals(Integer.valueOf(231), getAsInteger("231.100")); // decimal string, rounded
 			assertException(() -> getAsInteger(new Object()));
 		}
 
@@ -211,6 +205,7 @@ public class TypeUtilsTest {
 			assertNull(getAsLong(""));
 			assertException(() -> getAsLong("foo"));
 			assertEquals(expected, getAsLong("123"));
+			assertEquals(Long.valueOf(231), getAsLong("231.100")); // decimal string, rounded
 			assertException(() -> getAsLong(new Object()));
 		}
 

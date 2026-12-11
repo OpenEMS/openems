@@ -1,13 +1,14 @@
 package io.openems.edge.bridge.mqtt;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static io.openems.common.utils.FunctionUtils.doNothing;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttMessage;
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
@@ -67,8 +68,7 @@ public class BridgeMqttImplTest {
 	public void testUnsubscribe() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0");
 
-		var subscription = mqtt.subscribe("test/topic", msg -> {
-		});
+		var subscription = mqtt.subscribe("test/topic", _ -> doNothing());
 		assertTrue(mqtt.isSubscribed("test/topic"));
 
 		subscription.unsubscribe().get();

@@ -1,0 +1,80 @@
+{
+    "EVSE_SINGLE": {
+        "HOME": {
+            "ACTUAL_MODE": {
+                "LABEL": "Faktiskt läge"
+            },
+            "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
+            "POWER": "Effekt",
+            "STATE_MACHINE": {
+                "CHARGING": "Laddar",
+                "EV_CONNECTED": "EV ansluten",
+                "EV_NOT_CONNECTED": "EV ej ansluten",
+                "FINISHED_ENERGY_SESSION_LIMIT": "Laddningen avslutad p.g.a. energigräns",
+                "FINISHED_EV_STOP": "Laddningen avslutad av fordonet",
+                "LABEL": "Status",
+                "PHASE_SWITCH": "Manuell fasomkoppling",
+                "PHASE_SWITCH_TO_SINGLE_PHASE": "Växla till enfas",
+                "PHASE_SWITCH_TO_THREE_PHASE": "Växla till trefas"
+            },
+            "VEHICLES": "App Center-fordon"
+        },
+        "SCHEDULE": {
+            "ACCEPT": "Godkänn",
+            "ADD": "Lägg till",
+            "ADD_ERROR": "Uppgiften kunde inte läggas till",
+            "ADD_SUCCESS": "Uppgiften lades till",
+            "BATTERY_CAPACITY_PERCENTAGE": "Laddningsmängd",
+            "DAY": {
+                "FRIDAY": "Fredag",
+                "MONDAY": "Måndag",
+                "SATURDAY": "Lördag",
+                "SUNDAY": "Söndag",
+                "THURSDAY": "Torsdag",
+                "TUESDAY": "Tisdag",
+                "WEDNESDAY": "Onsdag"
+            },
+            "DELETE": "Ta bort",
+            "DELETE_ERROR": "Uppgiften kunde inte tas bort",
+            "DELETE_SUCCESS": "Uppgiften togs bort",
+            "DURATION": "Längd",
+            "EDIT": "Redigera",
+            "EDIT_ERROR": "Uppgiften kunde inte anpassas",
+            "EDIT_SUCCESS": "Uppgiften anpassades",
+            "END": "Slut",
+            "ENERGY_EQUIVALENT": "Motsvarar en delladdning på {{energy}} (fordonsbatteri: {{capacity}})",
+            "FREQ": {
+                "DAILY": "Dagligen",
+                "MONTHLY": "Månadsvis",
+                "WEEKLY": "Veckovis",
+                "YEARLY": "Årligen"
+            },
+            "FREQUENCY": "Upprepa",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Anger ett fast laddningsläge mellan två tidpunkter.",
+                "TITLE": "Manuell"
+            },
+            "MISSING_BATTERY_CAPACITY": "Den konfigurerade fordonsbatterikapaciteten är inte tillgänglig eller giltig.",
+            "MISSING_SESSION_ENERGY": "Laddningsmängden är ogiltig eller saknas. Korrigera inmatningen.",
+            "MODE": "Laddningsläge",
+            "MODE_SELECTION_PLACEHOLDER": "Välj",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Laddar bilen enligt schemat fram till en angiven tidpunkt.",
+                "TASK_PROGRESS": "Smart: {{chargedWh}} / {{totalWhToCharge}} laddat",
+                "TASK_TITLE": "Smart laddning av {{kwh}} kWh",
+                "TITLE": "Smart laddning"
+            },
+            "SMART_EVENT_TITLE": "Smart laddning av {{kwh}} kWh",
+            "START": "Start",
+            "VALIDATION_ERROR_1": "Ange starttiden",
+            "VALIDATION_ERROR_2": "Ange sluttiden",
+            "VALIDATION_ERROR_3": "Välj laddningsläge",
+            "VALIDATION_ERROR_4": "Ange starttiden i formatet HH:mm och endast i kvartstimmar (00, 15, 30 eller 45 minuter)",
+            "VALIDATION_ERROR_5": "Ange sluttiden i formatet HH:mm och endast i kvartstimmar (00, 15, 30 eller 45 minuter)",
+            "VALIDATION_ERROR_6": "Sluttiden måste ligga efter starttiden"
+        },
+        "SETTINGS": {
+            "ENERGY_LIMIT": "Energigräns"
+        }
+    }
+}

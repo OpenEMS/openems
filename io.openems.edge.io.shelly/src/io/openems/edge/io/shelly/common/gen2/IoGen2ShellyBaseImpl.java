@@ -2,8 +2,10 @@ package io.openems.edge.io.shelly.common.gen2;
 
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
 
+import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,14 +29,20 @@ import io.openems.edge.io.shelly.common.ShellyMdnsResolver;
 public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		implements IoGen2ShellyBase, OpenemsComponent {
 	private final Logger log = LoggerFactory.getLogger(IoGen2ShellyBaseImpl.class);
+
+	@Reference
+	protected volatile ConfigurationAdmin configurationAdmin;
+
 	protected String baseUrl;
 	protected boolean enableDeviceValidation;
-
 	protected HttpBridgeShellyService shellyService;
 	protected ShellyMdnsResolver mdnsResolver;
 	protected BridgeHttp httpBridge;
 	protected HttpBridgeCycleService cycleService;
 	protected HttpBridgeMetricService<String> metricService;
+
+	private String lastKnownIp;
+	private volatile boolean activated;
 
 	protected IoGen2ShellyBaseImpl(//
 			io.openems.edge.common.channel.ChannelId[] firstInitialChannelIds, //
@@ -46,10 +54,10 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		);
 	}
 
-	protected void activate(ComponentContext context, String id, String alias, boolean enabled, String ip,
+	protected synchronized void activate(ComponentContext context, String id, String alias, boolean enabled, String ip,
 			String mdnsName, DebugMode debugMode, boolean enableDeviceValidation) {
 		super.activate(context, id, alias, enabled);
-
+		this.activated = true;
 		this.httpBridge = this.getHttpBridgeFactory().get();
 		this.httpBridge.setDebugMode(debugMode);
 		if (debugMode == DebugMode.DETAILED) {
@@ -67,11 +75,18 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		this.enableDeviceValidation = enableDeviceValidation && this.getSupportedShellyDeviceTypes() != null;
 		this.shellyService = this.getHttpBridgeShellyServiceDefinition().create(this.httpBridge, null, null);
 
-		if (!StringUtils.isNullOrBlank(ip)) {
-			this.subscribe(ip);
-		} else if (!StringUtils.isNullOrBlank(mdnsName)) {
+		if (!StringUtils.isNullOrBlank(mdnsName)) {
+			// defaults to ip if mdns is unavailable
+			if (!StringUtils.isNullOrBlank(ip)) {
+				this.lastKnownIp = ip;
+				this.subscribe(ip);
+			}
 			this.mdnsResolver = new ShellyMdnsResolver(mdnsName, this.getMDnsDiscovery(), this::onIpAddressResolved);
 			this.mdnsResolver.subscribe();
+
+		} else if (!StringUtils.isNullOrBlank(ip)) {
+			this.subscribe(ip);
+
 		} else {
 			this.logWarn(this.log, "No valid IP or MDNS Name configured.");
 			setValue(this, IoGen2ShellyBase.ChannelId.SLAVE_COMMUNICATION_FAILED, true);
@@ -80,9 +95,9 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 
 	@Override
 	@Deactivate
-	protected void deactivate() {
+	protected synchronized void deactivate() {
 		this.unsubscribe();
-
+		this.activated = false;
 		if (this.mdnsResolver != null) {
 			this.mdnsResolver.unsubscribe();
 			this.mdnsResolver = null;
@@ -94,19 +109,44 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		super.deactivate();
 	}
 
-	protected void onIpAddressResolved(String ipAddress) {
-		this.unsubscribe();
+	protected synchronized void onIpAddressResolved(String ipAddress) {
 		if (!StringUtils.isNullOrBlank(ipAddress)) {
-			this.subscribe(ipAddress);
+			if (ipAddress.equals(this.lastKnownIp)) {
+				this.subscribe(ipAddress);
+
+			} else {
+				this.lastKnownIp = ipAddress;
+				if (OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(), "ip",
+						ipAddress)) {
+					this.logInfo(this.log, "Persisted last valid IP [" + ipAddress + "] for [" + this.id()
+							+ "]. Component will be re-activated.");
+				} else {
+					this.subscribe(ipAddress);
+				}
+			}
+
+		} else if (this.lastKnownIp != null) {
+			this.logInfo(this.log, "MDNS connection lost. Falling back to last known IP [" + this.lastKnownIp + "]");
+			this.subscribe(this.lastKnownIp);
 		}
 	}
 
 	protected abstract void subscribeDataCalls();
 
-	private void subscribe(String ip) {
+	private synchronized void subscribe(String ip) {
+		if (!this.activated) {
+			return;
+		}
+
+		final var newBaseUrl = "http://" + ip;
+		if (newBaseUrl.equals(this.baseUrl)) {
+			return; // already subscribed to this IP
+		}
+		this.unsubscribe();
+
 		this.log.info("Subscribing to Shelly at IP {}", ip);
 
-		this.baseUrl = "http://" + ip;
+		this.baseUrl = newBaseUrl;
 		this.shellyService.setBaseUrl(this.baseUrl);
 
 		if (this.enableDeviceValidation) {
@@ -118,7 +158,7 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		this.subscribeDataCalls();
 	}
 
-	private void unsubscribe() {
+	private synchronized void unsubscribe() {
 		this.baseUrl = null;
 		try {
 			this.shellyService.close();

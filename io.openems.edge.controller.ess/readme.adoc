@@ -1,0 +1,19 @@
+= ESS (Energy Storage System) Single Controller
+
+The `ControllerEssSingle` orchestrates all controllers that operate on a single Energy Storage System (ESS).
+
+It ensures that the ESS is always operated in exactly one specific mode and that only one active setpoint is applied at a time.
+
+The controller distinguishes between two types of ESS controllers:
+
+* `LimitController`
+** Executed on `TOPIC_CYCLE_BEFORE_CONTROLLERS`
+** Defines charging and discharging limits for the ESS
+
+* `SetPointController`
+** Executed during the regular `run()` cycle
+** Defines the active setpoint for the ESS
+
+`ControllerEssSingle` collects and coordinates all `LimitController` and `SetPointController` instances assigned to the ESS. Their individual `run()` lifecycle is disabled and they are no longer integrated directly with the `EnergyScheduler`.
+
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.controller.ess[Source Code icon:github[]]

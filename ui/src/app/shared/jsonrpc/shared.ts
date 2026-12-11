@@ -23,12 +23,38 @@ export type Edges = [
 ];
 
 export enum UserSettings {
-    JSON_RPC_TEST = "jsonrpcTest",
-    THEME = "theme",
-    CAPACITOR_TEST = "capacitorTest",
-    USE_NEW_UI = "useNewUI",
     ANNUAL_REVIEW = "annualReview",
+    CAPACITOR_TEST = "capacitorTest",
+    HAS_PORTAL_ACCESS = "hasPortalAccess",
     IS_DEVELOPER = "isDeveloper",
+    IS_MY_FENECON_TEST_USER = "isMyFeneconTestUser",
+    IS_SERVICE_USER = "isServiceUser",
+    JSON_RPC_TEST = "jsonrpcTest",
+    SHOW_ASSISTANT = "showAssistant",
+    THEME = "theme",
+    TUTORIAL_STATE = "tutorialState",
+    USE_NEW_UI = "useNewUI",
+}
+
+/** Stored result of the guided navigation tour. */
+export interface TutorialState {
+    state: "completed" | "skipped";
+    /** UI version the tour was finished or dismissed with; steps of a newer version start the tour automatically again. */
+    uiVersion: string;
+}
+
+export interface UserSettingsMap {
+    annualReview: string[];
+    capacitorTest: string | number | boolean | string[];
+    hasPortalAccess: boolean;
+    isDeveloper: boolean;
+    isMyFeneconTestUser: boolean;
+    isServiceUser: boolean;
+    jsonrpcTest: string | number | boolean | string[];
+    showAssistant: boolean;
+    theme: string | number | boolean | string[];
+    tutorialState: TutorialState;
+    useNewUI: boolean;
 }
 
 export class User {
@@ -38,9 +64,7 @@ export class User {
         public globalRole: "admin" | "installer" | "owner" | "guest",
         public language: string | null,
         public hasMultipleEdges: boolean,
-        public settings: Partial<{
-            [k in UserSettings]: number | boolean | string | string[];
-        }>,
+        public settings: Partial<UserSettingsMap>,
     ) {}
 
     // TODO this should eventually replace `language: string | null`
@@ -54,9 +78,7 @@ export class User {
      * @param user The user
      * @returns The user if passed User is valid, else null
      */
-    public static from(
-        user: AuthenticateResponse["result"]["user"],
-    ): User | null {
+    public static from(user: AuthenticateResponse["result"]["user"]): User | null {
         if (user == null) {
             return null;
         }
@@ -117,13 +139,16 @@ export class User {
         return Role.isAtLeast(this.globalRole, role);
     }
 
+    public isAtMost(role: Role) {
+        return Role.isAtMost(this.globalRole, role);
+    }
+
     public getNavigationTree(
         navigationTree: NavigationTree,
         translate: TranslateService,
         components: { [id: string]: EdgeConfig.Component },
     ) {
-        const showNewUI =
-            navigationTree != null || this.getUseNewUIFromSettings();
+        const showNewUI = navigationTree != null || this.getUseNewUIFromSettings();
         if (!showNewUI) {
             return;
         }
