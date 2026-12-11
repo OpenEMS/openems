@@ -39,9 +39,9 @@ public class EnergyScheduler {
 							: null; //
 				})
 
-				.setSimulator((id, period, gsc, coc, csc, ef, fitness) -> {
+				.setSimulator((_, _, gsc, coc, _, ef, _) -> {
 					if (coc != null) {
-						ef.setEssMaxCharge(max(0, coc.maxEnergy - gsc.ess.getInitialEnergy()));
+						ef.setEssGreaterOrEquals(-max(0, coc.maxEnergy - gsc.ess.getInitialEnergy()));
 					}
 				}) //
 

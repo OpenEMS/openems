@@ -14,7 +14,7 @@ public class EnergySchedulerTest {
 	public void testNull() {
 		var esh = buildEnergyScheduleHandler(new DummyController("ctrl0"), () -> null);
 		var t = EnergyScheduleTester.from(esh);
-		assertEquals(-3894 /* no charge limitation */, t.simulatePeriod().ef().setEss(-4000));
+		assertEquals(-3894 /* no charge limitation */, t.simulatePeriod().ef().commitEss(-4000));
 	}
 
 	@Test
@@ -25,6 +25,17 @@ public class EnergySchedulerTest {
 		assertEquals("ctrl0", esh.getParentId());
 
 		var t = EnergyScheduleTester.from(esh);
-		assertEquals(-1600 /* charge limited */, t.simulatePeriod().ef().setEss(-4000));
+		assertEquals(-1600 /* charge limited */, t.simulatePeriod().ef().commitEss(-4000));
 	}
+
+	@Test
+	public void testChargeBlockedAboveMaxSocButDischargeStillAllowed() {
+		var esh = buildEnergyScheduleHandler(new DummyController("ctrl0"),
+				() -> new EnergyScheduler.Config(20 /* [%] */));
+		var t = EnergyScheduleTester.from(esh);
+
+		assertEquals(0, t.simulatePeriodIndex(0).ef().commitEss(-4000));
+		assertEquals(4000, t.simulatePeriodIndex(0).ef().commitEss(4000));
+	}
+
 }
