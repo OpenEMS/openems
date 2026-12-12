@@ -509,7 +509,6 @@
 	io.reactivex.rxjava3.rxjava;version='[3.1.12,3.1.13)',\
 	javax.jmdns;version='[3.6.5,3.6.6)',\
 	org.apache.commons.collections;version='[3.2.2,3.2.3)',\
-	org.apache.commons.commons-beanutils;version='[1.9.4,1.9.5)',\
 	org.apache.commons.commons-codec;version='[1.19.0,1.19.1)',\
 	org.apache.commons.commons-collections4;version='[4.4.0,4.4.1)',\
 	org.apache.commons.commons-compress;version='[1.28.0,1.28.1)',\
@@ -544,4 +543,5 @@
 	org.owasp.encoder;version='[1.6.0,1.6.1)',\
 	reactive-streams;version='[1.0.4,1.0.5)',\
 	rrd4j;version='[3.10.0,3.10.1)',\
-	stax2-api;version='[4.3.0,4.3.1)'
+	stax2-api;version='[4.3.0,4.3.1)',\
+	org.apache.commons.commons-beanutils;version='[1.11.0,1.11.1)'
