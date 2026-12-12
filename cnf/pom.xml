@@ -247,6 +247,15 @@
 			<artifactId>HikariCP</artifactId>
 			<version>7.1.0</version>
 		</dependency>
+		<dependency>
+			<!--
+			Apache Commons BeanUtils (transitive of opencsv via tribuo-data, used at runtime)
+			Declared explicitly to get 1.11.0 (CVE-2025-48734) and Dependabot coverage
+			-->
+			<groupId>commons-beanutils</groupId>
+			<artifactId>commons-beanutils</artifactId>
+			<version>1.11.0</version>
+		</dependency>
 		<!-- eu -->
 		<dependency>
 			<!--
