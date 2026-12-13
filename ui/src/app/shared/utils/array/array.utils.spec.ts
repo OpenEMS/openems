@@ -47,6 +47,12 @@ describe("Array-Utils", () => {
         expect(ArrayUtils.getLastSafely([1, 2, 3])).toEqual(3);
     });
 
+    it("sorts numeric suffixes naturally", () => {
+        const inputArr = ["Meter 10", "Meter 2", "Meter 1"];
+
+        expect(ArrayUtils.sortAlphabetically(inputArr, (a) => a)).toEqual(["Meter 1", "Meter 2", "Meter 10"]);
+    });
+
     describe("ReducerFunctions", () => {
         it("+sum", () => {
             // Standard summation with positive integers
