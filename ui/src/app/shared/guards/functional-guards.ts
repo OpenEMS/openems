@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { Location } from "@angular/common";
 import { inject, Injector, runInInjectionContext } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
@@ -9,6 +8,11 @@ import { User, UserSettingsMap } from "../jsonrpc/shared";
 import { UserService } from "../service/user.service";
 import { Service } from "../shared";
 import { Role } from "../type/role";
+
+const getRouteTargetName = (route: ActivatedRouteSnapshot | null | undefined, state: RouterStateSnapshot): string => {
+    const component = route?.component as { SELECTOR?: unknown } | null | undefined;
+    return typeof component?.SELECTOR === "string" ? component.SELECTOR : state.url;
+};
 
 /**
  * Determines if user is allowed to navigate to route, dependent on any passed guards
@@ -26,7 +30,7 @@ export const anyOf = (...guards: CanActivateFn[]): CanActivateFn => {
                 const result$ = isObservable(result) ? result : from(Promise.resolve(result));
                 return result$.pipe(first());
             }),
-            takeWhile((result: boolean) => result !== true, true),
+            takeWhile((result: GuardResult) => result !== true, true),
             reduce<GuardResult, GuardResult>((fallback, result) => {
                 if (result === true) {
                     return true;
@@ -53,7 +57,7 @@ export const hasEdgeRole = (role: Role) => {
 
                 if (!roleIsAtLeast) {
                     console.warn(
-                        `Routing Failed. Reason: User not allowed to access [component:${route?.component["SELECTOR"] ?? state.url}]`,
+                        `Routing Failed. Reason: User not allowed to access [component:${getRouteTargetName(route, state)}]`,
                     );
                     location.back();
                 }
@@ -80,7 +84,7 @@ export const hasUserRole = (role: Role) => {
 
         if (!roleIsAtLeast) {
             console.warn(
-                `Routing Failed. Reason: User not allowed to access [component:${route?.component["SELECTOR"] ?? state.url}]`,
+                `Routing Failed. Reason: User not allowed to access [component:${getRouteTargetName(route, state)}]`,
             );
             location.back();
         }
@@ -105,7 +109,7 @@ export const hasUserSettings = (key: keyof UserSettingsMap): CanActivateFn => {
         const isAllowed = user.settings?.[key] === true;
         if (!isAllowed) {
             console.warn(
-                `Routing Failed. Reason: User not allowed to access [component:${route?.component?.["SELECTOR"] ?? state.url}]`,
+                `Routing Failed. Reason: User not allowed to access [component:${getRouteTargetName(route, state)}]`,
             );
         }
         return isAllowed;
@@ -118,7 +122,7 @@ export const hasEnvironmentBackend = (key: (typeof environment)["backend"]): Can
         const isAllowed = environment.backend === key;
         if (!isAllowed) {
             console.warn(
-                `Routing Failed. Reason: Environment backend not allowed to access [component:${route?.component?.["SELECTOR"] ?? state.url}]`,
+                `Routing Failed. Reason: Environment backend not allowed to access [component:${getRouteTargetName(route, state)}]`,
             );
             location.back();
             return false;

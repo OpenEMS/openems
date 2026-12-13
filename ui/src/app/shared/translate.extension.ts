@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { FormlyExtension, FormlyFieldConfig } from "@ngx-formly/core";
 import { TranslateService } from "@ngx-translate/core";
 
@@ -6,7 +5,7 @@ export class TranslateExtension implements FormlyExtension {
     constructor(private translate: TranslateService) {}
     prePopulate(field: FormlyFieldConfig) {
         const props = field.props || {};
-        if (!props.translate || props._translated) {
+        if (!props.translate || props._translated || !props.label) {
             return;
         }
 
@@ -29,14 +28,17 @@ export function registerTranslateExtension(translate: TranslateService) {
             },
             {
                 name: "min",
-                message(err, field: FormlyFieldConfig) {
-                    return translate.stream("FORMLY_FORM.VALIDATION.MIN", { min: field.props.min - 1 });
+                message(_err: unknown, field: FormlyFieldConfig) {
+                    const min = field.props?.min;
+                    return translate.stream("FORMLY_FORM.VALIDATION.MIN", {
+                        min: min !== undefined ? min - 1 : undefined,
+                    });
                 },
             },
             {
                 name: "email",
-                message(err, field: FormlyFieldConfig) {
-                    return translate.stream("FORMLY_FORM.VALIDATION.EMAIL", { email: field.formControl.value });
+                message(_err: unknown, field: FormlyFieldConfig) {
+                    return translate.stream("FORMLY_FORM.VALIDATION.EMAIL", { email: field.formControl?.value });
                 },
             },
             {
@@ -47,8 +49,11 @@ export function registerTranslateExtension(translate: TranslateService) {
             },
             {
                 name: "max",
-                message(err, field: FormlyFieldConfig) {
-                    return translate.stream("FORMLY_FORM.VALIDATION.MAX", { max: field.props.max + 1 });
+                message(_err: unknown, field: FormlyFieldConfig) {
+                    const max = field.props?.max;
+                    return translate.stream("FORMLY_FORM.VALIDATION.MAX", {
+                        max: max !== undefined ? max + 1 : undefined,
+                    });
                 },
             },
         ],
