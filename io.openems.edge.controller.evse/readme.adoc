@@ -52,10 +52,49 @@ The cluster controller workflow is:
 
 1. Collect all `Evse.Controller.Single` controllers.
 2. Build a scheduler that maps controller IDs to `Evse.Controller.Single.getParams()`.
-3. In `run()`, call `RunUtils.calculate(...)` with distribution strategy, sum meter, controller list, and active energy schedule mode.
-4. For each entry in the calculation result, call `e.ctrl.apply(e.mode, e.actions.build())`.
+3. In `run()`, call `EvsePowerDistributionManager.runAndApply(...)` with distribution strategy, sum meter, controller list, and active energy schedule mode.
+4. For each calculation result, call the matching single controller's `apply(...)` method with the calculated mode and actions.
 
 This design keeps the cluster controller focused on optimization and distribution, while each `Evse.Controller.Single` remains responsible for actual charge point interaction and local state transitions.
+
+== External Charge-Power Limits
+
+`Evse.Controller.Single` exposes read-write channels that let an external system constrain the configured charging mode while OpenEMS remains the single integration layer towards the charge point.
+
+This is intended for systems like evcc:
+
+[source]
+----
+evcc -> Evse.Controller.Single write channels -> EvseChargePoint -> wallbox
+----
+
+The controller provides these channels:
+
+- `ExternalMinChargePower` — requested minimum charge power in [W]
+- `ExternalMaxChargePower` — requested maximum charge power in [W]
+- `ExternalStaticChargePower` — requested fixed charge power in [W]
+
+The external values are limited to the charge point and electric vehicle abilities and then applied to the active mode. For example, an external minimum can be combined with `SURPLUS` mode. A non-positive external maximum or static setpoint disables charging. Without an external value, the configured mode keeps its normal behavior.
+
+The existing OpenEMS write APIs can be used, e.g.:
+
+[source]
+----
+POST /rest/channel/ctrlEvseSingle0/ExternalMaxChargePower
+POST /rest/channel/ctrlEvseSingle0/ExternalStaticChargePower
+----
+
+Phase switching remains managed by the existing `Phase-Switching` configuration of `Evse.Controller.Single`; external limits are applied to both the current-phase and ideal all-phase power ranges.
+
+=== External booking systems and override lifetime
+
+A car-sharing booking system can leave the controller in `SURPLUS` mode and write a positive `ExternalStaticChargePower` while a booking requires charging independently of PV surplus. This temporarily uses `FORCE` distribution with a fixed, hardware-limited range. Explicit `ZERO` mode and device readiness still take precedence. External minimum and maximum values alone do not turn surplus-only charging into a deadline guarantee.
+
+The booking system remains responsible for deciding when to charge and for checking the vehicle's actual state of charge. These channels do not implement reservations, departure-time planning or a guarantee that a car is fully charged by a deadline.
+
+Values are held in memory until replaced or cleared, not automatically expired. Clear an override by writing JSON `null` to its channel; writing `0` to a maximum or static channel stops charging instead. Integrators must implement their own timeout/release policy. After an OpenEMS restart, the external system must resend its desired limits.
+
+The energy scheduler uses the same externally constrained power-distribution path as the live controller. It assumes the current limits apply during simulation; future booking changes must be supplied by the external system, not inferred from these channels.
 
 == Phase-Switching Support Detection
 
@@ -73,7 +112,7 @@ If either capability is missing, the combined ability is null and no phase-switc
 
 Phase-switching is started by the cluster controller deciding a target phase mode and by `Evse.Controller.Single` honoring that action.
 
-- `RunUtils.handlePhaseSwitch(...)` in the cluster controller checks the single controller's `params.phaseSwitching()` configuration.
+- The cluster power distribution checks the single controller's `params.phaseSwitching()` configuration.
 - If phase switching is enabled and the combined ability supports the requested direction, it sets `actions.setPhaseSwitch(...)` to either `TO_SINGLE_PHASE` or `TO_THREE_PHASE`.
 - `Evse.Controller.Single.apply(...)` then sees `input.phaseSwitch()` and forces the single controller state machine into `PHASE_SWITCH_TO_SINGLE_PHASE` or `PHASE_SWITCH_TO_THREE_PHASE`.
 

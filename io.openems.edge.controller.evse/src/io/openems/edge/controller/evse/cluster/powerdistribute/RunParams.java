@@ -7,6 +7,14 @@ import io.openems.edge.controller.evse.single.Params;
 
 public record RunParams(Params params, Mode mode, Options options) {
 
+	public RunParams {
+		if (params.isExternalChargeDisallowed()) {
+			mode = Mode.ZERO;
+		} else if (mode != Mode.ZERO && params.hasExternalStaticChargePower()) {
+			mode = Mode.FORCE;
+		}
+	}
+
 	/**
 	 * Maps a {@link Params} object to a {@link RunParams} object.
 	 *
