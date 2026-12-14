@@ -34,17 +34,125 @@ import io.openems.edge.evse.api.common.ApplySetPoint;
 
 class PowerDistributionTest {
 
-	@Test
-	void testExternalLimitsSurviveSnapshotSerialization() {
-		final var clock = createDummyClock();
-		final var params = TestUtils.createSingleCtrl(clock).setExternalMinChargePower(6_000)
-				.setExternalMaxChargePower(10_000).setExternalStaticChargePower(8_000).build().getParams();
-		final var serializer = io.openems.edge.controller.evse.single.Params.serializer(clock);
-		final var restored = serializer.deserialize(serializer.serialize(params));
+	@Nested
+	class ExternalControl {
 
-		assertEquals(6_000, restored.externalMinChargePower());
-		assertEquals(10_000, restored.externalMaxChargePower());
-		assertEquals(8_000, restored.externalStaticChargePower());
+		@Test
+		void testExternalLimitsSurviveSnapshotSerialization() {
+			final var clock = createDummyClock();
+			final var params = TestUtils.createSingleCtrl(clock).setExternalMinChargePower(6_000)
+					.setExternalMaxChargePower(10_000).setExternalStaticChargePower(8_000).build().getParams();
+			final var serializer = io.openems.edge.controller.evse.single.Params.serializer(clock);
+			final var restored = serializer.deserialize(serializer.serialize(params));
+
+			assertEquals(6_000, restored.externalLimits().minChargePower());
+			assertEquals(10_000, restored.externalLimits().maxChargePower());
+			assertEquals(8_000, restored.externalLimits().staticChargePower());
+		}
+
+		@Test
+		void testRampIsSkippedOnlyForExternalStaticSetPoint() {
+			final var ability = new ApplySetPoint.Ability.Watt(THREE_PHASE, 4_140, 11_040);
+			final var staticEntry = new PowerDistributionEntry(new PowerDistributionKey.Evse("static"),
+					PowerDistributionEntry.Status.ACTIVE, FORCE, 0, ability, true);
+			final var dynamicEntry = new PowerDistributionEntry(new PowerDistributionKey.Evse("dynamic"),
+					PowerDistributionEntry.Status.ACTIVE, FORCE, 0, ability);
+			staticEntry.setSetPointInWatt(10_000);
+			dynamicEntry.setSetPointInWatt(10_000);
+			final var entries = new PowerDistributionEntries(ImmutableList.of(staticEntry, dynamicEntry));
+			final var ramp = new LimitIncreaseByPercentageRamp(
+					EvsePowerDistributionManager.MAX_PERCENTAGE_CHANGE_PER_SECOND, createDummyClock());
+
+			new PowerDistribution(entries, DistributionStrategy.EQUAL_POWER, 0).applyRamp(ramp);
+
+			assertEquals(10_000, staticEntry.getSetPointInWatt());
+			assertEquals(4_140, dynamicEntry.getSetPointInWatt());
+		}
+
+		@Test
+		void testExternalMaximumChargePowerLimitsForceMode() {
+			var sut = CalculateTester.generateControllers(1) //
+					.set(0, c -> c //
+							.setMode(FORCE) //
+							.setExternalMaxChargePower(10_000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(14493, sut.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void testExternalStaticChargePowerOverridesForceMode() {
+			var sut = CalculateTester.generateControllers(1) //
+					.set(0, c -> c //
+							.setMode(FORCE) //
+							.setExternalMinChargePower(6_000) //
+							.setExternalMaxChargePower(10_000) //
+							.setExternalStaticChargePower(8_000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(11594, sut.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void testExternalMinimumChargePowerLimitsSurplusMode() {
+			var sut = CalculateTester.generateControllers(1) //
+					.set(0, c -> c //
+							.setMode(SURPLUS) //
+							.setExternalMinChargePower(6_000)) //
+					.sum(s -> s //
+							.withGridActivePower(-6_000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(8_696, sut.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void testExternalStaticPowerDoesNotEnableZeroMode() {
+			var sut = CalculateTester.generateControllers(1) //
+					.set(0, c -> c //
+							.setMode(ZERO) //
+							.setExternalStaticChargePower(8_000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(0, sut.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void testExternalStaticZeroForcesZeroMode() {
+			var sut = CalculateTester.generateControllers(1) //
+					.set(0, c -> c //
+							.setMode(FORCE) //
+							.setExternalMaxChargePower(10_000) //
+							.setExternalStaticChargePower(0)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(0, sut.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void testExternalLimitsPreserveCurrentAndIdealPhaseAbilities() {
+			final var params = TestUtils.createSingleCtrl(createDummyClock()) //
+					.setMode(SURPLUS) //
+					.setPhaseSwitching(PhaseSwitching.AUTOMATIC) //
+					.setExternalMaxChargePower(8_000) //
+					.setChargePointAbilities(cp -> cp //
+							.setApplySetPoint(new ApplySetPoint.Ability.Ampere(SINGLE_PHASE, 6, 32)) //
+							.setPhaseSwitchManual(PhaseSwitchDirection.TO_THREE_PHASE)) //
+					.setElectricVehicleAbilities(ev -> ev //
+							.setCanInterrupt(true)) //
+					.build().getParams();
+			final var manager = new EvsePowerDistributionManager(List.of(RunParams.map(params)),
+					DistributionStrategy.EQUAL_POWER, null, io.openems.edge.controller.evse.cluster.LogVerbosity.NONE,
+					new EvsePowerDistributionManager.SumExcessPowerSupplier(new DummySum()), createDummyClock());
+
+			final var currentEntry = manager.mapDistributionEntryForSetPoint(RunParams.map(params));
+			final var idealEntry = manager.mapDistributionEntryForIdealSetPoint(RunParams.map(params));
+
+			assertEquals(SINGLE_PHASE, currentEntry.applySetPoint.phase());
+			assertEquals(7_360, currentEntry.applySetPoint.max());
+			assertNull(idealEntry.applySetPoint.phase());
+			assertEquals(8_000, idealEntry.applySetPoint.max());
+		}
 	}
 
 	@Test
@@ -119,25 +227,6 @@ class PowerDistributionTest {
 	}
 
 	@Test
-	void testRampIsSkippedOnlyForExternalStaticSetPoint() {
-		final var ability = new ApplySetPoint.Ability.Watt(THREE_PHASE, 4_140, 11_040);
-		final var staticEntry = new PowerDistributionEntry(new PowerDistributionKey.Evse("static"),
-				PowerDistributionEntry.Status.ACTIVE, FORCE, 0, ability, true);
-		final var dynamicEntry = new PowerDistributionEntry(new PowerDistributionKey.Evse("dynamic"),
-				PowerDistributionEntry.Status.ACTIVE, FORCE, 0, ability);
-		staticEntry.setSetPointInWatt(10_000);
-		dynamicEntry.setSetPointInWatt(10_000);
-		final var entries = new PowerDistributionEntries(ImmutableList.of(staticEntry, dynamicEntry));
-		final var ramp = new LimitIncreaseByPercentageRamp(
-				EvsePowerDistributionManager.MAX_PERCENTAGE_CHANGE_PER_SECOND, createDummyClock());
-
-		new PowerDistribution(entries, DistributionStrategy.EQUAL_POWER, 0).applyRamp(ramp);
-
-		assertEquals(10_000, staticEntry.getSetPointInWatt());
-		assertEquals(4_140, dynamicEntry.getSetPointInWatt());
-	}
-
-	@Test
 	void testMinimumWithSurplus() {
 		var sut = CalculateTester.generateControllers(3) //
 				.set(0, c -> c //
@@ -199,91 +288,6 @@ class PowerDistributionTest {
 				.execute(DistributionStrategy.EQUAL_POWER);
 
 		assertArrayEquals(new int[] { 16000, 16, 16000, 5000, 16000 }, sut.getApplySetPoints());
-	}
-
-	@Test
-	void testExternalMaximumChargePowerLimitsForceMode() {
-		var sut = CalculateTester.generateControllers(1) //
-				.set(0, c -> c //
-						.setMode(FORCE) //
-						.setExternalMaxChargePower(10_000)) //
-				.execute(DistributionStrategy.EQUAL_POWER);
-
-		assertEquals(14493, sut.get(0).getApplySetPointInMilliAmpere());
-	}
-
-	@Test
-	void testExternalStaticChargePowerOverridesForceMode() {
-		var sut = CalculateTester.generateControllers(1) //
-				.set(0, c -> c //
-						.setMode(FORCE) //
-						.setExternalMinChargePower(6_000) //
-						.setExternalMaxChargePower(10_000) //
-						.setExternalStaticChargePower(8_000)) //
-				.execute(DistributionStrategy.EQUAL_POWER);
-
-		assertEquals(11594, sut.get(0).getApplySetPointInMilliAmpere());
-	}
-
-	@Test
-	void testExternalMinimumChargePowerLimitsSurplusMode() {
-		var sut = CalculateTester.generateControllers(1) //
-				.set(0, c -> c //
-						.setMode(SURPLUS) //
-						.setExternalMinChargePower(6_000)) //
-				.sum(s -> s //
-						.withGridActivePower(-6_000)) //
-				.execute(DistributionStrategy.EQUAL_POWER);
-
-		assertEquals(8_696, sut.get(0).getApplySetPointInMilliAmpere());
-	}
-
-	@Test
-	void testExternalStaticPowerDoesNotEnableZeroMode() {
-		var sut = CalculateTester.generateControllers(1) //
-				.set(0, c -> c //
-						.setMode(ZERO) //
-						.setExternalStaticChargePower(8_000)) //
-				.execute(DistributionStrategy.EQUAL_POWER);
-
-		assertEquals(0, sut.get(0).getApplySetPointInMilliAmpere());
-	}
-
-	@Test
-	void testExternalStaticZeroForcesZeroMode() {
-		var sut = CalculateTester.generateControllers(1) //
-				.set(0, c -> c //
-						.setMode(FORCE) //
-						.setExternalMaxChargePower(10_000) //
-						.setExternalStaticChargePower(0)) //
-				.execute(DistributionStrategy.EQUAL_POWER);
-
-		assertEquals(0, sut.get(0).getApplySetPointInMilliAmpere());
-	}
-
-	@Test
-	void testExternalLimitsPreserveCurrentAndIdealPhaseAbilities() {
-		final var params = TestUtils.createSingleCtrl(createDummyClock()) //
-				.setMode(SURPLUS) //
-				.setPhaseSwitching(PhaseSwitching.AUTOMATIC) //
-				.setExternalMaxChargePower(8_000) //
-				.setChargePointAbilities(cp -> cp //
-						.setApplySetPoint(new ApplySetPoint.Ability.Ampere(SINGLE_PHASE, 6, 32)) //
-						.setPhaseSwitchManual(PhaseSwitchDirection.TO_THREE_PHASE)) //
-				.setElectricVehicleAbilities(ev -> ev //
-						.setCanInterrupt(true)) //
-				.build().getParams();
-		final var manager = new EvsePowerDistributionManager(List.of(RunParams.map(params)), DistributionStrategy.EQUAL_POWER, null,
-				io.openems.edge.controller.evse.cluster.LogVerbosity.NONE,
-				new EvsePowerDistributionManager.SumExcessPowerSupplier(new DummySum()), createDummyClock());
-
-		final var currentEntry = manager.mapDistributionEntryForSetPoint(RunParams.map(params));
-		final var idealEntry = manager.mapDistributionEntryForIdealSetPoint(RunParams.map(params));
-
-		assertEquals(SINGLE_PHASE, currentEntry.applySetPoint.phase());
-		assertEquals(7_360, currentEntry.applySetPoint.max());
-		assertNull(idealEntry.applySetPoint.phase());
-		assertEquals(8_000, idealEntry.applySetPoint.max());
 	}
 
 	@Test

@@ -275,8 +275,9 @@ public class TestUtils {
 
 			var params = new Params(this.ctrlSingleId, this.chargePointId, this.mode, this.activePower,
 					this.chargeSession, this.sessionEnergyLimit, this.history, this.state, this.phaseSwitching,
-					builtCombinedAbilities, this.externalMinChargePower, this.externalMaxChargePower,
-					this.externalStaticChargePower, userEventManager);
+					builtCombinedAbilities, new Params.ExternalLimits(this.externalMinChargePower,
+							this.externalMaxChargePower, this.externalStaticChargePower),
+					userEventManager);
 
 			var ctrl = new DummyControllerEvseSingle(this.ctrlSingleId) //
 					.withParams(params);

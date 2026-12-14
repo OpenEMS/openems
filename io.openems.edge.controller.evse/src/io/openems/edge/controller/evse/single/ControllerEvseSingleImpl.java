@@ -171,22 +171,26 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 		final var combinedAbilities = CombinedAbilities.createFrom(chargePointAbilities, electricVehicleAbilities) //
 				.setIsReadyForCharging(!isSessionLimitReached) //
 				.build();
-		final var externalMinChargePower = this.getExternalMinChargePowerChannel().getNextWriteValue().orElse(null);
-		final var externalMaxChargePower = this.getExternalMaxChargePowerChannel().getNextWriteValue().orElse(null);
-		final var externalStaticChargePower = this.getExternalStaticChargePowerChannel().getNextWriteValue().orElse(null);
-		this.getExternalMinChargePowerChannel().setNextValue(externalMinChargePower);
-		this.getExternalMaxChargePowerChannel().setNextValue(externalMaxChargePower);
-		this.getExternalStaticChargePowerChannel().setNextValue(externalStaticChargePower);
 
 		return new Params(this.id(), this.config.chargePoint_id(), this.config.mode(), activePower, //
 				this.chargeSessionManager.getCurrentSession(), sessionEnergyLimit, //
 				this.history, this.stateMachine.getCurrentState(), this.config.phaseSwitching(), combinedAbilities,
-				externalMinChargePower, externalMaxChargePower, externalStaticChargePower, //
+				new Params.ExternalLimits(//
+						this.getExternalMinChargePowerChannel().getNextValue().get(), //
+						this.getExternalMaxChargePowerChannel().getNextValue().get(), //
+						this.getExternalStaticChargePowerChannel().getNextValue().get()), //
 				this.userEventManager.createSnapshot());
 	}
 
 	@Override
 	public void run() throws OpenemsNamedException {
+		final var externalMinChargePower = this.getExternalMinChargePowerChannel().getNextWriteValue().orElse(null);
+		final var externalMaxChargePower = this.getExternalMaxChargePowerChannel().getNextWriteValue().orElse(null);
+		final var externalStaticChargePower = this.getExternalStaticChargePowerChannel().getNextWriteValue()
+				.orElse(null);
+		setValue(this, ControllerEvseSingle.ChannelId.EXTERNAL_MIN_CHARGE_POWER, externalMinChargePower);
+		setValue(this, ControllerEvseSingle.ChannelId.EXTERNAL_MAX_CHARGE_POWER, externalMaxChargePower);
+		setValue(this, ControllerEvseSingle.ChannelId.EXTERNAL_STATIC_CHARGE_POWER, externalStaticChargePower);
 		// Actual logic is carried out in the EVSE Cluster
 	}
 
