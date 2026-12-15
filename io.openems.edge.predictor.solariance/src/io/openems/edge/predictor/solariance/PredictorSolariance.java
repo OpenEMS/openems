@@ -24,7 +24,9 @@ public interface PredictorSolariance extends Predictor, OpenemsComponent {
 		STATUS_NO_FORECAST_YET(Doc.of(Level.INFO) //
 				.text("Solariance has no forecast for the system yet (HTTP 204)")), //
 		STATUS_UPLOAD_FAILED(Doc.of(Level.WARNING) //
-				.text("Unable to upload the measured production to Solariance")) //
+				.text("Unable to upload the measured production to Solariance")), //
+		THIRD_PARTY_USAGE_NOT_ACCEPTED(Doc.of(Level.INFO) //
+				.text("The measured production is not uploaded because third-party usage is not accepted in Meta")) //
 		;
 
 		private final Doc doc;

@@ -4,7 +4,7 @@ Predicts the PV production (`_sum/ProductionActivePower`) with the forecast of h
 
 The Predictor fetches the forecast of each configured system every 30 minutes (plus up to 5 minutes of jitter) and caches it. The forecast comes in quarter hours for today and tomorrow, and in 60- or 180-minute steps for later days; coarse steps are split into quarters of the same mean power. A prediction has up to 192 quarters (48 hours) and covers the days the account's plan includes: today and tomorrow on the free plan, five days on paid plans. In the evening the free plan therefore gives a shorter horizon than 48 hours; tomorrow is always covered.
 
-Optionally the Predictor uploads the measured production every hour, so that Solariance can calibrate the forecast of your system.
+Optionally, and only if third-party usage is accepted in 'Meta', the Predictor uploads the measured production every hour, so that Solariance can calibrate the forecast of your system.
 
 == Setup
 
@@ -12,12 +12,13 @@ Optionally the Predictor uploads the measured production every hour, so that Sol
 . Create an API token at https://solariance.de/user/entwickler with the permission "Lesen und Messdaten hochladen" ("Read and upload measured data", type `Upload`). A read-only token is enough for the forecast, but its uploads are refused.
 . Add the Component "Predictor Solariance" and enter the token and the System-ID.
 . Put the Predictor *first* in the `predictor.ids` of the Component `Core.PredictorManager`. The PredictorManager uses the first Predictor that has a prediction; Predictors listed after it (e.g. the Linear Model) remain the fallback.
+. Optionally, to upload the measured production, accept third-party usage in 'Meta' (Component `Core Meta`, `Third-Party Usage Acceptance` = `ACCEPTED`).
 
 == Configuration
 
 - `Access Token`: the Solariance API token (type `Upload`).
 - `System-IDs`: one or more Solariance systems. The forecasts of several systems (e.g. two roofs entered as two systems) are summed per quarter hour.
-- `Upload measured production?`: default on. Uploads the measured production of the last two hours every hour (at about minute 7), as energy per quarter hour from the counter `_sum/ProductionActiveEnergy`, to the *first* System-ID only: the production of one meter cannot be split across several systems. Uploads are stored by Solariance as source "openems" and only fill gaps: they never replace values uploaded by the owner, so sending a quarter again is harmless.
+- `Upload measured production?`: default on. Uploads the measured production of the last two hours every hour (at about minute 7), as energy per quarter hour from the counter `_sum/ProductionActiveEnergy`, to the *first* System-ID only: the production of one meter cannot be split across several systems. Uploads are stored by Solariance as source "openems" and only fill gaps: they never replace values uploaded by the owner, so sending a quarter again is harmless. Nothing is recorded or sent unless third-party usage is accepted in 'Meta'; until then the Channel `ThirdPartyUsageNotAccepted` is set.
 - `API base URL`: default `https://api.solariance.de/v1`.
 - `Channel-Addresses`: default `_sum/ProductionActivePower`.
 
@@ -40,6 +41,7 @@ With several systems, the prediction is empty if one of them has no usable forec
 - `StatusServerError`: server error, no connection or unreadable answer.
 - `StatusNoForecastYet`: Solariance has no forecast for a system yet (HTTP 204).
 - `StatusUploadFailed`: the last upload of the measured production failed.
+- `ThirdPartyUsageNotAccepted`: the upload is on, but third-party usage is not accepted in 'Meta', so the measured production is not uploaded. The forecast does not depend on this setting.
 
 Requests carry the header `User-Agent: OpenEMS-Solariance/<version>`.
 

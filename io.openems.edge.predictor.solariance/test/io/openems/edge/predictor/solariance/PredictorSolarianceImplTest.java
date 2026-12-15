@@ -13,6 +13,7 @@ import static io.openems.edge.predictor.solariance.PredictorSolariance.ChannelId
 import static io.openems.edge.predictor.solariance.PredictorSolariance.ChannelId.STATUS_REFUSED;
 import static io.openems.edge.predictor.solariance.PredictorSolariance.ChannelId.STATUS_SERVER_ERROR;
 import static io.openems.edge.predictor.solariance.PredictorSolariance.ChannelId.STATUS_UPLOAD_FAILED;
+import static io.openems.edge.predictor.solariance.PredictorSolariance.ChannelId.THIRD_PARTY_USAGE_NOT_ACCEPTED;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.time.temporal.ChronoUnit.SECONDS;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
 
 import io.openems.common.bridge.http.api.HttpMethod;
@@ -38,10 +40,12 @@ import io.openems.common.test.TimeLeapClock;
 import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.HttpStatus;
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.common.meta.ThirdPartyUsageAcceptance;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
+import io.openems.edge.common.test.DummyMeta;
 
 class PredictorSolarianceImplTest {
 
@@ -51,6 +55,7 @@ class PredictorSolarianceImplTest {
 	private TimeLeapClock clock;
 	private DummyBridgeHttpBundle http;
 	private FakeSolarianceApi api;
+	private DummyMeta meta;
 	private PredictorSolarianceImpl sut;
 
 	@BeforeEach
@@ -58,6 +63,7 @@ class PredictorSolarianceImplTest {
 		this.clock = new TimeLeapClock(Instant.parse("2026-12-02T10:05:00Z"), ZoneOffset.UTC);
 		this.http = DummyBridgeHttpBundle.of(DummyBridgeHttpFactory.dummyBridgeHttpExecutor(this.clock, true));
 		this.api = new FakeSolarianceApi(this.http.fetcher());
+		this.meta = new DummyMeta().withThirdPartyUsageAcceptance(ThirdPartyUsageAcceptance.ACCEPTED);
 		this.sut = new PredictorSolarianceImpl();
 	}
 
@@ -261,7 +267,8 @@ class PredictorSolarianceImplTest {
 				.next(new TestCase().timeleap(this.clock, 13, MINUTES).input("_sum", ENERGY, 11_200L)) // 11:45
 				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 11_100L)) // 12:00
 				.next(new TestCase().timeleap(this.clock, 13, MINUTES).input("_sum", ENERGY, 11_300L) // 12:13
-						.output(STATUS_UPLOAD_FAILED, false));
+						.output(STATUS_UPLOAD_FAILED, false) //
+						.output(THIRD_PARTY_USAGE_NOT_ACCEPTED, false));
 
 		// 11:15: the quarters 10:15 to 11:00; 12:13: those of 10:00 to 11:45 that have
 		// a reading at both ends and a counter that did not go backwards
@@ -301,8 +308,41 @@ class PredictorSolarianceImplTest {
 		assertEquals(1, this.api.uploadRequests.size());
 	}
 
+	@ParameterizedTest
+	@EnumSource(value = ThirdPartyUsageAcceptance.class, names = { "UNDECIDED", "DECLINED" })
+	void uploadsOnlyOnceThirdPartyUsageIsAccepted(ThirdPartyUsageAcceptance acceptance) throws Exception {
+		this.meta.withThirdPartyUsageAcceptance(acceptance);
+		this.api.answerForecast(forecast(rows("2026-12-02T00:00:00", 15, 192, i -> 600.)));
+		final var test = this.activate(this.config("PVa"));
+		this.http.runTasksImmediately();
+
+		test //
+				.next(new TestCase().timeleap(this.clock, 10, MINUTES).input("_sum", ENERGY, 10_000L)) // 10:15
+				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 10_250L)) // 10:30
+				.next(new TestCase().timeleap(this.clock, 2, HOURS).input("_sum", ENERGY, 10_900L) // 12:30
+						.output(THIRD_PARTY_USAGE_NOT_ACCEPTED, true));
+		assertEquals(0, this.api.uploadRequests.size());
+		// The forecast does not depend on it
+		assertEquals(Integer.valueOf(600), this.sut.getPrediction(PRODUCTION).asArray()[0]);
+
+		this.meta.withThirdPartyUsageAcceptance(ThirdPartyUsageAcceptance.ACCEPTED);
+		test //
+				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 11_000L) // 12:45
+						.output(THIRD_PARTY_USAGE_NOT_ACCEPTED, false)) //
+				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 11_200L)) // 13:00
+				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 11_350L)); // 13:15
+
+		// Only quarters measured after the acceptance are sent
+		assertEquals(1, this.api.uploadRequests.size());
+		final var series = JsonUtils.parse(this.api.uploadRequests.get(0).body()).getAsJsonObject() //
+				.getAsJsonArray("series").get(0).getAsJsonObject();
+		assertEquals(JsonUtils.parse("""
+				[["2026-12-02T12:45:00+00:00", 200], ["2026-12-02T13:00:00+00:00", 150]]"""), series.get("values"));
+	}
+
 	@Test
 	void uploadCanBeSwitchedOff() throws Exception {
+		this.meta.withThirdPartyUsageAcceptance(ThirdPartyUsageAcceptance.UNDECIDED);
 		final var test = this.activate(MyConfig.create() //
 				.setId("predictor0") //
 				.setAccessToken("token-1") //
@@ -313,7 +353,8 @@ class PredictorSolarianceImplTest {
 		test //
 				.next(new TestCase().timeleap(this.clock, 10, MINUTES).input("_sum", ENERGY, 10_000L)) // 10:15
 				.next(new TestCase().timeleap(this.clock, 15, MINUTES).input("_sum", ENERGY, 10_250L)) // 10:30
-				.next(new TestCase().timeleap(this.clock, 2, HOURS).input("_sum", ENERGY, 10_900L)); // 12:30
+				.next(new TestCase().timeleap(this.clock, 2, HOURS).input("_sum", ENERGY, 10_900L) // 12:30
+						.output(THIRD_PARTY_USAGE_NOT_ACCEPTED, false));
 		assertEquals(0, this.api.uploadRequests.size());
 	}
 
@@ -336,6 +377,7 @@ class PredictorSolarianceImplTest {
 	private ComponentTest activate(MyConfig config) throws Exception {
 		return new ComponentTest(this.sut) //
 				.addReference("componentManager", new DummyComponentManager(this.clock)) //
+				.addReference("meta", this.meta) //
 				.addReference("sum", new DummySum()) //
 				.addReference("httpBridgeFactory", this.http.factory()) //
 				.activate(config);

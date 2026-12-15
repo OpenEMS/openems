@@ -30,7 +30,8 @@ import io.openems.edge.predictor.api.prediction.LogVerbosity;
 	String[] systemIds() default {};
 
 	@AttributeDefinition(name = "Upload measured production?", description = "Uploads the measured production "
-			+ "(_sum/ProductionActiveEnergy) of the last two hours every hour, to the first System-ID")
+			+ "(_sum/ProductionActiveEnergy) of the last two hours every hour, to the first System-ID; "
+			+ "only if third-party usage is accepted in Core Meta")
 	boolean uploadEnabled() default true;
 
 	@AttributeDefinition(name = "API base URL", description = "Base URL of the Solariance API")

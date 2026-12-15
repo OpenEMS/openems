@@ -44,6 +44,8 @@ import io.openems.edge.common.component.ClockProvider;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.event.EdgeEventConstants;
+import io.openems.edge.common.meta.Meta;
+import io.openems.edge.common.meta.ThirdPartyUsageAcceptance;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.predictor.api.prediction.AbstractPredictor;
 import io.openems.edge.predictor.api.prediction.Prediction;
@@ -80,6 +82,9 @@ public class PredictorSolarianceImpl extends AbstractPredictor
 
 	@Reference
 	private ComponentManager componentManager;
+
+	@Reference
+	private Meta meta;
 
 	@Reference
 	private Sum sum;
@@ -300,7 +305,10 @@ public class PredictorSolarianceImpl extends AbstractPredictor
 	}
 
 	private void recordAndUploadProduction() {
-		if (!this.uploadEnabled) {
+		// Nothing is recorded or sent unless third-party usage is accepted in Meta
+		final var isAccepted = this.meta.getThirdPartyUsageAcceptance() == ThirdPartyUsageAcceptance.ACCEPTED;
+		setValue(this, PredictorSolariance.ChannelId.THIRD_PARTY_USAGE_NOT_ACCEPTED, this.uploadEnabled && !isAccepted);
+		if (!this.uploadEnabled || !isAccepted) {
 			return;
 		}
 		final var now = Instant.now(this.componentManager.getClock());
