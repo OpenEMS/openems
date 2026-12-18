@@ -1,7 +1,10 @@
 package io.openems.edge.sma.ess.stpxx3se.battery;
 
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.chain;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_1;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_2;
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_3;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SET_NULL_FOR_DEFAULT;
 import static org.osgi.service.component.annotations.ReferenceCardinality.MANDATORY;
 import static org.osgi.service.component.annotations.ReferencePolicy.STATIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
@@ -85,7 +88,9 @@ public class SmaBatteryImpl extends AbstractOpenemsModbusComponent
 						m(Battery.ChannelId.CURRENT, new SignedDoublewordElement(30843), //
 								SCALE_FACTOR_MINUS_3),
 						m(Battery.ChannelId.SOC, new UnsignedDoublewordElement(30845)),
-						new DummyRegisterElement(30847, 30850), //
+						new DummyRegisterElement(30847, 30848), //
+						m(SmaBattery.ChannelId.BATTERY_TEMPERATURE, new SignedDoublewordElement(30849), //
+								chain(SET_NULL_FOR_DEFAULT((long) Integer.MIN_VALUE), SCALE_FACTOR_MINUS_1)), //
 						m(Battery.ChannelId.VOLTAGE, new UnsignedDoublewordElement(30851), SCALE_FACTOR_MINUS_2), //
 						new DummyRegisterElement(30853, 30954), //
 						m(SmaBattery.ChannelId.BAT_STATUS, new UnsignedDoublewordElement(30955)) //
