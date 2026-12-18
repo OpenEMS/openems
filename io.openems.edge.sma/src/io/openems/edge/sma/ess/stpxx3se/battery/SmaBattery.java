@@ -16,6 +16,9 @@ public interface SmaBattery extends OpenemsComponent {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 
+		BATTERY_TEMPERATURE(Doc.of(OpenemsType.INTEGER)//
+				.unit(Unit.DEGREE_CELSIUS)), //
+
 		BAT_STATUS(Doc.of(BatteryState.values())//
 				.persistencePriority(PersistencePriority.HIGH)), //
 
