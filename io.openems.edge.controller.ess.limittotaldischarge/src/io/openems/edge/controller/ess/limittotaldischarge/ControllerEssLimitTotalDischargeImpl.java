@@ -114,10 +114,11 @@ public class ControllerEssLimitTotalDischargeImpl extends AbstractOpenemsCompone
 	public void run() throws OpenemsNamedException {
 		ManagedSymmetricEss ess = this.componentManager.getComponent(this.essId);
 
-		// Set to normal state and return if SoC is not available
+		// Keep the current state and return if SoC is not available. Falling back to
+		// NORMAL would let the hysteresis delay the return to MIN_SOC or
+		// FORCE_CHARGE_SOC by up to HYSTERESIS minutes once SoC is available again.
 		var socOpt = ess.getSoc();
 		if (!socOpt.isDefined()) {
-			this.state = State.NORMAL;
 			return;
 		}
 		int soc = socOpt.get();
