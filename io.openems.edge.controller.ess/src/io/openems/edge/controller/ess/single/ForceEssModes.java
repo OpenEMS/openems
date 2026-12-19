@@ -51,8 +51,7 @@ final class ForceEssModes {
 			return null;
 		}
 
-		final var limitedSetPoint = powerFlow.applyLimits(mode, acSetPoint);
-		return new PowerFlow.SetPoint(mode, limitedSetPoint.value());
+		return powerFlow.applyLimits(mode, acSetPoint);
 	}
 
 	static void simulate(//

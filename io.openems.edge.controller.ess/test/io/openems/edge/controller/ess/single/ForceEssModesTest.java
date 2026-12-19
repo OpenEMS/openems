@@ -61,15 +61,15 @@ class ForceEssModesTest {
 	}
 
 	@Test
-	void shouldClampSetPointButPreserveForceMode() {
+	void shouldApplyLimitsAndReportLimitingMode() {
 		final var ess = new DummyManagedSymmetricEss("ess0");
 		final var powerFlow = new PowerFlow()//
-				.withLimit(EssMode.GRID_BUY_LIMIT, new Limit.GreaterOrEquals(-10_000))//
+				.withLimit(EssMode.FUSE_PROTECTION, new Limit.GreaterOrEquals(-10_000))//
 				.withLimit(EssMode.GRID_SELL_LIMIT, new Limit.LessOrEquals(8_000));
 
-		assertEquals(new PowerFlow.SetPoint(EssMode.FORCE_CHARGE, -10_000),
+		assertEquals(new PowerFlow.SetPoint(EssMode.FUSE_PROTECTION, -10_000),
 				ForceEssModes.resolveSetPoint(EssMode.FORCE_CHARGE, 2_000_000, ess, powerFlow));
-		assertEquals(new PowerFlow.SetPoint(EssMode.FORCE_DISCHARGE, 8_000),
+		assertEquals(new PowerFlow.SetPoint(EssMode.GRID_SELL_LIMIT, 8_000),
 				ForceEssModes.resolveSetPoint(EssMode.FORCE_DISCHARGE, 50_000, ess, powerFlow));
 	}
 }

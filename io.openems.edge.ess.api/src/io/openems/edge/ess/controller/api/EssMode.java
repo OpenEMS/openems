@@ -14,6 +14,8 @@ public enum EssMode implements OptionsEnum {
 
 	EMERGENCY_CAPACITY_RESERVE(3, "Emergency Capacity Reserve"), //
 
+	FUSE_PROTECTION(4, "Fuse Protection"), //
+
 	BALANCING(10, "Balancing"), //
 
 	DELAY_DISCHARGE(20, "Delay Discharge"), //

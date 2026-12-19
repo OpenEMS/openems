@@ -346,6 +346,6 @@ public class GlobalExceptionHandler {
 
 - [ ] Critical business logic has sufficient unit test coverage
 
-- [ ] Logging is appropriate (Slf4j used; no `System.out`)
+- [ ] Logging is appropriate (Slf4j used; no `System.out`; trace/debug messages built lazily via parameterized placeholders or `Supplier<String>` instead of eager string formatting/concatenation)
 
 - [ ] Magic values extracted into constants or enums

@@ -12,11 +12,11 @@ import static org.osgi.service.component.annotations.ReferencePolicyOption.GREED
 import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.osgi.service.component.ComponentContext;
@@ -39,7 +39,6 @@ import com.google.common.collect.ImmutableSet;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar;
-import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.channel.value.Value;
@@ -51,7 +50,6 @@ import io.openems.edge.common.jsonapi.JSCalendarApi;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.types.Environment;
-import io.openems.edge.common.meta.types.GridLimit;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.user.User;
 import io.openems.edge.common.userevent.StoredUserEvent;
@@ -233,9 +231,9 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		this.updateUserEventsFromConfig(config.jsCalendar());
 		this.energyScheduleHandler = EnergyScheduler.buildEnergyScheduleHandler(this, this::buildEnergySchedulerConfig);
 		this.updateControlState();
-		this.logTrace(
-				String.format("Activated with modeSelectionStrategy=%s, manualMode=%s, defaultMode=%s and essId=%s",
-						config.modeSelectionStrategy(), config.manualMode(), config.defaultMode(), config.ess_id()));
+		this.logTrace(() -> String.format(
+				"Activated with modeSelectionStrategy=%s, manualMode=%s, defaultMode=%s and essId=%s",
+				config.modeSelectionStrategy(), config.manualMode(), config.defaultMode(), config.ess_id()));
 	}
 
 	@Modified
@@ -321,12 +319,12 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		switch (event.getTopic()) {
 		case TOPIC_CYCLE_AFTER_PROCESS_IMAGE //
 		-> {
-			this.logTrace("Received cycle-after-process-image event; initializing power flow");
+			this.logTrace(() -> "Received cycle-after-process-image event; initializing power flow");
 			this.initializePowerFlow();
 		}
 		case TOPIC_CYCLE_BEFORE_CONTROLLERS //
 		-> {
-			this.logTrace("Received cycle-before-controllers event; running limit controllers");
+			this.logTrace(() -> "Received cycle-before-controllers event; running limit controllers");
 			this.runBefore();
 		}
 		}
@@ -344,12 +342,28 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 		this.powerFlow = new PowerFlow();
 
-		final var gridBuyLimit = this.calculateGridBuyLimit(essActivePower, gridActivePower);
-		this.logTrace("Applying grid-buy limit: " + gridBuyLimit);
-		this.powerFlow = this.powerFlow.withLimit(EssMode.GRID_BUY_LIMIT, gridBuyLimit);
-
+		final var activeGridBuyLimit = this.meta.getGridLimit().activeGridBuyLimit(//
+				gridActivePower, //
+				this.sum.getGridActivePowerL1().get(), //
+				this.sum.getGridActivePowerL2().get(), //
+				this.sum.getGridActivePowerL3().get());
+		final var gridBuyLimitMode = switch (activeGridBuyLimit.reason()) {
+		case FUSE_PROTECTION -> EssMode.FUSE_PROTECTION;
+		case SOFT_LIMIT -> EssMode.GRID_BUY_LIMIT;
+		};
+		final var gridBuyLimit = calculateGridBuyLimit(essActivePower, gridActivePower, activeGridBuyLimit.power());
 		final var gridSellLimit = this.calculateGridSellLimit(essActivePower, gridActivePower);
-		this.logTrace("Applying grid-sell limit: " + gridSellLimit);
+
+		// Grid-sell limit takes priority over grid-buy limit: never force discharging
+		// beyond gridSellLimit (e.g. when a negative phase-aware fuse limit conflicts
+		// with a strict grid-sell limit).
+		final var effectiveGridBuyLimit = new Limit.GreaterOrEquals(//
+				Math.min(gridBuyLimit.value(), gridSellLimit.value()));
+		this.logTrace(() -> "Applying grid-buy limit (" + gridBuyLimitMode + ", active=" + activeGridBuyLimit.power()
+				+ " W): " + effectiveGridBuyLimit);
+		this.powerFlow = this.powerFlow.withLimit(gridBuyLimitMode, effectiveGridBuyLimit);
+
+		this.logTrace(() -> "Applying grid-sell limit (" + EssMode.GRID_SELL_LIMIT + "): " + gridSellLimit);
 		this.powerFlow = this.powerFlow.withLimit(EssMode.GRID_SELL_LIMIT, gridSellLimit);
 	}
 
@@ -367,12 +381,12 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 			final var limit = controller.getLimit();
 			if (limit == null) {
-				this.logTrace(
-						String.format("No limit provided by controller [%s] for mode [%s]", controller.id(), mode));
+				this.logTrace(() -> String.format("No limit provided by controller [%s] for mode [%s]", controller.id(),
+						mode));
 				continue;
 			}
 
-			this.logTrace(String.format("Applying limit %s for mode %s to power flow", limit, mode));
+			this.logTrace(() -> String.format("Applying limit %s for mode %s to power flow", limit, mode));
 			this.powerFlow = this.powerFlow.withLimit(mode, limit);
 
 			// Update Limits for non-ESS Controllers
@@ -382,8 +396,8 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 				case EssController.Limit.LessOrEquals(int value) -> this.ess.setActivePowerLessOrEquals(value);
 				}
 			} catch (OpenemsNamedException e) {
-				this.logTrace(
-						String.format("Error applying limit %s for mode %s to ESS: %s", limit, mode, e.getMessage()));
+				this.logTrace(() -> String.format("Error applying limit %s for mode %s to ESS: %s", limit, mode,
+						e.getMessage()));
 			}
 		}
 	}
@@ -398,7 +412,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		final var scheduledMode = currentPeriod != null ? currentPeriod.mode() : null;
 		setValue(this, ControllerEssSingle.ChannelId.SCHEDULED_MODE, scheduledMode);
 
-		this.logTrace(String.format(//
+		this.logTrace(() -> String.format(//
 				"Running controller with currentPeriodMode=%s, modeSelectionStrategy=%s", //
 				scheduledMode, this.config.modeSelectionStrategy()));
 
@@ -414,7 +428,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		final var setPoint = this.resolveSetPoint(preferredMode, eventPower, fallbackMode,
 				currentPeriod != null ? currentPeriod.coc() : null);
 
-		this.logTrace(String.format(//
+		this.logTrace(() -> String.format(//
 				"Resolved ESS setpoint using preferredMode=%s, fallbackMode=%s -> setPoint=%s", //
 				preferredMode, fallbackMode, setPoint));
 
@@ -470,23 +484,19 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	private void triggerRescheduleInternal(String reason) {
 		if (this.energyScheduleHandler != null) {
-			this.logTrace("Triggering reschedule: " + reason);
+			this.logTrace(() -> "Triggering reschedule: " + reason);
 			this.energyScheduleHandler.triggerReschedule(reason, OPTIMIZE_CURRENT_PERIOD);
 		}
 	}
 
-	private Limit calculateGridBuyLimit(int essActivePower, int gridActivePower) {
-		final int gridBuyLimit = Optional.ofNullable(this.meta.getGridLimit().gridBuySoftLimit().getActiveOneTask())//
-				.map(OneTask::payload)//
-				.map(GridLimit.Power::power)//
-				.orElse(this.meta.getGridLimit().gridBuyHardLimit());
-
+	private static Limit.GreaterOrEquals calculateGridBuyLimit(int essActivePower, int gridActivePower,
+			int gridBuyLimit) {
 		final int realGridPower = gridActivePower + essActivePower; // 'real', without current ESS charge/discharge
 		final int gridBuyLimitSetPoint = realGridPower - gridBuyLimit;
 		return new Limit.GreaterOrEquals(gridBuyLimitSetPoint);
 	}
 
-	private Limit calculateGridSellLimit(int essActivePower, int gridActivePower) {
+	private Limit.LessOrEquals calculateGridSellLimit(int essActivePower, int gridActivePower) {
 		final int gridSellLimit = this.meta.getGridLimit().gridSellHardLimitWithBuffer();
 		final int realGridPower = gridActivePower + essActivePower; // 'real', without current ESS charge/discharge
 		final int gridSellLimitSetPoint = realGridPower + gridSellLimit;
@@ -558,7 +568,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 			return setPoint;
 		}
 
-		this.logTrace(String.format(//
+		this.logTrace(() -> String.format(//
 				"No valid setpoint for preferredMode=%s; trying fallbackMode=%s", //
 				preferredMode, fallbackMode));
 
@@ -574,7 +584,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		}
 
 		if (mode == EssMode.DISCHARGE_TO_GRID && !this.isDischargeToGridEnabled()) {
-			this.logTrace("Grid mode [" + mode + "] is not enabled by both Meta and SingleController");
+			this.logTrace(() -> "Grid mode [" + mode + "] is not enabled by both Meta and SingleController");
 			return null;
 		}
 
@@ -604,8 +614,8 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 				: setPointControllerEsh.getOptimizationContext();
 
 		final var setPoint = this.fetchControllerSetPoint(controller, mode, optimizationContext);
-		this.logTrace(String.format("External setpoint: controller=%s, mode=%s, setPoint=%s", controller.id(), mode,
-				setPoint));
+		this.logTrace(() -> String.format("External setpoint: controller=%s, mode=%s, setPoint=%s", controller.id(),
+				mode, setPoint));
 		if (setPoint == null) {
 			return null;
 		}
@@ -657,9 +667,9 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		}
 	}
 
-	private void logTrace(String message) {
+	private void logTrace(Supplier<String> messageSupplier) {
 		if (this.config != null && this.config.logVerbosity() == LogVerbosity.TRACE) {
-			this.logInfo(this.log, message);
+			this.logInfo(this.log, messageSupplier.get());
 		}
 	}
 

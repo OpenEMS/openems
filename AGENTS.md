@@ -34,7 +34,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ion
 - When adding or changing component `@ObjectClassDefinition` properties that non-ADMIN users (e.g. OWNER/INSTALLER) edit via `updateComponentConfig` from the UI, also update the allowlist in `ComponentConfigGuard.UPDATABLE_PROPERTIES` (`io.openems.edge.common`).
 - Device capabilities are expressed through natures like `ManagedSymmetricEss`, `ElectricityMeter`, and `EssDcCharger`.
 - Implementation classes must explicitly list all parent interfaces of child natures; otherwise OpenEMS nature detection does not work.
-- Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants.
+- Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants. Only introduce new channels when genuinely needed for runtime, UI, or persistence APIs; avoid duplicating structured domain models into channels or leaving debug/test channels behind.
 - Prefer `ChannelUtils.setValue(component, ChannelId, value)` (and the matching `ChannelUtils` variants) over generated `_set...()` methods or direct `channel.setNextValue()` calls.
 - Edge logic is cycle/event driven via `EdgeEventConstants` topics. For controller changes, consider scheduler order, channel interactions, ESS/grid/PV/load energy flow, and production debugging.
 - For `HybridEss`, `ActivePower` includes DC-PV production while `DcDischargePower` is battery-only power: convert DC battery setpoints to AC by adding DC-PV surplus (`max(0, activePower - dcDischargePower) + dcSetPoint`), and read `DcDischargePower` (not `ActivePower`) when displaying battery power.

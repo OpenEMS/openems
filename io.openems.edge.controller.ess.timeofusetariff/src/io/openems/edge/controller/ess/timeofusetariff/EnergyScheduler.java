@@ -364,7 +364,7 @@ public class EnergyScheduler {
 		switch (mode) {
 		case BALANCING -> applyBalancing(ef);
 		case DELAY_DISCHARGE -> applyDelayDischarge(ef);
-		case CHARGE_GRID, PEAK_SHAVING -> {
+		case CHARGE_GRID, PEAK_SHAVING, FUSE_PROTECTION -> {
 			var chargeEnergy = min(//
 					period.duration().convertPowerToEnergy(coc.essChargePowerInChargeGrid),
 					coc.maxEnergyInChargeGrid - gsc.ess.getInitialEnergy());
