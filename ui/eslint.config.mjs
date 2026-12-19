@@ -38,8 +38,8 @@ export default defineConfig([
             ecmaVersion: 5,
             sourceType: "commonjs",
             parserOptions: {
-                project: ["tsconfig.json"],
-                createDefaultProgram: true,
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
             },
         },
         rules: {
