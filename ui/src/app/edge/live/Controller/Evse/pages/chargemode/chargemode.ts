@@ -6,9 +6,7 @@ import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service } from "src/app/shared/shared";
-import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
-import { DocsUtils } from "src/app/shared/utils/docs/docs.utils";
 import { environment } from "src/environments";
 import { EvcsChargeModeViewModel } from "../../shared/shared";
 
@@ -88,14 +86,8 @@ export class ChargeModeComponent extends AbstractFormlyComponent<EvcsChargeModeV
                 html: translate.instant("EDGE.INDEX.WIDGETS.EVSE.KEBA_WARNING", {
                     edgeShortName: environment.edgeShortName,
                     edgeLongName: environment.edgeLongName,
-                    link: DocsUtils.replaceDocsLanguage(
-                        environment.links.REDIRECT.EVCS_KEBA_HELP,
-                        Language.getDocsLang(translate.getCurrentLang()),
-                    ),
-                    minimumMode: translate.instant("EDGE.INDEX.WIDGETS.EVCS.MINIMUM"),
-                    forceChargeMode: translate.instant("EDGE.INDEX.WIDGETS.EVCS.FORCE_CHARGE"),
                 }),
-                customClass: "ion-border-danger ion-font-color-danger ion-font-size-larger",
+                customClass: "ion-font-size-larger",
                 hide: (el) =>
                     (el.mode !== Mode.SURPLUS && el.mode !== Mode.ZERO) || component == null || !isKebaP40Component,
             },

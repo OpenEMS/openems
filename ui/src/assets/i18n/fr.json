@@ -351,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Triphasé",
                     "HYSTERESIS": "Temps minimal de commutation de la borne de recharge actif",
                     "HYSTERESIS_INFO": "Pour éviter les interruptions de charge dues à des démarrages/pauses trop fréquents du processus de charge, le mode de charge actuellement sélectionné se poursuivra pendant les prochaines minutes.",
-                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode temporairement et de choisir plutôt le mode « {{ automaticMode }} » avec l'option « {{ minChargingOption }} » activée. KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
                     "MAX_ENERGY_RESTRICTION": "Energie maximum par recharge",
                     "MINIMUM": "Surplus photovoltaïque avec charge garantie",
                     "NOT_AUTHORIZED": "Pas Authorisé",
@@ -393,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Mode de base",
-                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode pour le moment et d'utiliser temporairement le mode « {{ minimumMode }} » ou « {{ forceChargeMode }} ». KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
                     "SCHEDULE": {
                         "ADD_TASK": "Ajouter une tâche",
                         "SCHEDULE": "Planification"
