@@ -218,15 +218,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         singleController: EdgeConfig.Component,
     ): EdgeConfig.Component | null {
         const essId = singleController.getPropertyFromComponent<string>("ess.id") ?? "ess0";
-        return (
-            config
-                .getComponentsByFactory(factoryId)
-                .find(
-                    (component) =>
-                        (component.isEnabled === true || component.hasPropertyValue("enabled", true) === true) &&
-                        (component.getPropertyFromComponent<string>("ess.id") ?? "ess0") === essId,
-                ) ?? null
-        );
+        return SharedStorage.findControllerForEss(config, factoryId, essId, true);
     }
 
     public override getFormGroup(): FormGroup {
@@ -236,9 +228,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         const essComponents = SharedStorage.getEssComponents(config);
         const formGroup: FormGroup = new FormGroup({});
         for (const essComponent of essComponents) {
-            const prepareBatteryExtensionCtrl = config
-                .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.PrepareBatteryExtension",
+                essComponent.id,
+            );
             if (prepareBatteryExtensionCtrl != null) {
                 formGroup.addControl(
                     CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_IS_RUNNING(essComponent),
@@ -277,9 +271,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     new FormControl(null),
                 );
             }
-            const emergencyReserveCtrl = config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const emergencyReserveCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.EmergencyCapacityReserve",
+                essComponent.id,
+            );
             if (emergencyReserveCtrl != null) {
                 formGroup.addControl(
                     CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_ENABLED(essComponent),
@@ -347,8 +343,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             gridBuyOptimization,
         );
         const controlMode = timeOfUse.getPropertyFromComponent<string>("controlMode");
-        const gridChargeAllowed =
-            config.getPropertyFromComponentId<boolean>("_meta", "isEssChargeFromGridAllowed") === true;
+        const gridChargeAllowed = new MetaComponent(config).isEssChargeFromGridAllowed();
         const chargeFromGrid = new FormControl(
             {
                 value: controlMode === "CHARGE_CONSUMPTION" || controlMode === "DISCHARGE_TO_GRID",
@@ -385,14 +380,16 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             this.sohDeterminationService.initializeSohTracking(viewContext.config, viewContext.edge);
         }
         for (const essComponent of essComponents) {
-            const emergencyReserveCtrl =
-                viewContext.config
-                    .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                    .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id) ?? null;
-            const prepareBatteryExtensionCtrl =
-                viewContext.config
-                    .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-                    .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id) ?? null;
+            const emergencyReserveCtrl = SharedStorage.findControllerForEss(
+                viewContext.config,
+                "Controller.Ess.EmergencyCapacityReserve",
+                essComponent.id,
+            );
+            const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+                viewContext.config,
+                "Controller.Ess.PrepareBatteryExtension",
+                essComponent.id,
+            );
             const sohCycleLine = isSohCycleVisible
                 ? this.getSohCycleLineForEss(essComponent, viewContext.config, viewContext.edge)
                 : null;
@@ -474,9 +471,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             if (timeOfUseController != null) {
                 const gridBuyOptimizationControl =
                     CommonStorageSettingsComponent.FORMCONTROL_GRID_BUY_OPTIMIZATION(singleController);
-                const gridChargeAllowed =
-                    viewContext.config.getPropertyFromComponentId<boolean>("_meta", "isEssChargeFromGridAllowed") ===
-                    true;
+                const gridChargeAllowed = new MetaComponent(viewContext.config).isEssChargeFromGridAllowed();
                 lines.push(
                     { type: "horizontal-line" },
                     OeFormlyAdvancedFields.SECTION_TITLE_LINE(translate.instant("STORAGE_SETTINGS.DYNAMIC_TARIFF")),
@@ -543,9 +538,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         const essComponents = SharedStorage.getEssComponents(config);
         const isAdmin = edge.roleIsAtLeast(Role.ADMIN);
         for (const essComponent of essComponents) {
-            const emergencyReserveCtrl = config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const emergencyReserveCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.EmergencyCapacityReserve",
+                essComponent.id,
+            );
             if (emergencyReserveCtrl != null) {
                 this.setFormControlSafelyWithBooleanChannel(
                     this.form(),
@@ -567,9 +564,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 );
             }
 
-            const prepareBatteryExtensionCtrl = config
-                .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.PrepareBatteryExtension",
+                essComponent.id,
+            );
             if (prepareBatteryExtensionCtrl != null) {
                 this.setFormControlSafelyWithBooleanChannel(
                     this.form(),
@@ -677,9 +676,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         const isAdmin = edge.roleIsAtLeast(Role.ADMIN);
 
         for (const essComponent of essComponents) {
-            const prepareBatteryExtensionCtrl = config
-                .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.PrepareBatteryExtension",
+                essComponent.id,
+            );
             if (prepareBatteryExtensionCtrl != null) {
                 const allChannels = [
                     CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_IS_RUNNING,
@@ -695,9 +696,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 );
             }
 
-            const emergencyReserveCtrl = config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const emergencyReserveCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.EmergencyCapacityReserve",
+                essComponent.id,
+            );
             if (emergencyReserveCtrl != null) {
                 channelAddresses.push(
                     new ChannelAddress(
@@ -801,9 +804,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         }
 
         for (const essComponent of essComponents) {
-            const prepareBatteryExtensionCtrl = config
-                .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.PrepareBatteryExtension",
+                essComponent.id,
+            );
             if (prepareBatteryExtensionCtrl != null) {
                 const targetTime = DateTimeUtils.formatToISOZonedDateTime(
                     FormUtils.findFormControlSafely(
@@ -854,9 +859,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 updateArray.set(prepareBatteryExtensionCtrl.id, updateObj);
             }
 
-            const emergencyReserveCtrl = config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+            const emergencyReserveCtrl = SharedStorage.findControllerForEss(
+                config,
+                "Controller.Ess.EmergencyCapacityReserve",
+                essComponent.id,
+            );
             if (emergencyReserveCtrl != null) {
                 const updateObj: Parameters<Edge["updateComponentConfig"]>[2] = [
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
@@ -963,9 +970,11 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         config: EdgeConfig,
         translate: TranslateService,
     ): OeFormlyField[] {
-        const prepareBatteryExtensionCtrl = config
-            .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-            .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
+        const prepareBatteryExtensionCtrl = SharedStorage.findControllerForEss(
+            config,
+            "Controller.Ess.PrepareBatteryExtension",
+            essComponent.id,
+        );
         if (prepareBatteryExtensionCtrl != null) {
             return [
                 {

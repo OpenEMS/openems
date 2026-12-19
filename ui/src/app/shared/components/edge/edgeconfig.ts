@@ -358,6 +358,25 @@ export class EdgeConfig {
         return null;
     }
 
+    /**
+     * Gets enabled Component instances by the given Factory.
+     *
+     * @param factoryId The Factory PID.
+     */
+    public getEnabledComponentsByFactory(factoryId: string): EdgeConfig.Component[] {
+        return this.getComponentsByFactory(factoryId).filter((component) => component.isEnabled === true);
+    }
+
+    /**
+     * Gets the first enabled component filtered by factory id.
+     *
+     * @param factoryId The factory id
+     * @returns The first enabled component with this factory id, or null if none is found
+     */
+    public getFirstEnabledComponentByFactory(factoryId: string): EdgeConfig.Component | null {
+        return this.getEnabledComponentsByFactory(factoryId)[0] ?? null;
+    }
+
     public getFactoriesByNature(natureId: string): EdgeConfig.Factory[] {
         return EdgeConfig.getFactoriesByNature(this.factories, natureId);
     }
@@ -470,6 +489,15 @@ export class EdgeConfig {
         }
 
         return result;
+    }
+
+    /**
+     * Get enabled Components that implement the given Nature.
+     *
+     * @param natureId The given Nature.
+     */
+    public getEnabledComponentsImplementingNature(natureId: string): EdgeConfig.Component[] {
+        return this.getComponentsImplementingNature(natureId).filter((component) => component.isEnabled === true);
     }
 
     /**

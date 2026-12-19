@@ -102,8 +102,7 @@ export class StorageComponent extends AbstractFlatWidget {
         ];
 
         this.prepareBatteryExtensionCtrl = this.config
-            .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -126,8 +125,7 @@ export class StorageComponent extends AbstractFlatWidget {
 
         // Get emergencyReserves
         this.emergencyReserveComponents = this.config
-            .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -142,37 +140,24 @@ export class StorageComponent extends AbstractFlatWidget {
         }
         // Get Chargers
         // TODO should be moved to Modal
-        this.chargerComponents = this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.dccharger.api.EssDcCharger")
-            .filter((component) => component.isEnabled);
+        this.chargerComponents = this.config.getEnabledComponentsImplementingNature(
+            "io.openems.edge.ess.dccharger.api.EssDcCharger",
+        );
         for (const component of this.chargerComponents) {
             channelAddresses.push(new ChannelAddress(component.id, "ActualPower"));
         }
 
         // Get ESSs
         this.essComponents = this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter(
-                (component) =>
-                    component.isEnabled &&
-                    !this.config
-                        .getNatureIdsByFactoryId(component.factoryId)
-                        .includes("io.openems.edge.ess.api.MetaEss"),
-            );
+            .getEnabledComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
+            .filter((component) => !this.config.hasComponentNature("io.openems.edge.ess.api.MetaEss", component.id));
 
-        for (const component of this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter(
-                (component) =>
-                    component.isEnabled &&
-                    !this.config
-                        .getNatureIdsByFactoryId(component.factoryId)
-                        .includes("io.openems.edge.ess.api.MetaEss"),
-            )) {
+        for (const component of this.essComponents) {
             // Check if essComponent is HybridEss
-            this.isHybridEss[component.id] = this.config
-                .getNatureIdsByFactoryId(component.factoryId)
-                .includes("io.openems.edge.ess.api.HybridEss");
+            this.isHybridEss[component.id] = this.config.hasComponentNature(
+                "io.openems.edge.ess.api.HybridEss",
+                component.id,
+            );
 
             channelAddresses.push(
                 new ChannelAddress(component.id, "Soc"),

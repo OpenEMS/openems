@@ -1105,12 +1105,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

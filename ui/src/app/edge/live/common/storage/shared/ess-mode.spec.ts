@@ -49,6 +49,8 @@ describe("Storage mode translations", () => {
         expect(legacyLabel(TimeOfUseTariffUtils.State.ChargeGrid)).toBe("Charge from grid");
         expect(getSingleModeLabel(EssMode.DelayCharge)).toBe("Delayed charging");
         expect(legacyLabel(TimeOfUseTariffUtils.State.DelayCharge)).toBe("Delay charge");
+        expect(getSingleModeLabel(EssMode.ForceCharge)).toBe("Manual charging");
+        expect(getSingleModeLabel(EssMode.ForceDischarge)).toBe("Manual discharging");
     });
 
     it("uses single controller labels in chart when active in beta", () => {
@@ -79,6 +81,32 @@ describe("Storage mode translations", () => {
         );
 
         expect(datasets.map((dataset) => dataset.label)).toEqual(["Charge from grid"]);
+    });
+
+    it("includes force charge and force discharge in mode chart with grid charge/discharge colors", () => {
+        const source = SharedEssModes.getSource(config("BETA", true));
+        if (source == null) {
+            throw new Error("Expected an active mode source");
+        }
+
+        const chargeDatasets = ModeChartComponent.getDatasets(
+            schedule(source, EssMode.ForceCharge),
+            source,
+            testContext.translate,
+        );
+        const dischargeDatasets = ModeChartComponent.getDatasets(
+            schedule(source, EssMode.ForceDischarge),
+            source,
+            testContext.translate,
+        );
+        const definitions = SharedEssModes.getModeDefinitions(testContext.translate);
+
+        expect(chargeDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Manual charging", color: definitions[EssMode.ChargeFromGrid100].color },
+        ]);
+        expect(dischargeDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Manual discharging", color: definitions[EssMode.DischargeToGrid].color },
+        ]);
     });
 
     it("shows time-of-use tariff in storage navigation when no single controller is installed", () => {
@@ -125,12 +153,9 @@ function config(environment: "BETA" | "STABLE", singleEnabled: boolean | null, t
         },
     ];
     if (singleEnabled != null) {
-        components.push({
-            id: "ctrlSingle0",
-            alias: "Single",
-            factory: { id: "Ess.Controller.Single", natureIds: [] },
-            properties: { enabled: singleEnabled },
-        });
+        components.push(
+            DummyConfig.Component.ESS_CONTROLLER_SINGLE("ctrlSingle0", "Single", { enabled: singleEnabled }),
+        );
     }
     return DummyConfig.from(...components);
 }

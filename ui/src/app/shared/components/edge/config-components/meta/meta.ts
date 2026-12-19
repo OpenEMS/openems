@@ -59,6 +59,18 @@ export class MetaComponent extends EdgeComponent {
         return this.environmentStatus;
     }
 
+    public isBeta(): boolean {
+        return (
+            this.environment === "BETA" ||
+            this.environmentStatus === "BETA_MANUAL" ||
+            this.environmentStatus === "BETA_ENFORCED"
+        );
+    }
+
+    public isEssChargeFromGridAllowed(): boolean {
+        return this.hasPropertyValue("isEssChargeFromGridAllowed", true);
+    }
+
     public getPlaceName(): string | null {
         return this.placeName;
     }

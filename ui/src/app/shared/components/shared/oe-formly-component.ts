@@ -417,10 +417,12 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                         },
                         hooks: {
                             onInit: (field) => {
-                                // Evaluate hide immediately so fields are not all
-                                // briefly visible before the first valueChanges fires.
-                                field.hide = el.hide?.(field.form?.value) ?? false;
-                                field.form?.valueChanges.subscribe((value) => {
+                                const disabledFn =
+                                    el.type === "button-from-form-control-line" &&
+                                    typeof el.button.disabled === "function"
+                                        ? el.button.disabled
+                                        : null;
+                                const evaluateDynamicFields = (value: T) => {
                                     field.hide = el.hide?.(value) ?? false;
                                     if (
                                         el.nameCallback != null &&
@@ -429,6 +431,15 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                                     ) {
                                         el.name = el.nameCallback(value);
                                     }
+                                    if (disabledFn != null && el.type === "button-from-form-control-line") {
+                                        el.button.disabled = disabledFn(value);
+                                    }
+                                };
+                                // Evaluate immediately so fields are not all
+                                // briefly visible/enabled before the first valueChanges fires.
+                                evaluateDynamicFields(field.form?.value);
+                                field.form?.valueChanges.subscribe((value) => {
+                                    evaluateDynamicFields(value);
                                 });
                                 // formly's clearControl wipes control-level validators on every fields change;
                                 // re-apply validators declared on the line. Done here (not via field key) so the
@@ -529,7 +540,7 @@ export type OeFormlyField<T = any> = (
     | OeFormlyField.WeekdayCheckboxLine
     | OeFormlyField.ValueFromChannelsLine
     | OeFormlyField.ValueFromFormControlLine
-    | OeFormlyField.ButtonFromFormControlLine
+    | OeFormlyField.ButtonFromFormControlLine<T>
     | OeFormlyField.ButtonsFromFormControlLine
     | OeFormlyField.RangeButtonFromFormControlLine
     | OeFormlyField.DualKnobRangeButtonFromFormControlLine
@@ -673,10 +684,12 @@ export namespace OeFormlyField {
         name?: string;
     };
 
-    export type ButtonFromFormControlLine = {
+    export type ButtonFromFormControlLine<T = any> = {
         type: "button-from-form-control-line";
         name: string;
-        button: ButtonLabel;
+        button: Omit<ButtonLabel, "disabled"> & {
+            disabled?: boolean | ((field: T) => boolean);
+        };
     };
 
     export type RadioButtonsFromFormControlLine = {
@@ -784,6 +797,7 @@ export namespace OeFormlyField {
         type: "time-line";
         name: string;
         controlName: string;
+        minuteValues?: string;
     };
 
     export type DateTimeLine = {

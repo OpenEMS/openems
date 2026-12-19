@@ -130,13 +130,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
     }
 
     function createSingleController(): DummyComponent {
-        return {
-            id: "ctrlEssSingle0",
-            alias: "ctrlEssSingle0",
-            factory: { id: "Ess.Controller.Single" as DummyComponent["factory"]["id"], natureIds: [] },
-            properties: { enabled: true, "ess.id": "ess0" },
-            isEnabled: true,
-        };
+        return DummyConfig.Component.ESS_CONTROLLER_SINGLE("ctrlEssSingle0");
     }
 
     function createBetaMeta(): DummyComponent {

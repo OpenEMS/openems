@@ -77,6 +77,14 @@ export class ModeChartComponent extends ScheduleModeChartComponent {
                           ...singleModeDefinitions[EssMode.EmergencyCapacityReserve],
                           matches: (value) => value === EssMode.EmergencyCapacityReserve,
                       },
+                      {
+                          ...singleModeDefinitions[EssMode.ForceCharge],
+                          matches: (value) => value === EssMode.ForceCharge,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.ForceDischarge],
+                          matches: (value) => value === EssMode.ForceDischarge,
+                      },
                   ]
                 : [
                       {

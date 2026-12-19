@@ -33,16 +33,7 @@ export class CommonStorageOwnerGuestInstallerDetailsComponent extends AbstractFo
 
     protected override generateView(viewContext: ViewContext): OeFormlyView {
         const lines: OeFormlyField[] = [];
-        const essComponents: EdgeConfig.Component[] = viewContext.config
-            .getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter((component) => {
-                return (
-                    (component.isEnabled || component.getPropertyFromComponent<boolean>("enabled") == true) &&
-                    !viewContext.config
-                        .getNatureIdsByFactoryId(component.factoryId)
-                        .includes("io.openems.edge.ess.api.MetaEss")
-                );
-            });
+        const essComponents: EdgeConfig.Component[] = SharedStorage.getEssComponents(viewContext.config);
 
         lines.push(
             ...SharedStorage.getTotalLines(viewContext.translate, essComponents),

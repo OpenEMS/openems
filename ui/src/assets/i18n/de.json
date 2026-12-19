@@ -1106,12 +1106,17 @@
                 "DISCHARGE_CONSUMPTION": "Entladung für den Eigenverbrauch",
                 "DISCHARGE_TO_GRID": "Entladung ins Netz",
                 "EMERGENCY_CAPACITY_RESERVE": "Notstromvorhaltung",
+                "FORCE_CHARGE": "Manuelle Beladung",
+                "FORCE_DISCHARGE": "Manuelle Entladung",
                 "GRID_BUY_LIMIT": "Lastspitzenkappung",
                 "GRID_SELL_LIMIT": "Einspeisebegrenzung vermeiden",
                 "LIMIT_CHARGE": "Netzdienliche Beladung",
                 "UNDEFINED": "Unbekannter Modus",
                 "ZERO": "Keine Beladung oder Entladung"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Einmalige Be-/Entladung"
         }
     }
 }
