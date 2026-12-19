@@ -136,9 +136,9 @@ export class Widgets {
                     case "Consumption":
                         if (config.hasMeter() == true || config.hasProducer() == true || config.hasStorage() == true) {
                             return true;
-                        } else {
-                            return false;
                         }
+                        return false;
+
                     case "Storage":
                         return config.hasStorage();
                     case "Common_Production":

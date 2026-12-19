@@ -67,12 +67,12 @@ export class StorageComponent extends AbstractFlatWidget {
         // Round thisValue to Integer when decimal place equals 0
         if (thisValue > 0) {
             return formatNumber(thisValue, locale, "1.0-1") + " kW";
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if thisValue is 0, then show only when charge and not discharge
             return "0 kW";
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     protected override afterIsInitialized(): void {
@@ -252,14 +252,11 @@ export class StorageComponent extends AbstractFlatWidget {
         if (essIsBlocking != null && essIsBlocking == 1) {
             // If ess reached targetSoc
             return { color: "green", text: this.translate.instant("EDGE.INDEX.RETROFITTING.REACHED_TARGET_SOC") };
-        } else if (
-            (essIsCharging != null && essIsCharging == 1) ||
-            (essIsDischarging != null && essIsDischarging == 1)
-        ) {
+        }
+        if ((essIsCharging != null && essIsCharging == 1) || (essIsDischarging != null && essIsDischarging == 1)) {
             // If Ess is charging to or discharging to the targetSoc
             return { color: "orange", text: this.translate.instant("EDGE.INDEX.RETROFITTING.PREPARING") };
-        } else {
-            return null;
         }
+        return null;
     }
 }

@@ -473,9 +473,8 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
             case YAxisType.ENERGY:
                 if (chartType == "bar") {
                     return "kWh";
-                } else {
-                    return "kW";
                 }
+                return "kW";
             case YAxisType.POWER:
                 return "kW";
             case YAxisType.HEAT_PUMP:
@@ -1028,25 +1027,24 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
         if (suffix != null) {
             if (typeof suffix === "string") {
                 return baseName + " " + suffix;
-            } else {
-                switch (unit) {
-                    case YAxisType.ENERGY:
-                        return baseName + ": " + formatNumber(suffix / 1000, locale, "1.0-1") + " kWh";
-                    case YAxisType.PERCENTAGE:
-                        return baseName + ": " + formatNumber(suffix, locale, "1.0-1") + " %";
-                    case YAxisType.RESTRICTION:
-                    case YAxisType.RELAY:
-                    case YAxisType.HEAT_PUMP:
-                    case YAxisType.ENERIX_CONTROL:
-                    case YAxisType.TIME: {
-                        const pipe = new FormatSecondsToDurationPipe(new DecimalPipe(Language.DE.key));
-                        return baseName + ": " + pipe.transform(suffix);
-                    }
-                    case YAxisType.TEMPERATURE:
-                        return baseName + ": " + formatNumber(suffix / 10, locale, "1.0-1") + " °C";
-                    default:
-                        return baseName;
+            }
+            switch (unit) {
+                case YAxisType.ENERGY:
+                    return baseName + ": " + formatNumber(suffix / 1000, locale, "1.0-1") + " kWh";
+                case YAxisType.PERCENTAGE:
+                    return baseName + ": " + formatNumber(suffix, locale, "1.0-1") + " %";
+                case YAxisType.RESTRICTION:
+                case YAxisType.RELAY:
+                case YAxisType.HEAT_PUMP:
+                case YAxisType.ENERIX_CONTROL:
+                case YAxisType.TIME: {
+                    const pipe = new FormatSecondsToDurationPipe(new DecimalPipe(Language.DE.key));
+                    return baseName + ": " + pipe.transform(suffix);
                 }
+                case YAxisType.TEMPERATURE:
+                    return baseName + ": " + formatNumber(suffix / 10, locale, "1.0-1") + " °C";
+                default:
+                    return baseName;
             }
         }
         return baseName;
@@ -1250,9 +1248,8 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
             case YAxisType.ENERGY:
                 if (chartType == "bar") {
                     return "kWh";
-                } else {
-                    return "kW";
                 }
+                return "kW";
             default:
                 return "";
         }

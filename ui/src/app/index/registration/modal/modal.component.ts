@@ -133,22 +133,21 @@ export class RegistrationModalComponent implements OnInit {
                 },
                 {},
             );
-        } else {
-            return this.formBuilder.group({
-                firstname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
-                lastname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
-                street: new FormControl("", Validators.required),
-                zip: new FormControl("", Validators.required),
-                city: new FormControl("", Validators.required),
-                country: new FormControl("", Validators.required),
-                phone: new FormControl("", Validators.required),
-                email: new FormControl("", [Validators.required, Validators.email]),
-                confirmEmail: new FormControl("", [Validators.required, Validators.email]),
-                password: new FormControl("", Validators.required),
-                confirmPassword: new FormControl("", Validators.required),
-                acceptPrivacyPolicy: new FormControl(false, Validators.requiredTrue),
-                acceptGtc: new FormControl(false, Validators.requiredTrue),
-            });
         }
+        return this.formBuilder.group({
+            firstname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
+            lastname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
+            street: new FormControl("", Validators.required),
+            zip: new FormControl("", Validators.required),
+            city: new FormControl("", Validators.required),
+            country: new FormControl("", Validators.required),
+            phone: new FormControl("", Validators.required),
+            email: new FormControl("", [Validators.required, Validators.email]),
+            confirmEmail: new FormControl("", [Validators.required, Validators.email]),
+            password: new FormControl("", Validators.required),
+            confirmPassword: new FormControl("", Validators.required),
+            acceptPrivacyPolicy: new FormControl(false, Validators.requiredTrue),
+            acceptGtc: new FormControl(false, Validators.requiredTrue),
+        });
     }
 }

@@ -238,12 +238,12 @@ export namespace SharedStorage {
         // Round thisValue to Integer when decimal place equals 0
         if (thisValue != null && thisValue > 0) {
             return Formatter.FORMAT_KILO_WATT(thisValue);
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if thisValue is 0, then show only when charge and not discharge
             return Formatter.FORMAT_KILO_WATT(0);
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     export function powerInW(value: number | null, divisor: number = 1, isCharge?: boolean) {
@@ -255,12 +255,12 @@ export namespace SharedStorage {
         // Round value to Integer when decimal place equals 0
         if (thisValue != null && thisValue > 0) {
             return Formatter.FORMAT_WATT(thisValue);
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if value is 0, then show only when charge and not discharge
             return Formatter.FORMAT_WATT(0);
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     export function getBatteryCapacityExtensionStatus(
@@ -304,18 +304,15 @@ export namespace SharedStorage {
                 color: "green",
                 text: translate.instant("EDGE.INDEX.RETROFITTING.REACHED_TARGET_SOC"),
             };
-        } else if (
-            (essIsCharging != null && essIsCharging == 1) ||
-            (essIsDischarging != null && essIsDischarging == 1)
-        ) {
+        }
+        if ((essIsCharging != null && essIsCharging == 1) || (essIsDischarging != null && essIsDischarging == 1)) {
             // If Ess is charging to or discharging to the targetSoc
             return {
                 color: "orange",
                 text: translate.instant("EDGE.INDEX.RETROFITTING.PREPARING"),
             };
-        } else {
-            return null;
         }
+        return null;
     }
 
     export function getChargeDischargeLinesInKw(

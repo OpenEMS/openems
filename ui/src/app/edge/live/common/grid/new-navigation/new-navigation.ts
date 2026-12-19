@@ -212,14 +212,14 @@ export const GRID_BUY_OR_SELL =
                     ChartConstants.Colors.BLUE_GREY,
                     translate.instant("GENERAL.GRID_BUY_ADVANCED"),
                 );
-            } else if (value < 0) {
+            }
+            if (value < 0) {
                 return displayText(
                     Converter.POWER_IN_KILO_WATT(Math.abs(value)),
                     ChartConstants.Colors.PURPLE,
                     translate.instant("GENERAL.GRID_SELL_ADVANCED"),
                 );
-            } else {
-                return Converter.POWER_IN_KILO_WATT(value);
             }
+            return Converter.POWER_IN_KILO_WATT(value);
         });
     };

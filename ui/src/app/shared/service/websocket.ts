@@ -243,11 +243,10 @@ export class Websocket implements WebsocketInterface {
                     .then((response) => resolve(response))
                     .catch(async (reason) => await this.handleJsonRpcError(reason, request, reject, resolve));
             });
-        } else {
-            return Promise.reject(
-                "Websocket is not connected or authenticated! Unable to send Request: " + JSON.stringify(request),
-            );
         }
+        return Promise.reject(
+            "Websocket is not connected or authenticated! Unable to send Request: " + JSON.stringify(request),
+        );
     }
 
     public onLoggedOut(): void {

@@ -300,14 +300,14 @@ export const ESS_CHARGE_OR_DISCHARGE =
                     "danger",
                     translate.instant("GENERAL.DISCHARGE"),
                 );
-            } else if (value < 0) {
+            }
+            if (value < 0) {
                 return displayText(
                     Converter.POWER_IN_KILO_WATT(Math.abs(value)),
                     "success",
                     translate.instant("GENERAL.CHARGE"),
                 );
-            } else {
-                return Converter.POWER_IN_KILO_WATT(value);
             }
+            return Converter.POWER_IN_KILO_WATT(value);
         });
     };

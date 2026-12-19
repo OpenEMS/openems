@@ -115,13 +115,14 @@ export class WeekDayFormatter {
         const days = daysIdx.map((idx) => this.dayOptions[idx]);
         if (days.length === 0) {
             return "";
-        } else if (days.length === 1) {
-            return this.getDayName(days[0]);
-        } else if (days.length === 2) {
-            return this.getDayName(days[0]) + ", " + this.getDayName(days[1]);
-        } else {
-            return this.getDayName(days[0]) + " - " + this.getDayName(days.at(-1)!);
         }
+        if (days.length === 1) {
+            return this.getDayName(days[0]);
+        }
+        if (days.length === 2) {
+            return this.getDayName(days[0]) + ", " + this.getDayName(days[1]);
+        }
+        return this.getDayName(days[0]) + " - " + this.getDayName(days.at(-1)!);
     }
 
     private getDayName(day: WeekDayOption): string {

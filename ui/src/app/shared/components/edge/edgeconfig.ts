@@ -339,9 +339,8 @@ export class EdgeConfig {
         const factory = this.factories[factoryId];
         if (factory) {
             return factory.componentIds;
-        } else {
-            return [];
         }
+        return [];
     }
 
     /**
@@ -482,9 +481,8 @@ export class EdgeConfig {
         const factory = this.factories[factoryId];
         if (factory) {
             return factory.natureIds;
-        } else {
-            return [];
         }
+        return [];
     }
 
     /**
@@ -505,9 +503,8 @@ export class EdgeConfig {
                 return null;
             }
             return this.components[id];
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**
@@ -545,18 +542,16 @@ export class EdgeConfig {
     public hasStorage(): boolean {
         if (this.getComponentIdsImplementingNature("io.openems.edge.ess.api.SymmetricEss").length > 0) {
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /** Determines if Edge has a Meter device */
     public hasMeter(): boolean {
         if (this.getComponentIdsImplementingNature("io.openems.edge.meter.api.ElectricityMeter").length > 0) {
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /** Determines if Edge has a producing device */
@@ -769,9 +764,8 @@ export class EdgeConfig {
         const component = this.components[componentId];
         if (component) {
             return component.properties;
-        } else {
-            return {};
         }
+        return {};
     }
 
     /**
@@ -783,9 +777,8 @@ export class EdgeConfig {
         const component = this.components[address.componentId];
         if (component?.channels) {
             return component.channels[address.channelId];
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**

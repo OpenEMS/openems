@@ -50,6 +50,7 @@ export default defineConfig([
                 },
             ],
             curly: "error",
+            "no-else-return": ["error", { allowElseIf: false }],
             "unused-imports/no-unused-imports": "error",
             "import-x/order": [
                 "error",
