@@ -247,7 +247,7 @@ export class InstallAppComponent implements OnInit, OnDestroy {
                         }
 
                         if (this.steps.length > 1) {
-                            this.router.navigate(["update"], {
+                            this.router.navigate(["../update"], {
                                 queryParams: {
                                     name: this.appName,
                                     appId: this.appId,
