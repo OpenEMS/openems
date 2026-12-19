@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, inject, signal } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, forwardRef, inject, signal, viewChild, } from "@angular/core";
 import { Router } from "@angular/router";
 import { ModalController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
@@ -73,6 +73,7 @@ export class AppHeaderContentComponent {
         return this.navigationService.currentNode()?.parent?.id == NavigationId.ROOT;
     });
 
+    private readonly titleText = viewChild<ElementRef<HTMLElement>>("titleText");
     private readonly liveDataService = inject(DataService);
     private readonly translate = inject(TranslateService);
     private readonly platFormService = inject(PlatFormService);
@@ -125,6 +126,36 @@ export class AppHeaderContentComponent {
             }
         });
 
+        effect((onCleanup) => {
+            // Re-fit whenever the title changes
+            this.navigationService.headerTitle();
+            const element = this.titleText()?.nativeElement;
+            if (element == null) {
+                return;
+            }
+            let lastWidth: number | null = null;
+            const observer = new ResizeObserver(([entry]) => {
+                // Shrinking the font or wrapping changes the height only, which must not trigger another fit
+                if (entry == null || entry.contentRect.width === lastWidth) {
+                    return;
+                }
+                lastWidth = entry.contentRect.width;
+                AppHeaderContentComponent.shrinkLongestWordToFit(element);
+            });
+            observer.observe(element);
+            // The CI web font may load after the first measurement and is wider than the fallback font
+            let isActive = true;
+            void document.fonts?.ready.then(() => {
+                if (isActive) {
+                    AppHeaderContentComponent.shrinkLongestWordToFit(element);
+                }
+            });
+            onCleanup(() => {
+                isActive = false;
+                observer.disconnect();
+            });
+        });
+
         effect(() => {
             const currentValue = this.liveDataService.currentValue();
 
@@ -136,6 +167,24 @@ export class AppHeaderContentComponent {
 
             this.setChannelValueToSumState(null, showMessage);
         });
+    }
+
+    /**
+     * The title wraps between words only. If a single word is still wider than the header (e.g. "Systemeinstellungen"
+     * in the wide CI font on a smartphone), the font size is reduced until that word fits, instead of breaking it in
+     * the middle.
+     *
+     * @param element The title block element
+     */
+    private static shrinkLongestWordToFit(element: HTMLElement): void {
+        element.style.fontSize = "";
+        const availableWidth = element.clientWidth;
+        const requiredWidth = element.scrollWidth;
+        if (availableWidth <= 0 || requiredWidth <= availableWidth) {
+            return;
+        }
+        const baseFontSize = parseFloat(getComputedStyle(element).fontSize);
+        element.style.fontSize = `${Math.floor((baseFontSize * availableWidth) / requiredWidth)}px`;
     }
 
     private setChannelValueToSumState(

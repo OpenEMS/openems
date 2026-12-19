@@ -96,13 +96,15 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
     ngOnInit() {
         const view = this.view();
         this.navigationService.headerTitle.set({
-            text: view?.useCiFont ? view!.title : null,
-            useCiFont: view?.useCiFont ?? false,
+            text: view?.headerTitle ?? (view?.useCiFont ? view.title : null),
+            useCiFont: view?.headerTitle != null || (view?.useCiFont ?? false),
+            icon: view?.useCiFont ? (view.icon ?? null) : null,
         });
     }
 
     public async ngOnDestroy() {
-        if (this.navigationService.headerTitle().text === this.view()!.title) {
+        const view = this.view();
+        if (this.navigationService.headerTitle().text === (view?.headerTitle ?? view?.title)) {
             this.navigationService.headerTitle.set({ text: null });
         }
         this.initializeView();
@@ -477,6 +479,8 @@ export type ViewContext = Readonly<{
 
 export type OeFormlyView<T = unknown> = {
     title: string;
+    /** Title for the app header, if it differs from `title`; `title` then stays in the page content */
+    headerTitle?: string;
     lines: OeFormlyField<T>[];
     useCiFont?: boolean;
     helpKey?: string | null;

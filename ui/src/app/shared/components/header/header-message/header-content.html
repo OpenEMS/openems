@@ -78,7 +78,12 @@
                     'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
                   }"
                 >
-                  <span class="ion-padding-end ion-no-padding-right" [innerHTML]="navigationService.headerTitle()?.text"></span>
+                  <span #titleText style="display: block; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual">
+                    @if (navigationService.headerTitle()?.icon; as icon) {
+                      <ion-icon [name]="icon.name" style="vertical-align: middle; padding-right: 0.2rem"></ion-icon>
+                    }
+                    <span class="ion-padding-end ion-no-padding-right" [innerHTML]="navigationService.headerTitle()?.text"></span>
+                  </span>
                 </ion-label>
 
                 <ion-item class="ion-padding-right" id="status-icon-standalone" lines="none" style="--background: transparent" button (click)="presentSingleStatusModal()" (keydown.enter)="presentSingleStatusModal()">

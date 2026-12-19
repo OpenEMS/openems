@@ -150,6 +150,7 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
         ];
         return {
             title: translate.instant("GRID_BUY_LIMIT.TITLE"),
+            useCiFont: true,
             lines: lines,
             component: new EdgeConfig.Component("_meta"),
         };

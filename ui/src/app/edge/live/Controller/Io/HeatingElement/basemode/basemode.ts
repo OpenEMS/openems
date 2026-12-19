@@ -31,6 +31,7 @@ export class ControllerIoHeatingElementBaseModeComponent extends AbstractFormlyC
     ): OeFormlyView<{ mode: HeatingElementMode | null }> {
         return {
             title: translate.instant("GENERAL.BASE_MODE"),
+            useCiFont: true,
             icon: { name: "oe-heating-element", color: "var(--ion-color-svg)", size: "small" },
             helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
             component,

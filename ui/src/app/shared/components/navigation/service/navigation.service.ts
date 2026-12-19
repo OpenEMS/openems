@@ -8,7 +8,7 @@ import { User } from "src/app/shared/jsonrpc/shared";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { UserService } from "src/app/shared/service/user.service";
 import { TEnumKeys, TMutable } from "src/app/shared/type/utility";
-import { WidgetClass } from "src/app/shared/type/widget";
+import { Icon, WidgetClass } from "src/app/shared/type/widget";
 import { Widgets } from "src/app/shared/type/widgets";
 import { Edge, EdgeConfig, Service } from "../../../shared";
 import { ArrayUtils } from "../../../utils/array/array.utils";
@@ -30,6 +30,8 @@ export class NavigationService {
     public headerTitle: WritableSignal<{
         text: string | null;
         useCiFont?: boolean;
+        /** Shown in front of the text; rendered in the header text color */
+        icon?: Pick<Icon, "name"> | null;
     }> = signal({
         text: null,
         useCiFont: false,
@@ -291,6 +293,15 @@ export class NavigationService {
         }
 
         return NavigationService.findNavigationIdInCandidates(parent.getChildren(), url, navigationTree);
+    }
+
+    /**
+     * Shows a static (non-alias) page title in the app header.
+     *
+     * @param text The translated title, or null to remove it
+     */
+    public setHeaderTitle(text: string | null): void {
+        this.headerTitle.set(text == null ? { text: null } : { text: text, useCiFont: true });
     }
 
     /**

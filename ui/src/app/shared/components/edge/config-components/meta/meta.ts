@@ -11,6 +11,7 @@ export class MetaComponent extends EdgeComponent {
     private currency: Currency.Code | null = null;
     private environment: MetaEnvironment | null = null;
     private environmentStatus: MetaEnvironmentStatus | null = null;
+    private placeName: string | null = null;
 
     constructor(config: EdgeConfig | null) {
         const component = config?.getComponentSafelyOrDefault("_meta") ?? new EdgeComponent();
@@ -28,6 +29,7 @@ export class MetaComponent extends EdgeComponent {
         this.currency = this.getPropertyFromComponent<Currency.Code>("currency");
         this.environment = this.getPropertyFromComponent<MetaEnvironment>("environment");
         this.environmentStatus = this.getPropertyFromComponent<MetaEnvironmentStatus>("environmentStatus");
+        this.placeName = this.getPropertyFromComponent<string>("placeName");
     }
 
     public getCoordinates(): { longitude: number | null; latitude: number | null } {
@@ -55,5 +57,9 @@ export class MetaComponent extends EdgeComponent {
 
     public getEnvironmentStatus(): MetaEnvironmentStatus | null {
         return this.environmentStatus;
+    }
+
+    public getPlaceName(): string | null {
+        return this.placeName;
     }
 }

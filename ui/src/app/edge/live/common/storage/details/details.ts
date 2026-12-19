@@ -56,6 +56,7 @@ export class CommonStorageOwnerGuestInstallerDetailsComponent extends AbstractFo
         return {
             lines: lines,
             title: viewContext.translate.instant("EDGE.HISTORY.PHASE_ACCURATE"),
+            useCiFont: true,
             component: new EdgeConfig.Component(),
         };
     }

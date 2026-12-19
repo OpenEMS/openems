@@ -30,6 +30,7 @@ describe("Edge", () => {
     let settingsComponent: SettingsComponent;
     const navigationServiceStub = {
         headerTitle: signal({ text: null }),
+        setHeaderTitle: () => {},
     };
     const userServiceSpyObj = jasmine.createSpyObj<UserService>("UserService", ["currentUser"], {
         currentUser: signal(new User("", "", "admin", "", true, { theme: Theme.LIGHT })),
