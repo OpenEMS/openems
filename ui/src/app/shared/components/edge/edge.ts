@@ -589,12 +589,15 @@ export class Edge {
     public updateAppConfig(
         ws: Websocket,
         componentId: string,
-        properties: { name: string; value: string | number | boolean }[],
+        properties: { name: string; value: string | number | boolean | Array<unknown> }[],
     ): Promise<JsonrpcResponseSuccess> {
-        const jsonObject = properties.reduce<Record<string, string | number | boolean>>((acc, current) => {
-            acc[current.name] = current.value;
-            return acc;
-        }, {});
+        const jsonObject = properties.reduce<Record<string, string | number | boolean | Array<unknown>>>(
+            (acc, current) => {
+                acc[current.name] = current.value;
+                return acc;
+            },
+            {},
+        );
         const payload = new UpdateAppConfigRequest({
             componentId: componentId,
             properties: jsonObject,

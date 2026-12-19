@@ -314,7 +314,7 @@ export namespace SharedGrid {
                     ),
                 ]),
                 NavigationConstants.CommonNodes.SETTINGS(translate, "grid", "LOW", [
-                    ...(edge.isVersionAtLeast("2026.11.2") && edge.roleIsAtLeast(Role.ADMIN)
+                    ...(edge.isVersionAtLeast("2026.11.2") && edge.roleIsAtLeast(Role.OWNER)
                         ? [
                               new NavigationTree(
                                   "grid-buy-limit",
