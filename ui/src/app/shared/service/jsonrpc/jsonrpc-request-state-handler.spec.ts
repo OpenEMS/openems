@@ -121,7 +121,8 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
 
     it("resubscribes the edge schedule when re-subscribing the edge after a websocket reconnect", async () => {
         const resubscribeSchedule = jasmine.createSpy("resubscribeSchedule").and.resolveTo();
-        const edge = { id: "edge0", resubscribeSchedule } as unknown as Edge;
+        const subscribeChannelsOnReconnect = jasmine.createSpy("subscribeChannelsOnReconnect");
+        const edge = { id: "edge0", resubscribeSchedule, subscribeChannelsOnReconnect } as unknown as Edge;
         currentEdge.set(edge);
         updateCurrentEdge.and.resolveTo(edge);
         (websocket as unknown as { sendStatefulRequest: jasmine.Spy }).sendStatefulRequest = jasmine
@@ -129,9 +130,12 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
             .and.resolveTo({});
         (TestBed.inject(Service) as unknown as { websocket: Websocket }).websocket = websocket;
         state.set(States.WEBSOCKET_CONNECTION_CLOSED);
+        reconnectIfNeeded.calls.reset();
 
         await expectAsync(handler.establishRequestMinState(request, websocket)).toBeResolved();
+        expect(reconnectIfNeeded).toHaveBeenCalledOnceWith();
         expect(state()).toBe(States.EDGE_SUBSCRIBED);
+        expect(subscribeChannelsOnReconnect).toHaveBeenCalledOnceWith(websocket);
         expect(resubscribeSchedule).toHaveBeenCalledOnceWith(websocket);
     });
 
