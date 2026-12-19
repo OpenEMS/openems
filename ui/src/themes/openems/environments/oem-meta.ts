@@ -1,4 +1,4 @@
-import { alertCircleOutline, analyticsOutline, bagCheckOutline, calendarOutline, checkmarkDoneCircleOutline, cogOutline, flame, heart, heartOutline, homeOutline, informationCircleOutline, personOutline, removeOutline, reorderThreeOutline, timerOutline, warningOutline, } from "ionicons/icons";
+import { alertCircleOutline, analytics, analyticsOutline, bagCheckOutline, calendar, calendarOutline, checkmarkDoneCircleOutline, cogOutline, flame, heart, heartOutline, home, homeOutline, informationCircleOutline, person, personOutline, removeOutline, reorderThreeOutline, timerOutline, warningOutline, } from "ionicons/icons";
 import { BaseMeta } from "src/environments";
 
 export const OemMeta: BaseMeta = {
@@ -12,8 +12,10 @@ export const OemMeta: BaseMeta = {
     icons: {
         COMMON: {
             USER: personOutline,
+            USER_FILLED: person,
             SETTINGS: cogOutline,
             COCKPIT: homeOutline,
+            COCKPIT_FILLED: home,
             CONSUMPTION: "assets/img/icon/consumption.svg",
             SELFCONSUMPTION: bagCheckOutline,
             GENERATOR: "assets/img/icon/generator.svg",
@@ -25,6 +27,7 @@ export const OemMeta: BaseMeta = {
             PRODUCTION: "assets/img/icon/production.svg",
             STORAGE: "assets/img/icon/storage.svg",
             SCHEDULE: analyticsOutline,
+            SCHEDULE_FILLED: analytics,
             WEATHER: {
                 CLEAR_DAY: "assets/img/icon/clear_day.svg",
                 CLEAR_NIGHT: "assets/img/icon/clear_night.svg",
@@ -64,6 +67,7 @@ export const OemMeta: BaseMeta = {
         },
         BATTERY_EXTENSION: null,
         ENERGY_JOURNEY: calendarOutline,
+        ENERGY_JOURNEY_FILLED: calendar,
         WRAP_UP: null,
     },
     images: {

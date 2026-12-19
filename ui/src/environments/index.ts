@@ -34,8 +34,10 @@ export interface Environment {
     readonly icons: {
         readonly COMMON: {
             readonly USER: string;
+            readonly USER_FILLED: string;
             readonly SETTINGS: string;
             readonly COCKPIT: string;
+            readonly COCKPIT_FILLED: string;
             readonly FAVORITES: string;
             readonly FAVORITES_FILLED: string;
             readonly CONSUMPTION: string;
@@ -49,6 +51,7 @@ export interface Environment {
             readonly PRODUCTION: string;
             readonly STORAGE: string;
             readonly SCHEDULE: string;
+            readonly SCHEDULE_FILLED: string;
 
             readonly WEATHER: {
                 readonly CLEAR_DAY: string;
@@ -86,6 +89,7 @@ export interface Environment {
             readonly INFO: string;
         };
         readonly ENERGY_JOURNEY: string | null;
+        readonly ENERGY_JOURNEY_FILLED: string | null;
         readonly BATTERY_EXTENSION: string | null;
         readonly WRAP_UP: string | null;
     };

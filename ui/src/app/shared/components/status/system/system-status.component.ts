@@ -8,9 +8,32 @@ import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { ChannelAddress } from "src/app/shared/type/channeladdress";
 import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
 import { environment } from "src/environments";
+import { NavigationService } from "../../navigation/service/navigation.service";
 import { DataService } from "../../shared/dataservice";
 import { StatusSingleComponent } from "../single/status.component";
 type Colors = `--ion-color-${"warning" | "success" | "danger"}`;
+
+type CssFontSizeKeyword =
+    | "xx-small"
+    | "x-small"
+    | "small"
+    | "medium"
+    | "large"
+    | "x-large"
+    | "xx-large"
+    | "xxx-large"
+    | "smaller"
+    | "larger"
+    | "inherit"
+    | "initial"
+    | "revert"
+    | "revert-layer"
+    | "unset";
+
+type CssLengthUnit =
+    "px" | "rem" | "em" | "%" | "pt" | "ch" | "ex" | "vw" | "vh" | "vmin" | "vmax" | "cm" | "mm" | "in" | "pc" | "q";
+
+export type CssFontSize = CssFontSizeKeyword | `${number}${CssLengthUnit}` | `var(--${string})`;
 
 @Component({
     selector: SystemStatusComponent.SELECTOR,
@@ -19,6 +42,9 @@ type Colors = `--ion-color-${"warning" | "success" | "danger"}`;
     imports: [IonicModule],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: DataService, useClass: LiveDataService }],
+    host: {
+        "data-tutorial-id": TutorialTargetId.SYSTEM_STATUS,
+    },
 })
 export class SystemStatusComponent implements OnDestroy {
     public static readonly SUM_STATE_CHANNEL = new ChannelAddress("_sum", "State");
@@ -28,13 +54,13 @@ export class SystemStatusComponent implements OnDestroy {
     public environment = environment;
 
     public readonly edgeInput = input<Edge | undefined>(undefined);
+    public readonly fontSize = input<CssFontSize>("xxx-large");
     protected icon: { color: IonIcon["color"]; name: IonIcon["name"]; style: Colors } | null = null;
-
-    private readonly tutorialTargetId = TutorialTargetId;
 
     private edge: Edge = this.service.currentEdge();
     private subscribed = false;
     private liveDataService = inject(DataService);
+    private readonly navigationService = inject(NavigationService);
 
     constructor(
         public service: Service,

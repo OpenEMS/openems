@@ -22,8 +22,10 @@ import { Role } from "./type/role";
 
 addIcons({
     "oe-user": environment.icons.COMMON.USER,
+    "oe-user-filled": environment.icons.COMMON.USER_FILLED,
     "oe-settings": environment.icons.COMMON.SETTINGS,
     "oe-cockpit": environment.icons.COMMON.COCKPIT,
+    "oe-cockpit-filled": environment.icons.COMMON.COCKPIT_FILLED,
     "oe-consumption": environment.icons.COMMON.CONSUMPTION,
     "oe-heatpump": environment.icons.COMPONENT.HEATPUMP,
     "oe-heating-element": environment.icons.COMPONENT.HEATING_ELEMENT,
@@ -45,6 +47,7 @@ addIcons({
     "oe-time-of-use-thin": environment.icons.COMMON.TIME_OF_USE.TIME_OF_USE_THIN,
     "oe-generator": environment.icons.COMMON.GENERATOR,
     "oe-energy-journey": environment.icons.ENERGY_JOURNEY,
+    "oe-energy-journey-filled": environment.icons.ENERGY_JOURNEY_FILLED,
     "oe-battery-extension": environment.icons.BATTERY_EXTENSION,
     "oe-wrap-up": environment.icons.WRAP_UP,
     "oe-phase-switching-1": environment.icons.COMPONENT.EVCS_PHASE_SWITCHING_1,
@@ -52,6 +55,7 @@ addIcons({
     "oe-favorites": environment.icons.COMMON.FAVORITES,
     "oe-favorites-filled": environment.icons.COMMON.FAVORITES_FILLED,
     "oe-schedule": environment.icons.COMMON.SCHEDULE,
+    "oe-schedule-filled": environment.icons.COMMON.SCHEDULE_FILLED,
 });
 
 export class Permission {}

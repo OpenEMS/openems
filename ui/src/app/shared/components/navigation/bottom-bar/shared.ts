@@ -41,7 +41,7 @@ export namespace SharedBottomNavigationBar {
         return new NavigationTree(
             NavigationId.FAVORITES,
             { baseString: "favorites" },
-            { name: "oe-favorites", color: "dark" },
+            { name: "oe-favorites", filledName: "oe-favorites-filled", color: "dark" },
             translate.instant("MENU.FAVORITES"),
             "label",
             [],
@@ -96,7 +96,7 @@ export namespace SharedBottomNavigationBar {
         return new NavigationTree(
             NavigationId.LIVE,
             { baseString: "live" },
-            { name: "oe-cockpit" },
+            { name: "oe-cockpit", filledName: "oe-cockpit-filled" },
             translate.instant("MENU.COCKPIT"),
             "icon",
             edge.isOnline
@@ -113,7 +113,7 @@ export namespace SharedBottomNavigationBar {
         return new NavigationTree(
             "profile",
             { baseString: "profile" },
-            { name: "oe-user" },
+            { name: "oe-user", filledName: "oe-user-filled" },
             translate.instant("MENU.PROFILE"),
             "icon",
             [
@@ -147,7 +147,7 @@ export namespace SharedBottomNavigationBar {
         return new NavigationTree(
             NavigationId.SCHEDULE,
             { baseString: "schedule" },
-            { name: "oe-schedule" },
+            { name: "oe-schedule", filledName: "oe-schedule-filled" },
             translate.instant("MENU.SCHEDULE"),
             "icon",
             [],
