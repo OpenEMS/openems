@@ -24,6 +24,8 @@ import { DateTimeFormats, DateTimeUtils } from "src/app/shared/utils/datetime/da
 import { extractErrorMessage } from "src/app/shared/utils/error/error.utils";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { NumberUtils } from "src/app/shared/utils/number/number-utils";
+import { SohCycleSectionComponent } from "../../soh/components/soh-cycle-section/soh-cycle-section";
+import { SohDeterminationService } from "../../soh/service/soh-determination.service";
 import { SharedEssModes } from "../shared/ess-mode";
 import cz from "../shared/i18n/cz.json";
 import de from "../shared/i18n/de.json";
@@ -65,8 +67,21 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TERMINATION_BUFFER = "_PropertyTerminationBuffer";
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_EXPECTED_EPOCH_SECONDS = "ExpectedStartEpochSeconds";
     private static CHANNEL_ID_META_IS_ESS_CHARGE_FROM_GRID_ALLOWED = "IsEssChargeFromGridAllowed";
+    private static readonly FACTORY_ID_SOH_CYCLE = "Controller.Ess.SoH.Cycle";
+    private static readonly CHANNEL_IDS_SOH_CYCLE = [
+        "_PropertyEnabled",
+        "_PropertyIsRunning",
+        "_PropertyLogVerbosity",
+        "StateMachine",
+        "SohPercent",
+        "MeasuredCapacity",
+        "IsBatteryBalanced",
+        "IsMeasured",
+    ] as const;
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
     private readonly alertCtrl = inject(AlertController);
+    private readonly sohDeterminationService = inject(SohDeterminationService);
+    private readonly sohFormGroup = new FormGroup({});
     private readonly translationsReady: Promise<void>;
 
     constructor() {
@@ -180,6 +195,21 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             return null;
         }
         return { name, value: value.value };
+    }
+
+    private static findEnabledSohCycleController(
+        config: EdgeConfig,
+        essComponent: EdgeConfig.Component,
+    ): EdgeConfig.Component | null {
+        return (
+            config
+                .getComponentsByFactory(CommonStorageSettingsComponent.FACTORY_ID_SOH_CYCLE)
+                .find(
+                    (component) =>
+                        (component.isEnabled === true || component.hasPropertyValue("enabled", true) === true) &&
+                        component.getPropertyFromComponent("ess.id") == essComponent.id,
+                ) ?? null
+        );
     }
 
     private static findEnabledControllerForSingleEss(
@@ -350,6 +380,10 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         const lines: OeFormlyField[] = [];
         const essComponents: EdgeConfig.Component[] = SharedStorage.getEssComponents(viewContext.config);
         const singleController = SharedEssModes.getActiveSingleController(viewContext.config);
+        const isSohCycleVisible = viewContext.edge.roleIsAtLeast(Role.ADMIN);
+        if (isSohCycleVisible) {
+            this.sohDeterminationService.initializeSohTracking(viewContext.config, viewContext.edge);
+        }
         for (const essComponent of essComponents) {
             const emergencyReserveCtrl =
                 viewContext.config
@@ -359,8 +393,14 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 viewContext.config
                     .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
                     .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id) ?? null;
+            const sohCycleLine = isSohCycleVisible
+                ? this.getSohCycleLineForEss(essComponent, viewContext.config, viewContext.edge)
+                : null;
 
-            if (essComponents.length > 1 && emergencyReserveCtrl != null && prepareBatteryExtensionCtrl != null) {
+            if (
+                essComponents.length > 1 &&
+                ((emergencyReserveCtrl != null && prepareBatteryExtensionCtrl != null) || sohCycleLine != null)
+            ) {
                 lines.push({
                     type: "name-line",
                     name: Name.METER_ALIAS_OR_ID(essComponent),
@@ -373,6 +413,10 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 essLines.push(
                     ...this.getPrepareBatteryExtensionForEss(essComponent, viewContext.config, viewContext.translate),
                 );
+            }
+
+            if (sohCycleLine != null) {
+                essLines.push(sohCycleLine);
             }
 
             if (essLines.length > 0) {
@@ -497,6 +541,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         }
 
         const essComponents = SharedStorage.getEssComponents(config);
+        const isAdmin = edge.roleIsAtLeast(Role.ADMIN);
         for (const essComponent of essComponents) {
             const emergencyReserveCtrl = config
                 .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
@@ -611,6 +656,15 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     ),
                 );
             }
+
+            if (!isAdmin) {
+                continue;
+            }
+            const sohCycleCtrl = CommonStorageSettingsComponent.findEnabledSohCycleController(config, essComponent);
+            if (sohCycleCtrl == null) {
+                continue;
+            }
+            this.updateSohCycleControllerGroup(essComponent.id, sohCycleCtrl, currentData);
         }
     }
 
@@ -620,6 +674,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         AssertionUtils.assertIsDefined(config);
         const essComponents = SharedStorage.getEssComponents(config);
         const channelAddresses: ChannelAddress[] = [];
+        const isAdmin = edge.roleIsAtLeast(Role.ADMIN);
 
         for (const essComponent of essComponents) {
             const prepareBatteryExtensionCtrl = config
@@ -664,6 +719,19 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     ),
                 );
             }
+
+            if (!isAdmin) {
+                continue;
+            }
+            const sohCycleCtrl = CommonStorageSettingsComponent.findEnabledSohCycleController(config, essComponent);
+            if (sohCycleCtrl == null) {
+                continue;
+            }
+            channelAddresses.push(
+                ...CommonStorageSettingsComponent.CHANNEL_IDS_SOH_CYCLE.map(
+                    (channelId) => new ChannelAddress(sohCycleCtrl.id, channelId),
+                ),
+            );
         }
         return Promise.resolve(channelAddresses);
     }
@@ -1117,5 +1185,111 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         }
 
         return lines;
+    }
+
+    private getSohCycleLineForEss(
+        essComponent: EdgeConfig.Component,
+        config: EdgeConfig,
+        edge: Edge,
+    ): OeFormlyField | null {
+        const sohCycleCtrl = CommonStorageSettingsComponent.findEnabledSohCycleController(config, essComponent);
+        if (sohCycleCtrl == null) {
+            return null;
+        }
+
+        this.ensureSohCycleControllerGroup(essComponent.id, sohCycleCtrl.id);
+        const spinnerId = "soh-cycle-spinner-" + essComponent.id;
+        this.service.startSpinnerTransparentBackground(spinnerId);
+
+        return {
+            type: "component-line",
+            component: SohCycleSectionComponent,
+            inputs: {
+                component: essComponent,
+                formGroup: this.sohFormGroup,
+                spinnerId,
+                edge,
+                layout: "settings",
+            },
+        };
+    }
+
+    private ensureSohCycleControllerGroup(essId: string, controllerId: string): FormGroup {
+        const existingControllerGroup = this.findSohCycleControllerGroup(essId);
+        if (existingControllerGroup == null) {
+            return this.createSohCycleControllerGroup(essId, controllerId);
+        }
+        if (existingControllerGroup.getRawValue().controllerId !== controllerId) {
+            existingControllerGroup.patchValue({ controllerId });
+        }
+        return existingControllerGroup;
+    }
+
+    private findSohCycleControllerGroup(essId: string): FormGroup | null {
+        const essGroup = FormUtils.findFormControlSafely(this.sohFormGroup, essId);
+        const controllerGroup =
+            essGroup instanceof FormGroup ? FormUtils.findFormControlSafely(essGroup, "essSohCycleController") : null;
+        return controllerGroup instanceof FormGroup ? controllerGroup : null;
+    }
+
+    private createSohCycleControllerGroup(essId: string, controllerId: string): FormGroup {
+        const controllerGroup = new FormGroup({
+            controllerId: new FormControl(controllerId),
+            enabled: new FormControl(true),
+            isRunning: new FormControl<boolean | number | null>(null),
+            stateMachine: new FormControl<number | null>(null),
+            stateMachineDisplay: new FormControl<string>("UNKNOWN"),
+            sohPercent: new FormControl<number | null>(null),
+            logVerbosity: new FormControl<string | null>(null),
+            measuredCapacity: new FormControl<number | null>(null),
+            isBatteryBalanced: new FormControl(false),
+            isMeasured: new FormControl(false),
+        });
+        this.sohFormGroup.setControl(
+            essId,
+            new FormGroup({
+                essSohCycleController: controllerGroup,
+            }),
+        );
+        return controllerGroup;
+    }
+
+    private updateSohCycleControllerGroup(
+        essId: string,
+        controller: EdgeConfig.Component,
+        currentData: CurrentData,
+    ): void {
+        const controllerGroup = this.ensureSohCycleControllerGroup(essId, controller.id);
+        if (controllerGroup.dirty) {
+            return;
+        }
+
+        const enabledChannelValue = currentData.allComponents[controller.id + "/_PropertyEnabled"];
+        const isRunning = currentData.allComponents[controller.id + "/_PropertyIsRunning"] ?? null;
+        const stateMachine = currentData.allComponents[controller.id + "/StateMachine"] ?? null;
+        const sohPercent = currentData.allComponents[controller.id + "/SohPercent"] ?? null;
+        const logVerbosity = currentData.allComponents[controller.id + "/_PropertyLogVerbosity"] ?? null;
+        const measuredCapacity = currentData.allComponents[controller.id + "/MeasuredCapacity"] ?? null;
+        const isBatteryBalanced = currentData.allComponents[controller.id + "/IsBatteryBalanced"] == 1;
+        const isMeasured = currentData.allComponents[controller.id + "/IsMeasured"] == 1;
+
+        const nextValue = {
+            controllerId: controller.id,
+            // Keep the section visible while awaiting initial channel data.
+            // An explicit null indicates an unavailable channel.
+            enabled: enabledChannelValue === undefined ? true : enabledChannelValue == 1,
+            isRunning,
+            stateMachine,
+            stateMachineDisplay: this.sohDeterminationService.getStateMachineName(stateMachine),
+            sohPercent,
+            logVerbosity,
+            measuredCapacity,
+            isBatteryBalanced,
+            isMeasured,
+        };
+        const currentValue = controllerGroup.getRawValue();
+        if (Object.entries(nextValue).some(([key, value]) => !Object.is(currentValue[key], value))) {
+            controllerGroup.patchValue(nextValue);
+        }
     }
 }
