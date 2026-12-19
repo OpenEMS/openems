@@ -146,9 +146,9 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 		case MqttTopic.FREQUENCY // Hz -> mHz
 			-> this.setIntValueWithFactor(ElectricityMeter.ChannelId.FREQUENCY, payload, 1000);
 		case MqttTopic.ENERGY_IMPORT //
-			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, payload);
-		case MqttTopic.ENERGY_EXPORT //
 			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, payload);
+		case MqttTopic.ENERGY_EXPORT //
+			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, payload);
 		case MqttTopic.ENERGY_IMPORT_SESSION //
 			-> setValue(this, EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, payload);
 		case MqttTopic.INVERTER_TEMPERATURE //

@@ -111,8 +111,8 @@ class EvseChargePointAmbiboxTest {
 						.output(ElectricityMeter.ChannelId.CURRENT_L2, 15200) //
 						.output(ElectricityMeter.ChannelId.CURRENT_L3, 14800) //
 						.output(ElectricityMeter.ChannelId.FREQUENCY, 50020) //
-						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 123456L) //
-						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 789L) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 123456L) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 789L) //
 						.output(EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, 640L) //
 						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
