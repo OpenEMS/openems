@@ -224,6 +224,9 @@ export class Service extends AbstractService {
     public clearCurrentEdge(): void {
         this.currentEdge()?.destroy(this.websocket);
         this.currentEdge.set(null);
+        if (States.isAtLeast(this.websocket.state(), States.EDGE_SELECTED)) {
+            this.websocket.state.set(States.AUTHENTICATED);
+        }
     }
 
     public onLogout() {
@@ -517,6 +520,12 @@ export class Service extends AbstractService {
             void previousEdge.unsubscribeSchedule(this.websocket);
         }
         this.currentEdge.set(edge);
+        if (
+            States.isAtLeast(this.websocket.state(), States.AUTHENTICATED) &&
+            (previousEdge?.id !== edge.id || !States.isAtLeast(this.websocket.state(), States.EDGE_SELECTED))
+        ) {
+            this.websocket.state.set(States.EDGE_SELECTED);
+        }
         return edge;
     }
 

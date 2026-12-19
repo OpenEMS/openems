@@ -72,7 +72,10 @@ describe("AppHeaderContentComponent mobile identity", () => {
             set: {
                 imports: [CommonUiModule, FooterContentComponent, SystemStatusStubComponent, MiniWeatherStubComponent],
                 providers: [
-                    { provide: DataService, useValue: { currentValue, subscribeChannels: () => {} } },
+                    {
+                        provide: DataService,
+                        useValue: { currentValue, subscribeChannels: () => {}, unsubscribeFromChannels: () => {} },
+                    },
                     { provide: ModalController, useValue: {} },
                 ],
             },

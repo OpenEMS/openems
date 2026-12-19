@@ -36,6 +36,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         sendStatelessRequest.calls.reset();
         navigate.calls.reset();
         navigate.and.resolveTo(true);
+        updateCurrentEdge.calls.reset();
         updateCurrentEdge.and.resolveTo(null);
         handler = new JsonrpcRequestStateHandler();
         const websocketMock = {
@@ -132,5 +133,43 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         await expectAsync(handler.establishRequestMinState(request, websocket)).toBeResolved();
         expect(state()).toBe(States.EDGE_SUBSCRIBED);
         expect(resubscribeSchedule).toHaveBeenCalledOnceWith(websocket);
+    });
+
+    it("subscribes to a new edge and resubscribes its channels when switching edges", async () => {
+        const edge0 = {
+            id: "edge0",
+            resubscribeSchedule: jasmine.createSpy("resubscribeSchedule0").and.resolveTo(),
+            subscribeChannelsOnReconnect: jasmine.createSpy("subscribeChannelsOnReconnect0"),
+        } as unknown as Edge;
+        const edge1 = {
+            id: "edge1",
+            resubscribeSchedule: jasmine.createSpy("resubscribeSchedule1").and.resolveTo(),
+            subscribeChannelsOnReconnect: jasmine.createSpy("subscribeChannelsOnReconnect1"),
+        } as unknown as Edge;
+        const sendStatefulRequest = jasmine.createSpy("sendStatefulRequest").and.resolveTo({});
+        (websocket as unknown as { sendStatefulRequest: jasmine.Spy }).sendStatefulRequest = sendStatefulRequest;
+        (TestBed.inject(Service) as unknown as { websocket: Websocket }).websocket = websocket;
+
+        await pagination.subscribeEdge(edge0, websocket);
+        expect(state()).toBe(States.EDGE_SUBSCRIBED);
+        expect(sendStatefulRequest).toHaveBeenCalledTimes(1);
+
+        // Switching to a different edge must send SubscribeEdgesRequest even though state is already EDGE_SUBSCRIBED
+        await pagination.subscribeEdge(edge1, websocket);
+        expect(sendStatefulRequest).toHaveBeenCalledTimes(2);
+        expect(edge1.subscribeChannelsOnReconnect).toHaveBeenCalledOnceWith(websocket);
+        expect(edge1.resubscribeSchedule).toHaveBeenCalledOnceWith(websocket);
+    });
+
+    it("fetches the requested edge in getEdge when currentEdge is a different edge", async () => {
+        const edge0 = { id: "edge0" } as unknown as Edge;
+        const edge1 = { id: "edge1" } as unknown as Edge;
+        currentEdge.set(edge0);
+        updateCurrentEdge.and.resolveTo(edge1);
+        state.set(States.EDGE_SUBSCRIBED);
+
+        const resolved = await pagination.getEdge("edge1", websocket);
+        expect(updateCurrentEdge).toHaveBeenCalledOnceWith("edge1");
+        expect(resolved).toBe(edge1);
     });
 });

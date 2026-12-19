@@ -1,13 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, forwardRef, inject, signal, viewChild, } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, effect, ElementRef, forwardRef, inject, signal, untracked, viewChild, } from "@angular/core";
 import { Router } from "@angular/router";
 import { ModalController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import { v4 as uuidv4 } from "uuid";
 
 import { MiniWeatherComponent } from "src/app/edge/live/common/weather/mini-widget/mini-widget";
+import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { PlatFormService } from "src/app/platform.service";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
-import { LiveDataServiceProvider } from "src/app/shared/provider/live-data-service-provider";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { UserService } from "src/app/shared/service/user.service";
 import { Service } from "src/app/shared/shared";
@@ -39,7 +39,7 @@ import sv from "./i18n/sv.json";
     imports: [CommonUiModule, SystemStatusComponent, FooterContentComponent, forwardRef(() => MiniWeatherComponent)],
     templateUrl: "./header-content.html",
     changeDetection: ChangeDetectionStrategy.Eager,
-    providers: [LiveDataServiceProvider],
+    providers: [{ provide: DataService, useClass: LiveDataService }],
     styles: [
         `
             ion-item#status-icon-standalone::part(inner) {
@@ -114,16 +114,24 @@ export class AppHeaderContentComponent {
             this.image = { url: imageUrl };
         });
 
-        effect(() => {
+        effect((onCleanup) => {
             const currentEdge = this.service.currentEdge();
 
-            if (currentEdge != null) {
+            if (currentEdge == null) {
+                return;
+            }
+
+            untracked(() => {
                 this.liveDataService.subscribeChannels(
                     [SystemStatusComponent.SUM_STATE_CHANNEL],
                     currentEdge,
                     uuidv4(),
                 );
-            }
+            });
+
+            onCleanup(() => {
+                this.liveDataService.unsubscribeFromChannels([SystemStatusComponent.SUM_STATE_CHANNEL]);
+            });
         });
 
         effect((onCleanup) => {
