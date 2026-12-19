@@ -540,7 +540,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 				}
 			}
 
-			// Always update EdgeConfig, because it also updates "openems_config_components"
+			// Always update EdgeConfig in the database
 			try {
 				this.postgresHandler.edge.updateEdgeConfig(edge.getOdooId(), newConfig);
 			} catch (SQLException | OpenemsNamedException e) {
