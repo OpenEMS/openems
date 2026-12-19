@@ -23,19 +23,20 @@ public class EdgeCache {
 	}
 
 	private static class ChannelDataCache {
-		private long timestamp = 0L;
-		private final HashMap<String, JsonElement> data = new HashMap<>();
+		private final HashMap<String, TimestampedValue> data = new HashMap<>();
 
 		/**
 		 * Gets the channel value from cache.
 		 *
 		 * @param address the Channel-Address of the channel
-		 * @return the value; {@link JsonNull} if it is not in cache
+		 * @return the value; null if it is not in cache
 		 */
 		public final JsonElement getChannelValue(String address) {
-			synchronized (this) {
-				return this.data.get(address);
+			final var value = this.getChannelValueWithTimestamp(address);
+			if (value == null) {
+				return null;
 			}
+			return value.value();
 		}
 
 		/**
@@ -46,11 +47,7 @@ public class EdgeCache {
 		 */
 		public final TimestampedValue getChannelValueWithTimestamp(String address) {
 			synchronized (this) {
-				final var value = this.data.get(address);
-				if (value == null) {
-					return null;
-				}
-				return new TimestampedValue(this.timestamp, value);
+				return this.data.get(address);
 			}
 		}
 
@@ -64,24 +61,14 @@ public class EdgeCache {
 				var incomingTimestamp = entry.getKey();
 				var incomingData = entry.getValue();
 
-				// Check if cache should be applied
-				if (incomingTimestamp < this.timestamp) {
-					// Incoming data is older than cache -> do not apply cache
-
-				} else {
-					// Incoming data is more recent than cache
-
-					if (incomingTimestamp > this.timestamp + 15 * 60 * 1000) {
-						// Cache is not anymore valid (elder than 15 minutes) -> clear Cache
-						synchronized (this) {
-							this.data.clear();
+				synchronized (this) {
+					for (final var valueEntry : incomingData.entrySet()) {
+						final var currentValue = this.data.get(valueEntry.getKey());
+						if (currentValue != null && incomingTimestamp < currentValue.timestamp()) {
+							continue;
 						}
-					}
-
-					// update cache
-					this.timestamp = incomingTimestamp;
-					synchronized (this) {
-						this.data.putAll(incomingData);
+						this.data.put(valueEntry.getKey(),
+								new TimestampedValue(incomingTimestamp, valueEntry.getValue()));
 					}
 				}
 			}
