@@ -3,10 +3,11 @@ import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inje
 import { IonicModule } from "@ionic/angular";
 import { TranslateModule } from "@ngx-translate/core";
 import { addIcons } from "ionicons";
+import { Service } from "../service/service";
 import { NAVIGATION_TOUR } from "./navigation-tour";
 import { TourPosition, TourStep } from "./tour-step";
 import { TourService } from "./tour.service";
-import { IonicAccordionElement, IonicAccordionGroupElement, getActiveTourTarget, getBoundingRect, getOpenAccordionValues, getPaddedHighlightRects, getUntransformedSize, selectTooltipPlacement, } from "./tour.utils";
+import { IonicAccordionElement, IonicAccordionGroupElement, getActiveTourTarget, getBoundingRect, getOpenAccordionValues, getPaddedHighlightRects, getUntransformedSize, isFullyInViewport, selectTooltipPlacement, } from "./tour.utils";
 import { TutorialTargetId } from "./tutorial-target-id";
 
 interface TooltipPosition {
@@ -32,6 +33,8 @@ export class TourOverlayComponent {
     private readonly tooltip = viewChild<ElementRef<HTMLElement>>("tooltip");
 
     private readonly tourService = inject(TourService);
+    /** Smartphones show a smaller tooltip, so it leaves room for the targets on the small screen. */
+    private readonly isSmartphone = inject(Service).getIsSmartphoneResolution();
     /** Avatar of the theme tour presenting the step texts, if the theme provides one. */
     private readonly avatar = inject(NAVIGATION_TOUR)?.avatar ?? null;
 
@@ -303,14 +306,33 @@ export class TourOverlayComponent {
         }
 
         requestAnimationFrame(() => {
-            target.scrollIntoView({
-                behavior: "instant",
-                block: "center",
-                inline: "nearest",
-            });
-
+            this.scrollStepIntoView(target);
             this.updatePosition();
         });
+    }
+
+    /**
+     * Scrolls the targets of the active step into view.
+     *
+     * Usually the primary target is centered. If it is already fully visible, e.g. a tab of the fixed bottom
+     * navigation, a further target outside the viewport, such as a card further down the page, is scrolled to the
+     * bottom edge instead, so the tooltip fits above it next to the navigation. A target taller than half the viewport
+     * is aligned to the top edge, so its beginning stays visible.
+     *
+     * @param primaryTarget Primary target of the active step.
+     */
+    private scrollStepIntoView(primaryTarget: HTMLElement): void {
+        const furtherTarget = isFullyInViewport(primaryTarget)
+            ? (this.getStepHighlightTargets().find((target) => !isFullyInViewport(target)) ?? null)
+            : null;
+
+        if (furtherTarget != null) {
+            const isTall = furtherTarget.getBoundingClientRect().height > window.innerHeight / 2;
+            furtherTarget.scrollIntoView({ behavior: "instant", block: isTall ? "start" : "end", inline: "nearest" });
+            return;
+        }
+
+        primaryTarget.scrollIntoView({ behavior: "instant", block: "center", inline: "nearest" });
     }
 
     private getStepTarget(): HTMLElement | null {
@@ -407,11 +429,7 @@ export class TourOverlayComponent {
                 return;
             }
 
-            target.scrollIntoView({
-                behavior: "instant",
-                block: "center",
-                inline: "nearest",
-            });
+            this.scrollStepIntoView(target);
 
             requestAnimationFrame(() => {
                 this.updatePosition();
