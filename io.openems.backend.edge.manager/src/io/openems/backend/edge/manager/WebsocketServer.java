@@ -6,6 +6,7 @@ import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
 
 import io.openems.common.websocket.AbstractWebsocketServer;
+import io.openems.common.websocket.OnRequest;
 
 public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
@@ -18,9 +19,7 @@ public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 	public WebsocketServer(EdgeManagerImpl parent, String name, int port, int poolSize) {
 		super(name, port, poolSize);
 		this.onOpen = new OnOpen(name, parent);
-		this.onRequest = new OnRequest(//
-				name, //
-				parent);
+		this.onRequest = parent.onRequestHandler.withParams(parent, name);
 		this.onNotification = new OnNotification(//
 				name, //
 				() -> parent.eventAdmin, //

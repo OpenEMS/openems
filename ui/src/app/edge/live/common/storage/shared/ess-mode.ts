@@ -19,6 +19,8 @@ export enum EssMode {
     DischargeConsumption = 31,
     DischargeToGrid = 34,
     LimitCharge = 40,
+    ForceCharge = 50,
+    ForceDischarge = 51,
 }
 
 export type EssModeSource =
@@ -27,21 +29,10 @@ export type EssModeSource =
 
 export namespace SharedEssModes {
     export function getActiveSingleController(config: EdgeConfig | null): EdgeConfig.Component | null {
-        if (config == null) {
+        if (config == null || new MetaComponent(config).isBeta() !== true) {
             return null;
         }
-        const meta = new MetaComponent(config);
-        const status = meta.getEnvironmentStatus();
-        if (meta.getEnvironment() !== "BETA" && status !== "BETA_MANUAL" && status !== "BETA_ENFORCED") {
-            return null;
-        }
-        return (
-            config
-                .getComponentsByFactory("Ess.Controller.Single")
-                .find(
-                    (component) => component.isEnabled === true || component.hasPropertyValue("enabled", true) === true,
-                ) ?? null
-        );
+        return config.getFirstEnabledComponentByFactory("Ess.Controller.Single");
     }
 
     export function getSource(config: EdgeConfig): EssModeSource | null {
@@ -49,9 +40,7 @@ export namespace SharedEssModes {
         if (singleController != null) {
             return { type: "single-controller", component: singleController };
         }
-        const timeOfUseController = config
-            .getComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
-            .find((component) => component.isEnabled === true || component.hasPropertyValue("enabled", true) === true);
+        const timeOfUseController = config.getFirstEnabledComponentByFactory("Controller.Ess.Time-Of-Use-Tariff");
         return timeOfUseController == null ? null : { type: "time-of-use-tariff", component: timeOfUseController };
     }
 
@@ -123,6 +112,14 @@ export namespace SharedEssModes {
             [EssMode.LimitCharge]: {
                 label: translate.instant("STORAGE.ESS_SINGLE.MODES.LIMIT_CHARGE"),
                 color: colors.ESS_MODE_LIMIT_CHARGE,
+            },
+            [EssMode.ForceCharge]: {
+                label: translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_CHARGE"),
+                color: colors.ESS_MODE_CHARGE_FROM_GRID,
+            },
+            [EssMode.ForceDischarge]: {
+                label: translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_DISCHARGE"),
+                color: colors.ESS_MODE_DISCHARGE_TO_GRID,
             },
         };
     }

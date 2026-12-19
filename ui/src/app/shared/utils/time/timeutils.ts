@@ -31,9 +31,8 @@ export class TimeUtils {
 
         if (hours <= 23 && minutes > 0) {
             return decimalPipe.transform(hours, "1.0-0") + "h" + " " + decimalPipe.transform(minutes, "1.0-0") + "m";
-        } else {
-            return decimalPipe.transform(hours, "1.0-0") + "h";
         }
+        return decimalPipe.transform(hours, "1.0-0") + "h";
     }
 
     public static getDaysFromMilliSeconds(ms: number) {

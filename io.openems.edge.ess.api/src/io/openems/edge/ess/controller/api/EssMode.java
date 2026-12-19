@@ -14,6 +14,8 @@ public enum EssMode implements OptionsEnum {
 
 	EMERGENCY_CAPACITY_RESERVE(3, "Emergency Capacity Reserve"), //
 
+	FUSE_PROTECTION(4, "Fuse Protection"), //
+
 	BALANCING(10, "Balancing"), //
 
 	DELAY_DISCHARGE(20, "Delay Discharge"), //
@@ -33,6 +35,10 @@ public enum EssMode implements OptionsEnum {
 	DISCHARGE_TO_GRID(34, "Discharge to Grid"), //
 
 	LIMIT_CHARGE(40, "Limit Charge"), //
+
+	FORCE_CHARGE(50, "Force Charge"), //
+
+	FORCE_DISCHARGE(51, "Force Discharge"), //
 
 	;
 

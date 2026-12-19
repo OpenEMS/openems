@@ -101,11 +101,12 @@ export class EnergymonitorChartComponent implements OnInit, OnDestroy {
         this.translation = `translate(${this.width / 2}, ${this.height / 2})`;
         const outerRadius = Math.min(this.width, this.height) / 2;
         const innerRadius = outerRadius - outerRadius * 0.1378;
+        const arcInnerRadius = outerRadius - outerRadius * 0.08;
         // All sections from update() in section
         [this.consumptionSection, this.gridSection, this.productionSection, this.storageSection]
             .filter((section) => section != null)
             .forEach((section) => {
-                section.updateOnWindowResize(outerRadius, innerRadius, this.height, this.width);
+                section.updateOnWindowResize(outerRadius, innerRadius, arcInnerRadius, this.height, this.width);
             });
     }
 }

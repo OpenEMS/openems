@@ -1,13 +1,26 @@
-<ion-datetime-button slot="end" [datetime]="spinnerId" color="primary" class="datetime-button"> </ion-datetime-button>
+<table class="full_width" style="line-height: 1.4; margin-top: 0.5%">
+  <tr>
+    <td style="width: 50%" class="align_left" [style]="lineStyle()?.name ?? {}">{{ name() }}</td>
+    <td style="width: 50%" class="align_right">
+      <ion-datetime-button [datetime]="spinnerId" color="primary" class="datetime-button"></ion-datetime-button>
+    </td>
+  </tr>
+</table>
 
 <ion-modal [keepContentsMounted]="true">
   <ng-template>
-    <ion-datetime #timePicker [showDefaultButtons]="true" class="picker-opts" [id]="spinnerId" presentation="time" [value]="formGroup.get(controlName)?.value" (ionChange)="onTimeChange($event.detail.value)">
-      <ion-buttons slot="buttons">
-        <ion-button color="danger" (click)="timePicker.cancel(true)" (keydown.enter)="timePicker.cancel(true)" translate> GENERAL.CANCEL </ion-button>
+    <ion-datetime #timePicker mode="md" [showDefaultButtons]="true" class="picker-opts" [id]="spinnerId" presentation="time" [minuteValues]="minuteValues()" [value]="controlValue" (ionChange)="onTimeChange($event.detail.value)" [formatOptions]="{ time: { hour: '2-digit', minute: '2-digit' } }">
+      <ion-grid slot="buttons" class="button-grid">
+        <ion-row>
+          <ion-col size="6">
+            <ion-button expand="block" color="danger" (click)="timePicker.cancel(true)" (keydown.enter)="timePicker.cancel(true)" translate>GENERAL.CANCEL</ion-button>
+          </ion-col>
 
-        <ion-button fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" (keydown.enter)="timePicker.confirm(); timePicker.cancel(true)" translate> GENERAL.OK </ion-button>
-      </ion-buttons>
+          <ion-col size="6">
+            <ion-button expand="block" fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" (keydown.enter)="timePicker.confirm(); timePicker.cancel(true)" translate>GENERAL.OK</ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
     </ion-datetime>
   </ng-template>
 </ion-modal>

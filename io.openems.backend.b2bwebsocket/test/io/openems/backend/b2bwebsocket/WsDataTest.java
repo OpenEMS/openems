@@ -18,14 +18,14 @@ public class WsDataTest {
 	@Test
 	public void test() throws OpenemsNamedException {
 		var sut = new WsData(null, null);
-		assertEquals("B2bWebsocket.WsData [user=UNDEFINED]", sut.toLogString());
+		assertEquals("B2bWebsocket.WsData [user=UNDEFINED, ip=UNKNOWN]", sut.toLogString());
 		assertEquals(Optional.empty(), sut.getUserOpt());
 		assertThrows(OpenemsNamedException.class, () -> sut.getUserWithTimeout(1, MILLISECONDS));
 		assertNull(sut.getUser().getNow(null));
 
 		var user = new User("foo", null, null, null, null, false, null);
 		sut.setUser(user);
-		assertEquals("B2bWebsocket.WsData [user=foo]", sut.toLogString());
+		assertEquals("B2bWebsocket.WsData [user=foo, ip=UNKNOWN]", sut.toLogString());
 		assertEquals(Optional.of(user), sut.getUserOpt());
 		assertEquals(user, sut.getUserWithTimeout(1, MILLISECONDS));
 		assertNotNull(sut.getSubscribedChannelsWorker());

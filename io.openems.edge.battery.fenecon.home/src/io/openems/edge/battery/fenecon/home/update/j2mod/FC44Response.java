@@ -10,15 +10,15 @@ public class FC44Response extends CustomResponse {
 
 	public static final int NUMBER_NOT_READ_YET = -1;
 
-	public FC44Response() {
-		this(NUMBER_NOT_READ_YET, NUMBER_NOT_READ_YET);
+	public FC44Response(BatteryUpdateProtocol protocol) {
+		this(protocol, NUMBER_NOT_READ_YET, NUMBER_NOT_READ_YET);
 	}
 
-	public FC44Response(int statusCode, int progressPercentage) {
-		super();
+	public FC44Response(BatteryUpdateProtocol protocol, int statusCode, int progressPercentage) {
+		super(protocol);
 
 		setFunctionCode(ModbusConsts.FUNCTION_CODE_44);
-		setDataLength(3);
+		setDataLength(protocol.dataLength(2));
 
 		this.statusCode = statusCode;
 		this.progressPercentage = progressPercentage;
@@ -34,14 +34,14 @@ public class FC44Response extends CustomResponse {
 
 	@Override
 	public void writeData(DataOutput output) throws IOException {
-		output.writeByte(0x02);
+		this.protocol.writeLength(output, 2);
 		output.writeByte(this.statusCode);
 		output.writeByte(this.progressPercentage);
 	}
 
 	@Override
 	public void readData(DataInput input) throws IOException {
-		Utils.readStaticByte(input, (byte) 2, "Invalid data length value");
+		this.protocol.readExpectedLength(input, 2, "Invalid data length value");
 		this.statusCode = input.readUnsignedByte();
 		this.progressPercentage = input.readUnsignedByte();
 	}

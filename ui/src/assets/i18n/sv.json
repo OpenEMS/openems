@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Inloggning till {{ oauthName }} sker via webbläsaren, inte via {{ edgeLongName }}-appen.",
                     "CONNECT": "Anslut med {{ oauthName }}",
+                    "CONNECT_FAILED": "Inloggning misslyckades eller avbröts: {{ error }}",
+                    "DISCONNECT_FAILED": "Det gick inte att koppla från: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Kunde inte initiera anslutningen: {{ error }}",
                     "LOG_IN": "{{ oauthName }} inloggning",
                     "LOG_OUT": "Logga ut",
+                    "PROVIDER_FETCH_FAILED": "Kunde inte hämta OAuth-leverantören: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-omdirigeringsstatus saknas eller är ogiltig. Försök igen.",
                     "STATES_MISMATCH": "Det uppstod ett problem vid inloggningen. Försök igen.",
                     "SWITCH_TO_BROWSER": "Växla till webbläsaren",
                     "UNABLE_TO_CONNECT_CODE": "Kunde inte ansluta koden. Försök igen. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3-fas",
                     "HYSTERESIS": "Laddstationens minsta omkopplingstid aktiv",
                     "HYSTERESIS_INFO": "För att förhindra avbrott i laddningen på grund av frekvent start/pausning av laddprocessen fortsätter det för närvarande valda laddningsläget i några minuter till.",
-                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det för närvarande uppstå problem i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge för tillfället och istället välja läget ”{{ automaticMode }}” med alternativet ”{{ minChargingOption }}” aktiverat. KEBA har släppt firmwareversion 1.5.4, som möjligen löser problemet. Versionen håller på att utvärderas. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
+                    "KEBA_WARNING": "Vid anslutningsproblem mellan din KEBA P40-laddbox och {{ edgeShortName }} rekommenderar KEBA och {{ edgeLongName }} att du uppdaterar laddboxens firmware till version 1.5.4. Den aktuella firmwaren får du via ditt KEBA-konto.",
                     "MAX_ENERGY_RESTRICTION": "Begränsa maximal energi per laddning",
                     "MINIMUM": "PV-överskott med garanterad laddning",
                     "NOT_AUTHORIZED": "Inte behörig",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Grundläge",
-                    "KEBA_WARNING": "Obs: Vid användning av detta läge kan det för närvarande uppstå problem i kombination med KEBA P40. Vi rekommenderar därför att inte använda detta läge just nu och istället tillfälligt använda läget ”{{ minimumMode }}” eller ”{{ forceChargeMode }}”. KEBA har släppt firmwareversion 1.5.4, som möjligen löser problemet. Versionen håller på att utvärderas. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mer information</a>",
+                    "KEBA_WARNING": "Vid anslutningsproblem mellan din KEBA P40-laddbox och {{ edgeShortName }} rekommenderar KEBA och {{ edgeLongName }} att du uppdaterar laddboxens firmware till version 1.5.4. Den aktuella firmwaren får du via ditt KEBA-konto.",
                     "SCHEDULE": {
                         "ADD_TASK": "Lägg till uppgift",
                         "SCHEDULE": "Schema"
@@ -799,6 +804,7 @@
         "SEARCH": "Sök",
         "SELF_CONSUMPTION": "Egenförbrukning",
         "SOC": "Laddningstillstånd",
+        "SO_FAR": "Hittills",
         "STATE": "Tillstånd",
         "STATE_MACHINE": {
             "ERROR": "Fel",
@@ -809,6 +815,7 @@
             "UNDEFINED": "Okänd"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "fortfarande förväntat",
         "STORAGE_SYSTEM": "Lagringssystem",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +841,8 @@
         },
         "TIME_SCHEDULE": "Tidsschema",
         "TO": "Till",
+        "TODAY": "Idag",
+        "TOMORROW": "Imorgon",
         "TOTAL": "Totalt",
         "TOTAL_CHARGE": "Total laddning",
         "TOTAL_DISCHARGE": "Total urladdning",
@@ -1097,12 +1106,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

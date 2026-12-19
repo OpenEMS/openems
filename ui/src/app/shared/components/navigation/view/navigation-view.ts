@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, EventEmitter, input, Input, Output, Renderer2, } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, ElementRef, EventEmitter, input, Input, OnDestroy, Output, Renderer2, } from "@angular/core";
 import { toObservable, toSignal } from "@angular/core/rxjs-interop";
 import { FormGroup } from "@angular/forms";
 import { ModalController } from "@ionic/angular";
@@ -41,9 +41,10 @@ export enum Status {
     ],
     standalone: false,
 })
-export class NavigationPageComponent {
+export class NavigationPageComponent implements OnDestroy {
     @Output() public emitForm: EventEmitter<FormGroup | null> = new EventEmitter();
     @Input() protected component: EdgeConfig.Component | null = null;
+
     protected formGroup = input<FormGroup | null>(null);
     protected helpKey = input<HelpButtonComponent["key"]>();
     protected forceFavorite = input<boolean>(false);
@@ -61,6 +62,8 @@ export class NavigationPageComponent {
         toObservable(this.formGroup).pipe(switchMap((fg) => fg?.valueChanges ?? of(null))),
         { initialValue: null },
     );
+    /** Only a view that shows a title removes it again, e.g. not a nested view without one */
+    private hasHeaderTitle: boolean = false;
 
     constructor(
         public modalController: ModalController,
@@ -73,6 +76,20 @@ export class NavigationPageComponent {
         this.renderer.addClass(hostElement, "ion-page");
         this.showBackButton = hostElement.parentElement?.closest("oe-navigation-view") == null;
     }
+
+    /** Static (non-alias) page title, shown in the app header */
+    @Input()
+    public set headerTitle(text: string | null) {
+        this.hasHeaderTitle = text != null;
+        this.navigationService.setHeaderTitle(text);
+    }
+
+    public ngOnDestroy() {
+        if (this.hasHeaderTitle) {
+            this.navigationService.setHeaderTitle(null);
+        }
+    }
+
     // Changes applied together
     public applyChanges() {
         this.emitForm.emit(this.formGroup() ?? null);

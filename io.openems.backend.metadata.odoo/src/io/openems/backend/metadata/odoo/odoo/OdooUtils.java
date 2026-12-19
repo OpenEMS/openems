@@ -1,13 +1,12 @@
 package io.openems.backend.metadata.odoo.odoo;
 
+import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static java.util.Collections.emptyMap;
 
-import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.HttpURLConnection;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -27,20 +26,27 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.google.common.io.ByteStreams;
+import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import de.timroes.axmlrpc.XMLRPCClient;
 import de.timroes.axmlrpc.XMLRPCException;
+import de.timroes.axmlrpc.XMLRPCRuntimeException;
+import de.timroes.axmlrpc.XMLRPCServerException;
 import io.openems.backend.metadata.odoo.Field;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
+import io.openems.common.exceptions.OpenemsRuntimeException;
+import io.openems.common.types.DebugMode;
+import io.openems.common.types.HttpStatus;
 import io.openems.common.utils.JsonUtils;
 
 public class OdooUtils {
 
 	private static final Logger log = LoggerFactory.getLogger(OdooUtils.class);
+	private static final String XMLRPC_PATH = "xmlrpc/2/object";
 
 	private OdooUtils() {
 	}
@@ -103,6 +109,8 @@ public class OdooUtils {
 	 */
 	public static SuccessResponseAndHeaders sendJsonrpcRequest(String url, String cookie, JsonObject request,
 			int timeout) throws OpenemsNamedException {
+		final var requestDataForLogging = new OdooException.RequestData(url, JsonUtils.sanitize(request).toString());
+
 		HttpURLConnection connection = null;
 		try {
 			// Open connection to Odoo
@@ -126,18 +134,56 @@ public class OdooUtils {
 			}
 
 			// read JSON-RPC response
-			var sb = new StringBuilder();
-			String line = null;
-			try (var br = new BufferedReader(new InputStreamReader(connection.getInputStream()))) {
-				while ((line = br.readLine()) != null) {
-					sb.append(line);
-				}
+			var responseText = readResponse(connection);
+			if (responseText == null) {
+				throw new OdooException.OdooResponseDecodeException(requestDataForLogging, connection.getResponseCode(),
+						null, null);
 			}
-			var json = JsonUtils.parseToJsonObject(sb.toString());
+
+			JsonObject responseJson;
+			try {
+				responseJson = JsonUtils.parseToJsonObject(responseText);
+			} catch (OpenemsNamedException e) {
+				throw new OdooException.OdooResponseDecodeException(requestDataForLogging, connection.getResponseCode(),
+						responseText, e);
+			}
 
 			// Handle Success or Error
-			if (json.has("error")) {
-				var error = JsonUtils.getAsJsonObject(json, "error");
+			throwIfErrorResponse(responseJson, requestDataForLogging, connection.getResponseCode());
+
+			if (responseJson.has("result")) {
+				return new SuccessResponseAndHeaders(JsonUtils.getSubElement(responseJson, "result"),
+						connection.getHeaderFields());
+			} else {
+				// JSON-RPC response by Odoo on /logout is {jsonrpc:2.0, id:null} - without
+				// 'result' attribute
+				return new SuccessResponseAndHeaders(responseJson, connection.getHeaderFields());
+			}
+		} catch (IOException e) {
+			throw new OdooException.OdooNetworkException(requestDataForLogging, e);
+		} finally {
+			if (connection != null) {
+				connection.disconnect();
+			}
+		}
+	}
+
+	/**
+	 * Throws an exception if the response contains an error or if the HTTP status
+	 * code is not successful.
+	 *
+	 * @param response           the JSON-RPC response as {@link JsonObject}
+	 * @param requestData        the request data for logging
+	 * @param responseStatusCode the HTTP status code of the response
+	 * @throws OpenemsRuntimeException on errors that should be displayed to the
+	 *                                 user
+	 * @throws OdooException           if an error is found in the response
+	 */
+	public static void throwIfErrorResponse(JsonObject response, OdooException.RequestData requestData,
+			int responseStatusCode) {
+		try {
+			if (response.has("error")) {
+				var error = JsonUtils.getAsJsonObject(response, "error");
 				// "code":200",
 				var code = JsonUtils.getAsInt(error, "code");
 				// "message":"Odoo Server Error",
@@ -156,46 +202,29 @@ public class OdooUtils {
 
 				switch (dataName) {
 				case "odoo.exceptions.AccessDenied":
-					throw OpenemsError.COMMON_AUTHENTICATION_FAILED.exception();
+					throw OpenemsError.COMMON_AUTHENTICATION_FAILED.runtimeException();
 
 				case "odoo.http.SessionExpiredException":
-					throw new SessionExpiredException();
+					throw new OdooException.OdooSessionExpiredException(requestData);
 
 				default:
 					// for OpenemsExceptions from Odoo only throw OpenemsException with message for
 					// more readability
 					if (dataName.endsWith("OpenemsException")) {
-						throw new OpenemsException(dataMessage);
+						throw new OpenemsRuntimeException(dataMessage);
 					}
 
-					var exception = "Exception for Request [" + request.toString() + "] to URL [" + url + "]: " //
-							+ dataMessage + ";" //
-							+ " Code [" + code + "]" //
-							+ " Code [" + code + "]" //
-							+ " Message [" + message + "]" //
-							+ " Name [" + dataName + "]" //
-							+ " ExceptionType [" + dataExceptionType.orElse("n/a") + "]" //
-							+ " Arguments [" + dataArguments + "]" //
-							+ " Debug [" + dataDebug + "]";
-					throw new OpenemsException(exception);
+					throw new OdooException.OdooResponseException(requestData, dataMessage, code, message, dataName,
+							dataExceptionType.orElse("n/a"), dataArguments, dataDebug);
 				}
-			} else if (json.has("result")) {
-				return new SuccessResponseAndHeaders(JsonUtils.getSubElement(json, "result"),
-						connection.getHeaderFields());
-
-			} else {
-				// JSON-RPC response by Odoo on /logout is {jsonrpc:2.0, id:null} - without
-				// 'result' attribute
-				return new SuccessResponseAndHeaders(json, connection.getHeaderFields());
-
 			}
+		} catch (OpenemsNamedException e) {
+			throw new OdooException.OdooResponseDecodeException(requestData, responseStatusCode, response.toString(),
+					e);
+		}
 
-		} catch (IOException e) {
-			throw OpenemsError.GENERIC.exception(e.getMessage());
-		} finally {
-			if (connection != null) {
-				connection.disconnect();
-			}
+		if (!HttpStatus.isStatusSuccessful(responseStatusCode)) {
+			throw new OdooException.OdooStatusCodeException(requestData, responseStatusCode, response.toString());
 		}
 	}
 
@@ -257,10 +286,10 @@ public class OdooUtils {
 			// Do not even send request if username or password are blank
 			throw OpenemsError.COMMON_AUTHENTICATION_FAILED.exception();
 		}
-		var request = JsonUtils.buildJsonObject() //
+		var request = buildJsonObject() //
 				.addProperty("jsonrpc", "2.0") //
 				.addProperty("method", "call") //
-				.add("params", JsonUtils.buildJsonObject() //
+				.add("params", buildJsonObject() //
 						.addProperty("db", credentials.database()) //
 						.addProperty("login", login.toLowerCase()) //
 						.addProperty("password", password) //
@@ -274,19 +303,45 @@ public class OdooUtils {
 		return sessionIdOpt.get();
 	}
 
-	private static Object executeKw(Credentials creds, String model, String action, Object[] arg)
-			throws MalformedURLException, XMLRPCException {
+	private static Object executeKw(Credentials creds, String model, String action, Object[] arg) {
 		return executeKw(creds, model, action, arg, null);
 	}
 
-	private static Object executeKw(Credentials creds, String model, String action, Object[] arg, Map<String, ?> kw)
-			throws MalformedURLException, XMLRPCException {
-		var params = new Object[] { creds.database(), creds.uid(), creds.password(), model, action, arg, kw };
-		var uri = URI.create(String.format("%s/xmlrpc/2/object", creds.url()));
-		var client = new XMLRPCClient(uri.toURL(), XMLRPCClient.FLAGS_NIL);
+	private static Object executeKw(Credentials creds, String model, String action, Object[] arg, Map<String, ?> kw) {
+		try {
+			var params = new Object[] { creds.database(), creds.uid(), creds.password(), model, action, arg, kw };
+			var uri = URI.create(String.format("%s/%s", creds.url(), XMLRPC_PATH));
 
-		client.setTimeout(60 /* seconds */);
-		return client.call("execute_kw", params);
+			var client = new XMLRPCClient(uri.toURL(), XMLRPCClient.FLAGS_NIL);
+			client.setTimeout(60 /* seconds */);
+
+			return client.call("execute_kw", params);
+		} catch (XMLRPCServerException ex) {
+			final var request = getRpcRequestData(model, action, arg, kw, XMLRPC_PATH, creds.debugMode());
+			throw new OdooException.OdooRpcRemoteProcessingException(request, ex.getErrorNr(), ex.getMessage(), ex);
+		} catch (XMLRPCException | XMLRPCRuntimeException ex) {
+			final var request = getRpcRequestData(model, action, arg, kw, XMLRPC_PATH, creds.debugMode());
+			throw new OdooException.OdooRpcProcessingException(request, ex);
+		} catch (Exception e) {
+			final var request = getRpcRequestData(model, action, arg, kw, XMLRPC_PATH, creds.debugMode());
+			throw new OdooException("Failed to prepare odoo RPC request", request, e);
+		}
+	}
+
+	private static OdooException.RequestData getRpcRequestData(String model, String action, Object[] arg,
+			Map<String, ?> kw, String url, DebugMode debugMode) {
+		var gson = new GsonBuilder().serializeNulls().create();
+		var requestBodyBuilder = buildJsonObject() //
+				.addProperty("model", model) //
+				.addProperty("action", action);
+
+		if (debugMode.isAtLeast(DebugMode.DETAILED)) {
+			requestBodyBuilder //
+					.add("arg", gson.toJsonTree(arg)) //
+					.add("kw", gson.toJsonTree(kw));
+		}
+
+		return new OdooException.RequestData(url, JsonUtils.sanitize(requestBodyBuilder.build()).toString());
 	}
 
 	protected static String[] getAsStringArray(Field... fields) {
@@ -309,20 +364,15 @@ public class OdooUtils {
 	 * @param params      the params, e.g ("limit","1")
 	 * @param domains     Odoo domain filters
 	 * @return Odoo object ids
-	 * @throws OpenemsException on error
+	 * @throws OdooException if an odoo error occurs
 	 */
-	protected static Integer[] search(Credentials credentials, String model, Map<String, ?> params, Domain... domains)
-			throws OpenemsException {
+	protected static Integer[] search(Credentials credentials, String model, Map<String, ?> params, Domain... domains) {
 		// Add domain filter
 		var domain = getAsObjectArray(domains);
 		Object[] paramsDomain = { domain };
-		try {
-			// Execute XML request
-			var resultObjs = (Object[]) OdooUtils.executeKw(credentials, model, "search", paramsDomain, params);
-			return Arrays.copyOf(resultObjs, resultObjs.length, Integer[].class);
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to search from Odoo: " + e.getMessage());
-		}
+		// Execute XML request
+		var resultObjs = (Object[]) OdooUtils.executeKw(credentials, model, "search", paramsDomain, params);
+		return Arrays.copyOf(resultObjs, resultObjs.length, Integer[].class);
 	}
 
 	/**
@@ -332,10 +382,9 @@ public class OdooUtils {
 	 * @param model       Odoo model to query (e.g. 'res.partner')
 	 * @param domains     Odoo domain filters
 	 * @return Odoo object ids
-	 * @throws OpenemsException on error
+	 * @throws OdooException if an odoo error occurs
 	 */
-	protected static Integer[] search(Credentials credentials, String model, Domain... domains)
-			throws OpenemsException {
+	protected static Integer[] search(Credentials credentials, String model, Domain... domains) {
 		return OdooUtils.search(credentials, model, emptyMap(), domains);
 	}
 
@@ -347,28 +396,27 @@ public class OdooUtils {
 	 * @param id          id of model to read
 	 * @param fields      fields that should be read
 	 * @return the record as a Map
-	 * @throws OpenemsException on error
+	 * @throws OpenemsException if an catched error, in this method only
+	 *                          COMMON_ENTITY_NOT_FOUND, occurs.
+	 * @throws OdooException    if an odoo error occurs
 	 */
 	@SuppressWarnings("unchecked")
 	protected static Map<String, Object> readOne(Credentials credentials, String model, int id, Field... fields)
-			throws OpenemsException {
+			throws OpenemsNamedException {
 		// Create request params
 		// Add ids
 		var paramsIds = new Object[] { id };
 		// Add fields
 		var fieldStrings = getAsStringArray(fields);
 		var paramsFields = Map.of("fields", fieldStrings);
-		try {
-			// Execute XML request
-			var resultObjs = (Object[]) OdooUtils.executeKw(credentials, model, "read", paramsIds, paramsFields);
-			// Parse results
-			for (var resultObj : resultObjs) {
-				return (Map<String, Object>) resultObj;
-			}
-			throw new OpenemsException("No matching entry found for id [" + id + "]");
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to read from Odoo: " + e.getMessage());
+		// Execute XML request
+		var resultObjs = (Object[]) OdooUtils.executeKw(credentials, model, "read", paramsIds, paramsFields);
+		// Parse results
+		if (resultObjs.length == 0) {
+			throw OpenemsError.COMMON_ENTITY_NOT_FOUND.exception(model, id);
 		}
+
+		return (Map<String, Object>) resultObjs[0];
 	}
 
 	/**
@@ -379,19 +427,15 @@ public class OdooUtils {
 	 * @param ids         ids of model to read
 	 * @param fields      fields that should be read
 	 * @return the records as a Map array
-	 * @throws OpenemsException on error
+	 * @throws OdooException if an odoo error occurs
 	 */
 	@SuppressWarnings("unchecked")
 	protected static Map<String, Object>[] readMany(Credentials credentials, String model, Integer[] ids,
-			Field... fields) throws OpenemsException {
+			Field... fields) {
 		var fieldStrings = getAsStringArray(fields);
-		try {
-			// Execute XML request
-			var result = (Object[]) OdooUtils.executeKw(credentials, model, "read", new Object[] { ids, fieldStrings });
-			return Arrays.copyOf(result, result.length, Map[].class);
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to read from Odoo: " + e.getMessage());
-		}
+		// Execute XML request
+		var result = (Object[]) OdooUtils.executeKw(credentials, model, "read", new Object[] { ids, fieldStrings });
+		return Arrays.copyOf(result, result.length, Map[].class);
 	}
 
 	/**
@@ -418,11 +462,11 @@ public class OdooUtils {
 	 * @param params      the odoo query params
 	 * @param domains     filter domains
 	 * @return the records as a Map array
-	 * @throws OpenemsException on error
+	 * @throws OdooException if an odoo error occurs
 	 */
 	@SuppressWarnings("unchecked")
 	protected static Map<String, Object>[] searchRead(Credentials credentials, String model, Field[] fields,
-			Map<String, ?> params, Domain... domains) throws OpenemsException {
+			Map<String, ?> params, Domain... domains) {
 		// Add domain filter
 		var domain = getAsObjectArray(domains);
 		var paramsDomain = new Object[] { domain };
@@ -431,13 +475,9 @@ public class OdooUtils {
 		final var paramsFields = new HashMap<String, Object>();
 		paramsFields.put("fields", fieldStrings);
 		paramsFields.putAll(params);
-		try {
-			// Execute XML request
-			var result = (Object[]) OdooUtils.executeKw(credentials, model, "search_read", paramsDomain, paramsFields);
-			return Arrays.copyOf(result, result.length, Map[].class);
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to read from Odoo: " + e.getMessage());
-		}
+		// Execute XML request
+		var result = (Object[]) OdooUtils.executeKw(credentials, model, "search_read", paramsDomain, paramsFields);
+		return Arrays.copyOf(result, result.length, Map[].class);
 	}
 
 	/**
@@ -448,21 +488,17 @@ public class OdooUtils {
 	 * @param name        the external identifier
 	 * @return internal id of external identifier
 	 * @throws OpenemsException on error
+	 * @throws OdooException    if an odoo error occurs
 	 */
 	protected static int getObjectReference(Credentials credentials, String module, String name)
 			throws OpenemsException {
-		try {
-			// Execute XML request
-			var resultObj = (Object[]) executeKw(credentials, "ir.model.data", "check_object_reference",
-					new Object[] { module, name });
-			if (resultObj == null) {
-				throw new OpenemsException(
-						"No matching entry found for module [" + module + "] and name [" + name + "]");
-			}
-			return (int) resultObj[1];
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to read from Odoo: " + e.getMessage());
+		// Execute XML request
+		var resultObj = (Object[]) executeKw(credentials, "ir.model.data", "check_object_reference",
+				new Object[] { module, name });
+		if (resultObj == null) {
+			throw new OpenemsException("No matching entry found for module [" + module + "] and name [" + name + "]");
 		}
+		return (int) resultObj[1];
 	}
 
 	protected static Integer[] getObjectReferences(Credentials credentials, String module, List<String> name)
@@ -504,15 +540,11 @@ public class OdooUtils {
 	 */
 	protected static int create(Credentials credentials, String model, Map<String, Object> fieldValues)
 			throws OpenemsException {
-		try {
-			var resultObj = executeKw(credentials, model, "create", new Object[] { fieldValues });
-			if (resultObj == null) {
-				throw new OpenemsException("Not created.");
-			}
-			return OdooUtils.getAsOptional(resultObj, Integer.class).orElse(null);
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to write to Odoo: " + e.getMessage());
+		var resultObj = executeKw(credentials, model, "create", new Object[] { fieldValues });
+		if (resultObj == null) {
+			throw new OpenemsException("Not created.");
 		}
+		return OdooUtils.getAsOptional(resultObj, Integer.class).orElse(null);
 	}
 
 	/**
@@ -542,18 +574,14 @@ public class OdooUtils {
 	 * @param ids         ids of model to update
 	 * @param fieldValues fields and values that should be written
 	 * @throws OpenemsException on error
+	 * @throws OdooException    if an odoo error occurs
 	 */
 	protected static void write(Credentials credentials, String model, Integer[] ids, Map<String, Object> fieldValues)
 			throws OpenemsException {
-		try {
-			// Execute XML request
-			var resultObj = (Boolean) OdooUtils.executeKw(credentials, model, "write",
-					new Object[] { ids, fieldValues });
-			if (!resultObj) {
-				throw new OpenemsException("Returned False.");
-			}
-		} catch (Throwable e) {
-			throw new OpenemsException("Unable to write to Odoo: " + e.getMessage());
+		// Execute XML request
+		var resultObj = (Boolean) OdooUtils.executeKw(credentials, model, "write", new Object[] { ids, fieldValues });
+		if (!resultObj) {
+			throw new OpenemsException("Odoo write returned False.");
 		}
 	}
 
@@ -599,14 +627,15 @@ public class OdooUtils {
 	 * @param id          the Odoo report id
 	 * @return the Odoo report as a byte array
 	 * @throws OpenemsNamedException on error
+	 * @throws OdooException         if an odoo error occurs
 	 */
 	protected static byte[] getOdooReport(Credentials credentials, String report, int id) throws OpenemsNamedException {
 		var session = OdooUtils.loginAdmin(credentials);
+		final var path = "/report/pdf/" + report + "/" + id;
 
 		HttpURLConnection connection = null;
 		try {
-			connection = (HttpURLConnection) URI
-					.create(credentials.url() + "/report/pdf/" + report + "/" + id + "?session_id=" + session).toURL()
+			connection = (HttpURLConnection) URI.create(credentials.url() + path + "?session_id=" + session).toURL()
 					.openConnection();
 			connection.setConnectTimeout(5000);
 			connection.setReadTimeout(5000);
@@ -614,12 +643,41 @@ public class OdooUtils {
 			connection.setRequestProperty("Cookie", "session_id=" + session);
 			connection.setDoOutput(true);
 
+			final var statusCode = connection.getResponseCode();
+			if (!HttpStatus.isStatusSuccessful(statusCode)) {
+				var responseText = readResponse(connection);
+				final var request = new OdooException.RequestData(path, null);
+				throw new OdooException.OdooStatusCodeException(request, statusCode, responseText);
+			}
+
 			return ByteStreams.toByteArray(connection.getInputStream());
-		} catch (Exception e) {
-			throw OpenemsError.GENERIC.exception(e.getMessage());
+		} catch (IOException ex) {
+			final var request = new OdooException.RequestData(path, null);
+			throw new OdooException.OdooNetworkException(request, ex);
 		} finally {
 			if (connection != null) {
 				connection.disconnect();
+			}
+		}
+	}
+
+	private static String readResponse(HttpURLConnection connection) throws IOException {
+		if (connection.getResponseCode() == HttpStatus.NO_CONTENT.code()) {
+			return null;
+		}
+
+		if (HttpStatus.isStatusSuccessful(connection.getResponseCode())) {
+			try (var reader = new InputStreamReader(connection.getInputStream())) {
+				return reader.readAllAsString();
+			}
+		} else {
+			final var errorStream = connection.getErrorStream();
+			if (errorStream == null) {
+				return null;
+			}
+
+			try (var reader = new InputStreamReader(errorStream)) {
+				return reader.readAllAsString();
 			}
 		}
 	}

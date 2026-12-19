@@ -101,6 +101,7 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         };
 
         this.options.scales[ChartAxis.LEFT] = {
+            position: "left",
             grid: {
                 display: false,
             },
@@ -333,7 +334,7 @@ export namespace ScheduleChartComponent {
     /** Tooltip for values in currency per kWh. */
     export function tooltipCurrency(config: EdgeConfig): (item: TooltipItem<any>) => string {
         const meta = config.getComponentSafely("_meta");
-        const currency = config.getPropertyFromComponent<string>(meta, "currency");
+        const currency = config.getPropertyFromComponent<Currency.Code>(meta, "currency");
         const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
 
         return (item: TooltipItem<any>) =>

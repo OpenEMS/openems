@@ -825,13 +825,13 @@ public class JsonUtilsTest {
 				.addProperty("password", "Secret123!") //
 				.build();
 
-		var hidden = JsonUtils.hidePassword(json);
+		var hidden = (JsonObject) JsonUtils.sanitize(json);
 
 		assertEquals("HIDDEN", hidden.get("password").getAsString());
 		assertEquals("max@example.com", hidden.get("email").getAsString());
 		assertEquals("Secret123!", json.get("password").getAsString());
 
-		var withoutPassword = JsonUtils.hidePassword(buildJsonObject() //
+		var withoutPassword = (JsonObject) JsonUtils.sanitize(buildJsonObject() //
 				.addProperty("email", "max@example.com") //
 				.build());
 		assertFalse(withoutPassword.has("password"));
@@ -850,7 +850,7 @@ public class JsonUtilsTest {
 						.build()) //
 				.build();
 
-		var hiddenNested = JsonUtils.hidePassword(nested);
+		var hiddenNested = (JsonObject) JsonUtils.sanitize(nested);
 		assertEquals("HIDDEN", hiddenNested.get("password").getAsString());
 		assertEquals("HIDDEN", hiddenNested.getAsJsonObject("user").get("password").getAsString());
 		assertEquals("HIDDEN",
@@ -858,5 +858,20 @@ public class JsonUtilsTest {
 		assertEquals("NestedSecret!", nested.getAsJsonObject("user").get("password").getAsString());
 		assertEquals("ArraySecret!",
 				nested.getAsJsonArray("users").get(0).getAsJsonObject().get("password").getAsString());
+	}
+
+	@Test
+	public void testSanitize() {
+		var json = buildJsonObject() //
+				.addProperty("email", "max@example.com") //
+				.addProperty("password", "Secret123!") //
+				.build();
+
+		var hidden = (JsonObject) JsonUtils.sanitize(json);
+		assertEquals("HIDDEN", hidden.get("password").getAsString());
+		assertEquals("max@example.com", hidden.get("email").getAsString());
+
+		var primitive = JsonUtils.sanitize(new JsonPrimitive("test"));
+		assertEquals(new JsonPrimitive("test"), primitive);
 	}
 }

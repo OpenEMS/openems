@@ -30,12 +30,14 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ion
 ## Java / Edge / Backend
 
 - Bundles are top-level directories. Components use OSGi annotations such as `@Component`, `@Activate`, `@Reference`, `@Designate`, and config via `@ObjectClassDefinition`.
+- Respect OSGi Declarative Services semantics: check `@Reference` cardinality and policy (`MANDATORY` vs. `OPTIONAL`, `STATIC` vs. `DYNAMIC`) and lifecycle guarantees (`@Activate` runs before service registration; instances are discarded after `@Deactivate`). Do not add defensive null-checks, fallbacks, or `volatile` for guaranteed references or `@Activate`-initialized fields, and in `@Deactivate` release resources/callbacks without nulling fields.
 - When adding or changing component `@ObjectClassDefinition` properties that non-ADMIN users (e.g. OWNER/INSTALLER) edit via `updateComponentConfig` from the UI, also update the allowlist in `ComponentConfigGuard.UPDATABLE_PROPERTIES` (`io.openems.edge.common`).
 - Device capabilities are expressed through natures like `ManagedSymmetricEss`, `ElectricityMeter`, and `EssDcCharger`.
 - Implementation classes must explicitly list all parent interfaces of child natures; otherwise OpenEMS nature detection does not work.
-- Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants.
+- Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants. Only introduce new channels when genuinely needed for runtime, UI, or persistence APIs; avoid duplicating structured domain models into channels or leaving debug/test channels behind.
 - Prefer `ChannelUtils.setValue(component, ChannelId, value)` (and the matching `ChannelUtils` variants) over generated `_set...()` methods or direct `channel.setNextValue()` calls.
 - Edge logic is cycle/event driven via `EdgeEventConstants` topics. For controller changes, consider scheduler order, channel interactions, ESS/grid/PV/load energy flow, and production debugging.
+- For `HybridEss`, `ActivePower` includes DC-PV production while `DcDischargePower` is battery-only power: convert DC battery setpoints to AC by adding DC-PV surplus (`max(0, activePower - dcDischargePower) + dcSetPoint`), and read `DcDischargePower` (not `ActivePower`) when displaying battery power.
 - Modbus devices should use the existing `io.openems.edge.bridge.modbus` protocol/register mapping patterns.
 - Checkstyle is enforced via `cnf/checkstyle.xml` with zero warnings.
 - Add new bundles/components only when explicitly required; follow the closest existing bundle structure.
@@ -59,6 +61,6 @@ Use JUnit 5 (Jupiter) for all Java tests; do not use JUnit 4. Use dedicated skil
 ## Validation
 
 - Java: use the Gradle wrapper and prefer single-bundle tasks, for example `.\gradlew.bat :bundle.name:test` and `.\gradlew.bat :bundle.name:checkstyleMain` on Windows PowerShell.
-- Java pre-PR checks: `.\gradlew.bat checkstyleAll`; use `.\gradlew.bat buildEdge` or `.\gradlew.bat buildBackend` when app assembly/resolve behavior is affected.
+- Java pre-PR checks: `.\gradlew.bat checkstyleAll`; use `.\gradlew.bat buildEdge` or `.\gradlew.bat buildBackend` when shared APIs/interfaces or app assembly/resolve behavior are affected.
 - App `.bndrun` files (`EdgeApp`, `BackendApp`, `BackendEdgeApp`) must keep their `buildpath`-style lists (`-runrequires`, `-runbundles`) sorted (`LC_ALL=C`, by bundle name). `tools/prepare-commit.sh` re-sorts and re-resolves them; after running a `resolve.*` task directly, check `git diff` for entries appended out of order and re-sort them.
 - Avoid blocking long-running/watch commands unless explicitly requested.

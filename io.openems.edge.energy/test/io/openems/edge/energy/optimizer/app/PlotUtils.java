@@ -87,7 +87,10 @@ public class PlotUtils {
 			Map.entry("DELAY_CHARGE", new Color(73, 194, 168)), //
 			Map.entry("LIMIT_CHARGE", new Color(0, 153, 120)), //
 			Map.entry("GRID_SELL_LIMIT", new Color(107, 77, 255)), //
-			Map.entry("DISCHARGE_CONSUMPTION", new Color(230, 69, 107)));
+			Map.entry("DISCHARGE_CONSUMPTION", new Color(230, 69, 107)), //
+			Map.entry("DISCHARGE_TO_GRID", new Color(168, 85, 247)), //
+			Map.entry("FORCE_CHARGE", new Color(34, 197, 94)), //
+			Map.entry("FORCE_DISCHARGE", new Color(220, 38, 38)));
 
 	private static final Map<String, Color> EVSE_MODE_COLORS = Map.of("ZERO", new Color(0, 0, 0), //
 			"MINIMUM", new Color(0, 204, 204), //

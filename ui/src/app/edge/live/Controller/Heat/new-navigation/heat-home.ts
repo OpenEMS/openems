@@ -155,8 +155,8 @@ export class ControllerHeatHomeComponent extends AbstractFormlyComponent {
         AssertionUtils.assertIsDefined(config);
         const component = config.getComponentSafely(this.routeService.getRouteParam("componentId"));
         AssertionUtils.assertIsDefined(component);
-        const energyScheduler = new EnergyScheduler(config);
-        await energyScheduler.updateSchedule(edge, this.service.websocket);
+        const energyScheduler = new EnergyScheduler(config, edge);
+        await energyScheduler.updateSchedule(edge, this.service.websocket, this.injector);
 
         return ControllerHeatHomeComponent.generateView(this.translate, component, edge, energyScheduler);
     }

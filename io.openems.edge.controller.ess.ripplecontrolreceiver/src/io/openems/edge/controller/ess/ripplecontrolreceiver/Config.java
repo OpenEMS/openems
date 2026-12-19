@@ -26,6 +26,12 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "Input Channel 60%", description = "When receiving a signal, this channel reduces the inverter power to 60%.")
 	String inputChannelAddress3() default "io1/DigitalInput4";
 
+	@AttributeDefinition(name = "Ess-ID", description = "Optional: ID of the Ess on which the restriction is applied as AC active power limit, e.g. the Ess-Cluster of a cluster master that receives the signals on its own relay inputs. Leave empty if the battery inverter applies the restriction itself.")
+	String ess_id() default "";
+
+	@AttributeDefinition(name = "Grid-Meter-ID", description = "Optional, only used together with Ess-ID: if set, the restriction limits the feed-in at the grid connection point, so own consumption can still be covered; if empty, the restriction limits the AC output of the Ess.")
+	String meter_id() default "";
+
 	String webconsole_configurationFactory_nameHint() default "Controller Ess Ripple Control Receiver [{id}]";
 
 }

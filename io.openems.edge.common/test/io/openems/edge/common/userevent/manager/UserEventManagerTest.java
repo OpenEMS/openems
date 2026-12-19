@@ -12,7 +12,6 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
@@ -30,7 +29,6 @@ import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.common.userevent.UserEventDefinition;
 import io.openems.edge.common.userevent.context.UserEventScheduleContext;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
-import io.openems.edge.common.userevent.schedule.ScheduleEditor;
 
 class UserEventManagerTest {
 
@@ -88,20 +86,19 @@ class UserEventManagerTest {
 	}
 
 	@Test
-	void testCreatesEshSnapshotAndPopulatesContext() {
+	void testCreatesEshSnapshotWithBaseEventInstances() {
 		final var storedEventUid = UUID.randomUUID();
 		this.manager = new TestEventManager(CLOCK, List.of(new TestEventDef()), new TestScheduleContext(CLOCK));
 		this.manager.setStoredEventsByJsCalendar(ImmutableList.of(//
 				buildJsCalendarTask(storedEventUid, EVENT_DEF_KEY, EVENT_START, EVENT_END)));
 
-		var eshContext = new TestEshContext();
 		var periods = List
 				.of(new ScheduleBuilder.PeriodInfo(0, TimeSpan.between(NOW, NOW.plus(Duration.ofMinutes(15)))));
 
-		var esh = this.manager.createEshSnapshot(eshContext, periods);
+		var esh = this.manager.createEshSnapshot(periods);
 
-		assertSame(eshContext, esh.getEshContext());
-		assertEquals(List.of(storedEventUid), eshContext.calls());
+		assertEquals(List.of(storedEventUid),
+				esh.getBaseEventInstances().stream().map(e -> e.getKey().storedEventId()).toList());
 		assertEquals(1, esh.createRun().getEvents().size());
 	}
 
@@ -124,12 +121,10 @@ class UserEventManagerTest {
 				new StoredUserEvent.GenericPayload(eventDefType, new JsonObject()));
 	}
 
-	private static class TestEventManager
-			extends UserEventManager<TestRunContext, TestEshContext, TestScheduleContext> {
+	private static class TestEventManager extends UserEventManager<TestEvent, TestScheduleContext> {
 		private final TestScheduleContext scheduleContext;
 
-		TestEventManager(Clock clock,
-				List<UserEventDefinition<TestRunContext, TestEshContext, TestScheduleContext>> eventDefinitions,
+		TestEventManager(Clock clock, List<UserEventDefinition<TestEvent, TestScheduleContext>> eventDefinitions,
 				TestScheduleContext scheduleContext) {
 			super(clock, eventDefinitions);
 			this.scheduleContext = scheduleContext;
@@ -146,22 +141,10 @@ class UserEventManagerTest {
 		}
 	}
 
-	private static class TestRunContext {
-		@SuppressWarnings("unused")
-		private int runExecutions = 0;
-	}
-
-	private record TestEshContext(List<UUID> calls) {
-		TestEshContext() {
-			this(new ArrayList<>());
-		}
-	}
-
 	private static record TestScheduleContext(Clock clock) implements UserEventScheduleContext {
 	}
 
-	private static class TestEventDef
-			implements UserEventDefinition<TestRunContext, TestEshContext, TestScheduleContext> {
+	private static class TestEventDef implements UserEventDefinition<TestEvent, TestScheduleContext> {
 		private int scheduledEvents;
 
 		@Override
@@ -170,8 +153,7 @@ class UserEventManagerTest {
 		}
 
 		@Override
-		public void schedule(StoredUserEvent stored,
-				ScheduleBuilder<TestRunContext, TestEshContext, TestScheduleContext> builder,
+		public void schedule(StoredUserEvent stored, ScheduleBuilder<TestEvent, TestScheduleContext> builder,
 				TestScheduleContext scheduleContext) {
 			this.scheduledEvents++;
 			final var start = stored.getTask().start();
@@ -185,7 +167,7 @@ class UserEventManagerTest {
 			implements ScheduledUserEvent.Key {
 	}
 
-	private static class TestEvent implements ScheduledUserEvent<TestRunContext, TestEshContext> {
+	private static class TestEvent implements ScheduledUserEvent {
 		private final TestEventKey key;
 
 		TestEvent(TestEventKey key) {
@@ -195,21 +177,6 @@ class UserEventManagerTest {
 		@Override
 		public TestEventKey getKey() {
 			return this.key;
-		}
-
-		@Override
-		public boolean isExecutionPossible(TestRunContext testRunContext) {
-			return true;
-		}
-
-		@Override
-		public void run(TestRunContext context, ScheduleEditor scheduleEditor) {
-			context.runExecutions++;
-		}
-
-		@Override
-		public void buildEshDetails(TestEshContext context) {
-			context.calls().add(this.key.storedEventId);
 		}
 	}
 }

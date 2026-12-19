@@ -90,7 +90,7 @@ export namespace EnergyJourneyShared {
         const tree = new NavigationTree(
             "energy-journey",
             { baseString: "energy-journey" },
-            { name: "oe-energy-journey" },
+            { name: "oe-energy-journey", filledName: "oe-energy-journey-filled" },
             { desktop: translate.instant("SETTINGS.ENERGY_JOURNEY.YOUR_ENERYJOURNEY"), mobile: "Journey" },
             "label",
             children,

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 
@@ -7,8 +7,6 @@ import { EvcsComponent } from "src/app/shared/components/edge/config-components/
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
-import { User } from "src/app/shared/jsonrpc/shared";
-import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
@@ -25,21 +23,19 @@ import { ConsumptionChartComponent } from "./chart/consumption-chart-component";
 export class CommonConsumptionHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    private readonly userService = inject(UserService);
-
     private evcss: EvcsComponent[] = [];
     private consumptionMeters: EdgeConfig.Component[] = [];
 
     public static async getFormlyGeneralView(
         translate: TranslateService,
         service: Service,
-        user: User | null,
         edge: Edge,
         energyScheduler: EnergyScheduler,
         evcss: EvcsComponent[],
         consumptionMeters: EdgeConfig.Component[],
+        injector: Injector,
     ): Promise<OeFormlyView> {
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
         const lines: OeFormlyField[] = [];
 
         if (energyScheduler.schedule !== GetSchedule.Response.empty) {
@@ -140,8 +136,7 @@ export class CommonConsumptionHomeComponent extends AbstractFormlyComponent {
         const edge = this.service.currentEdge();
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
-        const user = this.userService.currentUser();
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
 
         this.evcss = EvcsComponent.getComponents(config, edge);
         this.consumptionMeters = config
@@ -156,11 +151,11 @@ export class CommonConsumptionHomeComponent extends AbstractFormlyComponent {
         return CommonConsumptionHomeComponent.getFormlyGeneralView(
             this.translate,
             this.service,
-            user,
             edge,
             energy,
             this.evcss,
             this.consumptionMeters,
+            this.injector,
         );
     }
 }

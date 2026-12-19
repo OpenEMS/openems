@@ -321,4 +321,149 @@ class ForceUpdateComponentConfigTest {
 				))));
 	}
 
+	@Test
+	void testForceAddMissingEvseClusterToScheduler() throws Exception {
+		final var initialConfig = JsonUtils.parseToJsonObject("""
+				{
+				    "ctrlGridOptimizedCharge0": {
+				        "factoryId": "Controller.Ess.GridOptimizedCharge",
+				        "alias": "",
+				        "properties": {
+				            "enabled": true
+				        }
+				    },
+				    "ctrlBalancing0": {
+				        "factoryId": "Controller.Symmetric.Balancing",
+				        "alias": "",
+				        "properties": {
+				            "enabled": true
+				        }
+				    },
+				    "ctrlEvseCluster0": {
+				        "factoryId": "Evse.Controller.Cluster",
+				        "alias": "",
+				        "properties": {
+				            "ctrl.ids": [],
+				            "enabled": true
+				        }
+				    },
+				    "scheduler0": {
+				        "factoryId": "Scheduler.AllAlphabetically",
+				        "alias": "",
+				        "properties": {
+				            "controllers.ids": [
+				                "ctrlGridOptimizedCharge0",
+				                "ctrlBalancing0"
+				            ],
+				            "enabled": true
+				        }
+				    }
+				}
+				""");
+
+		this.testBundle = new AppManagerTestBundle(initialConfig, MyConfig.create() //
+				.setApps("""
+						[
+						    {
+						        "appId": "App.Evse.Controller.Cluster",
+						        "alias": "Chargepoint Cluster",
+						        "instanceId": "b6220146-757f-4a47-935e-72653b8f6430",
+						        "properties": {
+						            "EVSE_CLUSTER_ID": "ctrlEvseCluster0",
+						            "EVSE_IDS": []
+						        }
+						    }
+						]
+						""") //
+				.build(), t -> List.of(Apps.clusterEvse(t)), null,
+				new AppManagerTestBundle.PseudoComponentManagerFactory());
+		final var componentTask = this.testBundle.addComponentAggregateTask();
+		final var schedulerTask = this.testBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
+
+		assertEquals(List.of("ctrlGridOptimizedCharge0", "ctrlBalancing0"),
+				this.testBundle.componentUtil.getSchedulerIds());
+
+		ForceUpdateComponentConfig.checkForceUpdating(//
+				this.testBundle.sut, //
+				this.testBundle.appManagerUtil, //
+				this.testBundle.componentManger, //
+				schedulerTask //
+		);
+
+		assertEquals(List.of("ctrlGridOptimizedCharge0", "ctrlEvseCluster0", "ctrlBalancing0"),
+				this.testBundle.componentUtil.getSchedulerIds());
+		this.testBundle.assertNoValidationErrors();
+	}
+
+	@Test
+	void testForceAddEvseClusterToSchedulerKeepsExistingOrder() throws Exception {
+		final var initialConfig = JsonUtils.parseToJsonObject("""
+				{
+				    "ctrlGridOptimizedCharge0": {
+				        "factoryId": "Controller.Ess.GridOptimizedCharge",
+				        "alias": "",
+				        "properties": {
+				            "enabled": true
+				        }
+				    },
+				    "ctrlBalancing0": {
+				        "factoryId": "Controller.Symmetric.Balancing",
+				        "alias": "",
+				        "properties": {
+				            "enabled": true
+				        }
+				    },
+				    "ctrlEvseCluster0": {
+				        "factoryId": "Evse.Controller.Cluster",
+				        "alias": "",
+				        "properties": {
+				            "ctrl.ids": [],
+				            "enabled": true
+				        }
+				    },
+				    "scheduler0": {
+				        "factoryId": "Scheduler.AllAlphabetically",
+				        "alias": "",
+				        "properties": {
+				            "controllers.ids": [
+				                "ctrlBalancing0",
+				                "ctrlGridOptimizedCharge0",
+				                "ctrlEvseCluster0"
+				            ],
+				            "enabled": true
+				        }
+				    }
+				}
+				""");
+
+		this.testBundle = new AppManagerTestBundle(initialConfig, MyConfig.create() //
+				.setApps("""
+						[
+						    {
+						        "appId": "App.Evse.Controller.Cluster",
+						        "alias": "Chargepoint Cluster",
+						        "instanceId": "b6220146-757f-4a47-935e-72653b8f6430",
+						        "properties": {
+						            "EVSE_CLUSTER_ID": "ctrlEvseCluster0",
+						            "EVSE_IDS": []
+						        }
+						    }
+						]
+						""") //
+				.build(), t -> List.of(Apps.clusterEvse(t)), null,
+				new AppManagerTestBundle.PseudoComponentManagerFactory());
+		final var componentTask = this.testBundle.addComponentAggregateTask();
+		final var schedulerTask = this.testBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
+
+		ForceUpdateComponentConfig.checkForceUpdating(//
+				this.testBundle.sut, //
+				this.testBundle.appManagerUtil, //
+				this.testBundle.componentManger, //
+				schedulerTask //
+		);
+
+		assertEquals(List.of("ctrlBalancing0", "ctrlGridOptimizedCharge0", "ctrlEvseCluster0"),
+				this.testBundle.componentUtil.getSchedulerIds());
+	}
+
 }

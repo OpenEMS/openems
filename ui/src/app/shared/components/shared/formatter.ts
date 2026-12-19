@@ -63,7 +63,7 @@ export namespace Formatter {
         return formatNumber(value, locale, "1.0-0") + " h";
     };
 
-    export const FORMAT_CURRENCY_PER_KWH = (value: number | string, currency: string = Currency.Unit.CENT) => {
+    export const FORMAT_CURRENCY_PER_KWH = (value: number | string, currency: Currency.Code | null = "EUR") => {
         return (
             formatNumber(Number.parseInt(value.toString()), locale, "1.0-2") +
             " " +
@@ -85,5 +85,16 @@ export namespace Formatter {
             return null;
         }
         return formattedValue + " " + suffix;
+    };
+
+    export const formatSignedValue = (
+        value: number | null | undefined,
+        options: { unit: string; locale: string; digitsInfo?: string; label?: string },
+    ): string | undefined => {
+        if (value == null) {
+            return undefined;
+        }
+        const formattedValue = formatNumber(value, options.locale, options.digitsInfo ?? "1.0-0");
+        return `${value >= 0 ? "+ " : ""}${formattedValue} ${options.unit}${options.label ? " " + options.label : ""}`;
     };
 }

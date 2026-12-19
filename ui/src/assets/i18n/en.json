@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Signing in to {{ oauthName }} is done via the web browser, not through the {{ edgeLongName }} app.",
                     "CONNECT": "Connect with {{ oauthName }}",
+                    "CONNECT_FAILED": "Login failed or was cancelled: {{ error }}",
+                    "DISCONNECT_FAILED": "Unable to disconnect: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Unable to initiate connect: {{ error }}",
                     "LOG_IN": "{{ oauthName }} sign in",
                     "LOG_OUT": "Log out",
+                    "PROVIDER_FETCH_FAILED": "Failed to get OAuth provider: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth redirect state missing or invalid. Try again.",
                     "STATES_MISMATCH": "There was a problem logging in. Please try again.",
                     "SWITCH_TO_BROWSER": "Switch to browser",
                     "UNABLE_TO_CONNECT_CODE": "Unable to connect code. Please try again. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3-phase",
                     "HYSTERESIS": "Minimum switching time of the charging station active",
                     "HYSTERESIS_INFO": "For preventing charging interruptions due to frequent starting/pausing of the charing process, the charging mode currently selected will continue for the next few minutes.",
-                    "KEBA_WARNING": "Note: Using this mode may currently cause problems in combination with the KEBA P40. We therefore recommend temporarily not using this mode and instead selecting the “{{ automaticMode }}” mode with the “{{ minChargingOption }}” option enabled. KEBA has released firmware version 1.5.4, which may resolve the problem. The version is currently under observation. <a class=\"ion-link\" href={{link}} target=\"_blank\">More information</a>",
+                    "KEBA_WARNING": "If connection problems occur between your KEBA P40 wallbox and {{ edgeShortName }}, KEBA and {{ edgeLongName }} recommend updating your wallbox to firmware version 1.5.4. The corresponding firmware is available via your KEBA account.",
                     "MAX_ENERGY_RESTRICTION": "Limit maximum energy per charge",
                     "MINIMUM": "PV Surplus with guaranteed charge",
                     "NOT_AUTHORIZED": "Not authorized",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Base mode",
-                    "KEBA_WARNING": "Note: Using this mode may currently cause problems in combination with the KEBA P40. We therefore recommend not using this mode for now and instead temporarily using the “{{ minimumMode }}” or “{{ forceChargeMode }}” mode. KEBA has released firmware version 1.5.4, which may resolve the problem. The version is currently under observation. <a class=\"ion-link\" href={{link}} target=\"_blank\">More information</a>",
+                    "KEBA_WARNING": "If connection problems occur between your KEBA P40 wallbox and {{ edgeShortName }}, KEBA and {{ edgeLongName }} recommend updating your wallbox to firmware version 1.5.4. The corresponding firmware is available via your KEBA account.",
                     "SCHEDULE": {
                         "ADD_TASK": "Add task",
                         "SCHEDULE": "Schedule"
@@ -799,6 +804,7 @@
         "SEARCH": "Search",
         "SELF_CONSUMPTION": "Self-consumption",
         "SOC": "State of charge",
+        "SO_FAR": "So far",
         "STATE": "State",
         "STATE_MACHINE": {
             "ERROR": "Error",
@@ -809,6 +815,7 @@
             "UNDEFINED": "Unknown"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "still expected",
         "STORAGE_SYSTEM": "Storage System",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +841,8 @@
         },
         "TIME_SCHEDULE": "Time schedule",
         "TO": "To",
+        "TODAY": "Today",
+        "TOMORROW": "Tomorrow",
         "TOTAL": "Total",
         "TOTAL_CHARGE": "Total charge",
         "TOTAL_DISCHARGE": "Total discharge",
@@ -1097,12 +1106,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

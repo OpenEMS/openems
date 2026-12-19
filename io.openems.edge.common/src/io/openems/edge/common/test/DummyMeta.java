@@ -25,6 +25,7 @@ public class DummyMeta extends AbstractDummyOpenemsComponent<DummyMeta> implemen
 	private final DummyGridLimit gridLimit;
 
 	private SubdivisionCode subdivisionCode;
+	private Integer installedPvPeakPower;
 	private String placeName;
 	private String postcode;
 	private Coordinates coordinates;
@@ -52,6 +53,11 @@ public class DummyMeta extends AbstractDummyOpenemsComponent<DummyMeta> implemen
 	@Override
 	public SubdivisionCode getSubdivisionCode() {
 		return this.subdivisionCode;
+	}
+
+	@Override
+	public Integer getInstalledPvPeakPower() {
+		return this.installedPvPeakPower;
 	}
 
 	@Override
@@ -92,6 +98,17 @@ public class DummyMeta extends AbstractDummyOpenemsComponent<DummyMeta> implemen
 	 */
 	public DummyMeta withCurrency(Currency value) {
 		TestUtils.withValue(this, Meta.ChannelId.CURRENCY, value);
+		return this.self();
+	}
+
+	/**
+	 * Sets the installed PV peak power for this {@link DummyMeta} instance.
+	 *
+	 * @param installedPvPeakPower the installed PV peak power in [Wp]
+	 * @return myself
+	 */
+	public DummyMeta withInstalledPvPeakPower(Integer installedPvPeakPower) {
+		this.installedPvPeakPower = installedPvPeakPower;
 		return this.self();
 	}
 

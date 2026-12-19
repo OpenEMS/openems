@@ -11,6 +11,7 @@ import com.ghgande.j2mod.modbus.msg.ReadMultipleRegistersRequest;
 import com.ghgande.j2mod.modbus.msg.ReadMultipleRegistersResponse;
 
 import io.openems.edge.battery.fenecon.home.TwoPartVersion;
+import io.openems.edge.battery.fenecon.home.update.j2mod.BatteryUpdateProtocol;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC40Request;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC40Response;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC41Request;
@@ -30,12 +31,17 @@ public class UpdateHandler implements AutoCloseable {
 	private static final long ERASE_FLASH_WAIT_MILLIS = 2_000L;
 	private static final int TOWER_0_BMS_SOFTWARE_VERSION_INDEX = 10000;
 
-	public UpdateHandler(String portName, int baudRate, int modbusUnitId, Logger logger) throws Exception {
-		this.connectionHandler = new SerialPortHandler(portName, baudRate, modbusUnitId, logger);
+	public UpdateHandler(String portName, int baudRate, int modbusUnitId, BatteryUpdateProtocol protocol, Logger logger)
+			throws Exception {
+		this.connectionHandler = new SerialPortHandler(portName, baudRate, modbusUnitId, protocol, logger);
 	}
 
 	protected UpdateHandler(SerialPortHandler connectionHandler) {
 		this.connectionHandler = connectionHandler;
+	}
+
+	public BatteryUpdateProtocol getProtocol() {
+		return this.connectionHandler.getProtocol();
 	}
 
 	/**
@@ -46,7 +52,7 @@ public class UpdateHandler implements AutoCloseable {
 	 */
 	public void sendUpdateInitiate(int sizeOftheUpdateFile) throws ModbusException {
 		var response = (FC40Response) this.connectionHandler
-				.sendRequestAndGetResponse(new FC40Request(sizeOftheUpdateFile));
+				.sendRequestAndGetResponse(new FC40Request(this.getProtocol(), sizeOftheUpdateFile));
 		if (!response.isOK()) {
 			throw new ModbusException("Not able to send update file size, response status code: %s"
 					.formatted(response.getStatusCodeName()));
@@ -60,8 +66,8 @@ public class UpdateHandler implements AutoCloseable {
 	 * @throws ModbusException Thrown in case of modbus errors
 	 */
 	public void sendEraseFlash() throws ModbusException {
-		var response = (FC41Response) this.connectionHandler.sendRequestAndWaitAndGetResponse(new FC41Request(),
-				ERASE_FLASH_WAIT_MILLIS);
+		var response = (FC41Response) this.connectionHandler
+				.sendRequestAndWaitAndGetResponse(new FC41Request(this.getProtocol()), ERASE_FLASH_WAIT_MILLIS);
 		if (!response.isOK()) {
 			throw new ModbusException("Not able to send erase flash command, response status code: %s"
 					.formatted(response.getStatusCodeName()));
@@ -77,30 +83,41 @@ public class UpdateHandler implements AutoCloseable {
 	 * @throws IOException     Never thrown
 	 */
 	public void sendFirmwareData(byte[] firmware, ProgressPublisher progress) throws ModbusException, IOException {
-		int frameIndex = 1;
+		final var protocol = this.getProtocol();
 		byte[] buffer = new byte[FC42Request.MAX_DATA_LEN];
 		int bufferLen;
 
 		var firmwareStream = new ByteArrayInputStream(firmware);
-		int totalFrames = (int) Math.ceil((double) firmware.length / FC42Request.MAX_DATA_LEN);
+		int totalFrames = getTotalFrames(firmware.length);
+		int sentFrames = 0;
 
 		while ((bufferLen = firmwareStream.read(buffer)) != -1) {
-			var request = new FC42Request(frameIndex, Arrays.copyOf(buffer, bufferLen));
+			int frameIndex = protocol.firstFrameIndex + sentFrames;
+			var request = new FC42Request(protocol, frameIndex, Arrays.copyOf(buffer, bufferLen));
 			var response = (FC42Response) this.connectionHandler.sendRequestAndGetResponse(request);
 
-			if (!response.isOK()) {
+			if (!response.isOK() && !response.isDuplicate()) {
 				throw new ModbusException("Not able to send firmware data frame %d, response status code: %s"
 						.formatted(frameIndex, response.getStatusCodeName()));
 			}
 
-			if (frameIndex > totalFrames) {
+			sentFrames++;
+			if (sentFrames > totalFrames) {
 				throw new ModbusException(String.format("Somehow too much frames were sent. Expected %d, sent %d",
-						totalFrames, frameIndex));
+						totalFrames, sentFrames));
 			}
-
-			progress.setPercentageByStep(frameIndex, totalFrames, "Sending firmware");
-			frameIndex++;
+			progress.setPercentageByStep(sentFrames, totalFrames, "Sending firmware");
 		}
+	}
+
+	/**
+	 * Gets the number of FC42 frames required to transmit the firmware.
+	 *
+	 * @param firmwareSize the size of the firmware in bytes
+	 * @return number of frames
+	 */
+	public static int getTotalFrames(int firmwareSize) {
+		return (int) Math.ceil((double) firmwareSize / FC42Request.MAX_DATA_LEN);
 	}
 
 	/**
@@ -110,7 +127,8 @@ public class UpdateHandler implements AutoCloseable {
 	 * @throws ModbusException Thrown in case of modbus errors
 	 */
 	public void sendVerifyFirmware() throws ModbusException {
-		var response = (FC43Response) this.connectionHandler.sendRequestAndGetResponse(new FC43Request());
+		var response = (FC43Response) this.connectionHandler
+				.sendRequestAndGetResponse(new FC43Request(this.getProtocol()));
 		if (!response.isOK()) {
 			throw new ModbusException(
 					"Not able to verify firmware, response status code: %s".formatted(response.getStatusCodeName()));
@@ -125,7 +143,8 @@ public class UpdateHandler implements AutoCloseable {
 	 * @throws ModbusException Thrown in case of modbus errors
 	 */
 	public SlaveUpdateStatus readSlaveUpdateStatus() throws ModbusException {
-		var response = (FC44Response) this.connectionHandler.sendRequestAndGetResponse(new FC44Request());
+		var response = (FC44Response) this.connectionHandler
+				.sendRequestAndGetResponse(new FC44Request(this.getProtocol()));
 
 		return ResponseStatusCode.byStatusCode(response.getStatusCode()).map(status -> {
 			return switch (status) {

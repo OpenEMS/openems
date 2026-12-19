@@ -19,15 +19,13 @@ export class UnitvaluePipe implements PipeTransform {
             isNaN(value)
         ) {
             return "-" + "\u00A0";
-        } else {
-            // Changes the number format based on the language selected.
-            const locale: string = Language.getCurrentLanguage().key;
-
-            if ((unit == "kWh" || unit == "kW") && !keepValue) {
-                return this.decimalPipe.transform(value / 1000, "1.0-1", locale) + "\u00A0" + unit;
-            } else {
-                return this.decimalPipe.transform(value, "1.0-0", locale) + "\u00A0" + unit;
-            }
         }
+        // Changes the number format based on the language selected.
+        const locale: string = Language.getCurrentLanguage().key;
+
+        if ((unit == "kWh" || unit == "kW") && !keepValue) {
+            return this.decimalPipe.transform(value / 1000, "1.0-1", locale) + "\u00A0" + unit;
+        }
+        return this.decimalPipe.transform(value, "1.0-0", locale) + "\u00A0" + unit;
     }
 }

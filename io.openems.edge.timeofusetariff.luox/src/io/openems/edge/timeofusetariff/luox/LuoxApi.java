@@ -13,6 +13,7 @@ import com.google.gson.JsonPrimitive;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.jsonrpc.serialization.JsonSerializerUtil;
 import io.openems.common.jsonrpc.serialization.StringParser;
+import io.openems.common.utils.DateUtils;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.type.QuarterlyValues;
 import io.openems.edge.timeofusetariff.api.TimeOfUsePrices;
@@ -63,7 +64,7 @@ public final class LuoxApi {
 							time -> {
 								var variablePrice = this.prices.stream() //
 										.flatMap(p -> p.variablePrices.stream()) //
-										.filter(p -> !time.isBefore(p.validFrom) && time.isBefore(p.validUntil)) //
+										.filter(p -> DateUtils.isBetween(time, p.validFrom, p.validUntil)) //
 										.findFirst().get();
 								return variablePrice.totalPriceNet //
 										* -10 // invert and convert to EUR/MWh

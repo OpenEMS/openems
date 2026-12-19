@@ -8,6 +8,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	public static class Builder {
 		private String id;
 		private DistributionStrategy distributionStrategy;
+		private boolean surplusEssHasPriority = false;
 		private String[] ctrlIds;
 		private LogVerbosity logVerbosity;
 
@@ -21,6 +22,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setDistributionStrategy(DistributionStrategy distributionStrategy) {
 			this.distributionStrategy = distributionStrategy;
+			return this;
+		}
+
+		public Builder setSurplusEssHasPriority(boolean surplusEssHasPriority) {
+			this.surplusEssHasPriority = surplusEssHasPriority;
 			return this;
 		}
 
@@ -58,6 +64,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public DistributionStrategy distributionStrategy() {
 		return this.builder.distributionStrategy;
+	}
+
+	@Override
+	public boolean surplusEssHasPriority() {
+		return this.builder.surplusEssHasPriority;
 	}
 
 	@Override

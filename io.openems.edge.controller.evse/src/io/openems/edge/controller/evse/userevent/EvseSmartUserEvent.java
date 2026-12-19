@@ -57,14 +57,12 @@ public class EvseSmartUserEvent extends EvseUserEvent {
 
 	@Override
 	public void run(EvseUserEventManager.RunContext context, ScheduleEditor scheduleEditor) {
-		this.alreadyChargedWh += context.getChargedWhSinceLastCycle();
-
-		if (this.alreadyChargedWh >= this.totalWhToCharge) {
+		int remainingCharge = this.getRemainingWhToCharge();
+		if (remainingCharge == 0) {
 			scheduleEditor.markEventAsCompleted();
 			return;
 		}
 
-		int remainingCharge = this.getRemainingWhToCharge();
 		if (this.calculateTheoreticalChargableWhUntilEnd(context) < remainingCharge) {
 			// Not enough time to charge the remaining energy until the end of the event
 			// -> Force charging
@@ -73,6 +71,14 @@ public class EvseSmartUserEvent extends EvseUserEvent {
 		}
 
 		context.applyModeFromEsh();
+	}
+
+	@Override
+	public void trackChargedEnergy(int newlyChargedEnergyInWh, ScheduleEditor scheduleEditor) {
+		this.alreadyChargedWh += newlyChargedEnergyInWh;
+		if (this.alreadyChargedWh >= this.totalWhToCharge) {
+			scheduleEditor.markEventAsCompleted();
+		}
 	}
 
 	private int calculateTheoreticalChargableWhUntilEnd(EvseUserEventManager.RunContext context) {
@@ -97,8 +103,7 @@ public class EvseSmartUserEvent extends EvseUserEvent {
 	}
 
 	@Override
-	public void applyStateFromExistingEvent(
-			ScheduledUserEvent<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> existingEvent) {
+	public void applyStateFromExistingEvent(ScheduledUserEvent existingEvent) {
 		var existing = (EvseSmartUserEvent) existingEvent;
 		this.alreadyChargedWh = existing.getAlreadyChargedWh();
 	}

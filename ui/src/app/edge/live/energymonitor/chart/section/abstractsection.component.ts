@@ -229,9 +229,15 @@ export abstract class AbstractSection {
     }
 
     /** This method is called on every change of resolution of the browser window. */
-    public updateOnWindowResize(outerRadius: number, innerRadius: number, height: number, width: number) {
+    public updateOnWindowResize(
+        outerRadius: number,
+        innerRadius: number,
+        arcInnerRadius: number,
+        height: number,
+        width: number,
+    ) {
         this.outerRadius = outerRadius;
-        this.innerRadius = innerRadius;
+        this.innerRadius = arcInnerRadius;
         this.height = height;
         this.width = width;
         const outlineArc = this.getArc()
