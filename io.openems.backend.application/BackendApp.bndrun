@@ -58,6 +58,7 @@
 	bnd.identity;id='io.openems.backend.metadata.odoo',\
 	bnd.identity;id='io.openems.backend.metrics.prometheus',\
 	bnd.identity;id='io.openems.backend.oauthregistry',\
+	bnd.identity;id='io.openems.backend.rabotcharge',\
 	bnd.identity;id='io.openems.backend.simulator',\
 	bnd.identity;id='io.openems.backend.tariff',\
 	bnd.identity;id='io.openems.backend.tariff.provider',\
@@ -96,6 +97,7 @@
 	io.openems.backend.metadata.odoo;version=snapshot,\
 	io.openems.backend.metrics.prometheus;version=snapshot,\
 	io.openems.backend.oauthregistry;version=snapshot,\
+	io.openems.backend.rabotcharge;version=snapshot,\
 	io.openems.backend.simulator;version=snapshot,\
 	io.openems.backend.tariff;version=snapshot,\
 	io.openems.backend.tariff.provider;version=snapshot,\

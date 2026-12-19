@@ -10,6 +10,7 @@ Bundle-Description: Manager for connections from Backend Edge Applications
 	io.openems.backend.luox,\
 	io.openems.backend.metrics.prometheus,\
 	io.openems.backend.oauthregistry,\
+	io.openems.backend.rabotcharge,\
 	io.openems.backend.tariff,\
 	io.openems.common,\
 	io.openems.common.bridge.http,\

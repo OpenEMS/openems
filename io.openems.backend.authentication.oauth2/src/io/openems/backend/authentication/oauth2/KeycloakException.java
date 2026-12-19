@@ -7,6 +7,8 @@ import io.openems.common.types.HttpStatus;
 
 public class KeycloakException extends SensitiveRuntimeException {
 
+	private static final long serialVersionUID = 1L;
+
 	public KeycloakException(Throwable cause) {
 		super("A keycloak exception occurred: " + cause.getMessage(), cause);
 	}
@@ -31,6 +33,8 @@ public class KeycloakException extends SensitiveRuntimeException {
 	}
 
 	public static class KeycloakResponseException extends KeycloakException {
+		private static final long serialVersionUID = 1L;
+
 		public final HttpStatus statusCode;
 		public final String responseBody;
 

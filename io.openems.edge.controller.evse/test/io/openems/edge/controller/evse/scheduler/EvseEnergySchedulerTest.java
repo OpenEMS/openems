@@ -1,6 +1,7 @@
 package io.openems.edge.controller.evse.scheduler;
 
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.DAILY;
+import static io.openems.common.utils.FunctionUtils.doNothing;
 import static io.openems.edge.common.type.Phase.SingleOrThreePhase.THREE_PHASE;
 import static io.openems.edge.controller.evse.TestUtils.createSingleCtrl;
 import static io.openems.edge.controller.evse.single.PhaseSwitching.AUTOMATIC;
@@ -75,15 +76,23 @@ class EvseEnergySchedulerTest {
 	}
 
 	@ParameterizedTest
-	@CsvSource({ "false, 80000, 100000, 10000, 2760", "true, 80000, 100000, 10000, 1250",
-			"true, 97000, 100000, 10000, 1250", "true, 97999, 100000, 10000, 1749", "true, 98000, 100000, 10000, 2760",
-			"true, 100000, 100000, 10000, 2760", "true, 0, 0, 0, 2760", "true, 80000, 100000, 16000, 0",
-			"true, 80000, 100000, 0, 2760", "true, 97999999, 100000000, 10000, 1250" })
+	@CsvSource({ //
+			"false, 80000, 100000, 10000, 2760", //
+			"true, 80000, 100000, 10000, 1250", //
+			"true, 97000, 100000, 10000, 1250", //
+			"true, 97999, 100000, 10000, 1749", //
+			"true, 98000, 100000, 10000, 2760", //
+			"true, 100000, 100000, 10000, 2760", //
+			"true, 0, 0, 0, 2760", //
+			"true, 80000, 100000, 16000, 0", //
+			"true, 80000, 100000, 0, 2760", //
+			"true, 97999999, 100000000, 10000, 1250" //
+	})
 	void testStoragePrioritySurplus(boolean priority, int initialEnergy, int totalEnergy, int maxChargePower,
 			int expectedEvEnergy) {
 		var result = simulateStoragePriority(priority,
-				new GlobalOptimizationContext.Ess(initialEnergy, totalEnergy, maxChargePower, 10000), ef -> {
-				}, Mode.SURPLUS);
+				new GlobalOptimizationContext.Ess(initialEnergy, totalEnergy, maxChargePower, 10000), //
+				_ -> doNothing(), Mode.SURPLUS);
 
 		assertEquals(expectedEvEnergy, result.getManagedConsumption("ctrlEvseSingle0"));
 	}
@@ -152,8 +161,7 @@ class EvseEnergySchedulerTest {
 	@Test
 	void testStoragePriorityKeepsMinimumWithMultipleChargePoints() {
 		var result = simulateStoragePriority(true, new GlobalOptimizationContext.Ess(80000, 100000, 16000, 10000),
-				ef -> {
-				}, Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE, Mode.ZERO);
+				_ -> doNothing(), Mode.MINIMUM, Mode.SURPLUS, Mode.FORCE, Mode.ZERO);
 
 		assertEquals(1035, result.getManagedConsumption("ctrlEvseSingle0"));
 		assertEquals(0, result.getManagedConsumption("ctrlEvseSingle1"));
@@ -165,8 +173,7 @@ class EvseEnergySchedulerTest {
 	@EnumSource(value = Mode.class, names = { "SURPLUS", "MINIMUM" })
 	void testStoragePriorityDistributesRemainingSurplusAcrossChargePoints(Mode firstMode) {
 		var result = simulateStoragePriority(true, new GlobalOptimizationContext.Ess(80000, 100000, 4000, 10000),
-				ef -> {
-				}, firstMode, Mode.SURPLUS);
+				_ -> doNothing(), firstMode, Mode.SURPLUS);
 
 		assertEquals(1375, result.getManagedConsumption("ctrlEvseSingle0"));
 		assertEquals(1375, result.getManagedConsumption("ctrlEvseSingle1"));

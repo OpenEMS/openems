@@ -312,6 +312,12 @@ public class GlobalExceptionHandler {
 
 - [ ] Modern Java 21/25 features used where appropriate (switch expressions, records, text blocks)
 
+- [ ] Unnamed variables/lambda parameters (`_`) used for intentionally unused values (Java 22+), e.g. `future.whenComplete((value, _) -> ...)`
+
+- [ ] Enum identity compared with `==` on the enum (e.g. `ne.getError() == OpenemsError.COMMON_AUTHENTICATION_FAILED`), not via `getCode()` integer comparison
+
+- [ ] `Serializable` classes (especially exceptions) declare `serialVersionUID`
+
 - [ ] Deprecated classes avoided (`Date`, `Calendar`, `SimpleDateFormat`)
 
 - [ ] Collection operations prefer Stream API or `Collections` utility methods

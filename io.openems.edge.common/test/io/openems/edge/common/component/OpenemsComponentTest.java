@@ -75,6 +75,10 @@ class OpenemsComponentTest {
 		assertEquals("value", config.getProperties().get("existing"));
 		assertEquals(1, config.getChangeCount());
 
+		// unchanged value -> false, no CM update
+		assertFalse(OpenemsComponent.updateConfigurationProperty(cm, "pid0", "prop", "newValue"));
+		assertEquals(1, config.getChangeCount());
+
 		// error -> false
 		final var failingCm = new DummyConfigurationAdmin() {
 			@Override

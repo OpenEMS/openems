@@ -87,6 +87,9 @@ public enum OpenemsError {
 	BACKEND_NO_UI_WITH_TOKEN(3002, "No open connection with Token [%s]"), //
 	BACKEND_ODOO_ERROR(3003, "An error occurred while communicating with Odoo"), //
 	BACKEND_AUTH_SERVICE_ERROR(3004, "An error occurred while authenticating with Auth Service"), //
+	BACKEND_RABOT_NO_PENDING_LINK_FLOW(3005, "No pending rabot customer link flow for edge [%s]"), //
+	BACKEND_RABOT_CUSTOMER_ALREADY_BOUND(3006, "Rabot customer [%s] is already bound to another edge"), //
+	BACKEND_RABOT_LINK_FLOW_NOT_VERIFIED(3007, "Rabot customer link flow of edge [%s] is not verified"), //
 
 	/*
 	 * LUOX errors. 3100-3199
