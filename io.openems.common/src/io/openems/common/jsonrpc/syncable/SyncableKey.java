@@ -9,6 +9,7 @@ import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.jsonrpc.serialization.JsonSerializerUtil;
 import io.openems.common.jsonrpc.serialization.PolymorphicSerializer;
 import io.openems.common.jsonrpc.syncable.types.SyncableExchangeRateData;
+import io.openems.common.jsonrpc.syncable.types.SyncableLuoxControlData;
 import io.openems.common.types.BiddingZone;
 import io.openems.common.types.TariffData;
 
@@ -63,16 +64,36 @@ public sealed interface SyncableKey<VALUE> {
 		}
 	}
 
+	record LuoxControl(String componentId) implements SyncableKey<SyncableLuoxControlData> {
+
+		@Override
+		public JsonSerializer<SyncableLuoxControlData> getValueSerializer() {
+			return SyncableLuoxControlData.serializer();
+		}
+
+		@Override
+		public SyncableProviderType getProviderType() {
+			return SyncableProviderType.BACKEND;
+		}
+
+		static JsonSerializer<LuoxControl> keySerializer() {
+			return JsonSerializerUtil.jsonObjectSerializer(//
+					json -> new LuoxControl(//
+							json.getString("componentId")), //
+					obj -> buildJsonObject() //
+							.addProperty("componentId", obj.componentId()) //
+							.build());
+		}
+	}
+
 	record CurrentTimeInUnixTimestamp() implements SyncableKey<Long> {
 		@Override
 		public JsonSerializer<Long> getValueSerializer() {
-			return JsonSerializerUtil.jsonSerializer(//
-					json -> json.getAsJsonObjectPath().getLong("time"), //
-					obj -> {
-						return buildJsonObject() //
-								.addProperty("time", obj) //
-								.build();
-					});
+			return JsonSerializerUtil.jsonObjectSerializer(//
+					json -> json.getLong("time"), //
+					obj -> buildJsonObject() //
+							.addProperty("time", obj) //
+							.build());
 		}
 
 		@Override
@@ -113,6 +134,7 @@ public sealed interface SyncableKey<VALUE> {
 						CurrentTimeInUnixTimestamp.class.getSimpleName()) //
 				.add(TimeDataTransferAllowed.class, emptyObjectSerializer(TimeDataTransferAllowed::new),
 						TimeDataTransferAllowed.class.getSimpleName()) //
+				.add(LuoxControl.class, LuoxControl.keySerializer(), LuoxControl.class.getSimpleName()) //
 				.build();
 
 		return JsonSerializerUtil.jsonSerializer(

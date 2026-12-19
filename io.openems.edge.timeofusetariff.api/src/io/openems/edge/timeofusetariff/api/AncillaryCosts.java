@@ -31,6 +31,7 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonObjectPathActual;
+import io.openems.common.utils.DateUtils;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.Tariff;
@@ -324,7 +325,7 @@ public class AncillaryCosts {
 
 			if (start.isBefore(end)) {
 				// Normal case (e.g. 05:00–17:00)
-				return !time.isBefore(start) && time.isBefore(end);
+				return DateUtils.isBetween(time, start, end);
 			} else {
 				// Overnight case (e.g. 21:00–00:00)
 				return (!time.isBefore(start) || time.isBefore(end));

@@ -14,6 +14,7 @@ import static java.time.LocalTime.MIN;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
+import io.openems.common.utils.DateUtils;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.Tariff;
 
@@ -730,7 +731,7 @@ public enum GermanDSO {
 			if (start.isAfter(end)) {
 				return !time.isBefore(start) || time.isBefore(end);
 			} else { // Handle same-day ranges (e.g., 08:00 - 17:00)
-				return !time.isBefore(start) && time.isBefore(end);
+				return DateUtils.isBetween(time, start, end);
 			}
 		}).findFirst();
 

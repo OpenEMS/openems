@@ -83,6 +83,12 @@ public enum OpenemsError {
 	BACKEND_EDGE_NOT_CONNECTED(3000, "Edge [%s] is not connected"), //
 	BACKEND_UI_TOKEN_MISSING(3001, "Token for UI connection is missing"), //
 	BACKEND_NO_UI_WITH_TOKEN(3002, "No open connection with Token [%s]"), //
+
+	/*
+	 * LUOX errors. 3100-3199
+	 */
+	LUOX_TOKEN_VALIDATION_FAILED(3100, "LUOX token validation failed"), //
+
 	/*
 	 * JSON-RPC Request/Response/Notification. 4000-4999
 	 */

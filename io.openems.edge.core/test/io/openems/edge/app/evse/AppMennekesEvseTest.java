@@ -81,17 +81,12 @@ class AppMennekesEvseTest {
 		final var parameter = Parameter.of(AbstractOpenemsApp.getTranslationBundle(DUMMY_ADMIN.getLanguage()));
 		final var secondPanelFields = panels.get(1).getAsJsonArray("fieldGroup").asList();
 		for (var property : AppMennekesEvse.Property.values()) {
-			if (!property.name().endsWith("_CP_2")) {
+			if (!property.name().endsWith("_CP_2") || property.def().getField() == null) {
 				continue;
 			}
-			final var field = property.def().getField();
-			if (field == null) {
-				continue;
-			}
-			assertTrue(
-					secondPanelFields
-							.contains(field.get(this.app, property, DUMMY_ADMIN.getLanguage(), parameter).build()),
-					() -> property.name() + " is missing from the second charge point panel");
+			assertTrue(secondPanelFields.contains(property.def().getField() //
+					.get(this.app, property, DUMMY_ADMIN.getLanguage(), parameter) //
+					.build()), () -> property.name() + " is missing from the second charge point panel");
 		}
 		final var alias = this.getFieldByKey(panels.get(0), "ALIAS");
 		assertEquals("Mennekes Ladepunkt 1", assistant.alias);
