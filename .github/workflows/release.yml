@@ -18,7 +18,7 @@ jobs:
           java-version: '25'
           cache: gradle
 
-      - uses: kiancross/checkstyle-annotations-action@v1
+      - uses: kiancross/checkstyle-annotations-action@16cac2b2825757b1fd66d804d885ad41a8c5f393 # v1.0.0
 
       - name: Checkstyle
         run: ./gradlew checkstyleAll --console=plain --warn
