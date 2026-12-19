@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector, runInInjectionContext } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
@@ -176,7 +176,10 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
             component: OneTasksComponent,
             inputs: {
                 componentId: "_meta",
-                payloadFactory: new SinglePayloadFactory(() => new GridLimitPayload(), "Manual"),
+                payloadFactory: runInInjectionContext(
+                    injector,
+                    () => new SinglePayloadFactory(() => new GridLimitPayload(), "Manual"),
+                ),
             },
         };
 
