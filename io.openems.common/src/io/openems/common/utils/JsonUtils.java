@@ -690,16 +690,15 @@ public final class JsonUtils {
 	}
 
 	/**
-	 * Returns a deep copy of the given {@link JsonObject} with every "password"
-	 * member masked recursively, e.g. for logging.
-	 *
-	 * @param j the {@link JsonObject}; not modified
-	 * @return a copy with all "password" members set to "HIDDEN"
+	 * Sanitizes the json element and returns a deep copy of it; e.g. for logging.
+	 * 
+	 * @param j the sanitized {@link JsonElement}; new instance with deep copy
+	 * @return a sanitized copy of the given {@link JsonElement}
 	 */
-	public static JsonObject hidePassword(JsonObject j) {
-		final var copy = j.deepCopy();
-		hidePasswordRecursive(copy);
-		return copy;
+	public static JsonElement sanitize(JsonElement j) {
+		final var sanitized = j.deepCopy();
+		hidePasswordRecursive(sanitized);
+		return sanitized;
 	}
 
 	private static void hidePasswordRecursive(JsonElement element) {

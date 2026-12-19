@@ -32,6 +32,7 @@ import { User } from "../jsonrpc/shared";
 import { States } from "../states/states";
 import { Language } from "../type/language";
 import { ArrayUtils } from "../utils/array/array.utils";
+import { extractErrorMessage } from "../utils/error/error.utils";
 import { PromiseUtils } from "../utils/promise/promise.utils";
 import { AuthService } from "./auth/auth.service";
 import { AuthenticateWithOAuth2Response, AuthenticateWithOAuthRequest } from "./auth/jsonrpc";
@@ -166,7 +167,7 @@ export class Websocket implements WebsocketInterface {
                     resolve();
                 })
                 .catch((reason) => {
-                    this.checkErrorCode(reason);
+                    this.checkLoginErrorCode(reason);
                     resolve();
                 });
         });
@@ -470,7 +471,13 @@ export class Websocket implements WebsocketInterface {
         }
     }
 
-    private checkErrorCode(reason: JsonrpcResponseError) {
+    private checkLoginErrorCode(reason: JsonrpcResponseError) {
+        if (reason instanceof DuplicateAuthenticationFailureException) {
+            this.service.toast(this.translate.instant("LOGIN.AUTHENTICATION_FAILED"), "danger");
+            this.onLoggedOut();
+            return;
+        }
+
         // TODO create global Errorhandler for any type of error
         switch (reason?.error?.code) {
             case 1003:
@@ -482,6 +489,7 @@ export class Websocket implements WebsocketInterface {
                 this.service.onLogout();
                 break;
             default:
+                this.service.toast(extractErrorMessage(reason), "danger");
                 this.onLoggedOut();
         }
     }

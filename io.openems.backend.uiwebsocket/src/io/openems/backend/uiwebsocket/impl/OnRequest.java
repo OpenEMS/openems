@@ -126,10 +126,11 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 		return this.assertUserToken(wsData).thenCompose(user -> {
 			try {
 				var response = this.handleAuthenticatedRequest(user, wsData, request);
-				if (response != null) {
-					return response;
+				if (response == null) {
+					throw new OpenemsNamedException(OpenemsError.JSONRPC_UNHANDLED_METHOD, request.getMethod());
 				}
-				throw new OpenemsNamedException(OpenemsError.JSONRPC_UNHANDLED_METHOD, request.getMethod());
+
+				return response;
 			} catch (OpenemsNamedException e) {
 				throw new CompletionException(e);
 			}
@@ -251,10 +252,7 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 				}) //
 				.thenCompose(user -> {
 					return this.handleAuthentication(wsData, request.getId(), user);
-				}) //
-				.exceptionallyCompose(_ -> {
-					return CompletableFuture.failedFuture(OpenemsError.COMMON_AUTHENTICATION_FAILED.exception());
-				});
+				}); //
 	}
 
 	/**
@@ -285,7 +283,7 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 		final var userObj = request.getUser();
 		final var user = io.openems.backend.authentication.api.model.request.RegisterUserRequest.serializer()
 				.deserialize(userObj);
-		this.log.info("Register User: json={}", JsonUtils.hidePassword(userObj));
+		this.log.info("Register User: json={}", JsonUtils.sanitize(userObj));
 
 		return this.parent.userRegistrationService //
 				.registerUser(user) //
@@ -512,7 +510,16 @@ public class OnRequest implements io.openems.common.websocket.OnRequest {
 	private CompletableFuture<AddEdgeToUserResponse> handleAddEdgeToUserRequest(User user, AddEdgeToUserRequest request)
 			throws OpenemsNamedException {
 		var edge = this.parent.metadata.addEdgeToUser(user, request.getSetupPassword());
-		var serialNumber = this.parent.metadata.getSerialNumberForEdge(edge);
+
+		Optional<String> serialNumber;
+		try {
+			serialNumber = this.parent.metadata.getSerialNumberForEdge(edge);
+		} catch (Exception e) {
+			// Failure to retrieve serial number should not prevent the edge from being
+			// added to the user
+			this.log.warn("Failed to retrieve serial number for edge {}", edge, e);
+			serialNumber = Optional.empty();
+		}
 
 		return CompletableFuture
 				.completedFuture(new AddEdgeToUserResponse(request.getId(), edge, serialNumber.orElse(null)));
