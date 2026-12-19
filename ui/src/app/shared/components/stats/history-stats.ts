@@ -100,11 +100,14 @@ export class HistoryStatsComponent {
                     ...(resolvedAccentColor !== undefined ? { accentColor: resolvedAccentColor } : {}),
                 };
             }
-            const value = format
-                ? format(rawValue)
-                : unit === Unit.KILO_WATT_HOURS
-                  ? (rawValue ?? 0) / 1000
-                  : secondsToDurationParts(rawValue ?? 0);
+            let value: Stat["value"] = null;
+            if (format) {
+                value = format(rawValue);
+            } else if (unit === Unit.KILO_WATT_HOURS) {
+                value = (rawValue ?? 0) / 1000;
+            } else {
+                value = secondsToDurationParts(rawValue ?? 0);
+            }
             return {
                 name,
                 value,

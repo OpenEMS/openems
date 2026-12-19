@@ -255,11 +255,13 @@ export class ModalComponent extends AbstractModal {
 
         this.subscription.add(
             energyLimitCtrl.valueChanges.subscribe((isEnergyLimit: boolean) => {
-                const newValue = isEnergyLimit
-                    ? energySessionLimitCtrl.value === 0
-                        ? DEFAULT_ENERGY_SESSION_LIMIT
-                        : energySessionLimitCtrl.value
-                    : 0;
+                let newValue = 0;
+                if (isEnergyLimit) {
+                    newValue =
+                        energySessionLimitCtrl.value === 0
+                            ? DEFAULT_ENERGY_SESSION_LIMIT
+                            : energySessionLimitCtrl.value;
+                }
 
                 energySessionLimitCtrl.setValue(newValue);
                 energySessionLimitCtrl.markAsDirty();

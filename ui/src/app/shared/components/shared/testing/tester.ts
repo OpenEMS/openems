@@ -283,11 +283,10 @@ export class OeFormlyViewTester {
         }
 
         // Apply converter
-        const value = field.converter
-            ? field.converter(rawValue as number | null)
-            : rawValue === null
-              ? null
-              : "" + rawValue;
+        let value: string | null = rawValue === null ? null : "" + rawValue;
+        if (field.converter) {
+            value = field.converter(rawValue as number | null);
+        }
 
         return {
             rawValue: rawValue,
@@ -624,12 +623,8 @@ export namespace OeFormlyViewTester {
         let rawValue: number | string | null = null;
 
         if (typeof field.name == "object") {
-            rawValue =
-                typeof field.name == "object"
-                    ? field.name.channel.toString() in context
-                        ? context[field.name.channel.toString()]
-                        : null
-                    : null;
+            const channelKey = field.name.channel.toString();
+            rawValue = channelKey in context ? context[channelKey] : null;
             value = field.name.converter(rawValue);
         }
 
@@ -659,7 +654,10 @@ export namespace OeFormlyViewTester {
         }
 
         // Apply converter
-        const value = field.value ? field.value(currentData) : rawValues === null ? null : "";
+        let value: string | null = rawValues === null ? null : "";
+        if (field.value) {
+            value = field.value(currentData);
+        }
 
         return {
             rawValues: rawValues,
