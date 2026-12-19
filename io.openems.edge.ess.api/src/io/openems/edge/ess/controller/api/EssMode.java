@@ -34,6 +34,10 @@ public enum EssMode implements OptionsEnum {
 
 	LIMIT_CHARGE(40, "Limit Charge"), //
 
+	FORCE_CHARGE(50, "Force Charge"), //
+
+	FORCE_DISCHARGE(51, "Force Discharge"), //
+
 	;
 
 	private final int value;

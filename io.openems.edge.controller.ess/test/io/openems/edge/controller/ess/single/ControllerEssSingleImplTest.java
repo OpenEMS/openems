@@ -1,5 +1,6 @@
 package io.openems.edge.controller.ess.single;
 
+import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.energy.api.handler.RescheduleMode.OPTIMIZE_CURRENT_PERIOD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -7,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
@@ -14,8 +17,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
+import java.time.ZonedDateTime;
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Nested;
@@ -24,11 +30,19 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import io.openems.common.jscalendar.JSCalendar;
+import io.openems.common.jsonrpc.type.UpdateComponentConfig;
 import io.openems.edge.common.meta.types.Environment;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
+import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
+import io.openems.edge.common.user.User;
+import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.controller.ess.single.EnergyScheduler.OptimizationContext;
+import io.openems.edge.controller.ess.single.userevent.EssManualOneShotPayload;
+import io.openems.edge.controller.ess.single.userevent.EssOneShotDirection;
+import io.openems.edge.controller.ess.single.userevent.EssSmartOneShotPayload;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.energy.api.handler.DifferentModes;
 import io.openems.edge.energy.api.handler.EshWithDifferentModes;
@@ -135,6 +149,7 @@ class ControllerEssSingleImplTest {
 			final var sut = new ControllerEssSingleImpl();
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -155,6 +170,7 @@ class ControllerEssSingleImplTest {
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var ctrl = dummyLimitController();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -176,6 +192,7 @@ class ControllerEssSingleImplTest {
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var ctrl = dummyLimitController();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -196,6 +213,7 @@ class ControllerEssSingleImplTest {
 			final var sut = new ControllerEssSingleImpl();
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -216,6 +234,7 @@ class ControllerEssSingleImplTest {
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var ctrl = dummySetPointControllerBalancing();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -237,6 +256,7 @@ class ControllerEssSingleImplTest {
 			final var eshMock = mock(EshWithDifferentModes.class);
 			final var ctrl = dummySetPointControllerBalancing();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -259,6 +279,7 @@ class ControllerEssSingleImplTest {
 			final var limitCtrl = dummyLimitController();
 			final var setPointCtrl = dummySetPointControllerBalancing();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta",
 							dummyMetaWithBetaEnabled(40000, 15000).withEnvironment(Environment.STABLE))//
@@ -286,6 +307,7 @@ class ControllerEssSingleImplTest {
 		void shouldDisableRun_whenLimitControllerIsBoundInBeta() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -303,6 +325,7 @@ class ControllerEssSingleImplTest {
 		void shouldNotDisableRun_whenLimitControllerIsBoundInStable() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000)//
 							.withEnvironment(Environment.STABLE))//
@@ -320,6 +343,7 @@ class ControllerEssSingleImplTest {
 		void shouldEnableRun_whenLimitControllerIsUnboundInBeta() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -337,6 +361,7 @@ class ControllerEssSingleImplTest {
 		void shouldDisableRun_whenSetPointControllerIsBoundInBeta() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -354,6 +379,7 @@ class ControllerEssSingleImplTest {
 		void shouldNotDisableRun_whenSetPointControllerIsBoundInStable() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000)//
 							.withEnvironment(Environment.STABLE))//
@@ -371,6 +397,7 @@ class ControllerEssSingleImplTest {
 		void shouldEnableRun_whenSetPointControllerIsUnboundInBeta() throws Exception {
 			final var sut = new ControllerEssSingleImpl();
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -390,6 +417,7 @@ class ControllerEssSingleImplTest {
 			final var meta = dummyMetaWithBetaEnabled(40000, 15000)//
 					.withEnvironment(Environment.STABLE);
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", meta)//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -437,6 +465,7 @@ class ControllerEssSingleImplTest {
 			final var sut = new ControllerEssSingleImpl();
 			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", meta)//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -459,6 +488,7 @@ class ControllerEssSingleImplTest {
 			final var setPointController = spy(dummySetPointControllerBalancing());
 			final var legacyController = mock(EssRunControl.class);
 			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", new DummyComponentManager())//
 					.addReference("sum", new DummySum())//
 					.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 					.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -506,6 +536,7 @@ class ControllerEssSingleImplTest {
 				EssMode.GRID_SELL_LIMIT, //
 				new EssController.Limit.LessOrEquals(500));
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum()//
 						.withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
@@ -541,6 +572,7 @@ class ControllerEssSingleImplTest {
 				EssMode.GRID_BUY_LIMIT, //
 				new EssController.Limit.GreaterOrEquals(-1000));
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum()//
 						.withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
@@ -568,6 +600,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum()//
 						.withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(820, 15000))//
@@ -593,6 +626,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum()//
 						.withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 2440))//
@@ -619,6 +653,7 @@ class ControllerEssSingleImplTest {
 		final var eshMock = mock(EshWithDifferentModes.class);
 
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", essSpy)//
@@ -645,6 +680,7 @@ class ControllerEssSingleImplTest {
 		final var eshMock = mock(EshWithDifferentModes.class);
 
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", essSpy)//
@@ -674,6 +710,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000).withEnvironment(environment))//
 				.addReference("ess", essSpy)//
@@ -696,6 +733,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID).withActivePower(0))//
@@ -721,6 +759,7 @@ class ControllerEssSingleImplTest {
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var controller = dummySetPointController(2000);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID).withActivePower(0))//
@@ -748,6 +787,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", essSpy)//
@@ -772,6 +812,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", essSpy)//
@@ -796,6 +837,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", dummyMetaWithBetaEnabled(40000, 15000))//
 				.addReference("ess", essSpy)//
@@ -828,6 +870,7 @@ class ControllerEssSingleImplTest {
 		when(meta.getIsEssDischargeToGridAllowed()).thenReturn(globalDischarge);
 		final var sut = new ControllerEssSingleImpl();
 		new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum())//
 				.addReference("bindMeta", meta)//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID))//
@@ -854,6 +897,7 @@ class ControllerEssSingleImplTest {
 		final var provider = new DummySetPointController<>("essControllerDummy", ESS_ID, modes, (_, _) -> -2500,
 				() -> EmptyOptimizationContext.INSTANCE);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", meta)//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID).withActivePower(0))//
@@ -890,6 +934,7 @@ class ControllerEssSingleImplTest {
 		final var sut = new ControllerEssSingleImpl();
 		final var eshMock = mock(EshWithDifferentModes.class);
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", meta)//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID)//
@@ -899,7 +944,8 @@ class ControllerEssSingleImplTest {
 						.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
 						.build());
 		sut.setEnergyScheduleHandlerForTest(eshMock);
-		when(eshMock.getCurrentPeriod()).thenReturn(createPeriod(sut, mode));
+		final var period = createPeriod(sut, mode);
+		when(eshMock.getCurrentPeriod()).thenReturn(period);
 
 		test.next(new TestCase()//
 				.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
@@ -953,6 +999,7 @@ class ControllerEssSingleImplTest {
 			}
 		};
 		final var test = new ControllerTest(sut)//
+				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("sum", new DummySum().withGridActivePower(0))//
 				.addReference("bindMeta", meta)//
 				.addReference("ess", new DummyManagedSymmetricEss(ESS_ID).withActivePower(0))//
@@ -980,5 +1027,309 @@ class ControllerEssSingleImplTest {
 				.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.CHARGE_FROM_GRID_25)//
 				.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, -2500));
 		test.deactivate();
+	}
+
+	@Nested
+	class OneShotUserEventTest {
+
+		private static String jsCalendarWithOneShot(java.time.Clock clock, EssOneShotDirection direction, int power,
+				int targetSoc) {
+			final var payload = new EssManualOneShotPayload(direction, power, targetSoc);
+			final var task = JSCalendar.Task.<StoredUserEvent.GenericPayload>create() //
+					.setUid(UUID.randomUUID()) //
+					.setStart(ZonedDateTime.now(clock).toLocalDateTime()) //
+					.setDuration(Duration.ofHours(2)) //
+					.setPayload(StoredUserEvent.GenericPayload.byPayload(EssManualOneShotPayload.KEY, payload,
+							EssManualOneShotPayload.serializer())) //
+					.build();
+			return JSCalendar.Tasks.<StoredUserEvent.GenericPayload>empty(clock) //
+					.withAddedTask(task) //
+					.toJson(StoredUserEvent.GenericPayload.serializer()) //
+					.toString();
+		}
+
+		private static String jsCalendarWithSmartOneShot(java.time.Clock clock, java.time.LocalDateTime start,
+				Duration duration, int targetSoc) {
+			final var payload = new EssSmartOneShotPayload(EssOneShotDirection.CHARGE, targetSoc);
+			final var task = JSCalendar.Task.<StoredUserEvent.GenericPayload>create() //
+					.setUid(UUID.randomUUID()) //
+					.setStart(start) //
+					.setDuration(duration) //
+					.setPayload(StoredUserEvent.GenericPayload.byPayload(EssSmartOneShotPayload.KEY, payload,
+							EssSmartOneShotPayload.serializer())) //
+					.build();
+			return JSCalendar.Tasks.<StoredUserEvent.GenericPayload>empty(clock) //
+					.withAddedTask(task) //
+					.toJson(StoredUserEvent.GenericPayload.serializer()) //
+					.toString();
+		}
+
+		@SuppressWarnings("unchecked")
+		@Test
+		void shouldApplyManualOneShotChargeAndRemoveTaskWhenTargetSocReached() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = spy(new DummyComponentManager(clock));
+			doNothing().when(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(true);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(50);
+			final var sut = new ControllerEssSingleImpl();
+			final var eshMock = mock(EshWithDifferentModes.class);
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setJsCalendar(jsCalendarWithOneShot(clock, EssOneShotDirection.CHARGE, 3000, 80))//
+							.build());
+			sut.setEnergyScheduleHandlerForTest(eshMock);
+			when(eshMock.getCurrentPeriod()).thenReturn(createPeriod(sut, EssMode.BALANCING));
+
+			// While SoC < targetSoc, FORCE_CHARGE overrides BALANCING with 3000 W
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, -3000));
+			verify(componentManager, never()).handleUpdateComponentConfigRequestGuarded(any(), any());
+
+			// Once SoC reaches targetSoc, task is removed from OSGi config and controller
+			// falls back to BALANCING
+			ess.withSoc(80);
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+
+			verify(componentManager, times(1)).handleUpdateComponentConfigRequestGuarded(eq(User.INTERNAL),
+					any(UpdateComponentConfig.Request.class));
+			verify(eshMock).triggerReschedule("ControllerEssSingleImpl::onUserEventCompleted()",
+					OPTIMIZE_CURRENT_PERIOD);
+			test.deactivate();
+		}
+
+		@SuppressWarnings("unchecked")
+		@Test
+		void shouldFallBackToDefaultModeWhenScheduledModeIsStillForceChargeAfterEventCompleted() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = spy(new DummyComponentManager(clock));
+			doNothing().when(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(true);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(50);
+			final var sut = new ControllerEssSingleImpl();
+			final var eshMock = mock(EshWithDifferentModes.class);
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setDefaultMode(DefaultEssMode.BALANCING)//
+							.setJsCalendar(jsCalendarWithOneShot(clock, EssOneShotDirection.CHARGE, 3000, 80))//
+							.build());
+			sut.setEnergyScheduleHandlerForTest(eshMock);
+			// Schedule still has FORCE_CHARGE for the current 15-minute period
+			when(eshMock.getCurrentPeriod()).thenReturn(createPeriod(sut, EssMode.FORCE_CHARGE));
+
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.SCHEDULED_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, -3000));
+
+			// Target SoC reached while schedule still reports FORCE_CHARGE -> must fall
+			// back to defaultMode (BALANCING) immediately
+			ess.withSoc(80);
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.SCHEDULED_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+
+			// Subsequent cycle without active event still falls back while schedule catches
+			// up
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.SCHEDULED_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+
+			test.deactivate();
+		}
+
+		@Test
+		void shouldRemoveManualOneShotTaskWhenGridPermissionDisabled() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = spy(new DummyComponentManager(clock));
+			doNothing().when(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
+			meta.getIsEssDischargeToGridAllowedChannel().setNextValue(true);
+			meta.getIsEssDischargeToGridAllowedChannel().nextProcessImage();
+
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(60);
+			final var sut = new ControllerEssSingleImpl();
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setJsCalendar(jsCalendarWithOneShot(clock, EssOneShotDirection.DISCHARGE, 2500, 20))//
+							.build());
+
+			// Grid discharge allowed -> runs FORCE_DISCHARGE
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.FORCE_DISCHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 2500));
+			verify(componentManager, never()).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+
+			// Disabling grid discharge permission removes the task and falls back to
+			// BALANCING
+			meta.getIsEssDischargeToGridAllowedChannel().setNextValue(false);
+			meta.getIsEssDischargeToGridAllowedChannel().nextProcessImage();
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+			verify(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			test.deactivate();
+		}
+
+		@SuppressWarnings("unchecked")
+		@Test
+		void shouldRemoveSmartOneShotTaskWhenGridPermissionDisabled() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = spy(new DummyComponentManager(clock));
+			doNothing().when(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(true);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(40);
+			final var sut = new ControllerEssSingleImpl();
+			final var eshMock = mock(EshWithDifferentModes.class);
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setJsCalendar(jsCalendarWithSmartOneShot(clock, ZonedDateTime.now(clock).toLocalDateTime(),
+									Duration.ofHours(2), 85))//
+							.build());
+			sut.setEnergyScheduleHandlerForTest(eshMock);
+			when(eshMock.getCurrentPeriod()).thenReturn(createPeriod(sut, EssMode.BALANCING));
+
+			// Grid charge allowed -> task stays active
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+			verify(componentManager, never()).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+
+			// Disabling grid charge permission removes the smart one-shot task
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(false);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+			verify(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			test.deactivate();
+		}
+
+		@Test
+		void shouldKeepForceChargeModeWhenClampedByGridBuyLimit() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = new DummyComponentManager(clock);
+			final var meta = dummyMetaWithBetaEnabled(10_000, 15_000);
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(true);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(40);
+			final var sut = new ControllerEssSingleImpl();
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setJsCalendar(jsCalendarWithOneShot(clock, EssOneShotDirection.CHARGE, 2_000_000, 80))//
+							.build());
+
+			// Setpoint is clamped to grid buy limit (-10_000 W), but ACTUAL_MODE stays
+			// FORCE_CHARGE
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.FORCE_CHARGE)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, -10_000));
+			test.deactivate();
+		}
+
+		@SuppressWarnings("unchecked")
+		@Test
+		void shouldRunScheduledModeDuringSmartOneShotAndRemoveExpiredTask() throws Exception {
+			final var clock = createDummyClock();
+			final var componentManager = spy(new DummyComponentManager(clock));
+			doNothing().when(componentManager).handleUpdateComponentConfigRequestNonGuarded(any(), any());
+			final var meta = dummyMetaWithBetaEnabled(40000, 15000);
+			meta.getIsEssChargeFromGridAllowedChannel().setNextValue(true);
+			meta.getIsEssChargeFromGridAllowedChannel().nextProcessImage();
+
+			final var ess = new DummyManagedSymmetricEss(ESS_ID)//
+					.withActivePower(0)//
+					.withSoc(40);
+			final var sut = new ControllerEssSingleImpl();
+			final var eshMock = mock(EshWithDifferentModes.class);
+
+			final var test = new ControllerTest(sut)//
+					.addReference("componentManager", componentManager)//
+					.addReference("sum", new DummySum().withGridActivePower(0))//
+					.addReference("bindMeta", meta)//
+					.addReference("ess", ess)//
+					.addReference("bindSetPointController", dummySetPointControllerBalancing())//
+					.activate(MyConfig.create()//
+							.setModeSelectionStrategy(ModeSelectionStrategy.AUTOMATIC)//
+							.setJsCalendar(jsCalendarWithSmartOneShot(clock, ZonedDateTime.now(clock).toLocalDateTime(),
+									Duration.ofHours(1), 85))//
+							.build());
+			sut.setEnergyScheduleHandlerForTest(eshMock);
+			when(eshMock.getCurrentPeriod()).thenReturn(createPeriod(sut, EssMode.BALANCING));
+
+			// While active, SmartOneShot does not override the scheduled mode
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+			verify(componentManager, never()).handleUpdateComponentConfigRequestGuarded(any(), any());
+
+			// Once endTime has elapsed, expired task is removed from OSGi config
+			clock.leap(1, java.time.temporal.ChronoUnit.HOURS);
+			test.next(new TestCase()//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_MODE, EssMode.BALANCING)//
+					.output(ControllerEssSingle.ChannelId.ACTUAL_SETPOINT, 1000));
+			verify(componentManager, times(1)).handleUpdateComponentConfigRequestGuarded(eq(User.INTERNAL),
+					any(UpdateComponentConfig.Request.class));
+			test.deactivate();
+		}
 	}
 }

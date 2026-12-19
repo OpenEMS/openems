@@ -96,4 +96,42 @@ public interface EshSchedule<EVENT extends ScheduledUserEvent> {
 		return foundEvents.isEmpty() ? null : foundEvents.getFirst();
 	}
 
+	/**
+	 * Returns an empty {@link EshSchedule}.
+	 *
+	 * @param <EVENT> the type of the scheduled events
+	 * @return an empty {@link EshSchedule}
+	 */
+	@SuppressWarnings("unchecked")
+	public static <EVENT extends ScheduledUserEvent> EshSchedule<EVENT> empty() {
+		return (EshSchedule<EVENT>) EmptyEshSchedule.INSTANCE;
+	}
+
+	final class EmptyEshSchedule {
+		private static final EshSchedule<?> INSTANCE = new EshSchedule<>() {
+			@Override
+			public List<ScheduledUserEvent> getEvents() {
+				return List.of();
+			}
+
+			@Override
+			public void markEventAsCompleted(int completedPeriodIndex, ScheduledUserEvent event) {
+			}
+
+			@Override
+			public void markEventAsCompleted(IndexRange completedPeriodIndex, ScheduledUserEvent event) {
+			}
+
+			@Override
+			public boolean isEventCompleted(int periodIndex, ScheduledUserEvent event) {
+				return false;
+			}
+
+			@Override
+			public ScheduledUserEvent getEventByPeriod(int periodIndex) {
+				return null;
+			}
+		};
+	}
+
 }

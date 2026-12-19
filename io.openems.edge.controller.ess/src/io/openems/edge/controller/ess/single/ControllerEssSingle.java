@@ -44,6 +44,7 @@ public interface ControllerEssSingle extends OpenemsComponent {
 	 */
 	static boolean isInternalMode(EssMode mode) {
 		return StandardEssModes.isMode(mode) //
-				|| GridSellEssModes.isMode(mode);
+				|| GridSellEssModes.isMode(mode) //
+				|| ForceEssModes.isMode(mode);
 	}
 }

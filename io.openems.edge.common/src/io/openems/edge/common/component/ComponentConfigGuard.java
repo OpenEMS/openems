@@ -136,8 +136,9 @@ public final class ComponentConfigGuard {
 			.add(Set.of("Heat.Askoma", "Heat.MyPv"), //
 					"mode", "jsCalendar") //
 			// ui/src/app/edge/live/common/storage/settings/settings.ts
+			// ui/src/app/edge/live/common/storage/manual-control/manual-control.ts
 			.add("Ess.Controller.Single", //
-					"gridSellOptimization") //
+					"gridSellOptimization", "jsCalendar") //
 			// ui/src/app/edge/live/Controller/Evse/pages/home.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/chargemode/chargemode.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/phase-switching/phase-switching.ts

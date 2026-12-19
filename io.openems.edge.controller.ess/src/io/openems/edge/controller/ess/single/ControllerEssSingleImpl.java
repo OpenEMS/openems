@@ -9,12 +9,15 @@ import static org.osgi.service.component.annotations.ReferenceCardinality.MULTIP
 import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
 import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
+import java.time.LocalDateTime;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
@@ -35,17 +38,28 @@ import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
+import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.jsonapi.ComponentJsonApi;
+import io.openems.edge.common.jsonapi.JSCalendarApi;
+import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.types.Environment;
 import io.openems.edge.common.meta.types.GridLimit;
 import io.openems.edge.common.sum.Sum;
+import io.openems.edge.common.user.User;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.common.userevent.manager.UserEventsEsh;
 import io.openems.edge.controller.api.Controller;
+import io.openems.edge.controller.ess.single.userevent.EssUserEvent;
+import io.openems.edge.controller.ess.single.userevent.EssUserEventManager;
+import io.openems.edge.controller.ess.single.userevent.EssUserEventRunContext;
 import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.EshWithDifferentModes;
@@ -69,8 +83,8 @@ import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandle
 		TOPIC_CYCLE_BEFORE_CONTROLLERS, //
 })
 @GenerateTargetsFromReferences({ "ess", "LimitController", "SetPointController", "RunController" })
-public class ControllerEssSingleImpl extends AbstractOpenemsComponent
-		implements OpenemsComponent, Controller, EventHandler, ControllerEssSingle, EnergySchedulable {
+public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements OpenemsComponent, Controller,
+		EventHandler, ControllerEssSingle, EnergySchedulable, ComponentJsonApi {
 
 	private final Logger log = LoggerFactory.getLogger(ControllerEssSingleImpl.class);
 
@@ -82,6 +96,9 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 	private volatile EssControllers<EssController.WithSetPoint<?, ?>> setPointControllers = new EssControllers<>();
 	private EshWithDifferentModes<EssMode, EnergyScheduler.OptimizationContext, EnergyScheduler.ScheduleContext> energyScheduleHandler;
 	private PowerFlow powerFlow = null;
+	private JSCalendar.Tasks<StoredUserEvent.GenericPayload> jsCalendarTasks = JSCalendar.Tasks.empty();
+	private EssUserEventManager userEventManager;
+	private JSCalendarApi.EventManagerStoreHandler eventStoreHandler;
 
 	@Reference
 	private Sum sum;
@@ -209,6 +226,11 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 	private void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
 		this.config = config;
+		final var clock = this.componentManager.getClock();
+		this.userEventManager = new EssUserEventManager(clock);
+		this.eventStoreHandler = new JSCalendarApi.EventManagerStoreHandler(this.userEventManager,
+				this.componentManager, this.id(), "jsCalendar");
+		this.updateUserEventsFromConfig(config.jsCalendar());
 		this.energyScheduleHandler = EnergyScheduler.buildEnergyScheduleHandler(this, this::buildEnergySchedulerConfig);
 		this.updateControlState();
 		this.logTrace(
@@ -221,6 +243,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 		final var wasActive = this.isActive;
 		super.modified(context, config.id(), config.alias(), config.enabled());
 		this.config = config;
+		this.updateUserEventsFromConfig(config.jsCalendar());
 		this.updateControlState();
 		if (wasActive && this.isActive) {
 			this.triggerReschedule("ControllerEssSingleImpl::modified()");
@@ -232,7 +255,60 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 	protected void deactivate() {
 		this.config = null;
 		this.updateControlState();
+		this.userEventManager.dispose();
 		super.deactivate();
+	}
+
+	@Override
+	public void buildJsonApiRoutes(JsonApiBuilder builder) {
+		JSCalendarApi.buildJsonApiRoutes(builder, StoredUserEvent.GenericPayload.serializer(),
+				() -> this.jsCalendarTasks,
+				(payloadSerializer, user, tasks) -> this.persistUserEvents(payloadSerializer, user, tasks,
+						"ControllerEssSingleImpl::jsCalendarUpdated()"));
+	}
+
+	private void updateUserEventsFromConfig(String jsCalendarConfig) {
+		final var tasks = JSCalendar.Tasks.fromStringOrEmpty(this.componentManager.getClock(), jsCalendarConfig,
+				StoredUserEvent.GenericPayload.serializer());
+		this.jsCalendarTasks = tasks;
+		this.userEventManager.setStoredEventsByJsCalendar(tasks.tasks);
+	}
+
+	private void onUserEventCompleted(UUID taskUid) {
+		this.onUserEventsCompleted(Set.of(taskUid));
+	}
+
+	private void onUserEventsCompleted(Set<UUID> taskUids) {
+		if (taskUids.isEmpty()) {
+			return;
+		}
+		var updatedTasks = this.jsCalendarTasks;
+		var removedAny = false;
+		for (var uid : taskUids) {
+			if (updatedTasks.tasks.stream().anyMatch(t -> t.uid().equals(uid))) {
+				updatedTasks = updatedTasks.withRemovedTask(uid);
+				removedAny = true;
+			}
+		}
+		if (!removedAny) {
+			return;
+		}
+
+		try {
+			this.persistUserEvents(StoredUserEvent.GenericPayload.serializer(), User.INTERNAL, updatedTasks,
+					"ControllerEssSingleImpl::onUserEventCompleted()");
+		} catch (OpenemsNamedException e) {
+			this.logWarn(this.log,
+					"Failed to remove completed user events [" + taskUids + "] from configuration: " + e.getMessage());
+		}
+	}
+
+	private synchronized void persistUserEvents(JsonSerializer<StoredUserEvent.GenericPayload> payloadSerializer,
+			User user, JSCalendar.Tasks<StoredUserEvent.GenericPayload> tasks, String rescheduleReason)
+			throws OpenemsNamedException {
+		this.eventStoreHandler.storeEvents(payloadSerializer, user, tasks);
+		this.jsCalendarTasks = tasks;
+		this.triggerReschedule(rescheduleReason);
 	}
 
 	@Override
@@ -326,10 +402,16 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 				"Running controller with currentPeriodMode=%s, modeSelectionStrategy=%s", //
 				scheduledMode, this.config.modeSelectionStrategy()));
 
-		final var preferredMode = this.getPreferredMode(scheduledMode);
+		final var activeEventResult = this.evaluateActiveUserEvent();
+		final var preferredMode = activeEventResult != null && activeEventResult.getMode() != null //
+				? activeEventResult.getMode() //
+				: this.getPreferredMode(scheduledMode);
+		final var eventPower = activeEventResult != null && activeEventResult.getMode() != null //
+				? activeEventResult.getPowerW() //
+				: null;
 		final var fallbackMode = this.config.defaultMode().essMode;
 
-		final var setPoint = this.resolveSetPoint(preferredMode, fallbackMode,
+		final var setPoint = this.resolveSetPoint(preferredMode, eventPower, fallbackMode,
 				currentPeriod != null ? currentPeriod.coc() : null);
 
 		this.logTrace(String.format(//
@@ -416,18 +498,61 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 			return this.config.manualMode().essMode;
 		}
 
-		if (scheduledMode != null) {
+		// Force modes are only active while driven by a live user event
+		if (scheduledMode != null && !ForceEssModes.isMode(scheduledMode)) {
 			return scheduledMode;
 		}
 
 		return this.config.defaultMode().essMode;
 	}
 
+	private EssUserEventRunContext evaluateActiveUserEvent() {
+		this.removeExpiredOneShotTasks();
+		final var meta = this.meta;
+		if (meta == null) {
+			return null;
+		}
+		final var activeEvent = this.userEventManager.getActiveEvent();
+		if (activeEvent == null) {
+			return null;
+		}
+		final var runContext = new EssUserEventRunContext(//
+				this.ess.getSoc().get(), //
+				meta.getIsEssChargeFromGridAllowed(), //
+				meta.getIsEssDischargeToGridAllowed());
+		if (!activeEvent.isExecutionPossible(runContext)) {
+			return null;
+		}
+		activeEvent.run(runContext, () -> this.completeUserEvent(activeEvent));
+		return runContext;
+	}
+
+	private void completeUserEvent(EssUserEvent event) {
+		this.userEventManager.completeEvent(event);
+		this.onUserEventCompleted(event.getKey().storedEventId());
+	}
+
+	private void removeExpiredOneShotTasks() {
+		final var currentTasks = this.jsCalendarTasks;
+		if (currentTasks.tasks.isEmpty()) {
+			return;
+		}
+		final var now = LocalDateTime.now(this.componentManager.getClock());
+		final var expiredUids = currentTasks.tasks.stream()//
+				.filter(task -> task.recurrenceRules().isEmpty())//
+				.filter(task -> task.start() != null && task.duration() != null && task.duration().isPositive())//
+				.filter(task -> !now.isBefore(task.start().plus(task.duration())))//
+				.map(JSCalendar.Task::uid)//
+				.collect(Collectors.toSet());
+		this.onUserEventsCompleted(expiredUids);
+	}
+
 	private PowerFlow.SetPoint resolveSetPoint(//
 			EssMode preferredMode, //
+			Integer eventPower, //
 			EssMode fallbackMode, //
 			EnergyScheduler.OptimizationContext optimizationContext) {
-		final var setPoint = this.resolveSetPointForMode(preferredMode, optimizationContext);
+		final var setPoint = this.resolveSetPointForMode(preferredMode, eventPower, optimizationContext);
 
 		if (setPoint != null || preferredMode == fallbackMode) {
 			return setPoint;
@@ -437,11 +562,12 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 				"No valid setpoint for preferredMode=%s; trying fallbackMode=%s", //
 				preferredMode, fallbackMode));
 
-		return this.resolveSetPointForMode(fallbackMode, optimizationContext);
+		return this.resolveSetPointForMode(fallbackMode, null, optimizationContext);
 	}
 
 	private PowerFlow.SetPoint resolveSetPointForMode(//
 			EssMode mode, //
+			Integer eventPower, //
 			EnergyScheduler.OptimizationContext singleOptimizationContext) {
 		if (mode == null) {
 			return null;
@@ -450,6 +576,14 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 		if (mode == EssMode.DISCHARGE_TO_GRID && !this.isDischargeToGridEnabled()) {
 			this.logTrace("Grid mode [" + mode + "] is not enabled by both Meta and SingleController");
 			return null;
+		}
+
+		if (ForceEssModes.isMode(mode)) {
+			return ForceEssModes.resolveSetPoint(//
+					mode, //
+					eventPower, //
+					this.ess, //
+					this.powerFlow);
 		}
 
 		final var singleControllerModeSetPoint = this.resolveInternalModeSetPoint(mode);
@@ -547,11 +681,19 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent
 						ctrl.buildSetPointControllerEnergyScheduleHandler(context)));
 		final var setPointControllerEshsByControllerId = setPointControllerEshsByControllerIdBuilder.build();
 
+		final var hasUserEvents = !this.jsCalendarTasks.tasks.isEmpty() && !context.goc().periods().isEmpty();
+		final var userEventsEsh = hasUserEvents //
+				? this.userEventManager.createEshSnapshot(context.goc().periods().toUserEventPeriodInfos()) //
+				: UserEventsEsh.<EssUserEvent>empty();
+
 		return new EnergyScheduler.Config(//
 				limitControllerEshsByControllerId, //
 				setPointControllerEshsByControllerId, //
 				ImmutableSet.copyOf(this.getInternalModesForOptimization()), //
-				this.config.surplusChargeObjectiveEnabled());
+				this.config.surplusChargeObjectiveEnabled(), //
+				userEventsEsh, //
+				this.meta != null && this.meta.getIsEssChargeFromGridAllowed(), //
+				this.meta != null && this.meta.getIsEssDischargeToGridAllowed());
 	}
 
 	private Set<EssMode> getInternalModesForOptimization() {

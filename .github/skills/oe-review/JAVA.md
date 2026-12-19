@@ -310,7 +310,13 @@ public class GlobalExceptionHandler {
 
 ### Basics & Standards
 
+- [ ] OSGi DS lifecycle and `@Reference` semantics respected (no redundant null-checks/fallbacks for mandatory references or `@Activate`-initialized fields, no field nulling in `@Deactivate`, no resulting dead defensive code)
+
+- [ ] Static `empty()` / null-object instances preferred over `null` where they eliminate scattered null-checks
+
 - [ ] Modern Java 21/25 features used where appropriate (switch expressions, records, text blocks)
+
+- [ ] For simple immutable data on enums or small value types, prefer a `public final` field over a trivial getter — do not clutter the API with getter methods that only return the field
 
 - [ ] Unnamed variables/lambda parameters (`_`) used for intentionally unused values (Java 22+), e.g. `future.whenComplete((value, _) -> ...)`
 
@@ -325,6 +331,10 @@ public class GlobalExceptionHandler {
 - [ ] `Optional` used only as a return type, not as a field or parameter
 
 ### Concurrency & Performance
+
+- [ ] `volatile` used only for fields concurrently mutated and read without a shared lock
+
+- [ ] Expensive side effects (config updates, reschedules, I/O) batched outside loops
 
 - [ ] I/O-intensive tasks consider virtual threads
 
