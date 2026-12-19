@@ -1,12 +1,11 @@
 package io.openems.edge.battery.fenecon.home;
 
-import static io.openems.common.utils.FunctionUtils.alwaysReturn;
 import static io.openems.edge.battery.fenecon.home.BatteryFeneconHome.ChannelId.BATTERY_HARDWARE_TYPE;
 import static io.openems.edge.battery.fenecon.home.BatteryFeneconHome.ChannelId.NUMBER_OF_MODULES_PER_TOWER;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.api.Battery;
@@ -30,7 +29,8 @@ public class TowersAndModulesTest {
 		var componentTest = new ComponentTest(battery) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0") //
+						.withRegister(10019, 520)) //
 				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
 				.activate(MyConfig.create() //
 						.setId("battery0") //
@@ -54,25 +54,40 @@ public class TowersAndModulesTest {
 
 		// add new tower home (2 tower, each tower 6 modules)
 		componentTest.next(new TestCase() //
-				.input(BatteryFeneconHome.ChannelId.RACK_NUMBER_OF_BATTERY_BCU, 2));
+				.input(BatteryFeneconHome.ChannelId.RACK_NUMBER_OF_BATTERY_BCU, 2)
+				.input(NUMBER_OF_MODULES_PER_TOWER, MODULES + 1));
 		checkDynamicChannels(battery, TOWERS + 1, MODULES + 1, CELLS, BatteryFeneconHomeHardwareType.BATTERY_52);
 	}
 
 	@Test
 	public void testSerialNumberFormatterForBms() {
 		assertEquals("519100001009210104000035", //
-				BatteryFeneconHomeImpl.buildSerialNumber(alwaysReturn("519100001009"), 707002403));
+				BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_52, 707002403L));
 	}
 
 	@Test
 	public void testSerialNumberFormatterForOldBms() {
-		assertNull(BatteryFeneconHomeImpl.buildSerialNumber(alwaysReturn("519100001009"), 0));
+		assertNull(BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_52, 0L));
 	}
 
 	@Test
 	public void testSerialNumberFormatterForBattery() {
 		assertEquals("519110001210201219000039", //
-				BatteryFeneconHomeImpl.buildSerialNumber(alwaysReturn("519110001210"), 697499687));
+				BatteryFeneconHomeImpl.buildSerialNumberForModule(BatteryFeneconHomeHardwareType.BATTERY_52,
+						697499687L));
+	}
+
+	@Test
+	public void testSerialNumberFormatterForBmsBattery71() {
+		assertEquals("519100001740260415000013", //
+				BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_71, 2048524301L));
+	}
+
+	@Test
+	public void testSerialNumberFormatterForModuleBattery71() {
+		assertEquals("519110003037260515000002", //
+				BatteryFeneconHomeImpl.buildSerialNumberForModule(BatteryFeneconHomeHardwareType.BATTERY_71,
+						2056912898L));
 	}
 
 	/**
