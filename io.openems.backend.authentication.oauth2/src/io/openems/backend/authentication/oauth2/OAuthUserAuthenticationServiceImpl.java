@@ -74,6 +74,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 
 	private static final String ID = "auth0";
 	private static final String SCOPES = "openid";
+	private static final int DEFAULT_LEEWAY_SECONDS = 5;
 
 	private final Logger log = LoggerFactory.getLogger(OAuthUserAuthenticationServiceImpl.class);
 
@@ -185,6 +186,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 
 		this.verifier = JWT.require(Algorithm.RSA256(keyProvider)) //
 				.withIssuer(this.issuerUrl.toString()) //
+				.acceptLeeway(DEFAULT_LEEWAY_SECONDS) //
 				.build();
 	}
 

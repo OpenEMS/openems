@@ -44,6 +44,8 @@ import io.openems.common.logger.ContextLogger;
 )
 public class OAuthRestClientAuthenticationServiceImpl implements AuthRestAuthenticationService {
 
+	private static final int DEFAULT_LEEWAY_SECONDS = 5;
+
 	private final Logger log;
 
 	private final JWTVerifier verifier;
@@ -147,6 +149,7 @@ public class OAuthRestClientAuthenticationServiceImpl implements AuthRestAuthent
 
 		return JWT.require(Algorithm.RSA256(keyProvider)) //
 				.withIssuer(issuerUrl.toString()) //
+				.acceptLeeway(DEFAULT_LEEWAY_SECONDS) //
 				.build();
 	}
 
