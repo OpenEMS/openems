@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from "@angular/core";
-import { RouterModule } from "@angular/router";
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from "@angular/core";
+import { ActivatedRoute, RouterModule } from "@angular/router";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { FlatWidgetButtonComponent } from "src/app/shared/components/flat/flat-widget-button/flat-widget-button";
@@ -31,6 +31,7 @@ export class SettingsComponent implements OnInit {
     protected isEdgeBackend = signal(environment.backend === "OpenEMS Edge");
 
     private readonly tutorialTargetId = TutorialTargetId;
+    private readonly route = inject(ActivatedRoute);
 
     constructor(
         protected utils: Utils,

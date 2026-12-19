@@ -133,12 +133,9 @@ export class NavigationService {
         function buildAbsoluteLink(node: NavigationTree): NavigationTree {
             const segments: (string | null)[] = [];
             const current: NavigationTree | null = node;
-            if (
-                ArrayUtils.containsStrings(
-                    node.routerLink.baseString.split("/"),
-                    current?.parent?.routerLink?.baseString?.split("/") ?? [],
-                )
-            ) {
+            const parentBase = current?.parent?.routerLink?.baseString?.replace(/^\/+|\/+$/g, "") ?? "";
+            const nodeBase = node.routerLink.baseString.replace(/^\/+|\/+$/g, "");
+            if (parentBase !== "" && (nodeBase === parentBase || nodeBase.startsWith(parentBase + "/"))) {
                 return node;
             }
 
@@ -232,13 +229,15 @@ export class NavigationService {
     }
 
     private static matchesNavigationUrl(node: NavigationTree, url: string): boolean {
-        const urlSegments = url.split("/").slice().reverse();
-        const linkSegments = node.routerLink.baseString.split("/").slice().reverse();
+        const urlSegments = url.split("/").filter(Boolean);
+        const linkSegments = node.routerLink.baseString.split("/").filter(Boolean);
 
-        return ArrayUtils.containsAll({
-            strings: urlSegments.slice(0, linkSegments.length),
-            arr: linkSegments,
-        });
+        if (linkSegments.length === 0 || urlSegments.length < linkSegments.length) {
+            return false;
+        }
+
+        const offset = urlSegments.length - linkSegments.length;
+        return linkSegments.every((segment, index) => urlSegments[offset + index] === segment);
     }
 
     private static findNavigationIdInCandidates(
@@ -518,7 +517,6 @@ export class NavigationService {
      */
     private async initNavigation(currentUrl: string | null, navigationTree: NavigationTree | null) {
         this.setActiveNavigationTreeNode(currentUrl, navigationTree);
-        this.setPosition();
         this.isInitialized.set(true);
     }
 
@@ -530,9 +528,14 @@ export class NavigationService {
      */
     private setActiveNavigationTreeNode(currentUrl: string | null, navigationTree: NavigationTree | null) {
         const activeNode = this.findActiveNavigationTreeNode(navigationTree, currentUrl);
-        this.position.set(activeNode?.parent == null ? "disabled" : untracked(() => this.position()));
         this.headerOptions.set({ showBackButton: activeNode == null });
         this.currentNode.set(NavigationTree.of(activeNode));
+
+        if (activeNode?.parent == null) {
+            this.position.set("disabled");
+        } else {
+            this.setPosition();
+        }
     }
 
     /**
@@ -543,9 +546,13 @@ export class NavigationService {
      * - Disabled: not visible
      */
     private async setPosition() {
-        const user = this.userService.currentUser();
-        const edge = this.service.currentEdge();
+        const user = untracked(() => this.userService.currentUser());
+        const edge = untracked(() => this.service.currentEdge());
         const config = await untracked(() => edge?.getFirstValidConfig(this.service.websocket));
+        if (untracked(() => this.currentNode()?.parent == null)) {
+            this.position.set("disabled");
+            return;
+        }
         if (edge != null && NavigationService.isNewNavigation(user, config)) {
             const device = this.platFormService.getDevice();
             this.position.set(device.isSmartphone() ? "bottom" : "left");

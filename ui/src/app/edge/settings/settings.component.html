@@ -20,7 +20,7 @@
                 <ion-label>{{ "EDGE.CONFIG.INDEX.SYSTEM_PROFILE" | translate }}</ion-label>
               </ion-item>
               <ion-card-content>
-                <oe-flat-button [link]="{ text: '/device/' + edge.id + '/settings/profile' }">
+                <oe-flat-button [link]="{ routeRelative: route, text: './profile' }">
                   {{ "GENERAL.OPEN" | translate | uppercase }}
                   <ion-icon name="arrow-forward-outline"></ion-icon>
                 </oe-flat-button>
