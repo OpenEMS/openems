@@ -59,6 +59,17 @@ public class MasterBox2v0Impl extends AbstractOpenemsModbusComponent
 	 */
 	protected static final Duration DURATION_BETWEEN_REQUESTS_WITH_DIFFERENT_UNIT_ID = Duration.ofMillis(10L);
 
+	/**
+	 * The MasterBox carries at most 16 A per phase at 230 V. The firmware
+	 * sporadically reports implausible values, e.g. 60872 W without any consumer.
+	 */
+	private static final ElementToChannelConverter PLAUSIBLE_ACTIVE_POWER = new ElementToChannelConverter(val -> {
+		if (val instanceof Integer activePower && activePower <= 16 * 230) {
+			return activePower;
+		}
+		return null;
+	});
+
 	private List<TaskHook> modbusTaskHooks = List.of();
 
 	@Reference
@@ -132,9 +143,12 @@ public class MasterBox2v0Impl extends AbstractOpenemsModbusComponent
 						m(MasterBox2v0.ChannelId.CURRENT_L1_ENERGYMETER, new UnsignedWordElement(304), SCALE_FACTOR_1), //
 						m(MasterBox2v0.ChannelId.CURRENT_L2_ENERGYMETER, new UnsignedWordElement(305), SCALE_FACTOR_1), //
 						m(MasterBox2v0.ChannelId.CURRENT_L3_ENERGYMETER, new UnsignedWordElement(306), SCALE_FACTOR_1), //
-						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L1_ENERGYMETER, new UnsignedWordElement(307)), //
-						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L2_ENERGYMETER, new UnsignedWordElement(308)), //
-						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L3_ENERGYMETER, new UnsignedWordElement(309))),
+						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L1_ENERGYMETER, new UnsignedWordElement(307),
+								PLAUSIBLE_ACTIVE_POWER), //
+						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L2_ENERGYMETER, new UnsignedWordElement(308),
+								PLAUSIBLE_ACTIVE_POWER), //
+						m(MasterBox2v0.ChannelId.ACTIVE_POWER_L3_ENERGYMETER, new UnsignedWordElement(309),
+								PLAUSIBLE_ACTIVE_POWER)),
 
 				new FC3ReadRegistersTask(313, Priority.LOW, //
 						m(MasterBox2v0.ChannelId.TIME_STAMP_ENERGYMETER, new UnsignedDoublewordElement(313)), //
