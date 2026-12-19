@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
 import io.openems.common.jscalendar.GetAllTasks;
+import io.openems.common.jscalendar.GetOneTasks;
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponse;
@@ -457,7 +458,7 @@ class MetaImplTest {
 		// 11:00 - 12:00: fallback to staticGridBuySoftLimit
 		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
 
-		// JSCalendarApi only exposes raw configured schedule tasks
+		// getAllTasks exposes raw configured schedule tasks
 		final var routes = new JsonApiBuilder();
 		sut.buildJsonApiRoutes(routes);
 		final var allCall = new Call<JsonrpcRequest, JsonrpcResponse>(
@@ -469,6 +470,21 @@ class MetaImplTest {
 		assertEquals(2, all.tasks().size());
 		assertEquals(UID_1, all.tasks().get(0).uid());
 		assertEquals(new GridLimit.Power(14000), all.tasks().get(1).payload());
+
+		// getOneTasks exposes assembled effective limits
+		final var oneTasksCall = new Call<JsonrpcRequest, JsonrpcResponse>(
+				new GenericJsonrpcRequest("getOneTasks", GetOneTasks.Request.serializer()
+						.serialize(new GetOneTasks.Request(clock.now(), clock.now().plusHours(12))).getAsJsonObject()));
+		oneTasksCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
+		routes.handle(oneTasksCall);
+		final var oneTasks = GetOneTasks.Response.serializer(GridLimit.Power.serializer()) //
+				.deserialize(oneTasksCall.getResponse().toJsonObject().get("result")) //
+				.oneTasks().iterator();
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(6000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
 
 		test //
 				.next(new TestCase() //
@@ -511,6 +527,19 @@ class MetaImplTest {
 						.build());
 
 		assertEquals(expectedLimit, sut.getGridLimit().activeGridBuySoftLimit());
+
+		final var routes = new JsonApiBuilder();
+		sut.buildJsonApiRoutes(routes);
+		final var oneTasksCall = new Call<JsonrpcRequest, JsonrpcResponse>(
+				new GenericJsonrpcRequest("getOneTasks", GetOneTasks.Request.serializer()
+						.serialize(new GetOneTasks.Request(clock.now(), clock.now().plusHours(1))).getAsJsonObject()));
+		oneTasksCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
+		routes.handle(oneTasksCall);
+		final var oneTask = GetOneTasks.Response.serializer(GridLimit.Power.serializer()) //
+				.deserialize(oneTasksCall.getResponse().toJsonObject().get("result")) //
+				.oneTasks().iterator().next();
+		assertEquals(new GridLimit.Power(expectedLimit), oneTask.payload());
+
 		test //
 				.next(new TestCase() //
 						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, expectedLimit)) //
