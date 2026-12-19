@@ -71,7 +71,7 @@ public interface EvseChargePointAmbibox extends EvseChargePoint, ElectricityMete
 				.text("Replug of the EV required")), //
 
 		STATE_CONTROL_DISABLED(Doc.of(WARNING)//
-				.text("Charger control mode is DISABLED while the component is not read-only; the charger ignores limits in this mode. LIMITABLE and CONTROLLABLE both accept the 'limitChargePower' limit (see CONTROL_MODE).")); //
+				.text("Control mode is DISABLED and set-points/limits are ignored.")); //
 
 		private final Doc doc;
 

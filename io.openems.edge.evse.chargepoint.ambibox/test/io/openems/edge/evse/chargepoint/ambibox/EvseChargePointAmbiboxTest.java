@@ -129,11 +129,22 @@ class EvseChargePointAmbiboxTest {
 
 	@Test
 	void testNotControllableState() throws Exception {
+		// Idle charger reports DISABLED while no EV is connected -> no warning
+		this.receive("evConnected", "false");
 		this.receive("controlMode", "DISABLED");
 
 		this.test //
 				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.DISABLED) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false));
+
+		// EV connected and charger DISABLED -> warning; the charger re-publishes
+		// controlMode after the EV connects
+		this.receive("evConnected", "true");
+		this.receive("controlMode", "DISABLED");
+
+		this.test //
+				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, true));
 
 		this.test.deactivate();
