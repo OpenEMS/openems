@@ -148,7 +148,7 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 
 			var alias = this.getString(p, l, Property.ALIAS);
 			var mqttUsername = this.getStringOrNull(p, Property.MQTT_USERNAME);
-			var mqttPassword = this.getString(p, Property.MQTT_PASSWORD);
+			var mqttPassword = this.getStringOrNull(p, Property.MQTT_PASSWORD);
 
 			// MQTT bridge to the charger's IPC broker
 			components.add(//

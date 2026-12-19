@@ -22,7 +22,6 @@ import org.osgi.service.metatype.annotations.Designate;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
-import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
@@ -79,7 +78,7 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 	};
 
 	// TODO sort by configuration
-	private List<ControllerEvseSingle> ctrls = new CopyOnWriteArrayList<ControllerEvseSingle>();
+	private List<ControllerEvseSingle> ctrls = new CopyOnWriteArrayList<>();
 
 	@Reference(name = "ctrls", cardinality = MULTIPLE, policy = DYNAMIC, policyOption = GREEDY, //
 			target = "(&(id=${config.ctrl_ids})(enabled=true))")
@@ -113,7 +112,7 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 	}
 
 	@Activate
-	private void activate(ComponentContext context, Config config) throws OpenemsNamedException {
+	private void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
 		this.config = config;
 		this.powerDistributionRamp = new LimitIncreaseByPercentageRamp(
@@ -124,6 +123,7 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 				() -> new EvseEnergyScheduler.ClusterEshConfig(//
 						this.config.distributionStrategy(), //
 						this.config.logVerbosity(), //
+						this.config.surplusEssHasPriority(), //
 						this.config.enabled() //
 								? this.ctrls.stream() //
 										.collect(ImmutableMap.toImmutableMap(//
@@ -156,7 +156,8 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 
 		var distributionManager = new EvsePowerDistributionManager(params.build(), this.config.distributionStrategy(),
 				this.powerDistributionRamp, this.config.logVerbosity(),
-				new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum), this.componentManager.getClock());
+				new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum, this.config.surplusEssHasPriority()),
+				this.componentManager.getClock());
 		distributionManager.runAndApply(this.ctrls);
 	}
 

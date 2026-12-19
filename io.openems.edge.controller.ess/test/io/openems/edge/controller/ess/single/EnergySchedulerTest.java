@@ -26,6 +26,8 @@ import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.energy.api.handler.DifferentModes;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.Fitness;
+import io.openems.edge.energy.api.simulation.EnergyFlow;
+import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
 import io.openems.edge.energy.api.test.DummyGlobalOptimizationContext;
 import io.openems.edge.energy.api.test.EnergyScheduleTester;
 import io.openems.edge.ess.controller.api.EssController;
@@ -506,6 +508,49 @@ class EnergySchedulerTest {
 		assertSame(setPointHandler, result.setPointControllerEshs().byControllerId().get("set"));
 		assertSame(setPointHandler, result.setPointControllerEshs().byMode().get(EssMode.BALANCING));
 		assertSame(setPointHandler, result.setPointControllerEshs().byMode().get(EssMode.LIMIT_CHARGE));
+	}
+
+	@Test
+	void shouldReserveEssSurplusChargeInSimulateBeforeControllers() {
+		final var balancingHandler = SetPointControllerEnergyScheduleHandler.<EssController.EmptyOptimizationContext, EssControllerEnergyScheduleHandler.EmptyScheduleContext>create()//
+				.setOptimizationContext(EssController.EmptyOptimizationContext.INSTANCE)//
+				.setModes(Set.of(mode(EssMode.BALANCING, true)))//
+				.setScheduleContext(_ -> EssControllerEnergyScheduleHandler.EmptyScheduleContext.INSTANCE)//
+				.setSimulatorBeforeControllers((_, _, _, _, ef, mode) -> {
+					if (mode == EssMode.BALANCING) {
+						ef.reserveEssSurplusCharge(ef.getEssMaxCharge());
+					}
+				})//
+				.build();
+
+		final var esh = EnergyScheduler.buildEnergyScheduleHandler(//
+				new DummyController("ctrlEssSingle0"), //
+				_ -> new EnergyScheduler.Config(//
+						ImmutableMap.of(), //
+						ImmutableMap.of("balancing", balancingHandler), //
+						ImmutableSet.of(EssMode.DELAY_CHARGE), //
+						false));
+
+		final var goc = DummyGlobalOptimizationContext.fromHandlers(esh);
+		esh.initialize(goc);
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var csc = esh.createScheduleContext();
+		final var period = goc.periods().getFirst();
+
+		// DELAY_CHARGE reserves 0 -> full surplus remains available
+		final var efDelayCharge = new EnergyFlow.Model(//
+				4000, 250, 2500, 2500, 10000, 10000);
+		esh.simulateBeforeControllers(period, gsc, csc, efDelayCharge, modeIndexOf(esh, EssMode.DELAY_CHARGE),
+				Fitness.builder());
+		assertEquals(3750, efDelayCharge.getSurplusAfterEss());
+
+		// BALANCING reserves full essMaxCharge -> only surplus above essMaxCharge
+		// remains
+		final var efBalancing = new EnergyFlow.Model(//
+				4000, 250, 2500, 2500, 10000, 10000);
+		esh.simulateBeforeControllers(period, gsc, csc, efBalancing, modeIndexOf(esh, EssMode.BALANCING),
+				Fitness.builder());
+		assertEquals(1250, efBalancing.getSurplusAfterEss());
 	}
 
 	@SuppressWarnings("unchecked")

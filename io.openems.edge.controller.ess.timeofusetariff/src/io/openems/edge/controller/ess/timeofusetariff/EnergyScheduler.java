@@ -100,6 +100,24 @@ public class EnergyScheduler {
 						.map(mode -> new ModeConfig(mode, true))//
 						.collect(Collectors.toSet()))//
 
+				.setSimulatorBeforeControllers((_, _, _, _, ef, mode) -> {
+					if (!modes.contains(mode)) {
+						return;
+					}
+
+					switch (mode) {
+					case DELAY_DISCHARGE, //
+							CHARGE_FROM_GRID_25, //
+							CHARGE_FROM_GRID_50, //
+							CHARGE_FROM_GRID_75, //
+							CHARGE_FROM_GRID_100 //
+						-> ef.reserveEssSurplusCharge(ef.getEssMaxCharge());
+
+					default //
+						-> throw new IllegalArgumentException("Unsupported ESS mode: " + mode);
+					}
+				})//
+
 				.setSimulator((period, gsc, _, _, ef, mode) -> {
 					if (!modes.contains(mode)) {
 						return;

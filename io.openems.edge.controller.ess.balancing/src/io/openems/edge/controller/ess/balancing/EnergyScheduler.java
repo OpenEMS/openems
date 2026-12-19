@@ -21,6 +21,14 @@ public final class EnergyScheduler {
 
 				.setModes(Set.of(new ModeConfig(EssMode.BALANCING, true)))//
 
+				.setSimulatorBeforeControllers((_, _, _, _, ef, mode) -> {
+					if (mode != EssMode.BALANCING) {
+						return;
+					}
+
+					ef.reserveEssSurplusCharge(ef.getEssMaxCharge());
+				})//
+
 				.setSimulator((_, _, _, _, ef, mode) -> {
 					if (mode != EssMode.BALANCING) {
 						return;

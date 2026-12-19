@@ -359,7 +359,7 @@ public class EnergySchedulerTestUtils {
 		final var clock = createDummyClock();
 		return create(Controller.EVSE_CLUSTER, componentId, cmp -> EvseEnergyScheduler //
 				.buildEnergyScheduleHandler(cmp, () -> clock,
-						() -> new EvseEnergyScheduler.ClusterEshConfig(distributionStrategy, LogVerbosity.TRACE,
+						() -> new EvseEnergyScheduler.ClusterEshConfig(distributionStrategy, LogVerbosity.TRACE, false,
 								singleParams)));
 	}
 

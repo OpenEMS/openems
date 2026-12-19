@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static io.openems.common.utils.IntUtils.minInt;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonUtils.toJsonArray;
+import static io.openems.edge.controller.evse.cluster.powerdistribute.EvsePowerDistributionManager.SumExcessPowerSupplier.ESS_PRIORITY_SOC_THRESHOLD;
 import static io.openems.edge.controller.evse.scheduler.EshUtils.generateModes;
 
 import java.time.Clock;
@@ -247,7 +248,14 @@ public class EvseEnergyScheduler {
 
 				.setSimulator((_, period, gsc, coc, csc, ef, mode, _, isFinalRun) -> {
 
-					final var surplusPower = period.duration().convertEnergyToPower(ef.getSurplus());
+					final int surplusPower;
+					final var totalEnergy = gsc.goc.ess().totalEnergy();
+					if (coc.clusterConfig.surplusEssHasPriority() && totalEnergy > 0
+							&& (gsc.ess.getInitialEnergy() * 100L) / totalEnergy <= ESS_PRIORITY_SOC_THRESHOLD) {
+						surplusPower = period.duration().convertEnergyToPower(ef.getSurplusAfterEss());
+					} else {
+						surplusPower = period.duration().convertEnergyToPower(ef.getSurplus());
+					}
 					final var runParams = buildRunParams(csc, period, mode);
 					final var actualModesPerComponent = runParams.stream() //
 							.collect(ImmutableMap.toImmutableMap(//
@@ -356,21 +364,25 @@ public class EvseEnergyScheduler {
 	public static record ClusterEshConfig(//
 			DistributionStrategy distributionStrategy, //
 			LogVerbosity logVerbosity, //
+			boolean surplusEssHasPriority, //
 			ImmutableMap<String, Params> singleParams) {
 
 		/**
 		 * Creates a {@link ClusterEshConfig} from the given parameters.
 		 * 
-		 * @param distributionStrategy the {@link DistributionStrategy}
-		 * @param logVerbosity         the {@link LogVerbosity}
-		 * @param singleParams         the {@link Params} of all Single-Controllers
+		 * @param distributionStrategy  the {@link DistributionStrategy}
+		 * @param logVerbosity          the {@link LogVerbosity}
+		 * @param surplusEssHasPriority whether storage has priority over surplus
+		 *                              charging
+		 * @param singleParams          the {@link Params} of all Single-Controllers
 		 * @return the created {@link ClusterEshConfig}
 		 */
 		public static ClusterEshConfig from(//
 				DistributionStrategy distributionStrategy, //
 				LogVerbosity logVerbosity, //
+				boolean surplusEssHasPriority, //
 				ImmutableList<Params> singleParams) {
-			return new ClusterEshConfig(distributionStrategy, logVerbosity, singleParams.stream() //
+			return new ClusterEshConfig(distributionStrategy, logVerbosity, surplusEssHasPriority, singleParams.stream() //
 					.collect(toImmutableMap(Params::ctrlSingleId, p -> p)));
 		}
 
@@ -395,11 +407,13 @@ public class EvseEnergyScheduler {
 				return ClusterEshConfig.from(//
 						json.getEnum("distributionStrategy", DistributionStrategy.class), //
 						LogVerbosity.NONE, //
+						json.getOptionalBoolean("surplusEssHasPriority").orElse(false), //
 						json.getImmutableList("params", Params.serializer(clock)) //
 				);
 			}, obj -> {
 				return buildJsonObject() //
 						.addProperty("distributionStrategy", obj.distributionStrategy) //
+						.addProperty("surplusEssHasPriority", obj.surplusEssHasPriority) //
 						.add("params", obj.singleParams.values().stream() //
 								.map(Params.serializer(clock)::serialize) //
 								.collect(toJsonArray())) //

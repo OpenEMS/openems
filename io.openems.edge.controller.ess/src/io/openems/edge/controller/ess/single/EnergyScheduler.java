@@ -127,6 +127,16 @@ public class EnergyScheduler {
 					for (var esh : coc.limitControllerEshsByControllerId().values()) {
 						simulate(esh, csc, period, gsc, ef, mode);
 					}
+
+					// Reserve surplus for ESS charging according to the selected mode
+					if (isInternalMode(mode)) {
+						simulateInternalModeBeforeControllers(ef, mode);
+					} else {
+						final var esh = coc.setPointControllerEshs().byMode().get(mode);
+						if (esh != null) {
+							simulateBeforeControllers(esh, csc, period, gsc, ef, mode);
+						}
+					}
 				})//
 
 				.setSimulator((_, period, gsc, coc, csc, ef, mode, _, isFinalRun) -> {
@@ -216,6 +226,18 @@ public class EnergyScheduler {
 		}
 	}
 
+	private static void simulateInternalModeBeforeControllers(//
+			EnergyFlow.Model ef, //
+			EssMode mode) {
+
+		if (StandardEssModes.isMode(mode) || GridSellEssModes.isMode(mode)) {
+			ef.reserveEssSurplusCharge(0);
+			return;
+		}
+
+		throw new IllegalArgumentException("Unsupported internal ESS mode: " + mode);
+	}
+
 	private static void simulateInternalMode(//
 			GlobalOptimizationContext.Period period, //
 			GlobalScheduleContext gsc, //
@@ -233,6 +255,21 @@ public class EnergyScheduler {
 		}
 
 		throw new IllegalArgumentException("Unsupported internal ESS mode: " + mode);
+	}
+
+	private static <//
+			OPTIMIZATION_CONTEXT extends EssController.OptimizationContext, //
+			SCHEDULE_CONTEXT extends EssControllerEnergyScheduleHandler.ScheduleContext> //
+					void simulateBeforeControllers(//
+							SetPointControllerEnergyScheduleHandler<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> essControllerEsh, //
+							ScheduleContext csc, //
+							GlobalOptimizationContext.Period period, //
+							GlobalScheduleContext gsc, //
+							EnergyFlow.Model ef, //
+							EssMode mode) {
+		@SuppressWarnings("unchecked")
+		final var essControllerCsc = (SCHEDULE_CONTEXT) csc.essControllerCscs().get(essControllerEsh);
+		essControllerEsh.simulateBeforeControllers(period, gsc, essControllerCsc, ef, mode);
 	}
 
 	private static <//
