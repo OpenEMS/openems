@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Aanmelden bij {{ oauthName }} gebeurt via de webbrowser, niet via de {{ edgeLongName }}-app.",
                     "CONNECT": "Verbinden met {{ oauthName }}",
+                    "CONNECT_FAILED": "Inloggen mislukt of geannuleerd: {{ error }}",
+                    "DISCONNECT_FAILED": "Verbinding verbreken mislukt: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Kan de verbinding niet initiëren: {{ error }}",
                     "LOG_IN": "{{ oauthName }} aanmelden",
                     "LOG_OUT": "Afmelden",
+                    "PROVIDER_FETCH_FAILED": "Kan de OAuth-provider niet ophalen: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-omleidingsstatus ontbreekt of is ongeldig. Probeer het opnieuw.",
                     "STATES_MISMATCH": "Er is een probleem opgetreden bij het aanmelden. Probeer het opnieuw.",
                     "SWITCH_TO_BROWSER": "Overschakelen naar browser",
                     "UNABLE_TO_CONNECT_CODE": "Kan de code niet verbinden. Probeer het opnieuw. {{ error }}"

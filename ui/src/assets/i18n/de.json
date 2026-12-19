@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Die Anmeldung bei {{ oauthName }} erfolgt über den Web-Browser, nicht über die {{ edgeLongName }} App.",
                     "CONNECT": "Verbindung mit {{ oauthName }}",
+                    "CONNECT_FAILED": "Anmeldung fehlgeschlagen oder abgebrochen: {{ error }}",
+                    "DISCONNECT_FAILED": "Trennen fehlgeschlagen: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Verbindung konnte nicht initiiert werden: {{ error }}",
                     "LOG_IN": "{{ oauthName }} Anmeldung",
                     "LOG_OUT": "Verbindung trennen",
+                    "PROVIDER_FETCH_FAILED": "OAuth-Anbieter konnten nicht abgerufen werden: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-Redirect-Status fehlt oder ist ungültig. Bitte versuche die Anmeldung erneut.",
                     "STATES_MISMATCH": "Es gab ein Problem bei der Anmeldung. Bitte versuche die Anmeldung erneut durchzuführen.",
                     "SWITCH_TO_BROWSER": "Zum Browser wechseln",
                     "UNABLE_TO_CONNECT_CODE": "Verbindung zu konnte nicht hergestellt werden. Bitte versuche die Anmeldung erneut durchzuführen. {{ error }}"

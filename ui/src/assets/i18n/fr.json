@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "La connexion à {{ oauthName }} se fait via le navigateur web, et non via l'application {{ edgeLongName }}.",
                     "CONNECT": "Se connecter à {{ oauthName }}",
+                    "CONNECT_FAILED": "Échec ou annulation de la connexion : {{ error }}",
+                    "DISCONNECT_FAILED": "Impossible de se déconnecter : {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Impossible d'initier la connexion : {{ error }}",
                     "LOG_IN": "Connexion à {{ oauthName }}",
                     "LOG_OUT": "Se déconnecter",
+                    "PROVIDER_FETCH_FAILED": "Impossible de récupérer le fournisseur OAuth : {{ error }}",
+                    "REDIRECT_STATE_INVALID": "L'état de redirection OAuth est manquant ou invalide. Veuillez réessayer.",
                     "STATES_MISMATCH": "Un problème est survenu lors de la connexion. Veuillez réessayer.",
                     "SWITCH_TO_BROWSER": "Passer au navigateur",
                     "UNABLE_TO_CONNECT_CODE": "Impossible de connecter le code. Veuillez réessayer. {{ error }}"

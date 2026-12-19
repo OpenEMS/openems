@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Inloggning till {{ oauthName }} sker via webbläsaren, inte via {{ edgeLongName }}-appen.",
                     "CONNECT": "Anslut med {{ oauthName }}",
+                    "CONNECT_FAILED": "Inloggning misslyckades eller avbröts: {{ error }}",
+                    "DISCONNECT_FAILED": "Det gick inte att koppla från: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Kunde inte initiera anslutningen: {{ error }}",
                     "LOG_IN": "{{ oauthName }} inloggning",
                     "LOG_OUT": "Logga ut",
+                    "PROVIDER_FETCH_FAILED": "Kunde inte hämta OAuth-leverantören: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-omdirigeringsstatus saknas eller är ogiltig. Försök igen.",
                     "STATES_MISMATCH": "Det uppstod ett problem vid inloggningen. Försök igen.",
                     "SWITCH_TO_BROWSER": "Växla till webbläsaren",
                     "UNABLE_TO_CONNECT_CODE": "Kunde inte ansluta koden. Försök igen. {{ error }}"

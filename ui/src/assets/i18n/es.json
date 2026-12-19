@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "El inicio de sesión en {{ oauthName }} se realiza a través del navegador web, no a través de la app de {{ edgeLongName }}.",
                     "CONNECT": "Conectar con {{ oauthName }}",
+                    "CONNECT_FAILED": "Error al iniciar sesión o se canceló: {{ error }}",
+                    "DISCONNECT_FAILED": "No se pudo desconectar: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "No se pudo iniciar la conexión: {{ error }}",
                     "LOG_IN": "Iniciar sesión en {{ oauthName }}",
                     "LOG_OUT": "Cerrar sesión",
+                    "PROVIDER_FETCH_FAILED": "No se pudo obtener el proveedor de OAuth: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "El estado de redirección de OAuth falta o no es válido. Inténtelo de nuevo.",
                     "STATES_MISMATCH": "Hubo un problema al iniciar sesión. Inténtelo de nuevo.",
                     "SWITCH_TO_BROWSER": "Cambiar al navegador",
                     "UNABLE_TO_CONNECT_CODE": "No se pudo conectar el código. Inténtelo de nuevo. {{ error }}"

@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "{{ oauthName }}へのサインインは、{{ edgeLongName }}アプリではなく、Webブラウザで行われます。",
                     "CONNECT": "{{ oauthName }}と接続",
+                    "CONNECT_FAILED": "ログインに失敗したか、キャンセルされました: {{ error }}",
+                    "DISCONNECT_FAILED": "切断できませんでした: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "接続を開始できませんでした: {{ error }}",
                     "LOG_IN": "{{ oauthName }}サインイン",
                     "LOG_OUT": "ログアウト",
+                    "PROVIDER_FETCH_FAILED": "OAuthプロバイダーを取得できませんでした: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuthリダイレクトの状態が存在しないか、無効です。もう一度お試しください。",
                     "STATES_MISMATCH": "ログイン中に問題が発生しました。もう一度お試しください。",
                     "SWITCH_TO_BROWSER": "ブラウザに切り替える",
                     "UNABLE_TO_CONNECT_CODE": "コードを接続できませんでした。もう一度お試しください。{{ error }}"

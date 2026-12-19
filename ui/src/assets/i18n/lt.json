@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Prisijungimas prie {{ oauthName }} atliekamas per žiniatinklio naršyklę, o ne per {{ edgeLongName }} programą.",
                     "CONNECT": "Prisijungti naudojant {{ oauthName }}",
+                    "CONNECT_FAILED": "Prisijungti nepavyko arba ji buvo atšaukta: {{ error }}",
+                    "DISCONNECT_FAILED": "Nepavyko atsijungti: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Nepavyko inicijuoti ryšio: {{ error }}",
                     "LOG_IN": "{{ oauthName }} prisijungimas",
                     "LOG_OUT": "Atsijungti",
+                    "PROVIDER_FETCH_FAILED": "Nepavyko gauti OAuth teikėjo: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth peradresavimo būsena trūksta arba yra neteisinga. Bandykite dar kartą.",
                     "STATES_MISMATCH": "Prisijungiant kilo problema. Bandykite dar kartą.",
                     "SWITCH_TO_BROWSER": "Pereiti į naršyklę",
                     "UNABLE_TO_CONNECT_CODE": "Nepavyko prijungti kodo. Bandykite dar kartą. {{ error }}"

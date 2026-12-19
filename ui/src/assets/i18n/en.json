@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Signing in to {{ oauthName }} is done via the web browser, not through the {{ edgeLongName }} app.",
                     "CONNECT": "Connect with {{ oauthName }}",
+                    "CONNECT_FAILED": "Login failed or was cancelled: {{ error }}",
+                    "DISCONNECT_FAILED": "Unable to disconnect: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Unable to initiate connect: {{ error }}",
                     "LOG_IN": "{{ oauthName }} sign in",
                     "LOG_OUT": "Log out",
+                    "PROVIDER_FETCH_FAILED": "Failed to get OAuth provider: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth redirect state missing or invalid. Try again.",
                     "STATES_MISMATCH": "There was a problem logging in. Please try again.",
                     "SWITCH_TO_BROWSER": "Switch to browser",
                     "UNABLE_TO_CONNECT_CODE": "Unable to connect code. Please try again. {{ error }}"

@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Přihlášení ke službě {{ oauthName }} probíhá přes webový prohlížeč, nikoli prostřednictvím aplikace {{ edgeLongName }}.",
                     "CONNECT": "Připojit ke službě {{ oauthName }}",
+                    "CONNECT_FAILED": "Přihlášení se nezdařilo nebo bylo zrušeno: {{ error }}",
+                    "DISCONNECT_FAILED": "Odpojení se nezdařilo: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Připojení se nepodařilo zahájit: {{ error }}",
                     "LOG_IN": "Přihlášení ke službě {{ oauthName }}",
                     "LOG_OUT": "Odhlásit se",
+                    "PROVIDER_FETCH_FAILED": "Nepodařilo se získat poskytovatele OAuth: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "Stav přesměrování OAuth chybí nebo je neplatný. Zkuste to prosím znovu.",
                     "STATES_MISMATCH": "Při přihlašování došlo k problému. Zkuste to prosím znovu.",
                     "SWITCH_TO_BROWSER": "Přepnout do prohlížeče",
                     "UNABLE_TO_CONNECT_CODE": "Kód se nepodařilo připojit. Zkuste to prosím znovu. {{ error }}"

@@ -1,5 +1,5 @@
 import { inject, NgModule } from "@angular/core";
-import { NoPreloading, RedirectFunction, RouterModule, Routes } from "@angular/router";
+import { NoPreloading, RedirectFunction, Router, RouterModule, Routes } from "@angular/router";
 import { CookieService } from "ngx-cookie-service";
 import { EdgeComponent } from "./edge/edge.component";
 import { DelayedSellToGridChartOverviewComponent } from "./edge/history/delayedselltogrid/symmetricpeakshavingchartoverview/delayedselltogridchartoverview.component";
@@ -43,6 +43,7 @@ import { suffixMatcher } from "./shared/guards/url-matcher";
 import { UserSettings } from "./shared/jsonrpc/shared";
 import { OAuthCallBackComponent } from "./shared/service/auth/oauthcallback.component";
 import { Role } from "./shared/type/role";
+import { ObjectUtils } from "./shared/utils/object/object-utils";
 import { UserComponent } from "./user/user.component";
 
 export const history: (/** Determines if titles in headers can be set */ customHeaders: boolean) => Routes = (
@@ -334,26 +335,25 @@ export class AppRoutingModule {}
  * @param defaultRoute The default route to navigate to if no oauth state is present
  * @returns The created RedirectFunction
  */
-function oauthRedirectFunction(defaultRoute: string): RedirectFunction {
+export function oauthRedirectFunction(defaultRoute: string): RedirectFunction {
     return (redirectData) => {
         const state = redirectData.queryParams["state"] as string | undefined;
-        if (!state) {
+        if (state === undefined || state === "") {
             return defaultRoute;
         }
 
         const cookieService = inject(CookieService);
-        const oauthRedirectStateRaw = cookieService.get("oauthredirectstate");
-        if (!oauthRedirectStateRaw) {
+        const oauthRedirectState = ObjectUtils.parseFromString<{ href: string }>(
+            cookieService.get("oauthredirectstate"),
+        );
+        if (oauthRedirectState == null) {
             return defaultRoute;
         }
 
-        const queryParamsString = Object.entries(redirectData.queryParams)
-            .map(([key, value]) => key + "=" + value)
-            .join("&");
-
-        const oauthRedirectState = JSON.parse(oauthRedirectStateRaw) as {
-            href: string;
-        };
-        return oauthRedirectState.href + "?" + queryParamsString;
+        // queryParams are already decoded; let the UrlSerializer re-encode them instead of hand-building the string.
+        const router = inject(Router);
+        return router.createUrlTree([oauthRedirectState.href], {
+            queryParams: redirectData.queryParams,
+        });
     };
 }
