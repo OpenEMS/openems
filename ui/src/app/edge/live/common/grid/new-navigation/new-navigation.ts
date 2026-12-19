@@ -1,12 +1,14 @@
-import { ChangeDetectionStrategy, Component, Injector, runInInjectionContext } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
+import { MetaComponent } from "src/app/shared/components/edge/config-components/meta/meta";
 import { OneTasksComponent } from "src/app/shared/components/schedule/one-tasks/one-tasks";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
-import { ChannelAddress, ChartConstants, Currency, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { ChannelAddress, ChartConstants, Edge, EdgeConfig, Service } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
@@ -64,9 +66,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
         const translate = injector.get(TranslateService);
         await energyScheduler?.updateSchedule(edge, service.websocket);
 
-        const meta = config.getComponentSafely("_meta");
-        const currency = config.getPropertyFromComponent<string>(meta, "currency");
-        const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
+        const currency = new MetaComponent(config).getCurrency();
 
         const view = SharedGrid.getFormlyView(config, edge.role, translate);
         if (energyScheduler.schedule !== GetSchedule.Response.empty) {
@@ -110,7 +110,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "channel-line",
                         name: translate.instant("GENERAL.GRID_BUY_PRICE"),
                         channel: new ChannelAddress("_sum", "GridBuyPrice").toString(),
-                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currencyLabel),
+                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currency),
                         style: {
                             name: { fontSize: "large" },
                             value: { fontSize: "large" },
@@ -135,7 +135,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "channel-line",
                         name: translate.instant("GENERAL.GRID_SELL_PRICE"),
                         channel: new ChannelAddress("_sum", "GridSellPrice").toString(),
-                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currencyLabel),
+                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currency),
                         style: {
                             name: { fontSize: "large" },
                             value: { fontSize: "large" },
@@ -176,7 +176,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
             component: OneTasksComponent,
             inputs: {
                 componentId: "_meta",
-                payload: runInInjectionContext(injector, () => new GridLimitPayload()),
+                payloadFactory: new SinglePayloadFactory(() => new GridLimitPayload(), "Manual"),
             },
         };
 

@@ -191,18 +191,21 @@ export class UserPermission {
 export enum Producttype {}
 
 export namespace Currency {
+    export type Code = "EUR" | "SEK" | "CHF";
+
     /**
      * This method returns the corresponding label based on the user-selected currency in "core.meta."
      *
-     * @param currency The currency enum.
+     * @param currency The currency code.
      * @returns The Currencylabel
      */
-    export function getCurrencyLabelByCurrency(currency: string | null): Label {
+    export function getCurrencyLabelByCurrency(currency: Code | null): Label {
         switch (currency) {
             case "SEK":
                 return Label.OERE_PER_KWH;
             case "CHF":
                 return Label.RAPPEN_PER_KWH;
+            case "EUR":
             case null:
             default:
                 return Label.CENT_PER_KWH;
@@ -212,15 +215,17 @@ export namespace Currency {
     /**
      * This method returns the corresponding label for the chart based on the user-selected currency.
      *
-     * @param currency The currency enum.
+     * @param currency The currency code.
      * @returns The Currency Unit label
      */
-    export function getChartCurrencyUnitLabel(currency: string) {
+    export function getChartCurrencyUnitLabel(currency: Code | null): Unit {
         switch (currency) {
             case "SEK":
                 return Unit.OERE;
             case "CHF":
                 return Unit.RAPPEN;
+            case "EUR":
+            case null:
             default:
                 return Unit.CENT;
         }

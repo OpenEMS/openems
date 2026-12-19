@@ -45,7 +45,7 @@ export class FlatComponent extends AbstractFlatWidget implements OnInit {
             return;
         }
         const quarterlyPrice = currentData.allComponents[this.component.id + "/QuarterlyPrices"];
-        const currency = this.config?.getPropertyFromComponentId<string>("_meta", "currency") ?? null;
+        const currency = this.config?.getPropertyFromComponentId<Currency.Code>("_meta", "currency") ?? null;
         const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
         this.priceWithCurrency = Utils.CONVERT_PRICE_TO_CENT_PER_KWH(2, currencyLabel)(quarterlyPrice);
     }

@@ -63,7 +63,7 @@ export namespace Formatter {
         return formatNumber(value, locale, "1.0-0") + " h";
     };
 
-    export const FORMAT_CURRENCY_PER_KWH = (value: number | string, currency: string = Currency.Unit.CENT) => {
+    export const FORMAT_CURRENCY_PER_KWH = (value: number | string, currency: Currency.Code | null = "EUR") => {
         return (
             formatNumber(Number.parseInt(value.toString()), locale, "1.0-2") +
             " " +

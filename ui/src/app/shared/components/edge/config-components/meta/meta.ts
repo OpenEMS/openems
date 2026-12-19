@@ -1,3 +1,4 @@
+import type { Currency } from "../../../../shared";
 import { EdgeComponent } from "../../edge-component";
 import type { EdgeConfig } from "../../edgeconfig";
 
@@ -7,7 +8,7 @@ export type MetaEnvironmentStatus = "STABLE" | "BETA_MANUAL" | "BETA_ENFORCED";
 export class MetaComponent extends EdgeComponent {
     private longitude: number | null = null;
     private latitude: number | null = null;
-    private currency: string | null = null;
+    private currency: Currency.Code | null = null;
     private environment: MetaEnvironment | null = null;
     private environmentStatus: MetaEnvironmentStatus | null = null;
 
@@ -24,7 +25,7 @@ export class MetaComponent extends EdgeComponent {
         );
         this.longitude = this.getPropertyFromComponent<number>("longitude");
         this.latitude = this.getPropertyFromComponent<number>("latitude");
-        this.currency = this.getPropertyFromComponent<string>("currency");
+        this.currency = this.getPropertyFromComponent<Currency.Code>("currency");
         this.environment = this.getPropertyFromComponent<MetaEnvironment>("environment");
         this.environmentStatus = this.getPropertyFromComponent<MetaEnvironmentStatus>("environmentStatus");
     }
@@ -44,7 +45,7 @@ export class MetaComponent extends EdgeComponent {
         );
     }
 
-    public getCurrency(): string | null {
+    public getCurrency(): Currency.Code | null {
         return this.currency;
     }
 

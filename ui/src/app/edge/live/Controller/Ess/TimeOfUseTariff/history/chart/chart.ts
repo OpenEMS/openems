@@ -44,7 +44,10 @@ export class ChartComponent extends AbstractHistoryChart {
 
             edge.getFirstValidConfig(this.websocket).then((config) => {
                 const meta: EdgeConfig.Component = config?.getComponent("_meta");
-                const currency: string = config?.getPropertyFromComponent<string>(meta, "currency");
+                const currency: Currency.Code | null = config?.getPropertyFromComponent<Currency.Code>(
+                    meta,
+                    "currency",
+                );
                 this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency);
             });
         });
@@ -56,7 +59,7 @@ export class ChartComponent extends AbstractHistoryChart {
         this.component = this.config.components[componentId];
 
         const meta: EdgeConfig.Component = this.config?.getComponent("_meta");
-        const currency: string = this.config?.getPropertyFromComponent<string>(meta, "currency");
+        const currency: Currency.Code | null = this.config?.getPropertyFromComponent<Currency.Code>(meta, "currency");
         this.currencyLabel = Currency.getCurrencyLabelByCurrency(currency);
         this.chartType = "bar";
 
