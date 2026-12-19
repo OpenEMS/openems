@@ -38,8 +38,7 @@ public class EshUtils {
 						.toList()) //
 				.stream() //
 				.map(l -> {
-					var addToOptimizer = l.stream()
-							.anyMatch(sm -> sm.a().userEventsEsh().getEshContext().isRequiresJeneticsModes());
+					var addToOptimizer = l.stream().anyMatch(sm -> sm.a().eventsEshContext().isRequiresJeneticsModes());
 					var eshPreference = l.stream().mapToInt(x -> x.b().getEshPreferenceRank()).sum();
 					return new JointMode<Mode>(//
 							l.stream() //

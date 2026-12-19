@@ -325,12 +325,13 @@ class EvseEnergySchedulerTest {
 				.setTasks(JSCalendar.Tasks.<StoredUserEvent.GenericPayload>create(clock) //
 						.add(t -> t //
 								.setStart("00:30") //
-								.addRecurrenceRule(r -> r //
-										.setFrequency(DAILY)) //
+								.addRecurrenceRule(r -> r.setFrequency(DAILY)) //
 								.setPayload(StoredUserEvent.GenericPayload.byPayload("Smart",
 										new EvseSmartUserEventDef.Payload(6000),
 										EvseSmartUserEventDef.Payload.serializer())) //
 						).build()) //
+				.setCtrlSingleId(CTRL_FORCE) //
+				.setMode(Mode.ZERO) //
 				.build();
 
 		final var ctrl = new DummyEnergySchedulable<>("Evse.Controller.Cluster", "ctrlEvseCluster0",
@@ -355,6 +356,44 @@ class EvseEnergySchedulerTest {
 
 		// After the Smart Event deadline, the base ZERO mode is active.
 		sp = tester.simulatePeriodIndex(2, 0);
+		assertEquals(0, sp.ef().getManagedConsumption(CTRL_FORCE));
+	}
+
+	@Test
+	void testSmartEventCompletion() {
+		final var clock = TestUtils.createDummyClock();
+		final var ctrl0 = createSingleCtrl(clock) //
+				.setChargePointAbilities(cp -> cp //
+						.setIsEvConnected(true)) //
+				.setTasks(JSCalendar.Tasks.<StoredUserEvent.GenericPayload>create(clock) //
+						.add(t -> t //
+								.setStart("01:00") //
+								.addRecurrenceRule(r -> r //
+										.setFrequency(DAILY)) //
+								.setPayload(StoredUserEvent.GenericPayload.byPayload("Smart",
+										new EvseSmartUserEventDef.Payload(5000),
+										EvseSmartUserEventDef.Payload.serializer())) //
+						).build()) //
+				.build();
+
+		final var ctrl = new DummyEnergySchedulable<>("Evse.Controller.Cluster", "ctrlEvseCluster0",
+				cmp -> EvseEnergyScheduler.buildEnergyScheduleHandler(cmp, //
+						() -> clock, //
+						() -> EvseEnergyScheduler.ClusterEshConfig.from(//
+								DistributionStrategy.EQUAL_POWER, //
+								LogVerbosity.TRACE, //
+								false, //
+								ImmutableList.of(ctrl0.getParams()))));
+		final var tester = EnergyScheduleTester.from(ctrl.getEnergyScheduleHandler());
+
+		// The Smart Event uses FORCE and charges 2760 Wh per period.
+		var sp = tester.simulatePeriodIndex(0, 3);
+		assertEquals(2760, sp.ef().getManagedConsumption(CTRL_FORCE));
+		sp = tester.simulatePeriodIndex(1, 3);
+		assertEquals(2760, sp.ef().getManagedConsumption(CTRL_FORCE));
+
+		// The target is reached and the event is completed for the next period.
+		sp = tester.simulatePeriodIndex(2, 3);
 		assertEquals(0, sp.ef().getManagedConsumption(CTRL_FORCE));
 	}
 
