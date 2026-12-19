@@ -271,12 +271,16 @@ export class OeFormlyViewTester {
         const rawValue = field.channel && field.channel in context ? context[field.channel] : null;
 
         // Apply filter
-        if (field.filter && field.filter(rawValue) === false) {
+        if (field.filter && field.filter(rawValue as number | null) === false) {
             return null;
         }
 
         // Apply converter
-        const value = field.converter ? field.converter(rawValue) : rawValue === null ? null : "" + rawValue;
+        const value = field.converter
+            ? field.converter(rawValue as number | null)
+            : rawValue === null
+              ? null
+              : "" + rawValue;
 
         return {
             rawValue: rawValue,
@@ -475,12 +479,12 @@ export class OeChartTester {
 }
 
 export namespace OeFormlyViewTester {
-    export type Context = { [id: string]: number | null };
+    export type Context = { [id: string]: number | string | null };
 
-    export type ChannelValue = { rawValue: number | null; value: string | null };
+    export type ChannelValue = { rawValue: number | string | null; value: string | null };
 
     export type ChannelsValue = {
-        rawValues: (number | null)[];
+        rawValues: (number | string | null)[];
         value: string | null;
         currentData: CurrentData;
     };
@@ -597,7 +601,7 @@ export namespace OeFormlyViewTester {
         // Apply filter
         if (field.filter && field.channel) {
             const rawValues = field.channel.toString() in context ? context[field.channel.toString()] : null;
-            const isVisible = field.filter(rawValues) ?? null;
+            const isVisible = field.filter(rawValues as number | null) ?? null;
 
             if (isVisible == false) {
                 return null;
@@ -605,7 +609,7 @@ export namespace OeFormlyViewTester {
         }
 
         let value: string | null = null;
-        let rawValue: number | null = null;
+        let rawValue: number | string | null = null;
 
         if (typeof field.name == "object") {
             rawValue =

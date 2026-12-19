@@ -313,7 +313,7 @@ describe("Controller.Io.HeatingElement", () => {
             );
 
             const fastHeatApplied = OeFormlyViewTester.apply(view, {
-                "ctrlIoHeatingElement0/_PropertyMode": "FAST_HEAT" as any,
+                "ctrlIoHeatingElement0/_PropertyMode": "FAST_HEAT",
                 "ctrlIoHeatingElement0/Status": 1,
                 "ctrlIoHeatingElement0/Level": 5,
             });
@@ -362,6 +362,86 @@ describe("Controller.Io.HeatingElement", () => {
 
             expect(flatStub.mode).toBe("Fast heat");
             flatStub.stopOnDestroy.next();
+        });
+
+        it("displays meter active power after active level when a consumption meter is configured", () => {
+            const component = createHeatingElementComponent({ mode: Mode.AUTOMATIC, "meter.id": "meter0" });
+            const meter = DummyConfig.Component.SOCOMEC_CONSUMPTION_METER("meter0", "Heizstab Zähler");
+            const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from(meter));
+            config.components[component.id] = component;
+
+            const view = ControllerIoHeatingElementHomeComponent.generateView(
+                testContext.translate,
+                component,
+                Mode.AUTOMATIC,
+                config,
+            );
+            const applied = OeFormlyViewTester.apply(view, {
+                "ctrlIoHeatingElement0/_PropertyMode": Mode.AUTOMATIC,
+                "ctrlIoHeatingElement0/Status": 1,
+                "ctrlIoHeatingElement0/Level": 2,
+                "meter0/ActivePower": 2500,
+            });
+
+            const activeLevelIndex = applied.lines.findIndex((line) => "name" in line && line.name === "Aktives Level");
+            const heatingPowerIndex = applied.lines.findIndex((line) => "name" in line && line.name === "Heizleistung");
+            expect(activeLevelIndex).toBeGreaterThan(-1);
+            expect(heatingPowerIndex).toBe(activeLevelIndex + 1);
+            expect(applied.lines[heatingPowerIndex]).toEqual(
+                jasmine.objectContaining({
+                    type: "channel-line",
+                    name: "Heizleistung",
+                    value: "2,5 kW",
+                }),
+            );
+        });
+
+        it("still displays meter active power in MANUAL_OFF mode while hiding active level", () => {
+            const component = createHeatingElementComponent({ mode: Mode.MANUAL_OFF, "meter.id": "meter0" });
+            const meter = DummyConfig.Component.SOCOMEC_CONSUMPTION_METER("meter0", "Heizstab Zähler");
+            const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from(meter));
+            config.components[component.id] = component;
+
+            const view = ControllerIoHeatingElementHomeComponent.generateView(
+                testContext.translate,
+                component,
+                Mode.MANUAL_OFF,
+                config,
+            );
+            const applied = OeFormlyViewTester.apply(view, {
+                "ctrlIoHeatingElement0/_PropertyMode": Mode.MANUAL_OFF,
+                "ctrlIoHeatingElement0/Status": 0,
+                "meter0/ActivePower": 0,
+            });
+
+            expect(applied.lines.some((line) => "name" in line && line.name === "Aktives Level")).toBeFalse();
+            expect(applied.lines).toContain(
+                jasmine.objectContaining({
+                    type: "channel-line",
+                    name: "Heizleistung",
+                    value: "0 kW",
+                }),
+            );
+        });
+
+        it("omits meter active power when no consumption meter is configured", () => {
+            const component = createHeatingElementComponent({ mode: Mode.AUTOMATIC, "meter.id": "" });
+            const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from());
+            config.components[component.id] = component;
+
+            const view = ControllerIoHeatingElementHomeComponent.generateView(
+                testContext.translate,
+                component,
+                Mode.AUTOMATIC,
+                config,
+            );
+            const applied = OeFormlyViewTester.apply(view, {
+                "ctrlIoHeatingElement0/_PropertyMode": Mode.AUTOMATIC,
+                "ctrlIoHeatingElement0/Status": 1,
+                "ctrlIoHeatingElement0/Level": 1,
+            });
+
+            expect(applied.lines.some((line) => "name" in line && line.name === "Heizleistung")).toBeFalse();
         });
 
         it("exposes only legacy modes and Levels 1-3 on older Edge in Formly view, preserves normal dirty/pristine behavior, and filters unsupported submissions", () => {

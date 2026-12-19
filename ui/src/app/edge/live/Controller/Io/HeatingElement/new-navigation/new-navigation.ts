@@ -26,9 +26,15 @@ import { HeatingElementComponent } from "../util/utils";
 export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    public static generateView(translate: TranslateService, component: EdgeConfig.Component, mode: Mode): OeFormlyView {
+    public static generateView(
+        translate: TranslateService,
+        component: EdgeConfig.Component,
+        mode: Mode,
+        config: EdgeConfig | null = null,
+    ): OeFormlyView {
         const lines: OeFormlyField[] = [];
         const convertMode = HeatingElementComponent.createModeLabelConverter(translate);
+        const consumptionMeter = config?.getComponentFromOtherComponentsProperty(component.id, "meter.id") ?? null;
 
         lines.push(
             {
@@ -77,6 +83,15 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
             });
         }
 
+        if (consumptionMeter) {
+            lines.push({
+                type: "channel-line",
+                name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.HEATING_POWER"),
+                channel: consumptionMeter.id + "/ActivePower",
+                converter: Converter.POWER_IN_KILO_WATT,
+            });
+        }
+
         return {
             title: component.alias,
             helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
@@ -91,7 +106,12 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
         AssertionUtils.assertIsDefined(component);
         AssertionUtils.assertIsDefined(edge);
         const mode = component.properties.mode;
-        return ControllerIoHeatingElementHomeComponent.generateView(this.translate, component, mode);
+        return ControllerIoHeatingElementHomeComponent.generateView(
+            this.translate,
+            component,
+            mode,
+            edge.getCurrentConfig(),
+        );
     }
 
     protected override async getChannelAddresses(): Promise<ChannelAddress[]> {
