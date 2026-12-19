@@ -6,9 +6,9 @@ import { distinctUntilChanged, map, skip } from "rxjs";
 import { Edge, Service, UserPermission, Websocket } from "src/app/shared/shared";
 import { PlatFormService } from "../platform.service";
 import { NavigationService } from "../shared/components/navigation/service/navigation.service";
-import { UserService } from "../shared/service/user.service";
 import { Pagination } from "../shared/service/pagination";
 import { RouteService } from "../shared/service/route/route.service";
+import { UserService } from "../shared/service/user.service";
 
 /** This component is needed as a routing parent and acts as a transit station without being displayed. */
 @Component({
