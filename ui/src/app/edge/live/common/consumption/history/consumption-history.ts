@@ -2,6 +2,7 @@ import { NgModule } from "@angular/core";
 import { BrowserModule } from "@angular/platform-browser";
 import { ChartBaseModule } from "src/app/shared/chart-base.module";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
+import { StatsComponent } from "src/app/shared/components/stats/stats";
 import { SharedModule } from "src/app/shared/shared.module";
 import { ChartComponent } from "./chart/chart";
 
@@ -21,12 +22,13 @@ import { CommonConsumptionDetailsOverviewComponent } from "./phase-accurate/over
         ChartBaseModule,
         CommonUiModule,
         SharedModule,
+        StatsComponent,
+        CommonConsumptionHistoryComponent,
     ],
     declarations: [
         FlatComponent,
         ChartComponent,
         CommonConsumptionHistoryOverviewComponent,
-        CommonConsumptionHistoryComponent,
         CommonConsumptionSingleHistoryOverviewComponent,
         CommonConsumptionDetailsOverviewComponent,
 
@@ -51,4 +53,4 @@ import { CommonConsumptionDetailsOverviewComponent } from "./phase-accurate/over
         HeatChartDetailComponent,
     ],
 })
-export class CommonConsumptionHistory { }
+export class CommonConsumptionHistory {}

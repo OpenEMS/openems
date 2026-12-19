@@ -110,6 +110,7 @@ export abstract class ScheduleModeChartComponent extends ScheduleChartComponent 
         };
         this.options.scales[ChartAxis.LEFT] = {
             type: "linear",
+            position: "left",
             min: 0,
             max: 1,
             stacked: true,

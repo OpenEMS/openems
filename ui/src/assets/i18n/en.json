@@ -799,6 +799,7 @@
         "SEARCH": "Search",
         "SELF_CONSUMPTION": "Self-consumption",
         "SOC": "State of charge",
+        "SO_FAR": "So far",
         "STATE": "State",
         "STATE_MACHINE": {
             "ERROR": "Error",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Unknown"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "still expected",
         "STORAGE_SYSTEM": "Storage System",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Time schedule",
         "TO": "To",
+        "TODAY": "Today",
+        "TOMORROW": "Tomorrow",
         "TOTAL": "Total",
         "TOTAL_CHARGE": "Total charge",
         "TOTAL_DISCHARGE": "Total discharge",

@@ -30,6 +30,7 @@ import { ControllerPeakShavingAsymmetricOverviewComponent as AsymmetricPeakshavi
 import { ControllerPeakShavingSymmetricOverviewComponent as SymmetricPeakshavingChartOverviewComponent } from "./edge/live/Controller/peak-shaving/symmetric/history/overview/overview";
 import { ControllerPeakShavingTimeslotOverviewComponent as TimeslotPeakshavingChartOverviewComponent } from "./edge/live/Controller/peak-shaving/Symmetric_TimeSlot/history/overview/overview";
 import { LiveDataService } from "./edge/live/livedataservice";
+import { NavigationInfoComponent } from "./edge/live/navigation-info/navigation-info";
 import { ScheduleComponent } from "./edge/schedule/schedule";
 import { Dashboard } from "./index/dashboard/dashboard";
 import { LoginComponent } from "./index/login.component";
@@ -292,6 +293,10 @@ export const routes: Routes = [
             {
                 path: "schedule",
                 children: [{ path: "", component: ScheduleComponent, pathMatch: "full" }],
+            },
+            {
+                matcher: suffixMatcher("navigation-info"),
+                component: NavigationInfoComponent,
             },
         ],
     },

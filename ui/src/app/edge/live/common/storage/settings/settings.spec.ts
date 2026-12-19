@@ -181,7 +181,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
         );
 
         const { instance, edge, translate, sohDeterminationService } = createInstance(config, Role.ADMIN);
-        const view = await instance["generateView"]({ edge, config, translate });
+        const view = await instance["generateView"]({ edge, config, translate, user: null });
         const lines = view.lines;
 
         expect(sohDeterminationService.initializeSohTracking).toHaveBeenCalledWith(config, edge);
@@ -218,7 +218,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
         const config = DummyConfig.from(createBetaMeta(), ess0, sohCtrl, createSingleController());
 
         const { instance, edge, translate } = createInstance(config, Role.ADMIN);
-        const view = await instance["generateView"]({ edge, config, translate });
+        const view = await instance["generateView"]({ edge, config, translate, user: null });
         const lines = view.lines;
 
         expect(indexOfNameLine(lines, STORAGE_TITLE)).toBe(0);
@@ -234,7 +234,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
         const config = DummyConfig.from(ess0, sohCtrl);
 
         const { instance, edge, translate, sohDeterminationService } = createInstance(config, Role.INSTALLER);
-        const view = await instance["generateView"]({ edge, config, translate });
+        const view = await instance["generateView"]({ edge, config, translate, user: null });
         const channels = await instance["getChannelAddresses"]();
 
         expect(sohDeterminationService.initializeSohTracking).not.toHaveBeenCalled();
@@ -249,7 +249,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
         const config = DummyConfig.from(ess0, sohCtrl);
 
         const { instance, edge, translate } = createInstance(config, Role.ADMIN);
-        const view = await instance["generateView"]({ edge, config, translate });
+        const view = await instance["generateView"]({ edge, config, translate, user: null });
         const channels = await instance["getChannelAddresses"]();
 
         expect(view.lines.some((line) => line.type === "component-line")).toBe(false);
@@ -266,7 +266,7 @@ describe("CommonStorageSettingsComponent SoH determination", () => {
         const config = DummyConfig.from(ess0, ess1, sohCtrl0, sohCtrl1);
 
         const { instance, edge, translate } = createInstance(config, Role.ADMIN);
-        const view = await instance["generateView"]({ edge, config, translate });
+        const view = await instance["generateView"]({ edge, config, translate, user: null });
 
         const types = view.lines.map((line) =>
             line.type === "name-line" && line.name === STORAGE_TITLE ? "storage-title" : line.type,

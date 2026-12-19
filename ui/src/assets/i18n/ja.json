@@ -799,6 +799,7 @@
         "SEARCH": "検索",
         "SELF_CONSUMPTION": "自己消費",
         "SOC": "SOC",
+        "SO_FAR": "これまで",
         "STATE": "状態",
         "STATE_MACHINE": {
             "ERROR": "エラー",
@@ -809,6 +810,7 @@
             "UNDEFINED": "不明"
         },
         "STATUS": "ステータス",
+        "STILL_EXPECTED": "今後の予想",
         "STORAGE_SYSTEM": "蓄電池システム",
         "SUFFIX": {
             "HOUR": "時"
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "タイムスケジュール",
         "TO": "終了",
+        "TODAY": "今日",
+        "TOMORROW": "明日",
         "TOTAL": "合計",
         "TOTAL_CHARGE": "総充電量",
         "TOTAL_DISCHARGE": "総放電量",

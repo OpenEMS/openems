@@ -1,30 +1,48 @@
-<ion-grid class="ion-no-padding">
-  <ion-row class="ion-no-padding ion-justify-content-center">
-    @for (stat of stats; track $index) {
-      <ion-col size="6" size-lg="4">
-        <ion-card style="height: stretch">
-          <ion-card-header class="ion-padding-bottom">
-            <div class="ion-display-flex ion-justify-content-between ion-align-items-center" style="gap: 0.5rem">
-              <ion-card-subtitle style="font-size: large">{{ stat.name }}</ion-card-subtitle>
-              @if (stat.predictionValue !== null && stat.predictionValue !== undefined) {
-                <ion-badge color="success" style="flex-shrink: 0">+ {{ stat.predictionValue | number: "1.0-0" }} {{ stat.unit }}*</ion-badge>
+<ion-grid class="stats-grid">
+  @for (entry of normalizedStats(); track $index) {
+    <ion-card class="stats-card" [class.stats-card-accent]="entry.accentColor != null" [style.borderTopColor]="entry.accentColor">
+      <ion-card-header>
+        <ion-card-subtitle class="stats-title">{{ entry.kind === "channel" ? entry.stat.name : entry.name }}</ion-card-subtitle>
+        @if (entry.badgeLabel) {
+          <ion-badge color="primary" [style.backgroundColor]="entry.accentColor" [style.color]="entry.badgeTextColor">{{ entry.badgeLabel }}</ion-badge>
+        }
+      </ion-card-header>
+      <ion-card-content>
+        @switch (entry.kind) {
+          @case ("channel") {
+            <oe-modal-value-line [channelsToSubscribe]="entry.stat.channelsToSubscribe" [valueCallback]="entry.stat.value" [leftColumnWidth]="0" [lineStyle]="{ value: { textAlign: 'center', fontFamily: 'oe-ci-font-family' } }" [singleLine]="true"> </oe-modal-value-line>
+          }
+          @case ("number") {
+            <ion-text class="stats-value-line">
+              <span class="ion-text-bold oe-ci-font-family stats-value">{{ entry.value | number: entry.digitsInfo ?? "1.0-0" }}</span>
+              @if (entry.unit) {
+                <ion-note>{{ entry.unit }}</ion-note>
               }
-            </div>
-          </ion-card-header>
-          <ion-card-content class="ion-text-center">
-            @if (stat.channelsToSubscribe) {
-              <oe-modal-value-line [channelsToSubscribe]="stat.channelsToSubscribe" [valueCallback]="stat.value" leftColumnWidth="0" [lineStyle]="{ value: { textAlign: 'left', fontFamily: 'oe-ci-font-family' } }" singleLine="true"> </oe-modal-value-line>
-            } @else if (stat.value !== null) {
-              <span class="ion-text-bold oe-ci-font-family" style="font-size: 2em; line-height: 1">
-                {{ stat.value | number: "1.0-0" }}
-              </span>
-              <ion-note style="margin-inline-start: 0.25rem">{{ stat.unit }}*</ion-note>
-            } @else {
-              {{ stat.value }}
-            }
-          </ion-card-content>
-        </ion-card>
-      </ion-col>
-    }
-  </ion-row>
+            </ion-text>
+          }
+          @case ("parts") {
+            <ion-text class="stats-value-line">
+              @for (part of entry.parts; track $index) {
+                <span class="ion-text-bold oe-ci-font-family stats-value">{{ part.value | number: entry.digitsInfo ?? "1.0-0" }}</span>
+                @if (part.unit) {
+                  <ion-note>{{ part.unit }}</ion-note>
+                }
+              }
+            </ion-text>
+          }
+          @case ("text") {
+            <ion-text class="stats-value-line">
+              <span class="ion-text-bold oe-ci-font-family stats-value">{{ entry.value }}</span>
+              @if (entry.unit) {
+                <ion-note>{{ entry.unit }}</ion-note>
+              }
+            </ion-text>
+          }
+        }
+        @if (entry.valueLabel) {
+          <ion-note class="stats-value-label">{{ entry.valueLabel }}</ion-note>
+        }
+      </ion-card-content>
+    </ion-card>
+  }
 </ion-grid>

@@ -14,6 +14,7 @@ import { XAxisType } from "../../chart/chart.constants";
 import { ButtonLabel } from "../../modal/modal-button/modal-button";
 import { TextIndentation } from "../../modal/modal-line/modal-line";
 import { OeImageComponent } from "../../oe-img/oe-img";
+import { Stat } from "../../stats/stats";
 import { Converter } from "../converter";
 import { OeFormlyField, OeFormlyView } from "../oe-formly-component";
 import { OeTester } from "./common";
@@ -194,6 +195,12 @@ export class OeFormlyViewTester {
                 return {
                     type: field.type,
                     component: field.component.name,
+                };
+            }
+            case "stats-line": {
+                return {
+                    type: field.type,
+                    stats: field.stats,
                 };
             }
             case "reorder-group-line": {
@@ -508,6 +515,7 @@ export namespace OeFormlyViewTester {
         | Field.RadioButtonsFromFormControlLine
         | Field.ImageLine
         | Field.ComponentLine
+        | Field.StatsLine
         | Field.ReorderGroupLine
         | Field.InputLine;
 
@@ -580,6 +588,10 @@ export namespace OeFormlyViewTester {
             type: "component-line";
             component: string;
             inputs?: Record<string, unknown>;
+        };
+        export type StatsLine = {
+            type: "stats-line";
+            stats: Stat[];
         };
         export type ReorderGroupLine = {
             type: "reorder-group-line";

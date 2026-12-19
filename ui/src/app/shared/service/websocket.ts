@@ -20,6 +20,7 @@ import { JsonRpcUtils } from "../jsonrpc/jsonrpcutils";
 import { CurrentDataNotification } from "../jsonrpc/notification/currentDataNotification";
 import { EdgeConfigNotification } from "../jsonrpc/notification/edgeConfigNotification";
 import { EdgeRpcNotification } from "../jsonrpc/notification/edgeRpcNotification";
+import { ScheduleNotification } from "../jsonrpc/notification/schedule-notification";
 import { SystemLogNotification } from "../jsonrpc/notification/systemLogNotification";
 import { AuthenticateWithPasswordRequest } from "../jsonrpc/request/authenticateWithPasswordRequest";
 import { AuthenticateWithTokenRequest } from "../jsonrpc/request/authenticateWithTokenRequest";
@@ -570,6 +571,10 @@ export class Websocket implements WebsocketInterface {
 
             case SystemLogNotification.METHOD:
                 edge.handleSystemLogNotification(message as SystemLogNotification);
+                break;
+
+            case ScheduleNotification.METHOD:
+                edge.handleScheduleNotification(message as ScheduleNotification);
                 break;
         }
     }

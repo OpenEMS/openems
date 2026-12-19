@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
@@ -6,8 +6,6 @@ import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
-import { User } from "src/app/shared/jsonrpc/shared";
-import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, Edge, EdgeConfig, Service } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
@@ -24,21 +22,19 @@ import { ProductionChartComponent } from "./chart/production-chart-component";
 export class CommonProductionHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    protected productionMeterComponents: EdgeConfig.Component[] = [];
-    protected chargerComponents: EdgeConfig.Component[] = [];
-
-    private readonly userService = inject(UserService);
+    private productionMeterComponents: EdgeConfig.Component[] = [];
+    private chargerComponents: EdgeConfig.Component[] = [];
 
     public static async getFormlyGeneralView(
         translate: TranslateService,
         service: Service,
-        user: User | null,
         edge: Edge,
         energyScheduler: EnergyScheduler,
         productionMeterComponents: EdgeConfig.Component[],
         chargerComponents: EdgeConfig.Component[],
+        injector: Injector,
     ): Promise<OeFormlyView> {
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
         const lines: OeFormlyField[] = [];
 
         if (energyScheduler.schedule !== GetSchedule.Response.empty) {
@@ -117,7 +113,6 @@ export class CommonProductionHomeComponent extends AbstractFormlyComponent {
         const edge = this.service.currentEdge();
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
-        const user = this.userService.currentUser();
 
         // Get Chargers
         this.chargerComponents = config
@@ -129,16 +124,16 @@ export class CommonProductionHomeComponent extends AbstractFormlyComponent {
             .getComponentsImplementingNature("io.openems.edge.meter.api.ElectricityMeter")
             .filter((component) => component.isEnabled && config.isProducer(component));
 
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
 
         return CommonProductionHomeComponent.getFormlyGeneralView(
             this.translate,
             this.service,
-            user,
             edge,
             energy,
             this.productionMeterComponents,
             this.chargerComponents,
+            this.injector,
         );
     }
 }

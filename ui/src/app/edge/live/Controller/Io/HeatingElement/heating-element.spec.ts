@@ -1,4 +1,5 @@
-import { EventEmitter, signal } from "@angular/core";
+import { EventEmitter, Injector, signal } from "@angular/core";
+import { TestBed } from "@angular/core/testing";
 import { FormBuilder, FormGroup } from "@angular/forms";
 import { ModalController } from "@ionic/angular";
 import { Subject } from "rxjs";
@@ -304,12 +305,15 @@ describe("Controller.Io.HeatingElement", () => {
             expect(settings.getForm().pristine).toBeTrue();
         });
 
-        it("continues displaying received mode and active level values (including FAST_HEAT and Level 0..6)", () => {
+        it("continues displaying received mode and active level values (including FAST_HEAT and Level 0..6)", async () => {
             const component = createHeatingElementComponent({ mode: Mode.AUTOMATIC });
-            const view = ControllerIoHeatingElementHomeComponent.generateView(
-                testContext.translate,
+            const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from());
+            config.components[component.id] = component;
+            const view = await ControllerIoHeatingElementHomeComponent.generateView(
+                TestBed.inject(Injector),
                 component,
                 Mode.AUTOMATIC,
+                config,
             );
 
             const fastHeatApplied = OeFormlyViewTester.apply(view, {
@@ -364,14 +368,14 @@ describe("Controller.Io.HeatingElement", () => {
             flatStub.stopOnDestroy.next();
         });
 
-        it("displays meter active power after active level when a consumption meter is configured", () => {
+        it("displays meter active power after active level when a consumption meter is configured", async () => {
             const component = createHeatingElementComponent({ mode: Mode.AUTOMATIC, "meter.id": "meter0" });
             const meter = DummyConfig.Component.SOCOMEC_CONSUMPTION_METER("meter0", "Heizstab Zähler");
             const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from(meter));
             config.components[component.id] = component;
 
-            const view = ControllerIoHeatingElementHomeComponent.generateView(
-                testContext.translate,
+            const view = await ControllerIoHeatingElementHomeComponent.generateView(
+                TestBed.inject(Injector),
                 component,
                 Mode.AUTOMATIC,
                 config,
@@ -396,14 +400,14 @@ describe("Controller.Io.HeatingElement", () => {
             );
         });
 
-        it("still displays meter active power in MANUAL_OFF mode while hiding active level", () => {
+        it("still displays meter active power in MANUAL_OFF mode while hiding active level", async () => {
             const component = createHeatingElementComponent({ mode: Mode.MANUAL_OFF, "meter.id": "meter0" });
             const meter = DummyConfig.Component.SOCOMEC_CONSUMPTION_METER("meter0", "Heizstab Zähler");
             const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from(meter));
             config.components[component.id] = component;
 
-            const view = ControllerIoHeatingElementHomeComponent.generateView(
-                testContext.translate,
+            const view = await ControllerIoHeatingElementHomeComponent.generateView(
+                TestBed.inject(Injector),
                 component,
                 Mode.MANUAL_OFF,
                 config,
@@ -424,13 +428,13 @@ describe("Controller.Io.HeatingElement", () => {
             );
         });
 
-        it("omits meter active power when no consumption meter is configured", () => {
+        it("omits meter active power when no consumption meter is configured", async () => {
             const component = createHeatingElementComponent({ mode: Mode.AUTOMATIC, "meter.id": "" });
             const config = DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from());
             config.components[component.id] = component;
 
-            const view = ControllerIoHeatingElementHomeComponent.generateView(
-                testContext.translate,
+            const view = await ControllerIoHeatingElementHomeComponent.generateView(
+                TestBed.inject(Injector),
                 component,
                 Mode.AUTOMATIC,
                 config,

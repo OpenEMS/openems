@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { filter, take } from "rxjs";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
@@ -46,8 +46,7 @@ export class ModalComponent extends AbstractModal {
     );
     protected readonly CONVERT_TO_ENERGY_LIMIT_LABEL = ControllerEvseSingleShared.CONVERT_TO_ENERGY_LIMIT_LABEL();
     protected oneTasks: OneTaskVM[] = [];
-
-    private readonly userService = inject(UserService);
+    private readonly injector = inject(Injector);
 
     public override async updateComponent(config: EdgeConfig) {
         return new Promise<void>((res) => {
@@ -65,6 +64,7 @@ export class ModalComponent extends AbstractModal {
 
     protected override onIsInitialized(): void {
         AssertionUtils.assertIsDefined(this.component);
+
         this.chargePointComponent = this.config.getComponentFromOtherComponentsProperty(
             this.component.id,
             "chargePoint.id",
@@ -76,8 +76,9 @@ export class ModalComponent extends AbstractModal {
         }
 
         this.img = evseChargepoint.img;
+        const userService = this.injector.get(UserService);
 
-        this.payloadFactory = new EvsePayloadFactory(this.edge, this.userService);
+        this.payloadFactory = new EvsePayloadFactory(this.edge, userService);
     }
 
     protected override getFormGroup(): FormGroup {

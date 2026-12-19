@@ -799,6 +799,7 @@
         "SEARCH": "Suchen",
         "SELF_CONSUMPTION": "Eigenverbrauch",
         "SOC": "Ladezustand",
+        "SO_FAR": "Bisher",
         "STATE": "Zustand",
         "STATE_MACHINE": {
             "ERROR": "Fehler",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Unbekannt"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "noch erwartet",
         "STORAGE_SYSTEM": "Speichersystem",
         "SUFFIX": {
             "HOUR": "Uhr"
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Zeitplan",
         "TO": "Bis",
+        "TODAY": "Heute",
+        "TOMORROW": "Morgen",
         "TOTAL": "Gesamt",
         "TOTAL_CHARGE": "Gesamte Beladung",
         "TOTAL_DISCHARGE": "Gesamte Entladung",

@@ -139,7 +139,7 @@ export namespace SharedBottomNavigationBar {
         edge: Edge,
         config: EdgeConfig,
     ): NavigationTree | null {
-        const energyScheduler = new EnergyScheduler(config);
+        const energyScheduler = new EnergyScheduler(config, edge);
         if (energyScheduler.isEnergySchedulerV1() || !EnergyScheduler.hasRequiredEdgeVersion(edge)) {
             return null;
         }

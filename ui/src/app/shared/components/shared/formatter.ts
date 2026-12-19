@@ -86,4 +86,15 @@ export namespace Formatter {
         }
         return formattedValue + " " + suffix;
     };
+
+    export const formatSignedValue = (
+        value: number | null | undefined,
+        options: { unit: string; locale: string; digitsInfo?: string; label?: string },
+    ): string | undefined => {
+        if (value == null) {
+            return undefined;
+        }
+        const formattedValue = formatNumber(value, options.locale, options.digitsInfo ?? "1.0-0");
+        return `${value >= 0 ? "+ " : ""}${formattedValue} ${options.unit}${options.label ? " " + options.label : ""}`;
+    };
 }

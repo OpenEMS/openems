@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { AfterViewChecked, ChangeDetectorRef, Component, effect, inject, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, computed, } from "@angular/core";
+import { AfterViewChecked, ChangeDetectorRef, Component, effect, inject, Input, OnDestroy, OnInit, ViewChild, computed, ChangeDetectionStrategy, } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { MenuController, ModalController, NavController } from "@ionic/angular";
 import { Subject } from "rxjs";
@@ -35,6 +35,7 @@ export class HeaderComponent implements OnInit, OnDestroy, AfterViewChecked {
     private ngUnsubscribe: Subject<void> = new Subject<void>();
     private _customBackUrl: string | null = null;
     private userService: UserService = inject(UserService);
+    private readonly navigationService: NavigationService = inject(NavigationService);
 
     constructor(
         private cdRef: ChangeDetectorRef,
@@ -44,7 +45,6 @@ export class HeaderComponent implements OnInit, OnDestroy, AfterViewChecked {
         public routeService: RouteService,
         public service: Service,
         public websocket: Websocket,
-        protected navigationService: NavigationService,
         protected navCtrl: NavController,
         private menuCtrl: MenuController,
     ) {

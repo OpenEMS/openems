@@ -82,6 +82,16 @@ export class EdgePermission {
     }
 
     /**
+     * Checks if edge has implemented the schedule notification
+     *
+     * @param edge The edge
+     * @returns True, if the edge supports schedule notifications
+     */
+    public static hasScheduleNotification(edge: Edge | null): boolean {
+        return edge != null && edge.isVersionAtLeast("2027.12.2");
+    }
+
+    /**
      * Gets the allowed history periods for this edge, used in {@link PickDatePopoverComponent} and if histroyPeriods
      * exist, it gets the correspondent periods accordingly
      *

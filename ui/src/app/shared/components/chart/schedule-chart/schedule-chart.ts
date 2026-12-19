@@ -101,6 +101,7 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         };
 
         this.options.scales[ChartAxis.LEFT] = {
+            position: "left",
             grid: {
                 display: false,
             },

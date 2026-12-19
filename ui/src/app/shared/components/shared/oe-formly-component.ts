@@ -1,14 +1,16 @@
-import { Directive, effect, EffectRef, inject, Injector, OnDestroy, OnInit, signal, Type } from "@angular/core";
+import { Directive, effect, EffectRef, inject, Injector, OnDestroy, OnInit, signal, Type, untracked, } from "@angular/core";
 import { FormGroup, ValidatorFn } from "@angular/forms";
 import { IonInput, IonRange } from "@ionic/angular";
 import { FormlyFieldConfig } from "@ngx-formly/core";
 import { TranslateService } from "@ngx-translate/core";
-import { Subject } from "rxjs";
-import { filter, take, takeUntil } from "rxjs/operators";
+import { combineLatest, from, Subject } from "rxjs";
+import { filter, startWith, switchMap, take, takeUntil } from "rxjs/operators";
+import { User } from "../../jsonrpc/shared";
 import { RouteService } from "../../service/route/route.service";
+import { UserService } from "../../service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "../../shared";
 import { SharedModule } from "../../shared.module";
-import { MultiLengthArray, TIntRange } from "../../type/utility";
+import { TIntRange } from "../../type/utility";
 import { Icon } from "../../type/widget";
 import { AssertionUtils } from "../../utils/assertions/assertions.utils";
 import { FormUtils } from "../../utils/form/form.utils";
@@ -45,7 +47,8 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
 
     /** Skips next two currentData events */
     protected skipCurrentData: boolean = false;
-    protected injector: Injector = inject(Injector);
+    protected readonly injector: Injector = inject(Injector);
+    private readonly viewRefresh = new Subject<void>();
     private subscription: EffectRef | null = null;
     private initEffect: EffectRef | null = null;
 
@@ -54,6 +57,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
 
         this.translate = SharedModule.injector.get<TranslateService>(TranslateService);
         this.navigationService = SharedModule.injector.get<NavigationService>(NavigationService);
+        const userService = SharedModule.injector.get<UserService>(UserService);
         this.dataService = inject(DataService);
 
         this.service.getCurrentEdge().then(async (edge) => {
@@ -66,17 +70,26 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                 )
                 .subscribe(() => this.subscribeChannels(this.service));
 
-            edge.getConfig(this.service.websocket)
+            combineLatest([
+                edge.getConfig(this.service.websocket).pipe(filter((config) => !!config)),
+                this.viewRefresh.pipe(startWith(undefined)),
+            ])
                 .pipe(
-                    filter((config) => !!config),
+                    switchMap(([config]) =>
+                        from(
+                            Promise.resolve(
+                                this.generateView({
+                                    edge: edge,
+                                    config: config,
+                                    translate: this.translate,
+                                    user: userService.currentUser(),
+                                }),
+                            ),
+                        ),
+                    ),
                     takeUntil(this.stopOnDestroy),
                 )
-                .subscribe(async (config) => {
-                    const view = await this.generateView({
-                        edge: edge,
-                        config: config,
-                        translate: this.translate,
-                    });
+                .subscribe((view) => {
                     this.view.set(view);
                     this.form.set(this.getFormGroup());
                     this.setFields(view, this.form(), this.service.websocket);
@@ -110,6 +123,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
         this.initializeView();
         this.stopOnDestroy.next();
         this.stopOnDestroy.complete();
+        this.viewRefresh.complete();
         this.subscription?.destroy();
         this.dataService?.unsubscribeFromChannels(await this.getChannelAddresses());
     }
@@ -139,6 +153,11 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
         AssertionUtils.assertIsDefined(edge);
 
         return edge;
+    }
+
+    /** Triggers a rebuild of the Formly view using the latest edge config. */
+    protected refreshView(): void {
+        untracked(() => this.viewRefresh.next());
     }
 
     /**
@@ -475,6 +494,7 @@ export type ViewContext = Readonly<{
     edge: Edge;
     config: EdgeConfig;
     translate: TranslateService;
+    user: User | null;
 }>;
 
 export type OeFormlyView<T = unknown> = {
@@ -558,7 +578,7 @@ export namespace OeFormlyField {
 
         export type AdvancedStatsLine = {
             type: "stats-line";
-            stats: MultiLengthArray<Stat, 1 | 2 | 3 | 4 | 6>;
+            stats: Stat[];
         };
     }
 

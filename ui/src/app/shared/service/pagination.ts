@@ -55,6 +55,7 @@ export class Pagination {
         }
 
         this.service.websocket.state.set(States.EDGE_SUBSCRIBED);
+        void edge.resubscribeSchedule(websocket);
         return Promise.resolve();
     }
 }

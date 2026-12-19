@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
@@ -26,17 +26,34 @@ import { HeatingElementComponent } from "../util/utils";
 export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    public static generateView(
+    public static async generateView(
+        injector: Injector,
+        component: EdgeConfig.Component,
+        mode: Mode,
+        config: EdgeConfig,
+    ): Promise<OeFormlyView> {
+        const translate = injector.get(TranslateService);
+        const lines = this.buildLiveLines(translate, component, mode, config);
+
+        return {
+            title: component.alias,
+            helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
+            lines,
+            component,
+        };
+    }
+
+    private static buildLiveLines(
         translate: TranslateService,
         component: EdgeConfig.Component,
         mode: Mode,
-        config: EdgeConfig | null = null,
-    ): OeFormlyView {
-        const lines: OeFormlyField[] = [];
+        config: EdgeConfig,
+    ): OeFormlyField[] {
         const convertMode = HeatingElementComponent.createModeLabelConverter(translate);
         const consumptionMeter = config?.getComponentFromOtherComponentsProperty(component.id, "meter.id") ?? null;
+        const convertRunState = Converter.CONVERT_HEATING_ELEMENT_RUNSTATE(translate);
 
-        lines.push(
+        const lines: OeFormlyField[] = [
             {
                 type: "image-line",
                 img: {
@@ -55,31 +72,22 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
                 type: "value-from-channels-line",
                 name: translate.instant("GENERAL.MODE"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "_PropertyMode")],
-                value: (currentData: CurrentData) => {
-                    const currentMode = currentData.allComponents[component.id + "/_PropertyMode"];
-                    return convertMode(currentMode);
-                },
+                value: (data: CurrentData) => convertMode(data.allComponents[`${component.id}/_PropertyMode`]),
             },
             {
                 type: "value-from-channels-line",
                 name: translate.instant("GENERAL.STATE"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "Status")],
-                value: (currentData: CurrentData) => {
-                    const runState = currentData.allComponents[component.id + "/Status"];
-                    return Converter.CONVERT_HEATING_ELEMENT_RUNSTATE(translate)(runState);
-                },
+                value: (data: CurrentData) => convertRunState(data.allComponents[`${component.id}/Status`]),
             },
-        );
+        ];
 
         if (mode !== Mode.MANUAL_OFF) {
             lines.push({
                 type: "value-from-channels-line",
                 name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.ACTIVE_LEVEL"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "Level")],
-                value: (currentData: CurrentData) => {
-                    const level = currentData.allComponents[component.id + "/Level"];
-                    return "Level " + level;
-                },
+                value: (data: CurrentData) => `Level ${data.allComponents[`${component.id}/Level`]}`,
             });
         }
 
@@ -88,30 +96,20 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
                 type: "channel-line",
                 name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.HEATING_POWER"),
                 channel: consumptionMeter.id + "/ActivePower",
+
                 converter: Converter.POWER_IN_KILO_WATT,
             });
         }
 
-        return {
-            title: component.alias,
-            helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
-            lines: lines,
-            component: component,
-        };
+        return lines;
     }
 
-    protected override generateView(): OeFormlyView {
-        const edge = this.service.currentEdge();
+    protected override async generateView(): Promise<OeFormlyView> {
         const component = this.getComponent();
+        const config = this.getConfig();
         AssertionUtils.assertIsDefined(component);
-        AssertionUtils.assertIsDefined(edge);
         const mode = component.properties.mode;
-        return ControllerIoHeatingElementHomeComponent.generateView(
-            this.translate,
-            component,
-            mode,
-            edge.getCurrentConfig(),
-        );
+        return await ControllerIoHeatingElementHomeComponent.generateView(this.injector, component, mode, config);
     }
 
     protected override async getChannelAddresses(): Promise<ChannelAddress[]> {

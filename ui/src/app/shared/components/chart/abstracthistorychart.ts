@@ -1,5 +1,5 @@
 import { DecimalPipe, formatNumber } from "@angular/common";
-import { AfterContentInit, AfterViewInit, ChangeDetectorRef, computed, Directive, EventEmitter, HostListener, inject, Input, OnDestroy, OnInit, Output, signal, ViewChild, WritableSignal, } from "@angular/core";
+import { AfterContentInit, AfterViewInit, ChangeDetectorRef, computed, Directive, EventEmitter, HostListener, inject, input, Input, OnDestroy, OnInit, Output, signal, ViewChild, WritableSignal, } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import * as Chart from "chart.js";
@@ -77,9 +77,6 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
     /** Title for Chart, diplayed above the Chart */
     @Input() public chartTitle: string = "";
 
-    /** Optional chart height in percent (0-100) of the available view height. */
-    @Input() public customChartHeightPercentage?: number;
-
     /** TODO: workaround with Observables, to not have to pass the period on Initialisation */
     @Input() public component!: EdgeConfig.Component;
     @Input() public showPhases: boolean = false;
@@ -89,6 +86,14 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
     @Output() public setChartConfig: EventEmitter<ChartTypes.ChartConfig> = new EventEmitter();
     @ViewChild(FooterNavigationComponent, { static: true })
     public footerNavigation!: FooterNavigationComponent;
+
+    /** Optional chart height in percent (0-100) of the available view height. */
+    public readonly customChartHeightPercentage = input<number | null, number | string | null>(null, {
+        transform: (value) => {
+            const parsed = value == null || value === "" ? null : Number(value);
+            return parsed != null && !Number.isNaN(parsed) ? parsed : null;
+        },
+    });
 
     public edge: Edge | null = null;
     public loading: boolean = true;
@@ -1308,7 +1313,7 @@ export abstract class AbstractHistoryChart implements OnInit, OnDestroy, AfterCo
 
     public calculateViewHeight(): string {
         const availableHeight = ViewUtils.getChartContentHeightInVh(this.navigationService.position()) ?? 0;
-        const heightPercentage = Math.min(100, Math.max(0, this.customChartHeightPercentage ?? 100));
+        const heightPercentage = Math.min(100, Math.max(0, this.customChartHeightPercentage() ?? 100));
         const padding = ViewUtils.getChartOptionsPadding(this.options) ?? 0;
 
         return Math.max(0, (availableHeight * heightPercentage) / 100 - padding) + "dvh";

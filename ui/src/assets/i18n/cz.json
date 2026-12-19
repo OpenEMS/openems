@@ -799,6 +799,7 @@
         "SEARCH": "Hledat",
         "SELF_CONSUMPTION": "Vlastní spotřeba",
         "SOC": "Stav nabití",
+        "SO_FAR": "Dosud",
         "STATE": "Stát",
         "STATE_MACHINE": {
             "ERROR": "Chyba",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Neznámý"
         },
         "STATUS": "Stav",
+        "STILL_EXPECTED": "ještě očekáváno",
         "STORAGE_SYSTEM": "Systém bateriového úložiště",
         "SUFFIX": {
             "HOUR": "hodin"
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Časový plán",
         "TO": "Do",
+        "TODAY": "Dnes",
+        "TOMORROW": "Zítra",
         "TOTAL": "celková spotřeba",
         "TOTAL_CHARGE": "Celkové nabití",
         "TOTAL_DISCHARGE": "Celkové vybití",

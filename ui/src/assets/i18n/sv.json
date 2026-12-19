@@ -799,6 +799,7 @@
         "SEARCH": "Sök",
         "SELF_CONSUMPTION": "Egenförbrukning",
         "SOC": "Laddningstillstånd",
+        "SO_FAR": "Hittills",
         "STATE": "Tillstånd",
         "STATE_MACHINE": {
             "ERROR": "Fel",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Okänd"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "fortfarande förväntat",
         "STORAGE_SYSTEM": "Lagringssystem",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Tidsschema",
         "TO": "Till",
+        "TODAY": "Idag",
+        "TOMORROW": "Imorgon",
         "TOTAL": "Totalt",
         "TOTAL_CHARGE": "Total laddning",
         "TOTAL_DISCHARGE": "Total urladdning",

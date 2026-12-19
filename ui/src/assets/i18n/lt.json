@@ -799,6 +799,7 @@
         "SEARCH": "Ieškoti",
         "SELF_CONSUMPTION": "Savitiekis suvartojimas",
         "SOC": "Įkrovimo lygis",
+        "SO_FAR": "Iki šiol",
         "STATE": "Būsena",
         "STATE_MACHINE": {
             "ERROR": "Klaida",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Nežinoma"
         },
         "STATUS": "Statusas",
+        "STILL_EXPECTED": "dar tikimasi",
         "STORAGE_SYSTEM": "Kaupimo sistema",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Laiko grafikas",
         "TO": "Iki",
+        "TODAY": "Šiandien",
+        "TOMORROW": "Rytoj",
         "TOTAL": "Iš viso",
         "TOTAL_CHARGE": "Iš viso įkrauta",
         "TOTAL_DISCHARGE": "Iš viso iškrauta",

@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
@@ -37,11 +37,19 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        injector: Injector,
     ): Promise<OeFormlyView> {
         return {
             title: translate.instant("GENERAL.STORAGE_SYSTEM"),
             helpKey: "REDIRECT.COMMON_STORAGE",
-            lines: await CommonStorageHomeComponent.getLines(translate, service, edge, config, energyScheduler),
+            lines: await CommonStorageHomeComponent.getLines(
+                translate,
+                service,
+                edge,
+                config,
+                energyScheduler,
+                injector,
+            ),
             component: new EdgeConfig.Component(),
             useCiFont: true,
         };
@@ -53,8 +61,9 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        injector: Injector,
     ): Promise<OeFormlyField[]> {
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
         const essComponents: EdgeConfig.Component[] = SharedStorage.getEssComponents(config);
         const emergencyReserveComponents: {
             [essId: string]: EdgeConfig.Component;
@@ -256,7 +265,7 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
 
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
 
         return await CommonStorageHomeComponent.getFormlyGeneralView(
             this.translate,
@@ -264,6 +273,7 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
             edge,
             config,
             energy,
+            this.injector,
         );
     }
 

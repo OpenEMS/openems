@@ -64,7 +64,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
     ): Promise<OeFormlyView> {
         const service = injector.get(Service);
         const translate = injector.get(TranslateService);
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
 
         const currency = new MetaComponent(config).getCurrency();
 
@@ -190,7 +190,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
 
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
 
         return await CommonGridHomeComponent.getFormlyGeneralView(edge, config, energy, this.injector);
     }

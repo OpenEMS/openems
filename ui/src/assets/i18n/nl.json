@@ -799,6 +799,7 @@
         "SEARCH": "Zoeken",
         "SELF_CONSUMPTION": "Eigen consumptie",
         "SOC": "Laadstatus",
+        "SO_FAR": "Tot nu toe",
         "STATE": "Staat",
         "STATE_MACHINE": {
             "ERROR": "Fout",
@@ -809,6 +810,7 @@
             "UNDEFINED": "Onbekend"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "nog verwacht",
         "STORAGE_SYSTEM": "Batterij",
         "SUFFIX": {
             "HOUR": "uur"
@@ -834,6 +836,8 @@
         },
         "TIME_SCHEDULE": "Tijdschema",
         "TO": "Tot",
+        "TODAY": "Vandaag",
+        "TOMORROW": "Morgen",
         "TOTAL": "totale verbruik",
         "TOTAL_CHARGE": "Totale lading",
         "TOTAL_DISCHARGE": "Totaal gelost",

@@ -1,13 +1,11 @@
-import { Injectable } from "@angular/core";
+import { inject, Injectable } from "@angular/core";
 import { Router } from "@angular/router";
 import { Changelog } from "src/app/changelog/view/component/changelog.constants";
 import { environment } from "src/environments";
 import { LogMessageNotification } from "../jsonrpc/notification/logMessageNotification";
 import { Service } from "./service";
 
-/**
- * The log level.
- */
+/** The log level. */
 export enum Level {
     DEBUG = "debug",
     INFO = "info",
@@ -17,19 +15,15 @@ export enum Level {
 
 @Injectable()
 export class Logger {
-
     private previousMessage: LogMessageNotification["params"] | undefined;
     private messageCounter: number = 0;
-
-    public constructor(
-        private service: Service,
-        private router: Router,
-    ) { }
+    private readonly service = inject(Service);
+    private readonly router = inject(Router);
 
     /**
      * Log a messag at the DEBUG level.
      *
-     * @param msg the message to be logged
+     * @param msg The message to be logged
      */
     public debug(msg: string) {
         this.sendLogMessageNotification(Level.DEBUG, msg);
@@ -38,7 +32,7 @@ export class Logger {
     /**
      * Log a messag at the INFO level.
      *
-     * @param msg the message to be logged
+     * @param msg The message to be logged
      */
     public info(msg: string) {
         this.sendLogMessageNotification(Level.INFO, msg);
@@ -47,7 +41,7 @@ export class Logger {
     /**
      * Log a messag at the WARNING level.
      *
-     * @param msg the message to be logged
+     * @param msg The message to be logged
      */
     public warn(msg: string) {
         this.sendLogMessageNotification(Level.WARNING, msg);
@@ -56,7 +50,7 @@ export class Logger {
     /**
      * Log a messag at the ERROR level.
      *
-     * @param msg the message to be logged
+     * @param msg The message to be logged
      */
     public error(msg: string) {
         this.sendLogMessageNotification(Level.ERROR, msg);
@@ -65,8 +59,8 @@ export class Logger {
     /**
      * Sends the given message via a websocket request.
      *
-     * @param level the log level
-     * @param msg the message to be logged
+     * @param level The log level
+     * @param msg The message to be logged
      */
     private sendLogMessageNotification(level: Level, msg: string) {
         if (environment.production == false) {
@@ -74,9 +68,11 @@ export class Logger {
         }
 
         const message: LogMessageNotification["params"] = { level: level, msg: msg };
-        if (!this.previousMessage
-            || message.level !== this.previousMessage.level
-            || message.msg !== this.previousMessage.msg) {
+        if (
+            !this.previousMessage ||
+            message.level !== this.previousMessage.level ||
+            message.msg !== this.previousMessage.msg
+        ) {
             this.previousMessage = message;
             this.messageCounter = 0;
         }
@@ -86,15 +82,21 @@ export class Logger {
         }
 
         const page = this.router.url;
-        this.service.websocket.sendNotification(new LogMessageNotification({
-            level: message.level,
-            msg: "[count=" + this.messageCounter
-                + ";page=" + page
-                + ";version=" + Changelog.UI_VERSION
-                + "] " + message.msg,
-        }));
+        this.service.websocket.sendNotification(
+            new LogMessageNotification({
+                level: message.level,
+                msg:
+                    "[count=" +
+                    this.messageCounter +
+                    ";page=" +
+                    page +
+                    ";version=" +
+                    Changelog.UI_VERSION +
+                    "] " +
+                    message.msg,
+            }),
+        );
     }
-
 }
 
 function isPowerOf2(number: number): boolean {
