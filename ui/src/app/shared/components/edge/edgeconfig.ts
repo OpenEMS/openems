@@ -841,7 +841,7 @@ export class EdgeConfig {
             const component = this.components[componentId];
             component.id = componentId;
             if ("enabled" in component.properties) {
-                component.isEnabled = component.properties["enabled"];
+                component.isEnabled = component.hasPropertyValue("enabled", true);
             } else {
                 component.isEnabled = true;
             }
