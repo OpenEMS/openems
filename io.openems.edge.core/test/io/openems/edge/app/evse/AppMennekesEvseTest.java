@@ -172,6 +172,7 @@ class AppMennekesEvseTest {
 				        "properties": {
 				            "alias": "",
 				            "controllers.ids": [
+				                "ctrlEvseCluster0"
 				            ],
 				            "enabled": true
 				        }
@@ -236,7 +237,8 @@ class AppMennekesEvseTest {
 				Apps.clusterEvse(t) //
 		), null, new AppManagerTestBundle.PseudoComponentManagerFactory());
 
-		testBundle.addComponentAggregateTask();
+		final var componentTask = testBundle.addComponentAggregateTask();
+		testBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 		testBundle.addEvseAggregateTask();
 		return testBundle;
 	}
@@ -756,7 +758,8 @@ class AppMennekesEvseTest {
 				Apps.genericVehicle(t), //
 				Apps.clusterEvse(t) //
 		), null, new AppManagerTestBundle.PseudoComponentManagerFactory());
-		testBundle.addComponentAggregateTask();
+		final var componentTask = testBundle.addComponentAggregateTask();
+		testBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 		testBundle.addEvseAggregateTask();
 		return testBundle;
 	}

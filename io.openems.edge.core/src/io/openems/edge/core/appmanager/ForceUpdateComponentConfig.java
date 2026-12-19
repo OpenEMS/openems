@@ -25,6 +25,8 @@ import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.dependency.Dependency;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentDef;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderAggregateTask;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration.SchedulerComponent;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppInstance;
 
 public class ForceUpdateComponentConfig implements Runnable {
@@ -41,18 +43,21 @@ public class ForceUpdateComponentConfig implements Runnable {
 	@Override
 	public void run() {
 		try (var appManagerService = ServiceUtils.useService(this.bundleContext, AppManager.class); //
-				var appManagerUtilService = ServiceUtils.useService(this.bundleContext, AppManagerUtil.class);
-				var componentManagerService = ServiceUtils.useService(this.bundleContext, ComponentManager.class)) {
+				var appManagerUtilService = ServiceUtils.useService(this.bundleContext, AppManagerUtil.class); //
+				var componentManagerService = ServiceUtils.useService(this.bundleContext, ComponentManager.class); //
+				var schedulerTaskService = ServiceUtils.useService(this.bundleContext,
+						SchedulerByCentralOrderAggregateTask.class)) {
 
 			final var appManager = appManagerService.getService();
 			final var appManagerUtil = appManagerUtilService.getService();
 			final var componentManager = componentManagerService.getService();
+			final var schedulerTask = schedulerTaskService.getService();
 
 			if (appManager == null || appManagerUtil == null || componentManager == null) {
 				LOG.warn("Unable to get references to AppManager and/or AppManagerUtil and/or ComponentManager!");
 				return;
 			}
-			checkForceUpdating((AppManagerImpl) appManager, appManagerUtil, componentManager);
+			checkForceUpdating((AppManagerImpl) appManager, appManagerUtil, componentManager, schedulerTask);
 
 		} catch (Exception e) {
 			LOG.error("Could not force to update componentConfigs!", e);
@@ -70,6 +75,23 @@ public class ForceUpdateComponentConfig implements Runnable {
 	 */
 	public static void checkForceUpdating(AppManagerImpl appManagerImpl, AppManagerUtil appManagerUtil,
 			ComponentManager componentManager) {
+		checkForceUpdating(appManagerImpl, appManagerUtil, componentManager, null);
+	}
+
+	/**
+	 * Checks all components, properties, and scheduler entries in the appConfig if
+	 * they should be updated and differ from the current configuration, and applies
+	 * the necessary updates.
+	 *
+	 * @param appManagerImpl   the appManagerImpl
+	 * @param appManagerUtil   the appManagerUtil
+	 * @param componentManager the componentManager
+	 * @param schedulerTask    the {@link SchedulerByCentralOrderAggregateTask}
+	 *                         (nullable)
+	 */
+	public static void checkForceUpdating(AppManagerImpl appManagerImpl, AppManagerUtil appManagerUtil,
+			ComponentManager componentManager, SchedulerByCentralOrderAggregateTask schedulerTask) {
+		final var schedulerComponentsToForceAdd = new ArrayList<SchedulerComponent>();
 		for (var instance : appManagerImpl.getInstantiatedApps()) {
 			try {
 				final var appConfig = appManagerUtil.getAppConfiguration(ConfigurationTarget.UPDATE, instance,
@@ -85,8 +107,23 @@ public class ForceUpdateComponentConfig implements Runnable {
 				for (var component : appConfig.getComponents()) {
 					checkConfigForceUpdate(componentManager, component);
 				}
+
+				final var schedulerConfig = appConfig.getConfiguration(SchedulerByCentralOrderAggregateTask.class);
+				if (schedulerConfig != null) {
+					schedulerConfig.componentOrder().stream() //
+							.filter(SchedulerComponent::forceAddIfMissing) //
+							.forEach(schedulerComponentsToForceAdd::add);
+				}
 			} catch (OpenemsError.OpenemsNamedException e) {
 				LOG.error("Unable to get AppConfiguration", e);
+			}
+		}
+
+		if (schedulerTask != null && !schedulerComponentsToForceAdd.isEmpty()) {
+			try {
+				schedulerTask.addMissingSchedulerComponents(User.INTERNAL, schedulerComponentsToForceAdd);
+			} catch (OpenemsError.OpenemsNamedException e) {
+				LOG.error("Failed to add missing scheduler components", e);
 			}
 		}
 	}

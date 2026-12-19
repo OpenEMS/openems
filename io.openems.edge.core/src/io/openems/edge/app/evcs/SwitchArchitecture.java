@@ -163,14 +163,16 @@ public final class SwitchArchitecture implements ComponentJsonApi {
 		var clusterProperties = JsonUtils.buildJsonArray();
 		var clusterInstanceId = UUID.randomUUID();
 
-		var deletedCtrlEvcsIds = this.collectDeletedEvcsControllerIds(appInstances);
+		final var deletedCtrlEvcsIds = this.collectDeletedEvcsControllerIds(appInstances);
 
 		this.migrateEvcsToEvseApps(user, appInstances, clusterProperties, clusterInstanceId, response);
 		this.evseCluster(user, clusterProperties, clusterInstanceId, response);
 
-		this.componentUtil.removeIdsInSchedulerIfExisting(user, deletedCtrlEvcsIds);
-
 		this.updateAppConfigurationForEvcsToEvse(user, response);
+		this.schedulerByCentralOrderAggregateTask.fixSchedulerOrder(user, List.of(//
+				new SchedulerByCentralOrderConfiguration.SchedulerComponent(//
+						"ctrlEvseCluster0", "Evse.Controller.Cluster", "App.Evse.Controller.Cluster")));
+		this.componentUtil.removeIdsInSchedulerIfExisting(user, deletedCtrlEvcsIds);
 	}
 
 	private void handleSwitchToEvcs(User user, List<OpenemsAppInstance> appInstances,
@@ -188,6 +190,7 @@ public final class SwitchArchitecture implements ComponentJsonApi {
 		this.deleteVehicleComponents(user, vehicleAppsToDelete);
 		this.updateAppConfigurationForEvseToEvcs(user, instantiatedApps, response, vehicleAppsToDelete);
 		this.schedulerByCentralOrderAggregateTask.fixSchedulerOrder(user, schedulerComponents);
+		this.componentUtil.removeIdsInSchedulerIfExisting(user, List.of("ctrlEvseCluster0"));
 	}
 
 	/**
