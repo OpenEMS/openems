@@ -16,7 +16,7 @@ import io.openems.edge.common.user.UserService;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.api.rest.AbstractRestApi;
 import io.openems.edge.controller.api.rest.JsonRpcRestHandler;
-import io.openems.edge.controller.api.rest.RestApi;
+import io.openems.edge.controller.api.rest.api.RestApi;
 
 @Designate(ocd = Config.class, factory = true)
 @Component(//
