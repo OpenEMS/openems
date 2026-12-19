@@ -72,7 +72,7 @@
         "@angular-eslint/eslint-plugin-template": "^22.6.0",
         "@angular-eslint/schematics": "^22.6.0",
         "@angular-eslint/template-parser": "^22.6.0",
-        "@angular/build": "^22.2.6",
+        "@angular/build": "^22.3.2",
         "@angular/cli": "^22.2.6",
         "@angular/compiler": "22.2.5",
         "@angular/compiler-cli": "22.2.5",
