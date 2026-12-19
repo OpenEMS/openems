@@ -200,6 +200,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 	}
 
 	@Override
+	public Integer getInstalledPvPeakPower() {
+		return this.config.installedPvPeakPower() > 0 ? this.config.installedPvPeakPower() : null;
+	}
+
+	@Override
 	public SubdivisionCode getSubdivisionCode() {
 		return this.config.subdivisionCode();
 	}

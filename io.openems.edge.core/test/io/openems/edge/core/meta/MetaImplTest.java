@@ -71,6 +71,7 @@ class MetaImplTest {
 						.setGridConnectionPointFuseLimit(32) //
 						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
 						.setMaximumGridFeedInLimit(12345) //
+						.setInstalledPvPeakPower(120_000) //
 						.setGridBuySoftLimit(buildJsonArray() //
 								.add(buildJsonObject() //
 										.addProperty("@type", "Task") //
@@ -162,6 +163,7 @@ class MetaImplTest {
 		assertEquals(16170, sut.getGridLimit().gridBuyHardLimitWithBuffer());
 		assertEquals(12345, sut.getGridLimit().gridSellHardLimit());
 		assertEquals(11728, sut.getGridLimit().gridSellHardLimitWithBuffer());
+		assertEquals(120_000, sut.getInstalledPvPeakPower());
 
 		// Test Live Channels
 		test //

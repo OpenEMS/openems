@@ -25,6 +25,10 @@ import io.openems.edge.common.meta.types.SubdivisionCode;
 	@PropertyChannel(localPersistencePriority = PersistencePriority.HIGH, remotePersistencePriority = PersistencePriority.HIGH)
 	int maximumGridFeedInLimit() default -1;
 
+	@AttributeDefinition(name = "Installed PV Peak Power [Wp]", description = "Sum of the module power of all PV modules of the system, e.g. the reference for the 0/30/60 % restriction of a ripple control receiver; 0 if unknown")
+	@PropertyChannel(localPersistencePriority = PersistencePriority.HIGH, remotePersistencePriority = PersistencePriority.HIGH)
+	int installedPvPeakPower() default 0;
+
 	@AttributeDefinition(name = "Is Ess Charge From Grid Allowed", description = "Charging the battery from grid is allowed.")
 	boolean isEssChargeFromGridAllowed() default false;
 
