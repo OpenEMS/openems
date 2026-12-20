@@ -276,7 +276,7 @@
 		</dependency>
 		<dependency>
 			<!--
-			The Apache Commons Codec component contains encoders and decoders for formats such as Base16, Base32, Base64, digest, and Hexadecimal. In addition to these widely used encoders and decoders, the codec package also maintains a collection of phonetic encoding utilities.
+			Apache Commons Codec provides encoders and decoders for Base16, Base32, Base64, digest, and hexadecimal formats.
 			Changelog: https://commons.apache.org/proper/commons-codec/changes.html
 			-->
 			<groupId>commons-codec</groupId>
@@ -294,7 +294,7 @@
 		</dependency>
 		<dependency>
 			<!--
-			The Apache Commons IO library contains utility classes, stream implementations, file filters, file comparators, endian transformation classes, and much more.
+			Apache Commons IO provides utility classes, stream implementations, file filters, and file comparators.
 			Changelog: https://commons.apache.org/proper/commons-io/changes.html
 			-->
 			<groupId>commons-io</groupId>
@@ -374,9 +374,11 @@
 		<!-- io -->
 		<dependency>
 			<!--
-			A full native Java implementation of the json-logic project (successfully passed official tests)
+			A full native Java implementation of the json-logic project
 			Changelog: https://github.com/meiskalt7/json-logic-java/commits/master
-			Wrapper: io.openems.wrapper/json-logic-java.bnd
+			Update files:
+			- io.openems.wrapper/bnd.bnd
+			- io.openems.wrapper/json-logic-java.bnd
 			-->
 			<groupId>io.github.meiskalt7</groupId>
 			<artifactId>json-logic-java</artifactId>
@@ -742,7 +744,7 @@
 		</dependency>
 		<dependency>
 			<!--
-			Stax2 API is an extension to basic Stax 1.0 API that adds significant new functionality, such as full-featured bi-direction validation interface and high-performance Typed Access API.
+			Stax2 API extends the basic Stax 1.0 API with bidirectional validation and a high-performance Typed Access API.
 			Changelog: https://github.com/FasterXML/stax2-api/blob/main/release-notes/VERSION
 			-->
 			<groupId>org.codehaus.woodstox</groupId>
