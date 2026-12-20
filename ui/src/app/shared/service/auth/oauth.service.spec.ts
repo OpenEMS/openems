@@ -178,7 +178,7 @@ describe("OAuthService", () => {
 
             expect(websocketSpy.logout).toHaveBeenCalledTimes(2);
             expect(cookieServiceSpy.delete).toHaveBeenCalledTimes(2);
-            expect(cookieServiceSpy.delete).toHaveBeenCalledWith(OAuthService.REFRESH_TOKEN, "/");
+            expect(cookieServiceSpy.delete as jasmine.Spy).toHaveBeenCalledWith(OAuthService.REFRESH_TOKEN, "/");
             expect(cookieServiceSpy.set).not.toHaveBeenCalled();
         });
 

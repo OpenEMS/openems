@@ -213,7 +213,7 @@ export class TourService {
      * @returns The steps with resolved handbook links.
      */
     private resolveHandbookLanguage(steps: TourStep[]): TourStep[] {
-        const docsLanguage = Language.getDocsLang(this.translate.getCurrentLang());
+        const docsLanguage = Language.getDocsLang(this.translate.getCurrentLang() ?? Language.DEFAULT.key);
 
         return steps.map((step) => ({
             ...step,

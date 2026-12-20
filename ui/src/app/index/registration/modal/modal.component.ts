@@ -8,6 +8,7 @@ import { RegisterUserRequest } from "src/app/shared/jsonrpc/request/registerUser
 import { Service, Websocket } from "src/app/shared/shared";
 import { PersonNameProhibitedCharactersValidator } from "src/app/shared/shared.module";
 import { COUNTRY_OPTIONS } from "src/app/shared/type/country";
+import { Language } from "src/app/shared/type/language";
 import { DocsUtils } from "src/app/shared/utils/docs/docs.utils";
 import { environment } from "src/environments";
 
@@ -36,7 +37,7 @@ export class RegistrationModalComponent implements OnInit {
     ngOnInit() {
         this.formGroup = this.getForm(this.activeSegment);
         this.docsLink = DocsUtils.createDataProtectionLink(this.service);
-        this.gtcLink = environment.links.GTC(this.translate.getCurrentLang());
+        this.gtcLink = environment.links.GTC(this.translate.getCurrentLang() ?? Language.DEFAULT.key);
     }
 
     /**
