@@ -5,7 +5,6 @@ import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
 import { TranslatePipe } from "@ngx-translate/core";
 import { ComponentsModule } from "src/app/shared/components/components.module";
-
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { ChannelAddress, EdgeConfig } from "src/app/shared/shared";

@@ -7,7 +7,6 @@ import { Subject } from "rxjs";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { Service, Websocket } from "src/app/shared/shared";
-
 import { HeatAddTaskComponent } from "./add";
 
 describe("ControllerHeatAddTaskComponent", () => {

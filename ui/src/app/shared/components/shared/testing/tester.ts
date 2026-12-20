@@ -8,7 +8,6 @@ import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
 import { HistoryUtils, YAxisType } from "src/app/shared/utils/utils";
-
 import { AbstractHistoryChart } from "../../chart/abstracthistorychart";
 import { XAxisType } from "../../chart/chart.constants";
 import { ButtonLabel } from "../../modal/modal-button/modal-button";

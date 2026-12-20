@@ -6,7 +6,6 @@ import { IonicModule } from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerComponent, NgxSpinnerModule } from "ngx-spinner";
-
 import { PipeComponentsModule, PipeModule } from "../../pipe/pipe.module";
 import { FlatWidgetButtonComponent } from "../flat/flat-widget-button/flat-widget-button";
 import { HistoryDataErrorModule } from "../history-data-error/history-data-error.module";

@@ -8,7 +8,6 @@ import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componen
 import { GetStateChannelsOfComponentRequest } from "src/app/shared/jsonrpc/request/getStateChannelsOfComponentRequest";
 import { GetChannelsOfComponentResponse } from "src/app/shared/jsonrpc/response/getChannelsOfComponentResponse";
 import { ChannelAddress, Service, Websocket } from "src/app/shared/shared";
-
 import { Edge } from "../../edge/edge";
 import { CategorizedComponents, EdgeConfig } from "../../edge/edgeconfig";
 

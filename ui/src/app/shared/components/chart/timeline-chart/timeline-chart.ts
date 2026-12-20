@@ -6,7 +6,6 @@ import { isEqual, startOfDay } from "date-fns";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { v4 as uuidv4 } from "uuid";
-
 import { UserService } from "src/app/shared/service/user.service";
 import { Language } from "src/app/shared/type/language";
 import { DateTimeFormats, DateTimeUtils } from "src/app/shared/utils/datetime/datetime-utils";

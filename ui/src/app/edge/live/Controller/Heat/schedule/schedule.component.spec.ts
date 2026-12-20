@@ -8,7 +8,6 @@ import { PlatFormService } from "src/app/platform.service";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
-
 import { HeatScheduleComponent } from "./schedule.component";
 
 describe("ControllerHeatScheduleComponent", () => {

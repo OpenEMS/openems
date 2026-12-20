@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormControl, FormGroup } from "@angular/forms";
 import { provideTranslateService } from "@ngx-translate/core";
-
 import { TimeLineComponent } from "./picktime.component";
 
 describe("Picktime", () => {

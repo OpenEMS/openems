@@ -6,7 +6,6 @@ import { ComponentsModule } from "src/app/shared/components/components.module";
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Modal } from "src/app/shared/components/flat/flat";
 import { Icon } from "src/app/shared/type/widget";
-
 import { ChannelAddress, CurrentData } from "../../../../../shared/shared";
 import { Controller_ChpSocModalComponent } from "../modal/modal.component";
 
