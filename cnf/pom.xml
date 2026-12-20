@@ -247,6 +247,15 @@
 			<artifactId>HikariCP</artifactId>
 			<version>7.1.0</version>
 		</dependency>
+		<dependency>
+			<!--
+			Apache Commons BeanUtils
+			Changelog: https://commons.apache.org/proper/commons-beanutils/changes.html
+			-->
+			<groupId>commons-beanutils</groupId>
+			<artifactId>commons-beanutils</artifactId>
+			<version>1.11.0</version>
+		</dependency>
 		<!-- eu -->
 		<dependency>
 			<!--
