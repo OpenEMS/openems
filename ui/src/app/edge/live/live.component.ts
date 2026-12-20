@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnDestroy, OnInit, untracked, ViewChild, } from "@angular/core";
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnDestroy, OnInit, signal, untracked, ViewChild, } from "@angular/core";
 import { RefresherCustomEvent } from "@ionic/angular";
 import { Subject } from "rxjs";
 import { PlatFormService } from "src/app/platform.service";
@@ -22,6 +22,7 @@ import { DateTimeUtils } from "src/app/shared/utils/datetime/datetime-utils";
             .live-small-padding {
                 padding-left: 1em;
                 padding-right: 1em;
+                padding-top: var(--ion-padding);
             }
         }
     `,
@@ -42,6 +43,8 @@ export class LiveComponent implements OnDestroy, OnInit {
     private readonly tourService = inject(TourService);
     private readonly tutorialTargetId = TutorialTargetId;
 
+    private isSmartPhoneResolution = signal<boolean>(false);
+
     constructor(
         public service: Service,
         protected utils: Utils,
@@ -52,6 +55,7 @@ export class LiveComponent implements OnDestroy, OnInit {
         private layoutRefresh: LayoutRefreshService,
     ) {
         this.isTablet = this.platformService.getDevice().isTablet();
+        this.isSmartPhoneResolution.set(this.platformService.getDevice().isSmartphone());
 
         effect(() => {
             const edge = this.service.currentEdge();

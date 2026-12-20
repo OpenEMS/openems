@@ -1,3 +1,4 @@
+import type { Currency } from "../../../../shared";
 import { EdgeComponent } from "../../edge-component";
 import type { EdgeConfig } from "../../edgeconfig";
 
@@ -7,9 +8,10 @@ export type MetaEnvironmentStatus = "STABLE" | "BETA_MANUAL" | "BETA_ENFORCED";
 export class MetaComponent extends EdgeComponent {
     private longitude: number | null = null;
     private latitude: number | null = null;
-    private currency: string | null = null;
+    private currency: Currency.Code | null = null;
     private environment: MetaEnvironment | null = null;
     private environmentStatus: MetaEnvironmentStatus | null = null;
+    private placeName: string | null = null;
 
     constructor(config: EdgeConfig | null) {
         const component = config?.getComponentSafelyOrDefault("_meta") ?? new EdgeComponent();
@@ -24,9 +26,10 @@ export class MetaComponent extends EdgeComponent {
         );
         this.longitude = this.getPropertyFromComponent<number>("longitude");
         this.latitude = this.getPropertyFromComponent<number>("latitude");
-        this.currency = this.getPropertyFromComponent<string>("currency");
+        this.currency = this.getPropertyFromComponent<Currency.Code>("currency");
         this.environment = this.getPropertyFromComponent<MetaEnvironment>("environment");
         this.environmentStatus = this.getPropertyFromComponent<MetaEnvironmentStatus>("environmentStatus");
+        this.placeName = this.getPropertyFromComponent<string>("placeName");
     }
 
     public getCoordinates(): { longitude: number | null; latitude: number | null } {
@@ -44,7 +47,7 @@ export class MetaComponent extends EdgeComponent {
         );
     }
 
-    public getCurrency(): string | null {
+    public getCurrency(): Currency.Code | null {
         return this.currency;
     }
 
@@ -54,5 +57,21 @@ export class MetaComponent extends EdgeComponent {
 
     public getEnvironmentStatus(): MetaEnvironmentStatus | null {
         return this.environmentStatus;
+    }
+
+    public isBeta(): boolean {
+        return (
+            this.environment === "BETA" ||
+            this.environmentStatus === "BETA_MANUAL" ||
+            this.environmentStatus === "BETA_ENFORCED"
+        );
+    }
+
+    public isEssChargeFromGridAllowed(): boolean {
+        return this.hasPropertyValue("isEssChargeFromGridAllowed", true);
+    }
+
+    public getPlaceName(): string | null {
+        return this.placeName;
     }
 }

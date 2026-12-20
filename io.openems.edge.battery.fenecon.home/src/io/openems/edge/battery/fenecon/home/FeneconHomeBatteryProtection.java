@@ -28,6 +28,7 @@ public abstract class FeneconHomeBatteryProtection implements BatteryProtectionD
 		return switch (type) {
 		case BATTERY_52 -> new FeneconHomeBatteryProtection52(forceCurrentSupplier, stateMachine);
 		case BATTERY_64 -> new FeneconHomeBatteryProtection64(forceCurrentSupplier, stateMachine);
+		case BATTERY_71 -> new FeneconHomeBatteryProtection71(forceCurrentSupplier, stateMachine);
 		};
 	}
 

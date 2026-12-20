@@ -137,6 +137,10 @@ public class SwitchEvcsEvseTest {
 				.toList().size());
 		assertEquals(1, switchResponse.apps().stream().filter(t -> t.appId.equals("App.Evse.Controller.Cluster"))
 				.toList().size());
+
+		final var schedulerIds = this.amtb.componentUtil.getSchedulerIds();
+		assertTrue(schedulerIds.contains("ctrlEvseCluster0"));
+		assertFalse(schedulerIds.stream().anyMatch(id -> id.startsWith("ctrlEvcs")));
 	}
 
 	@Test
@@ -178,6 +182,11 @@ public class SwitchEvcsEvseTest {
 		assertEquals(1,
 				switchResponse.apps().stream().filter(t -> t.appId.equals(this.hardyApp.getAppId())).toList().size());
 		assertEquals(1, switchResponse.apps().stream().filter(t -> t.appId.equals("App.Evcs.Cluster")).toList().size());
+
+		final var schedulerIds = this.amtb.componentUtil.getSchedulerIds();
+		assertFalse(schedulerIds.contains("ctrlEvseCluster0"));
+		assertTrue(schedulerIds.contains("ctrlEvcs0"));
+		assertTrue(schedulerIds.contains("ctrlEvcs1"));
 	}
 
 	@Test

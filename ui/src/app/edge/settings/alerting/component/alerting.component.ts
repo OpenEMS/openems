@@ -211,7 +211,8 @@ export class AlertingComponent implements OnDestroy {
                 " " +
                 (delay == 1 ? this.translate.instant("GENERAL.TIME.DAY") : this.translate.instant("GENERAL.TIME.DAYS"))
             );
-        } else if (delay >= 60) {
+        }
+        if (delay >= 60) {
             delay = delay / 60;
             return (
                 delay +
@@ -220,15 +221,14 @@ export class AlertingComponent implements OnDestroy {
                     ? this.translate.instant("GENERAL.TIME.HOUR")
                     : this.translate.instant("GENERAL.TIME.HOURS"))
             );
-        } else {
-            return (
-                delay +
-                " " +
-                (delay == 1
-                    ? this.translate.instant("GENERAL.TIME.MINUTE")
-                    : this.translate.instant("GENERAL.TIME.MINUTES"))
-            );
         }
+        return (
+            delay +
+            " " +
+            (delay == 1
+                ? this.translate.instant("GENERAL.TIME.MINUTE")
+                : this.translate.instant("GENERAL.TIME.MINUTES"))
+        );
     }
 
     protected setUsersAlertingConfig() {

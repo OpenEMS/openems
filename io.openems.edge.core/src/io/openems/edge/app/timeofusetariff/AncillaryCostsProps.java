@@ -6,11 +6,16 @@ import static io.openems.edge.timeofusetariff.api.AncillaryCosts.parseSchedule;
 
 import java.time.Clock;
 import java.time.ZonedDateTime;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.Map.Entry;
 
+import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.session.Language;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.app.enums.OptionsFactory;
@@ -25,6 +30,7 @@ import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.Type.Parameter.BundleProvider;
 import io.openems.edge.core.appmanager.formly.Exp;
 import io.openems.edge.core.appmanager.formly.JsonFormlyUtil;
+import io.openems.edge.timeofusetariff.api.GermanDsoCatalog;
 
 public final class AncillaryCostsProps {
 
@@ -63,20 +69,36 @@ public final class AncillaryCostsProps {
 			return this.label;
 		}
 
-		public final String getAncillaryCosts() {
-			return JsonUtils.buildJsonObject()//
-					.addProperty("dso", this.name())//
-					.build() //
-					.toString();
-		}
-
 		/**
-		 * Creates a {@link OptionsFactory} of this enum.
+		 * Creates a {@link OptionsFactory} with the predefined DSOs and "Other",
+		 * followed by all DSOs of the {@link GermanDsoCatalog}.
 		 *
 		 * @return the {@link OptionsFactory}
 		 */
 		public static final OptionsFactory optionsFactory() {
-			return OptionsFactory.of(values());
+			final var predefined = OptionsFactory.of(values());
+			final var catalog = GermanDsoCatalog.getEntries().values().stream() //
+					.map(e -> Map.entry(e.name(), e.id())) //
+					.toList();
+			return l -> ImmutableList.<Entry<String, String>>builder() //
+					.addAll(predefined.options(l)) //
+					.addAll(catalog) //
+					.build();
+		}
+
+		/**
+		 * Checks if the given DSO is {@link #OTHER}, i.e. a custom tariff table.
+		 *
+		 * @param dso the DSO value of the app property
+		 * @return true if it is {@link #OTHER}
+		 */
+		public static boolean isOther(String dso) {
+			return OTHER.name().equals(dso);
+		}
+
+		private static boolean isKnown(String dso) {
+			return Arrays.stream(values()).anyMatch(v -> v.name().equals(dso)) //
+					|| GermanDsoCatalog.getEntries().containsKey(dso);
 		}
 
 		/**
@@ -185,22 +207,29 @@ public final class AncillaryCostsProps {
 	 * Creates ancillary costs JSON string based on the provided parameters.
 	 *
 	 * @param paragraph14aCheck whether §14a check is enabled
-	 * @param germanDso         the selected German DSO
+	 * @param germanDso         the selected German DSO: a {@link GermanDSO} name or
+	 *                          a {@link GermanDsoCatalog} id
 	 * @param tariffTable       the tariff table JSON array (only used for OTHER
 	 *                          DSO)
 	 * @param target            the configuration target
 	 * @return the ancillary costs as JSON string
 	 * @throws OpenemsNamedException on Error
 	 */
-	public static String createAncillaryCosts(boolean paragraph14aCheck, GermanDSO germanDso, JsonArray tariffTable,
+	public static String createAncillaryCosts(boolean paragraph14aCheck, String germanDso, JsonArray tariffTable,
 			ConfigurationTarget target) throws OpenemsNamedException {
 
 		if (!paragraph14aCheck) {
 			return "";
 		}
 
-		if (germanDso != GermanDSO.OTHER) {
-			return germanDso.getAncillaryCosts();
+		if (!GermanDSO.isOther(germanDso)) {
+			if (!target.isDeleteOrTest() && !GermanDSO.isKnown(germanDso)) {
+				throw new OpenemsException("Unknown German DSO [" + germanDso + "]");
+			}
+			return buildJsonObject() //
+					.addProperty("dso", germanDso) //
+					.build() //
+					.toString();
 		}
 
 		// OTHER DSO -> custom tariff table and parsing here to throw any exceptions.
@@ -209,7 +238,7 @@ public final class AncillaryCostsProps {
 		}
 
 		return buildJsonObject() //
-				.addProperty("dso", germanDso.name()) //
+				.addProperty("dso", germanDso) //
 				.add("schedule", tariffTable) //
 				.build() //
 				.toString();
@@ -218,13 +247,14 @@ public final class AncillaryCostsProps {
 	/**
 	 * Creates ancillary costs JSON string based on the provided parameters.
 	 * 
-	 * @param germanDso   the selected German DSO
+	 * @param germanDso   the selected German DSO: a {@link GermanDSO} name or a
+	 *                    {@link GermanDsoCatalog} id
 	 * @param tariffTable the tariff table JSON array (only used for OTHER DSO)
 	 * @param target      the configuration target
 	 * @return the ancillary costs as JSON string
 	 * @throws OpenemsNamedException on Error
 	 */
-	public static String createAncillaryCosts(GermanDSO germanDso, JsonArray tariffTable, ConfigurationTarget target)
+	public static String createAncillaryCosts(String germanDso, JsonArray tariffTable, ConfigurationTarget target)
 			throws OpenemsNamedException {
 		return createAncillaryCosts(true, germanDso, tariffTable, target);
 	}

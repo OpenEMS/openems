@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "De eindtijd moet na de starttijd liggen"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energielimiet"
+            "ENERGY_LIMIT": "Energielimiet",
+            "STORAGE_PRIORITY": "Opslag prioriteren",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV-overschot wordt bij voorkeur gebruikt om het opslagsysteem in plaats van het voertuig te laden. Dit geldt voor surplusladen in de basismodi PV-overschot en PV-overschot met guaranteed lading. De guaranteed lading blijft behouden.",
+            "STORAGE_PRIORITY_SHARED": "Deze instelling geldt voor alle geïnstalleerde laadstations."
         }
     }
 }

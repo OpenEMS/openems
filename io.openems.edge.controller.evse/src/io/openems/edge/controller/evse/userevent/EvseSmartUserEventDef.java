@@ -17,12 +17,9 @@ import io.openems.edge.common.userevent.UserEventDefinition;
 import io.openems.edge.common.userevent.UserEventPayload;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 import io.openems.edge.controller.evse.single.ChargeSession;
-import io.openems.edge.controller.evse.userevent.EvseUserEventManager.EshContext;
-import io.openems.edge.controller.evse.userevent.EvseUserEventManager.RunContext;
 import io.openems.edge.controller.evse.userevent.EvseUserEventManager.ScheduleContext;
 
-public class EvseSmartUserEventDef implements
-		UserEventDefinition<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext, EvseUserEventManager.ScheduleContext> {
+public class EvseSmartUserEventDef implements UserEventDefinition<EvseUserEvent, EvseUserEventManager.ScheduleContext> {
 
 	public static final String KEY = "Smart";
 
@@ -50,7 +47,7 @@ public class EvseSmartUserEventDef implements
 	}
 
 	@Override
-	public void schedule(StoredUserEvent stored, ScheduleBuilder<RunContext, EshContext, ScheduleContext> builder,
+	public void schedule(StoredUserEvent stored, ScheduleBuilder<EvseUserEvent, ScheduleContext> builder,
 			EvseUserEventManager.ScheduleContext scheduleContext) {
 		final var clock = scheduleContext.clock();
 		final var nextEndTime = stored.getTask().recurrenceRules().stream() //

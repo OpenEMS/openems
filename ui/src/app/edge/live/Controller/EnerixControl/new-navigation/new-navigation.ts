@@ -29,12 +29,14 @@ export class ControllerEnerixControlHomeComponent extends AbstractFormlyComponen
         return {
             title: component.alias,
             helpKey: "REDIRECT.CONTROLLER_CLEVER_PV",
-            lines: SharedControllerEnerixControl.getFormlySharedModeAndStateLines(translate, component),
-            component: component,
+            lines: [...SharedControllerEnerixControl.getFormlySharedModeAndStateLines(translate, component)],
+            component,
         };
     }
 
-    protected override generateView(): OeFormlyView<SharedControllerEnerixControl.EnerixControlViewModel> {
+    protected override async generateView(): Promise<
+        OeFormlyView<SharedControllerEnerixControl.EnerixControlViewModel>
+    > {
         const component = this.getComponent();
         AssertionUtils.assertIsDefined(component);
 

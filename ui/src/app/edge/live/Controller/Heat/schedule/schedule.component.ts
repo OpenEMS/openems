@@ -12,6 +12,7 @@ import { EdgeConfig } from "../../../../../shared/components/edge/edgeconfig";
 import { HeatManualPayload } from "./js-calendar-utils";
 
 @Component({
+    selector: "oe-controller-heat-schedule",
     templateUrl: "./schedule.component.html",
     standalone: true,
     providers: [{ provide: DataService, useClass: LiveDataService }],

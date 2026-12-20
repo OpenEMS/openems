@@ -1,22 +1,23 @@
 package io.openems.backend.b2brest;
 
+import java.util.function.Consumer;
+
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
 import org.eclipse.jetty.server.Server;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.openems.backend.authentication.api.AuthUserPasswordAuthenticationService;
+import io.openems.backend.b2brest.servlet.MetricRequestMapper;
 import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
-import io.openems.backend.common.jsonrpc.JsonRpcRequestHandler;
-import io.openems.backend.common.metadata.Metadata;
+import io.openems.backend.metrics.prometheus.PrometheusMetrics;
 import io.openems.common.exceptions.OpenemsException;
+import io.prometheus.metrics.model.snapshots.Unit;
 
 @Designate(ocd = Config.class, factory = true)
 @Component(//
@@ -27,18 +28,18 @@ import io.openems.common.exceptions.OpenemsException;
 public class Backend2BackendRest extends AbstractOpenemsBackendComponent {
 
 	public static final int DEFAULT_PORT = 8075;
+	private static final String ID = "b2bRest0";
 
 	private final Logger log = LoggerFactory.getLogger(Backend2BackendRest.class);
 
-	@Reference(cardinality = ReferenceCardinality.MANDATORY, policy = ReferencePolicy.DYNAMIC)
-	protected volatile JsonRpcRequestHandler jsonRpcRequestHandler;
+	@Reference
+	private RestHandler restHandler;
+	private final Consumer<ServletContextHandler> contextHandlerChangeSubscription = _ -> {
+		this.stopServer();
+		this.startServer();
+	};
 
-	@Reference(cardinality = ReferenceCardinality.MANDATORY, policy = ReferencePolicy.DYNAMIC)
-	protected volatile Metadata metadata;
-
-	@Reference(cardinality = ReferenceCardinality.MANDATORY, policy = ReferencePolicy.DYNAMIC)
-	protected volatile AuthUserPasswordAuthenticationService authService;
-
+	private int port = DEFAULT_PORT;
 	private Server server = null;
 
 	public Backend2BackendRest() {
@@ -46,29 +47,54 @@ public class Backend2BackendRest extends AbstractOpenemsBackendComponent {
 	}
 
 	@Activate
-	private void activate(Config config) throws OpenemsException {
-		this.startServer(config.port());
+	private void activate(Config config) {
+		this.port = config.port();
+		this.startServer();
+		this.restHandler.getContextHandlerSubject().subscribe(this.contextHandlerChangeSubscription);
 	}
 
 	@Deactivate
 	private void deactivate() {
+		this.restHandler.getContextHandlerSubject().unsubscribe(this.contextHandlerChangeSubscription);
 		this.stopServer();
 	}
 
 	/**
 	 * Create and start new server.
 	 *
-	 * @param port the port
 	 * @throws OpenemsException on error
 	 */
-	private synchronized void startServer(int port) throws OpenemsException {
+	private synchronized void startServer() {
 		try {
-			this.server = new Server(port);
-			this.server.setHandler(new RestHandler(this));
+			this.server = new Server(this.port);
+			this.server.setRequestLog((request, response) -> {
+				this.log.debug("Request: {} {} {}", request.getMethod(), request.getHttpURI(), response.getStatus());
+
+				var path = request.getHttpURI().getPath();
+
+				final var servlet = this.restHandler.getContextHandlerSubject().getValue().getServletHandler()
+						.getMatchedServlet(path);
+
+				if (servlet != null && servlet.getResource().getServletHolder()
+						.getServletInstance() instanceof MetricRequestMapper requestMapper) {
+					final var mapped = requestMapper.mapRequestPath(request, response, servlet.getPathMatch(),
+							servlet.getPathInfo());
+					if (mapped != null) {
+						path = mapped;
+					}
+				}
+
+				final var seconds = Unit.nanosToSeconds(System.nanoTime() - request.getBeginNanoTime());
+				PrometheusMetrics.HTTP_REQUEST.labelValues(ID, path).observe(seconds);
+
+				PrometheusMetrics.HTTP_REQUEST_RESULT.labelValues(ID, path, Integer.toString(response.getStatus()))
+						.inc();
+			});
+			this.server.setHandler(this.restHandler.getContextHandlerSubject().getValue());
 			this.server.start();
-			this.logInfo(this.log, "Backend2Backend.Rest started on port [" + port + "].");
+			this.log.info("Backend2Backend.Rest started on port [{}].", this.port);
 		} catch (Exception e) {
-			throw new OpenemsException("Backend2Backend.Rest failed on port [" + port + "].", e);
+			this.log.error("Backend2Backend.Rest failed to start on port [{}]: ", this.port, e);
 		}
 	}
 
@@ -80,19 +106,9 @@ public class Backend2BackendRest extends AbstractOpenemsBackendComponent {
 			try {
 				this.server.stop();
 			} catch (Exception e) {
-				this.logWarn(this.log, "Backend2Backend.Rest failed to stop: " + e.getMessage());
+				this.log.warn("Backend2Backend.Rest failed to stop", e);
 			}
 		}
-	}
-
-	@Override
-	protected void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
-	}
-
-	@Override
-	protected void logWarn(Logger log, String message) {
-		super.logWarn(log, message);
 	}
 
 }

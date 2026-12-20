@@ -18,6 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
 import io.openems.edge.controller.evse.cluster.powerdistribute.ramp.LimitIncreaseByPercentageRamp;
 import io.openems.edge.controller.evse.single.EvseSingleState;
@@ -348,6 +349,124 @@ class PowerDistributionTest {
 
 			var execution = sut.execute(DistributionStrategy.EQUAL_POWER);
 			assertNotEquals(0, execution.get(0).getApplySetPointInMilliAmpere());
+		}
+	}
+
+	@Nested
+	@DisplayName("Surplus ESS Priority Tests")
+	class SurplusEssPriorityTests {
+
+		@Test
+		void shouldCalculateExcessBudgetWithEssChargingAt80PercentSoc() {
+			// 15 kW PV surplus, 10 kW ESS charge -> 5 kW grid export; minus 200 W buffer ->
+			// 4800 W
+			final var sum = new DummySum() //
+					.withEssSoc(80) //
+					.withEssDischargePower(-10000) //
+					.withGridActivePower(-5000);
+			final var supplier = new EvsePowerDistributionManager.SumExcessPowerSupplier(sum, true);
+
+			assertEquals(4800, supplier.getTotalExcessPower(0));
+
+			var execution = CalculateTester.generateControllers(1) //
+					.setSurplusEssHasPriority(true) //
+					.set(0, c -> c.setMode(SURPLUS)) //
+					.sum(s -> s //
+							.withEssSoc(80) //
+							.withEssDischargePower(-10000) //
+							.withGridActivePower(-5000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+			assertEquals(6957, execution.get(0).getApplySetPointInMilliAmpere());
+		}
+
+		@Test
+		void shouldReduceExcessBudgetDuringOngoingEvChargeWithNonFullEssAndZeroGrid() {
+			final var sum = new DummySum() //
+					.withEssSoc(80) //
+					.withEssDischargePower(-4000) //
+					.withGridActivePower(0);
+			final var supplier = new EvsePowerDistributionManager.SumExcessPowerSupplier(sum, true);
+
+			assertEquals(5800, supplier.getTotalExcessPower(6000));
+			assertEquals(0, supplier.getTotalExcessPower(150));
+		}
+
+		@Test
+		void shouldKeepUnchangedBehaviorWhenEssPriorityIsDisabled() {
+			final var sum = new DummySum() //
+					.withEssSoc(80) //
+					.withEssDischargePower(-10000) //
+					.withGridActivePower(-5000);
+			final var supplier = new EvsePowerDistributionManager.SumExcessPowerSupplier(sum, false);
+
+			assertEquals(15000, supplier.getTotalExcessPower(0));
+		}
+
+		@Test
+		void shouldRespectSocBoundaryAndMissingSoc() {
+			final var sumAt97 = new DummySum() //
+					.withEssSoc(97) //
+					.withEssDischargePower(-10000) //
+					.withGridActivePower(-5000);
+			assertEquals(4800,
+					new EvsePowerDistributionManager.SumExcessPowerSupplier(sumAt97, true).getTotalExcessPower(0));
+
+			final var sumAt98 = new DummySum() //
+					.withEssSoc(98) //
+					.withEssDischargePower(-10000) //
+					.withGridActivePower(-5000);
+			assertEquals(15000,
+					new EvsePowerDistributionManager.SumExcessPowerSupplier(sumAt98, true).getTotalExcessPower(0));
+
+			final var sumMissingSoc = new DummySum() //
+					.withEssDischargePower(-10000) //
+					.withGridActivePower(-5000);
+			assertEquals(15000, new EvsePowerDistributionManager.SumExcessPowerSupplier(sumMissingSoc, true)
+					.getTotalExcessPower(0));
+		}
+
+		@Test
+		void shouldSubtractActiveEssDischargeImmediately() {
+			final var sum = new DummySum() //
+					.withEssSoc(80) //
+					.withEssDischargePower(4000) //
+					.withGridActivePower(0);
+			final var supplier = new EvsePowerDistributionManager.SumExcessPowerSupplier(sum, true);
+
+			assertEquals(1800, supplier.getTotalExcessPower(6000));
+			assertEquals(0, supplier.getTotalExcessPower(4000));
+		}
+
+		@Test
+		void shouldPreserveExistingModesAndMinimumPowerWithEssPriority() {
+			// ESS charging at 10 kW, 0 W grid export -> 0 W excess budget
+			var executionWithoutExcess = CalculateTester.generateControllers(4) //
+					.setSurplusEssHasPriority(true) //
+					.set(0, c -> c.setMode(ZERO)) //
+					.set(1, c -> c.setMode(SURPLUS)) //
+					.set(2, c -> c.setMode(MINIMUM)) //
+					.set(3, c -> c.setMode(FORCE)) //
+					.sum(s -> s //
+							.withEssSoc(80) //
+							.withEssDischargePower(-10000) //
+							.withGridActivePower(0)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertArrayEquals(new int[] { 0, 0, 6000, 16000 }, executionWithoutExcess.getApplySetPoints());
+
+			// 10 kW grid export -> 9800 W excess budget; MINIMUM uses remaining excess
+			// above
+			// guaranteed min
+			var executionWithExcess = CalculateTester.generateControllers(1) //
+					.setSurplusEssHasPriority(true) //
+					.set(0, c -> c.setMode(MINIMUM)) //
+					.sum(s -> s //
+							.withEssSoc(80) //
+							.withEssDischargePower(-10000) //
+							.withGridActivePower(-10000)) //
+					.execute(DistributionStrategy.EQUAL_POWER);
+
+			assertEquals(14203, executionWithExcess.get(0).getApplySetPointInMilliAmpere());
 		}
 	}
 }

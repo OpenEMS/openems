@@ -55,6 +55,7 @@ class CalculateTester {
 
 	private final List<TestUtils.CtrlBuilder> ctrls;
 	private final DummySum sum = new DummySum();
+	private boolean surplusEssHasPriority = false;
 
 	protected PowerDistributionRamp ramp;
 
@@ -99,12 +100,19 @@ class CalculateTester {
 		return this;
 	}
 
+	protected CalculateTester setSurplusEssHasPriority(boolean surplusEssHasPriority) {
+		this.surplusEssHasPriority = surplusEssHasPriority;
+		return this;
+	}
+
 	protected PowerDistributionTester execute(DistributionStrategy distributionStrategy) {
 		var ctrls = this.ctrls.stream().map(x -> (ControllerEvseSingle) x.build()).toList();
 		final var params = ctrls.stream().map(x -> ((ControllerEvseSingle) x).getParams()).toList();
 
 		var distributor = new EvsePowerDistributionManager(RunParams.map(params), distributionStrategy, this.ramp,
-				LogVerbosity.TRACE, new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum), this.clock);
+				LogVerbosity.TRACE,
+				new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum, this.surplusEssHasPriority),
+				this.clock);
 		var result = distributor.run(ctrls);
 
 		return new PowerDistributionTester(result);

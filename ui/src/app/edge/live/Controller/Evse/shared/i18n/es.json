@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "La hora de fin debe ser posterior a la hora de inicio"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Límite de energía"
+            "ENERGY_LIMIT": "Límite de energía",
+            "STORAGE_PRIORITY": "Priorizar el almacenamiento",
+            "STORAGE_PRIORITY_DESCRIPTION": "El excedente fotovoltaico se utiliza preferentemente para cargar el sistema de almacenamiento en lugar del vehículo. Esto aplica a la carga por excedente en los modos base Excedente fotovoltaico y Excedente fotovoltaico con carga garantizada. La carga garantizada se mantiene.",
+            "STORAGE_PRIORITY_SHARED": "Esta configuración se aplica a todas las estaciones de carga instaladas."
         }
     }
 }

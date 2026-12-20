@@ -20,6 +20,9 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "Distribution Strategy", description = "How should power be distributed in Surplus-Mode?")
 	DistributionStrategy distributionStrategy() default DistributionStrategy.EQUAL_POWER;
 
+	@AttributeDefinition(name = "ESS has priority in Surplus-Mode", description = "Prioritize charging the ESS over EVSE surplus charging until the ESS is full.")
+	boolean surplusEssHasPriority() default false;
+
 	@AttributeDefinition(name = "Charge-Point-Controller-IDs", description = "IDs of EVSE Charge-Point-Controllers", required = true)
 	String[] ctrl_ids() default { "ctrlEvseSingle0" };
 

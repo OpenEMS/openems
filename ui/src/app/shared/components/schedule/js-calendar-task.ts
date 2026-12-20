@@ -1,9 +1,9 @@
 import { Injector, Type } from "@angular/core";
 import { TZDate } from "@date-fns/tz";
 import { TranslateService } from "@ngx-translate/core";
+import { add, isValid } from "date-fns";
 import { ValidationResult } from "json-schema";
 import * as Duration from "tinyduration";
-import { parse } from "tinyduration";
 import { JsonrpcRequest } from "src/app/shared/jsonrpc/base";
 import { OneTask } from "../../jsonrpc/response/getOneTasksResponse";
 import { EmptyObj, TIntRange } from "../../type/utility";
@@ -12,27 +12,32 @@ import { TimeUtils } from "../../utils/time/timeutils";
 
 export namespace JsCalendar {
     export namespace Utils {
+        function parseIsoDuration(isoDuration: string): Duration.Duration | null {
+            try {
+                const parsed = Duration.parse(isoDuration);
+                return Object.keys(parsed).length > 0 ? parsed : null;
+            } catch {
+                return null;
+            }
+        }
+
         export function calculateEndTimeFromDuration(
             startDateString: string | null,
             isoDuration: string | null,
         ): string | null {
-            if (startDateString === null || isoDuration === null) {
+            if (startDateString == null || isoDuration == null) {
                 return null;
             }
-            const _startDateTime = TimeUtils.isTimeOnly(startDateString)
+            const startDateTime = TimeUtils.isTimeOnly(startDateString)
                 ? `1970-01-01T${startDateString}`
                 : startDateString;
-            const date = new TZDate(_startDateTime, DateTimeUtils.getLocaleTimeZone());
-            const { hours, minutes, seconds } = parse(isoDuration) || {};
-            if (hours == null && minutes == null && seconds == null) {
+            const startDate = new TZDate(startDateTime, DateTimeUtils.getLocaleTimeZone());
+            const duration = parseIsoDuration(isoDuration);
+            if (!isValid(startDate) || duration == null) {
                 return null;
             }
 
-            date.setHours(date.getHours() + (hours ?? 0));
-            date.setMinutes(date.getMinutes() + (minutes ?? 0));
-            date.setSeconds(date.getSeconds() + (seconds ?? 0));
-
-            return date.toISOString();
+            return add(startDate, duration).toISOString();
         }
 
         export function computeIsoDuration(

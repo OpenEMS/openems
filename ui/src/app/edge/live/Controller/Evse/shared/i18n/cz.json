@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "Čas konce musí být po čase začátku"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energetický limit"
+            "ENERGY_LIMIT": "Energetický limit",
+            "STORAGE_PRIORITY": "Prioritizovat úložiště",
+            "STORAGE_PRIORITY_DESCRIPTION": "Přebytek z fotovoltaiky se přednostně používá k nabíjení úložiště místo vozidla. To platí pro přebytkové nabíjení v základních režimech Přetok PV a Přetok PV se zaručeným nabíjením. Zaručené nabíjení zůstává zachováno.",
+            "STORAGE_PRIORITY_SHARED": "Toto nastavení platí pro všechny nainstalované nabíjecí stanice."
         }
     }
 }

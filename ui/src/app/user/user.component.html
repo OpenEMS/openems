@@ -1,13 +1,16 @@
 <ngx-spinner name="user"></ngx-spinner>
-<oe-navigation-view>
+<oe-navigation-view [headerTitle]="'MENU.USER' | translate">
   <ion-grid>
-    <ion-row>
-      <ion-col size="12">
-        <ion-item lines="none">
-          <ion-label class="ion-text-center"> {{ "MENU.USER" | translate }} </ion-label>
-        </ion-item>
-      </ion-col>
-    </ion-row>
+    <!-- The old navigation has no title in the app header -->
+    @if (navigationService.position() === "disabled") {
+      <ion-row>
+        <ion-col size="12">
+          <ion-item lines="none">
+            <ion-label class="ion-text-center"> {{ "MENU.USER" | translate }} </ion-label>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    }
     <ion-row class="ion-justify-content-center">
       <ion-col size="12" size-md="8" size-xl="4">
         @if ((service.metadata | async)?.user; as user) {

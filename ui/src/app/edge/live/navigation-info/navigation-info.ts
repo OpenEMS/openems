@@ -5,7 +5,6 @@ import { IonIcon, ModalController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { HelpButtonComponent } from "src/app/shared/components/modal/help-button/help-button";
-import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { Service, Websocket } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
@@ -115,7 +114,6 @@ export class NavigationInfoComponent extends AbstractModal {
     } | null = null;
 
     private readonly routeService = inject(RouteService);
-    private navigationService = inject(NavigationService);
 
     constructor(
         protected override websocket: Websocket,
@@ -215,11 +213,6 @@ export class NavigationInfoComponent extends AbstractModal {
     override ngOnInit() {
         super.ngOnInit();
         this.resolveSourceAndMode();
-        this.setHeaderTitle();
-    }
-
-    protected override onIsInitialized(): void {
-        this.setHeaderTitle();
     }
 
     private resolveSourceAndMode(): void {
@@ -236,11 +229,5 @@ export class NavigationInfoComponent extends AbstractModal {
                 };
             }
         }
-    }
-
-    private setHeaderTitle(): void {
-        this.navigationService.headerTitle.set({
-            text: this.translate.instant(this.isGlobalInfo() ? "GENERAL.HELP" : "GENERAL.INFO"),
-        });
     }
 }

@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Prisijungimas prie {{ oauthName }} atliekamas per žiniatinklio naršyklę, o ne per {{ edgeLongName }} programą.",
                     "CONNECT": "Prisijungti naudojant {{ oauthName }}",
+                    "CONNECT_FAILED": "Prisijungti nepavyko arba ji buvo atšaukta: {{ error }}",
+                    "DISCONNECT_FAILED": "Nepavyko atsijungti: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Nepavyko inicijuoti ryšio: {{ error }}",
                     "LOG_IN": "{{ oauthName }} prisijungimas",
                     "LOG_OUT": "Atsijungti",
+                    "PROVIDER_FETCH_FAILED": "Nepavyko gauti OAuth teikėjo: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth peradresavimo būsena trūksta arba yra neteisinga. Bandykite dar kartą.",
                     "STATES_MISMATCH": "Prisijungiant kilo problema. Bandykite dar kartą.",
                     "SWITCH_TO_BROWSER": "Pereiti į naršyklę",
                     "UNABLE_TO_CONNECT_CODE": "Nepavyko prijungti kodo. Bandykite dar kartą. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "Trifazis",
                     "HYSTERESIS": "Aktyvus minimalus krovimo stotelės perjungimo laikas",
                     "HYSTERESIS_INFO": "Siekiant išvengti krovimo pertraukimų dėl dažno krovimo proceso paleidimo ir pristabdymo, šiuo metu pasirinktas krovimo režimas tęsiamas dar kelias minutes.",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „{{ automaticMode }}“ su įjungta parinktimi „{{ minChargingOption }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Jei kyla ryšio problemų tarp jūsų KEBA P40 įkrovimo stotelės ir {{ edgeShortName }}, KEBA ir {{ edgeLongName }} rekomenduoja atnaujinti įkrovimo stotelės programinę aparatinę įrangą iki 1.5.4 versijos. Atitinkamą programinę aparatinę įrangą galite gauti per savo KEBA paskyrą.",
                     "MAX_ENERGY_RESTRICTION": "Riboti maksimalią energiją vienam krovimui",
                     "MINIMUM": "PV perteklius su garantuotu įkrovimu",
                     "NOT_AUTHORIZED": "Neautorizuota",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Pagrindinis režimas",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą šiuo metu kartu su KEBA P40 gali kilti problemų. Todėl rekomenduojame šio režimo kol kas nenaudoti ir vietoj to laikinai naudoti režimą „{{ minimumMode }}“ arba „{{ forceChargeMode }}“. KEBA išleido programinės aparatinės įrangos 1.5.4 versiją, kuri gali išspręsti problemą. Ši versija šiuo metu stebima. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Jei kyla ryšio problemų tarp jūsų KEBA P40 įkrovimo stotelės ir {{ edgeShortName }}, KEBA ir {{ edgeLongName }} rekomenduoja atnaujinti įkrovimo stotelės programinę aparatinę įrangą iki 1.5.4 versijos. Atitinkamą programinę aparatinę įrangą galite gauti per savo KEBA paskyrą.",
                     "SCHEDULE": {
                         "ADD_TASK": "Pridėti užduotį",
                         "SCHEDULE": "Grafikas"
@@ -799,6 +804,7 @@
         "SEARCH": "Ieškoti",
         "SELF_CONSUMPTION": "Savitiekis suvartojimas",
         "SOC": "Įkrovimo lygis",
+        "SO_FAR": "Iki šiol",
         "STATE": "Būsena",
         "STATE_MACHINE": {
             "ERROR": "Klaida",
@@ -809,6 +815,7 @@
             "UNDEFINED": "Nežinoma"
         },
         "STATUS": "Statusas",
+        "STILL_EXPECTED": "dar tikimasi",
         "STORAGE_SYSTEM": "Kaupimo sistema",
         "SUFFIX": {
             "HOUR": ""
@@ -834,6 +841,8 @@
         },
         "TIME_SCHEDULE": "Laiko grafikas",
         "TO": "Iki",
+        "TODAY": "Šiandien",
+        "TOMORROW": "Rytoj",
         "TOTAL": "Iš viso",
         "TOTAL_CHARGE": "Iš viso įkrauta",
         "TOTAL_DISCHARGE": "Iš viso iškrauta",
@@ -1097,12 +1106,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

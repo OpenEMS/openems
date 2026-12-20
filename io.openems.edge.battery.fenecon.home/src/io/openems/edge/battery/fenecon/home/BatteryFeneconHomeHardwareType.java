@@ -6,13 +6,16 @@ import java.time.LocalDate;
 import java.util.function.Function;
 
 import io.openems.common.types.OptionsEnum;
+import io.openems.edge.battery.fenecon.home.update.j2mod.BatteryUpdateProtocol;
 
 public enum BatteryFeneconHomeHardwareType implements OptionsEnum {
 
 	BATTERY_52(52, "Fenecon Home Battery 52Ah", //
 			2200, 42, 49, 14, 3, //
 			alwaysReturn("519100001009"), //
-			alwaysReturn("519110001210")), //
+			alwaysReturn("519110001210"), //
+			BatteryUpdateProtocol.V1//
+	), //
 	BATTERY_64(64, "Fenecon Home Battery 64,4Ah", //
 			2800, 40.6f, 49.7f, 14, 5, //
 			alwaysReturn("519100001254"), //
@@ -25,7 +28,15 @@ public enum BatteryFeneconHomeHardwareType implements OptionsEnum {
 					return "519110002567";
 				}
 				return "519111002959";
-			}); //
+			}, //
+			BatteryUpdateProtocol.V1//
+	), //
+	BATTERY_71(71, "Fenecon Home Battery 71Ah", //
+			4095, 54f, 63.9f, 18, 5, //
+			alwaysReturn("519100001740"), //
+			alwaysReturn("519110003037"), //
+			BatteryUpdateProtocol.V2//
+	); //
 
 	/**
 	 * Defaults to {@link #BATTERY_52} to avoid detection failure with old firmware
@@ -40,13 +51,15 @@ public enum BatteryFeneconHomeHardwareType implements OptionsEnum {
 	public final int tempSensorsPerModule;
 	public final Function<LocalDate, String> serialNrPrefixBms;
 	public final Function<LocalDate, String> serialNrPrefixModule;
+	public final BatteryUpdateProtocol updateProtocol;
 	public final int value;
 
 	private final String type;
 
-	private BatteryFeneconHomeHardwareType(int value, String type, int capacityPerModule, float moduleMinVoltage,
-			float moduleMaxVoltage, int cellsPerModule, int tempSensorsPerModule,
-			Function<LocalDate, String> serialNrPrefixBms, Function<LocalDate, String> serialNrPrefixModule) {
+	private BatteryFeneconHomeHardwareType(//
+			int value, String type, int capacityPerModule, float moduleMinVoltage, float moduleMaxVoltage,
+			int cellsPerModule, int tempSensorsPerModule, Function<LocalDate, String> serialNrPrefixBms,
+			Function<LocalDate, String> serialNrPrefixModule, BatteryUpdateProtocol updateProtocol) {
 		this.value = value;
 		this.type = type;
 		this.capacityPerModule = capacityPerModule;
@@ -56,6 +69,7 @@ public enum BatteryFeneconHomeHardwareType implements OptionsEnum {
 		this.tempSensorsPerModule = tempSensorsPerModule;
 		this.serialNrPrefixBms = serialNrPrefixBms;
 		this.serialNrPrefixModule = serialNrPrefixModule;
+		this.updateProtocol = updateProtocol;
 	}
 
 	@Override

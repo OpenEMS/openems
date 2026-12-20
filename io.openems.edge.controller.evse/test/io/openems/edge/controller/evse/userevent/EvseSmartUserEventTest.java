@@ -33,10 +33,11 @@ class EvseSmartUserEventTest {
 	@Test
 	void testRunUsesEshModeWhenEnoughTimeRemains() {
 		final var event = new EvseSmartUserEvent(5_000, NOW.plus(2, HOURS), CLOCK, KEY);
-		final var context = createRunContext(Mode.SURPLUS, 1_000, SETPOINT_ONEPHASE);
+		final var context = createRunContext(Mode.SURPLUS, SETPOINT_ONEPHASE);
 		final var completed = new AtomicBoolean(false);
 
 		event.run(context, () -> completed.set(true));
+		event.trackChargedEnergy(1_000, FunctionUtils::doNothing);
 
 		assertEquals(1_000, event.getAlreadyChargedWh());
 		assertEquals(4_000, event.getRemainingWhToCharge());
@@ -47,10 +48,11 @@ class EvseSmartUserEventTest {
 	@Test
 	void testRunForcesChargingWhenNotEnoughTimeRemains() {
 		final var event = new EvseSmartUserEvent(5_000, NOW.plusSeconds(1_800), CLOCK, KEY);
-		final var context = createRunContext(Mode.SURPLUS, 500, SETPOINT_ONEPHASE);
+		final var context = createRunContext(Mode.SURPLUS, SETPOINT_ONEPHASE);
 		final var completed = new AtomicBoolean(false);
 
 		event.run(context, () -> completed.set(true));
+		event.trackChargedEnergy(500, FunctionUtils::doNothing);
 
 		assertEquals(Mode.FORCE, context.getModeToApply());
 		assertFalse(completed.get());
@@ -59,9 +61,10 @@ class EvseSmartUserEventTest {
 	@Test
 	void testRunCompletesEventWhenTargetIsReached() {
 		final var event = new EvseSmartUserEvent(1_000, NOW.plusSeconds(3_600), CLOCK, KEY);
-		final var context = createRunContext(Mode.SURPLUS, 1_000, SETPOINT_ONEPHASE);
+		final var context = createRunContext(Mode.SURPLUS, SETPOINT_ONEPHASE);
 		final var completed = new AtomicBoolean(false);
 
+		event.trackChargedEnergy(1_000, () -> completed.set(true));
 		event.run(context, () -> completed.set(true));
 
 		assertEquals(1_000, event.getAlreadyChargedWh());
@@ -74,28 +77,28 @@ class EvseSmartUserEventTest {
 	void testExecutionRequiresConnectedVehicle() {
 		final var event = new EvseSmartUserEvent(1_000, NOW.plusSeconds(3_600), CLOCK, KEY);
 
-		assertTrue(event.isExecutionPossible(createRunContext(Mode.SURPLUS, 0, SETPOINT_ONEPHASE, true)));
-		assertFalse(event.isExecutionPossible(createRunContext(Mode.SURPLUS, 0, SETPOINT_ONEPHASE, false)));
+		assertTrue(event.isExecutionPossible(createRunContext(Mode.SURPLUS, SETPOINT_ONEPHASE, true)));
+		assertFalse(event.isExecutionPossible(createRunContext(Mode.SURPLUS, SETPOINT_ONEPHASE, false)));
 	}
 
 	@Test
 	void testCreatesApiPayload() {
 		final var end = NOW.plus(2, HOURS);
 		final var event = new EvseSmartUserEvent(1_000, end, CLOCK, KEY);
-		event.run(createRunContext(Mode.FORCE, 100, SETPOINT_ONEPHASE), FunctionUtils::doNothing);
+		event.run(createRunContext(Mode.FORCE, SETPOINT_ONEPHASE), FunctionUtils::doNothing);
+		event.trackChargedEnergy(100, FunctionUtils::doNothing);
 
 		assertEquals(new OneTasksEvseApiPayload.Smart(1_000, 100, end.atZone(CLOCK.getZone())),
 				event.createOneTasksEvseApiPayload());
 	}
 
-	private static EvseUserEventManager.RunContext createRunContext(Mode eshMode, int chargedWh,
-			ApplySetPoint.Ability ability) {
-		return createRunContext(eshMode, chargedWh, ability, true);
+	private static EvseUserEventManager.RunContext createRunContext(Mode eshMode, ApplySetPoint.Ability ability) {
+		return createRunContext(eshMode, ability, true);
 	}
 
-	private static EvseUserEventManager.RunContext createRunContext(Mode eshMode, int chargedWh,
-			ApplySetPoint.Ability ability, boolean isEvConnected) {
-		return new EvseUserEventManager.RunContext(eshMode, Mode.SURPLUS, chargedWh, ability, isEvConnected);
+	private static EvseUserEventManager.RunContext createRunContext(Mode eshMode, ApplySetPoint.Ability ability,
+			boolean isEvConnected) {
+		return new EvseUserEventManager.RunContext(eshMode, Mode.SURPLUS, ability, isEvConnected);
 	}
 
 }

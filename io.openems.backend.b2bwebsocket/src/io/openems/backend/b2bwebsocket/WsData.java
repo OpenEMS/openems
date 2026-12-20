@@ -67,9 +67,11 @@ public class WsData extends io.openems.common.websocket.WsData {
 	@Override
 	public String toLogString() {
 		var user = this.user.getNow(null);
-		var userId = user == null //
-				? "UNDEFINED" //
-				: user.getId();
-		return "B2bWebsocket.WsData [user=" + userId + "]";
+		final var remoteIp = this.getWebsocket() != null ? this.getWebsocket().getRemoteSocketAddress() : null;
+
+		return new StringBuilder("B2bWebsocket.WsData [") //
+				.append("user=").append(user == null ? "UNDEFINED" : user.getId()) //
+				.append(", ip=").append(remoteIp != null ? remoteIp.getHostString() : "UNKNOWN") //
+				.append("]").toString();
 	}
 }

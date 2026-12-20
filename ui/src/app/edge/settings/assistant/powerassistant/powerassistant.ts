@@ -356,7 +356,8 @@ export namespace Converter {
             const locale: string = (Language.getByKey(localStorage.LANGUAGE) ?? Language.DEFAULT).i18nLocaleKey;
             if (value == null) {
                 return "-";
-            } else if (value >= 0) {
+            }
+            if (value >= 0) {
                 return formatNumber(value, locale, "1.0-0") + " " + unit;
             }
         };
@@ -366,11 +367,11 @@ export namespace Converter {
         return function (value: any): string {
             if (value == null) {
                 return "-";
-            } else if (value == 1) {
-                return "Enabled";
-            } else {
-                return "DISABLED";
             }
+            if (value == 1) {
+                return "Enabled";
+            }
+            return "DISABLED";
         };
     }
 }

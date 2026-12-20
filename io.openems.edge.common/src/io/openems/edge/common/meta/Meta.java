@@ -207,6 +207,13 @@ public interface Meta extends ModbusSlave {
 	}
 
 	/**
+	 * Returns the installed PV peak power in [Wp], or null if unknown.
+	 *
+	 * @return the installed PV peak power, or null if unknown
+	 */
+	Integer getInstalledPvPeakPower();
+
+	/**
 	 * Gets whether charging the ESS from grid is allowed. See
 	 * {@link ChannelId#IS_ESS_CHARGE_FROM_GRID_ALLOWED}.
 	 *

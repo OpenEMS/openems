@@ -3,14 +3,19 @@ package io.openems.backend.authentication.oauth2;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
 
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.HttpAuthorization;
+import io.openems.common.bridge.http.api.HttpError;
 import io.openems.common.bridge.http.api.HttpHeader;
 import io.openems.common.bridge.http.api.HttpMethod;
 import io.openems.common.bridge.http.api.UrlBuilder;
+import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.jsonrpc.serialization.JsonSerializerUtil;
+import io.openems.common.types.HttpStatus;
+import io.openems.common.utils.ErrorUtils;
 import io.openems.common.utils.FunctionUtils;
 import io.openems.common.utils.JsonUtils;
 
@@ -40,6 +45,7 @@ public final class KeycloakApi {
 						"client_id", clientId, //
 						"client_secret", clientSecret))
 				.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenApply(response -> {
 					final var obj = response.data().getAsJsonObject();
 					return obj.get("access_token").getAsString();
@@ -71,6 +77,7 @@ public final class KeycloakApi {
 						"username", username, //
 						"password", password))
 				.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenApply(response -> response.data().getAsJsonObject().get("access_token").getAsString());
 	}
 
@@ -104,6 +111,7 @@ public final class KeycloakApi {
 						// .collect(toJsonArray())) //
 						.build()) //
 				.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenApply(response -> {
 					final var location = response.header().get("Location");
 					if (location != null && !location.isEmpty()) {
@@ -137,6 +145,7 @@ public final class KeycloakApi {
 								.toEncodedString()) //
 						.setHeader(HttpHeader.authorization(HttpAuthorization.bearer(token))) //
 						.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenApply(response -> RealmRole.serializer().toListSerializer().deserialize(response.data()));
 	}
 
@@ -190,6 +199,7 @@ public final class KeycloakApi {
 						.setHeader("Authorization", HttpAuthorization.bearer(token)) //
 						.setBodyJson(RealmRole.serializer().toListSerializer().serialize(roles)) //
 						.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenAccept(FunctionUtils::doNothing);
 	}
 
@@ -218,7 +228,37 @@ public final class KeycloakApi {
 								.build()) //
 						.setMethod(HttpMethod.PUT) //
 						.build()) //
+				.exceptionallyCompose(KeycloakApi::handleResponseError) //
 				.thenAccept(FunctionUtils::doNothing);
+	}
+
+	private static <T> CompletionStage<T> handleResponseError(Throwable throwable) {
+		final var cause = ErrorUtils.unpackException(throwable);
+		if (cause instanceof HttpError.ResponseError httpError) {
+			if (isInvalidGrantResponse(httpError)) {
+				return CompletableFuture.failedFuture(OpenemsError.COMMON_AUTHENTICATION_FAILED.runtimeException());
+			}
+
+			return CompletableFuture.failedFuture(KeycloakException.from(httpError));
+		}
+
+		return CompletableFuture.failedFuture(new KeycloakException(cause));
+	}
+
+	private static boolean isInvalidGrantResponse(HttpError.ResponseError responseError) {
+		if (responseError.status.code() != HttpStatus.BAD_REQUEST.code()
+				&& responseError.status.code() != HttpStatus.UNAUTHORIZED.code()) {
+			return false;
+		}
+		if (responseError.body == null) {
+			return false;
+		}
+		final var json = JsonUtils.parseOptional(responseError.body);
+		if (json.isEmpty() || !json.get().isJsonObject()) {
+			return false;
+		}
+		final var error = json.get().getAsJsonObject().get("error");
+		return error != null && error.isJsonPrimitive() && "invalid_grant".equals(error.getAsString());
 	}
 
 	private KeycloakApi() {

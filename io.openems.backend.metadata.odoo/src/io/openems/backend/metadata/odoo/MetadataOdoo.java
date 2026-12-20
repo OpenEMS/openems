@@ -67,6 +67,7 @@ import io.openems.backend.common.metadata.EdgeHandler;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.backend.metadata.odoo.odoo.FieldValue;
+import io.openems.backend.metadata.odoo.odoo.OdooException;
 import io.openems.backend.metadata.odoo.odoo.OdooHandler;
 import io.openems.backend.metadata.odoo.odoo.OdooUserRole;
 import io.openems.backend.metadata.odoo.odoo.OdooUtils;
@@ -215,7 +216,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 			return this.authenticate(session).thenApply(user -> {
 				return new PasswordAuthenticationResult(user.getId(), user.getName(), session);
 			});
-		} catch (OpenemsNamedException e) {
+		} catch (Exception e) {
 			return CompletableFuture.failedFuture(e);
 		}
 	}
@@ -346,8 +347,8 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	public void setUserInformation(User user, JsonObject jsonObject) throws OpenemsNamedException {
 		try {
 			this.odooHandler.setUserInformation(user, jsonObject);
-		} catch (OpenemsNamedException e) {
-			if (e.getMessage().contains("cannot marshal None unless allow_none is enabled")) {
+		} catch (OdooException.OdooRpcRemoteProcessingException e) {
+			if (e.odooMessage.contains("cannot marshal None unless allow_none is enabled")) {
 				return;
 			}
 			throw e;
@@ -356,13 +357,8 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 	@Override
 	public byte[] getSetupProtocol(User user, int setupProtocolId) throws OpenemsNamedException {
-		try {
-			final var edgeId = this.odooHandler.getEdgeIdForSetupProtocol(setupProtocolId);
-			this.assertRoleIsAtLeast(user, edgeId, Role.OWNER, "getSetupProtocol");
-		} catch (OpenemsNamedException e) {
-			this.log.warn("Unable to authorize setup protocol download", e);
-			throw new OpenemsException("Access to setup protocol denied");
-		}
+		final var edgeId = this.odooHandler.getEdgeIdForSetupProtocol(setupProtocolId);
+		this.assertRoleIsAtLeast(user, edgeId, Role.OWNER, "getSetupProtocol");
 		return this.odooHandler.getOdooSetupProtocolReport(setupProtocolId);
 	}
 
@@ -406,20 +402,22 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 		try {
 			this.odooHandler.registerUser(jsonObject, role, oem);
-		} catch (OpenemsNamedException e) {
-			// TODO remove this workaround when Odoo is fixed
-			if (!(e.getMessage().contains("Unable to write to Odoo") && e.getMessage().contains("res.partner"))) {
-				throw e;
+		} catch (OdooException.OdooRpcRemoteProcessingException ex) {
+			// TODO remove this workaround when Odoo is fixed - the error hadn't occurred
+			// between 2026-11-26 and 2026-12-03, so probably it's fixed
+			if (ex.odooMessage.contains("res.partner")) {
+				this.log.error("[ODOO_INTERNAL_ERROR] Unable to register user: {}. Retrying... {}", //
+						ex.getMessage(), JsonUtils.sanitize(jsonObject), ex);
+				try {
+					Thread.sleep(5_000);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new RuntimeException(e);
+				}
+				this.odooHandler.registerUser(jsonObject, role, oem);
+			} else {
+				throw ex;
 			}
-			this.log.error("[ODOO_INTERNAL_ERROR] Unable to register user: {}. Retrying... {}", //
-					e.getMessage(), JsonUtils.hidePassword(jsonObject), e);
-			try {
-				Thread.sleep(5_000);
-			} catch (InterruptedException ex) {
-				Thread.currentThread().interrupt();
-				throw new RuntimeException(ex);
-			}
-			this.odooHandler.registerUser(jsonObject, role, oem);
 		}
 	}
 
@@ -542,7 +540,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 				}
 			}
 
-			// Always update EdgeConfig, because it also updates "openems_config_components"
+			// Always update EdgeConfig in the database
 			try {
 				this.postgresHandler.edge.updateEdgeConfig(edge.getOdooId(), newConfig);
 			} catch (SQLException | OpenemsNamedException e) {
@@ -913,6 +911,10 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	@Override
 	public UpdateMetadataCache.Notification generateUpdateMetadataCacheNotification() {
 		return this.edgeCache.generateUpdateMetadataCacheNotification();
+	}
+
+	public DebugMode getDebugMode() {
+		return this.debugMode;
 	}
 
 }

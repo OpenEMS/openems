@@ -6,7 +6,7 @@ import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 /**
  * A definition of a user event. This is used to schedule user events.
  */
-public interface UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
+public interface UserEventDefinition<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
 
 	/**
 	 * Returns the key of the user event definition. This is used to identify the
@@ -24,7 +24,7 @@ public interface UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT 
 	 * @param builder         The schedule builder used to create the schedule.
 	 * @param scheduleContext The context in which the user event is scheduled.
 	 */
-	void schedule(StoredUserEvent stored, ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> builder,
+	void schedule(StoredUserEvent stored, ScheduleBuilder<EVENT, SCHEDULE_CONTEXT> builder,
 			SCHEDULE_CONTEXT scheduleContext);
 
 }

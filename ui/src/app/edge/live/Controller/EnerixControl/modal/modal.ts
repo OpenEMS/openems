@@ -55,30 +55,29 @@ export class ModalComponent extends AbstractModal {
         if (this.readOnly) {
             this.state = this.unableToSend ? State.disconnected : State.connected;
             return;
-        } else {
-            if (this.controlMode === null) {
-                return;
-            }
-            switch (this.controlMode) {
-                case ControlMode.idle:
-                    this.state = this.component.properties.controlMode === "REMOTE_CONTROL" ? State.on : State.off;
-                    break;
-                case ControlMode.noDischarge:
-                    this.state = State.noDischarge;
-                    break;
-                case ControlMode.forceCharge:
-                    this.state = State.forceCharge;
-                    break;
-                default:
-                    this.state = State.off;
-                    break;
-            }
+        }
+        if (this.controlMode === null) {
+            return;
+        }
+        switch (this.controlMode) {
+            case ControlMode.idle:
+                this.state = this.component.properties.controlMode === "REMOTE_CONTROL" ? State.on : State.off;
+                break;
+            case ControlMode.noDischarge:
+                this.state = State.noDischarge;
+                break;
+            case ControlMode.forceCharge:
+                this.state = State.forceCharge;
+                break;
+            default:
+                this.state = State.off;
+                break;
+        }
 
-            if (this.controlMode != ControlMode.idle) {
-                this.overwriteLabel = this.translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.OVERWRITE");
-            } else {
-                this.overwriteLabel = this.translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.NO_OVERWRITE");
-            }
+        if (this.controlMode != ControlMode.idle) {
+            this.overwriteLabel = this.translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.OVERWRITE");
+        } else {
+            this.overwriteLabel = this.translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.NO_OVERWRITE");
         }
     }
 

@@ -152,6 +152,17 @@ public class SmardApi implements HttpBridgeService {
 		return BridgeHttp.create(urlBuilder.toEncodedString()).build();
 	}
 
+	/**
+	 * Builds a generic metrics identifier for the given endpoint: the URL path
+	 * with the volatile timestamp segment of chart-data file names removed.
+	 *
+	 * @param endpoint Endpoint that is called
+	 * @return Identifier as string
+	 */
+	public static String getMetricsIdentifier(BridgeHttp.Endpoint endpoint) {
+		return java.net.URI.create(endpoint.url()).getPath().replaceAll("_\\d+\\.json", ".json");
+	}
+
 	protected List<Long> readTimestampsFromResponse(HttpResponse<String> response) throws OpenemsNamedException {
 		var data = parseToJsonObject(response.data());
 		var timestamps = getAsJsonArray(data, "timestamps");

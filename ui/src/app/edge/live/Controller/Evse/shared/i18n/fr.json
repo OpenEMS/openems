@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "L'heure de fin doit être postérieure à l'heure de début"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Limite d'énergie"
+            "ENERGY_LIMIT": "Limite d'énergie",
+            "STORAGE_PRIORITY": "Prioriser le stockage",
+            "STORAGE_PRIORITY_DESCRIPTION": "Le surplus photovoltaïque est utilisé en priorité pour charger le système de stockage plutôt que le véhicule. Cela s'applique à la charge par surplus dans les modes de base Surplus photovoltaïque et Surplus photovoltaïque avec charge garantie. La charge garantie est maintenue.",
+            "STORAGE_PRIORITY_SHARED": "Ce paramètre s'applique à toutes les bornes de recharge installées."
         }
     }
 }

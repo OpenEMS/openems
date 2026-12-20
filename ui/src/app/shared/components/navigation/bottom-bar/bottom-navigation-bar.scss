@@ -1,0 +1,16 @@
+ion-tab-button {
+    white-space: initial;
+    --color: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
+    --color-selected: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
+    --color-focused: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
+    color: var(--ion-color-tab-button, var(--ion-color-primary-contrast));
+
+    ion-label {
+        white-space: initial;
+    }
+
+    &.tab-selected ion-label,
+    ion-label.selected {
+        font-weight: bold;
+    }
+}

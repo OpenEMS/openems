@@ -194,6 +194,7 @@ export namespace ChartConstants {
         public static readonly SYNC_CHARTS = () => ({
             id: "syncChart",
             groups: {},
+            cleanups: new WeakMap<Chart, () => void>(),
             enabled: true,
             syncing: false,
 
@@ -223,7 +224,7 @@ export namespace ChartConstants {
                 if (group == null || !this.groups[group]) {
                     return [];
                 }
-                return this.groups[group].filter((groupedChart) => groupedChart !== chart);
+                return this.groups[group].filter((sibling: Chart) => sibling !== chart && sibling.canvas?.isConnected);
             },
 
             afterInit(chart) {
@@ -239,9 +240,6 @@ export namespace ChartConstants {
 
                 const syncPosition = (clientX: number, otherCharts: Chart[]) => {
                     otherCharts.forEach((sibling) => {
-                        if (sibling.canvas === null) {
-                            return;
-                        }
                         const rect = sibling.canvas.getBoundingClientRect();
                         const sourceRect = chart.canvas.getBoundingClientRect();
                         const xPercent = (clientX - sourceRect.left) / sourceRect.width;
@@ -255,6 +253,9 @@ export namespace ChartConstants {
                 };
 
                 const clearTooltips = () => {
+                    if (!chart.canvas?.isConnected) {
+                        return;
+                    }
                     const siblings = getOthers();
                     siblings.forEach((sibling) => {
                         sibling.tooltip.setActiveElements([], { x: 0, y: 0 });
@@ -287,30 +288,31 @@ export namespace ChartConstants {
 
                 const onTouchEnd = () => clearTooltips();
 
-                chart.canvas.addEventListener("mousemove", onMouseOver);
-                chart.canvas.addEventListener("mouseenter", onMouseOver);
-                chart.canvas.addEventListener("mouseleave", onMouseOut);
-                chart.canvas.addEventListener("mouseout", onMouseOut);
-                chart.canvas.addEventListener("touchmove", onTouchMove);
-                chart.canvas.addEventListener("touchstart", onTouchMove);
-                chart.canvas.addEventListener("touchend", onTouchEnd);
-                chart.canvas.addEventListener("touchcancel", onTouchEnd);
-
-                // Keep listener references for proper cleanup on destroy.
-                (chart as any)._syncChartListeners = {
-                    onMouseOver,
-                    onMouseOut,
-                    onTouchMove,
-                    onTouchEnd,
-                };
+                const controller = new AbortController();
+                const options = { signal: controller.signal };
+                chart.canvas.addEventListener("mousemove", onMouseOver, options);
+                chart.canvas.addEventListener("mouseenter", onMouseOver, options);
+                chart.canvas.addEventListener("mouseleave", onMouseOut, options);
+                chart.canvas.addEventListener("mouseout", onMouseOut, options);
+                chart.canvas.addEventListener("touchmove", onTouchMove, options);
+                chart.canvas.addEventListener("touchstart", onTouchMove, options);
+                chart.canvas.addEventListener("touchend", onTouchEnd, options);
+                chart.canvas.addEventListener("touchcancel", onTouchEnd, options);
 
                 // Defer syncDrawingAreas until all charts in group are registered
-                setTimeout(() => {
-                    const all = [...getOthers(), chart];
-                    if (all.length > 1) {
-                        this.syncDrawingAreas(all);
+                const timer = setTimeout(() => {
+                    if (!chart.canvas?.isConnected) {
+                        return;
+                    }
+                    const others = getOthers();
+                    if (others.length > 0) {
+                        this.syncDrawingAreas([...others, chart]);
                     }
                 }, 100);
+                this.cleanups.set(chart, () => {
+                    clearTimeout(timer);
+                    controller.abort();
+                });
             },
             syncDrawingAreas(charts) {
                 if (this._syncing) {
@@ -348,19 +350,8 @@ export namespace ChartConstants {
                 this._syncing = false;
             },
             beforeDestroy(chart) {
-                const listeners = (chart as any)._syncChartListeners;
-                if (listeners != null && chart.canvas != null) {
-                    chart.canvas.removeEventListener("mousemove", listeners.onMouseOver);
-                    chart.canvas.removeEventListener("mouseenter", listeners.onMouseOver);
-                    chart.canvas.removeEventListener("mouseleave", listeners.onMouseOut);
-                    chart.canvas.removeEventListener("mouseout", listeners.onMouseOut);
-                    chart.canvas.removeEventListener("touchmove", listeners.onTouchMove);
-                    chart.canvas.removeEventListener("touchstart", listeners.onTouchMove);
-                    chart.canvas.removeEventListener("touchend", listeners.onTouchEnd);
-                    chart.canvas.removeEventListener("touchcancel", listeners.onTouchEnd);
-                    delete (chart as any)._syncChartListeners;
-                }
-
+                this.cleanups.get(chart)?.();
+                this.cleanups.delete(chart);
                 this.unregisterChart(chart);
             },
         });

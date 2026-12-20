@@ -358,6 +358,7 @@ export namespace SharedConsumption {
 
         return {
             title: translate.instant("EDGE.HISTORY.PHASE_ACCURATE"),
+            useCiFont: true,
             helpKey: "REDIRECT.COMMON_CONSUMPTION",
             lines: lines,
             component: new EdgeConfig.Component(),

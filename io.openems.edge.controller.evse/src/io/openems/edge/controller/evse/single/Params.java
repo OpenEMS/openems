@@ -11,6 +11,7 @@ import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.common.userevent.manager.UserEvents;
 import io.openems.edge.controller.evse.single.Types.History;
+import io.openems.edge.controller.evse.userevent.EvseUserEvent;
 import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 
@@ -60,7 +61,7 @@ public record Params(//
 		 * The CombinedAbilities of Charge-Point and Electric-Vehicle.
 		 */
 		CombinedAbilities combinedAbilities, //
-		UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents //
+		UserEvents<EvseUserEvent> userEvents //
 ) {
 
 	/**

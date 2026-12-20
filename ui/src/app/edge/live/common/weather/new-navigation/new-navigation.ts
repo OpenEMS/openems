@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
+import { MetaComponent } from "src/app/shared/components/edge/config-components/meta/meta";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { Edge, EdgeConfig, Websocket } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
@@ -27,11 +28,8 @@ export class WeatherHomeComponent extends AbstractFormlyComponent {
 
         const config = edge.getConfig(websocket).value;
         AssertionUtils.assertIsDefined(config);
-        const meta = config.getComponentsByFactory("Core.Meta")[0];
-        const placeName = meta.getPropertyFromComponent("placeName") ?? null;
-        const pageTitle = placeName
-            ? translate.instant("TITLE_WITH_LOCATION", { location: placeName })
-            : translate.instant("TITLE");
+        const placeName = new MetaComponent(config).getPlaceName();
+        const headerTitle = translate.instant("TITLE");
 
         lines.push({
             type: "component-line",
@@ -42,7 +40,8 @@ export class WeatherHomeComponent extends AbstractFormlyComponent {
         });
 
         return {
-            title: pageTitle,
+            title: placeName ? translate.instant("TITLE_WITH_LOCATION", { location: placeName }) : headerTitle,
+            headerTitle: headerTitle,
             icon: { name: "oe-partly-cloudy-day", color: "normal", size: "large" },
             helpKey: "REDIRECT.WEATHER_WIDGET",
             lines: lines,

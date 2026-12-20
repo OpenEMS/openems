@@ -15,17 +15,29 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Duration;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 
+import io.openems.common.jscalendar.JSCalendar;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.controller.ess.single.userevent.EssManualOneShotPayload;
+import io.openems.edge.controller.ess.single.userevent.EssOneShotDirection;
+import io.openems.edge.controller.ess.single.userevent.EssSmartOneShotEvent;
+import io.openems.edge.controller.ess.single.userevent.EssSmartOneShotPayload;
+import io.openems.edge.controller.ess.single.userevent.EssUserEventManager;
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.energy.api.handler.DifferentModes;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.Fitness;
+import io.openems.edge.energy.api.simulation.EnergyFlow;
+import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
 import io.openems.edge.energy.api.test.DummyGlobalOptimizationContext;
 import io.openems.edge.energy.api.test.EnergyScheduleTester;
 import io.openems.edge.ess.controller.api.EssController;
@@ -506,6 +518,199 @@ class EnergySchedulerTest {
 		assertSame(setPointHandler, result.setPointControllerEshs().byControllerId().get("set"));
 		assertSame(setPointHandler, result.setPointControllerEshs().byMode().get(EssMode.BALANCING));
 		assertSame(setPointHandler, result.setPointControllerEshs().byMode().get(EssMode.LIMIT_CHARGE));
+	}
+
+	@Test
+	void shouldSimulateManualOneShotUntilTargetSocAndReturnToScheduledMode() {
+		// DummyGlobalOptimizationContext starts with 5000/22000 Wh (~22.7% SoC).
+		// Charging 4000W for 15 min adds 1000 Wh -> 6000/22000 Wh (~27.3% SoC >= 25%).
+		final var payload = new EssManualOneShotPayload(EssOneShotDirection.CHARGE, 4000, 25);
+
+		final var balancingHandler = createSetPointControllerEsh(//
+				Set.of(mode(EssMode.BALANCING, true)), //
+				EssControllerEnergyScheduleHandler.EmptyScheduleContext.INSTANCE, //
+				(_, _, _, _, ef, _) -> ef.commitEss(0), //
+				SetPointControllerEnergyScheduleHandler.Evaluator.doNothing(), //
+				EssControllerEnergyScheduleHandler.PostProcessor.doNothing());
+
+		final var esh = EnergyScheduler.buildEnergyScheduleHandler(//
+				new DummyController("ctrlEssSingle0"), //
+				ctx -> {
+					final var firstPeriodTime = ctx.goc().periods().getFirst().time();
+					final var taskClock = java.time.Clock.fixed(firstPeriodTime.toInstant(), firstPeriodTime.getZone());
+					final var periodManager = new EssUserEventManager(taskClock);
+					try {
+						final var task = JSCalendar.Task.<StoredUserEvent.GenericPayload>create() //
+								.setUid(UUID.randomUUID()) //
+								.setStart(firstPeriodTime.toLocalDateTime()) //
+								.setDuration(Duration.ofHours(2)) //
+								.setPayload(StoredUserEvent.GenericPayload.byPayload(EssManualOneShotPayload.KEY,
+										payload, EssManualOneShotPayload.serializer())) //
+								.build();
+						periodManager.setStoredEventsByJsCalendar(ImmutableList.of(task));
+						final var periodInfos = ctx.goc().periods().toUserEventPeriodInfos();
+						return new EnergyScheduler.Config(//
+								ImmutableMap.of(), //
+								ImmutableMap.of("balancing", balancingHandler), //
+								ImmutableSet.of(), //
+								false, //
+								periodManager.createEshSnapshot(periodInfos), //
+								true, //
+								true);
+					} finally {
+						periodManager.dispose();
+					}
+				});
+
+		final var goc = DummyGlobalOptimizationContext.fromHandlers(esh);
+		esh.initialize(goc);
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var csc = esh.createScheduleContext();
+		final var balancingIdx = modeIndexOf(esh, EssMode.BALANCING);
+
+		// Period 0: SoC starts at ~22.7% (5000/22000 Wh) < 25% -> FORCE_CHARGE charges
+		// 1000 Wh
+		final var p0 = goc.periods().get(0);
+		final var ef0 = EnergyFlow.Model.from(gsc, p0);
+		final var mode0 = esh.simulate(p0, gsc, csc, ef0, balancingIdx, Fitness.builder(), true);
+		final var solved0 = ef0.solve();
+		assertEquals(-1000, solved0.getEss());
+		assertEquals(modeIndexOf(esh, EssMode.FORCE_CHARGE), mode0);
+		gsc.ess.calculateInitialEnergy(solved0.getEss());
+
+		// Period 1: SoC is now ~27.3% (6000/22000 Wh) >= targetSoc 25% -> completes in
+		// this run and falls back to BALANCING (0 Wh)
+		final var p1 = goc.periods().get(1);
+		final var ef1 = EnergyFlow.Model.from(gsc, p1);
+		final var mode1 = esh.simulate(p1, gsc, csc, ef1, balancingIdx, Fitness.builder(), true);
+		assertEquals(0, ef1.solve().getEss());
+		assertEquals(balancingIdx, mode1);
+	}
+
+	@Test
+	void shouldEvaluateSmartOneShotMissingEnergyAtTargetPeriod() {
+		// DummyGlobalOptimizationContext starts with 5000/22000 Wh.
+		// Target 50% SoC = 11000 Wh at end of period 1 (+30 min).
+		final var payload = new EssSmartOneShotPayload(EssOneShotDirection.CHARGE, 50);
+
+		final var balancingHandler = createSetPointControllerEsh(//
+				Set.of(mode(EssMode.BALANCING, true)), //
+				EssControllerEnergyScheduleHandler.EmptyScheduleContext.INSTANCE, //
+				(_, _, _, _, ef, _) -> ef.commitEss(0), //
+				SetPointControllerEnergyScheduleHandler.Evaluator.doNothing(), //
+				EssControllerEnergyScheduleHandler.PostProcessor.doNothing());
+
+		final var esh = EnergyScheduler.buildEnergyScheduleHandler(//
+				new DummyController("ctrlEssSingle0"), //
+				ctx -> {
+					final var firstPeriodTime = ctx.goc().periods().getFirst().time();
+					final var taskClock = java.time.Clock.fixed(firstPeriodTime.toInstant(), firstPeriodTime.getZone());
+					final var periodManager = new EssUserEventManager(taskClock);
+					try {
+						final var task = JSCalendar.Task.<StoredUserEvent.GenericPayload>create() //
+								.setUid(UUID.randomUUID()) //
+								.setStart(firstPeriodTime.toLocalDateTime()) //
+								.setDuration(Duration.ofMinutes(30)) //
+								.setPayload(StoredUserEvent.GenericPayload.byPayload(EssSmartOneShotPayload.KEY,
+										payload, EssSmartOneShotPayload.serializer())) //
+								.build();
+						periodManager.setStoredEventsByJsCalendar(ImmutableList.of(task));
+						final var periodInfos = ctx.goc().periods().toUserEventPeriodInfos();
+						return new EnergyScheduler.Config(//
+								ImmutableMap.of(), //
+								ImmutableMap.of("balancing", balancingHandler), //
+								ImmutableSet.of(), //
+								false, //
+								periodManager.createEshSnapshot(periodInfos), //
+								true, //
+								true);
+					} finally {
+						periodManager.dispose();
+					}
+				});
+
+		final var goc = DummyGlobalOptimizationContext.fromHandlers(esh);
+		esh.initialize(goc);
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var csc = esh.createScheduleContext();
+		final var balancingIdx = modeIndexOf(esh, EssMode.BALANCING);
+
+		// Period 0 (00:00-00:15): before target end time -> no custom constraint added
+		final var fitness0 = Fitness.builder();
+		final var p0 = goc.periods().get(0);
+		final var ef0 = EnergyFlow.Model.from(gsc, p0);
+		esh.simulate(p0, gsc, csc, ef0, balancingIdx, fitness0, false);
+		esh.evaluate(p0, gsc, csc, ef0.solve(), balancingIdx, fitness0, false);
+		assertEquals(0, fitness0.build().constraintsAfterHardConstraintViolations().size());
+
+		// Period 1 (00:15-00:30): ends at target time -> missing 11000 - 5000 = 6000 Wh
+		final var fitness1 = Fitness.builder();
+		final var p1 = goc.periods().get(1);
+		final var ef1 = EnergyFlow.Model.from(gsc, p1);
+		esh.simulate(p1, gsc, csc, ef1, balancingIdx, fitness1, false);
+		esh.evaluate(p1, gsc, csc, ef1.solve(), balancingIdx, fitness1, false);
+		final var constraints = fitness1.build().constraintsAfterHardConstraintViolations();
+		assertEquals(1, constraints.size());
+		assertEquals(EssSmartOneShotEvent.SMART_ONE_SHOT_ENERGY_MISSING, constraints.getFirst().constraint());
+		assertEquals(6000.0, constraints.getFirst().value());
+	}
+
+	@Test
+	void shouldIgnoreSmartOneShotWhenEndTimeIsOutsideHorizon() {
+		final var goc = DummyGlobalOptimizationContext.fromHandlers();
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var lastPeriod = goc.periods().getLast();
+		final var beyondHorizon = lastPeriod.time().toLocalDateTime().plus(lastPeriod.duration().duration).plusHours(1);
+		final var event = new EssSmartOneShotEvent(UUID.randomUUID(), beyondHorizon,
+				new EssSmartOneShotPayload(EssOneShotDirection.CHARGE, 50));
+
+		final var fitness = Fitness.builder();
+		goc.periods().stream().forEach(//
+				period -> event.evaluatePeriod(period, gsc, EnergyFlow.Model.from(gsc, period).solve(), fitness));
+		assertEquals(0, fitness.build().constraintsAfterHardConstraintViolations().size());
+	}
+
+	@Test
+	void shouldReserveEssSurplusChargeInSimulateBeforeControllers() {
+		final var balancingHandler = SetPointControllerEnergyScheduleHandler.<EssController.EmptyOptimizationContext, EssControllerEnergyScheduleHandler.EmptyScheduleContext>create()//
+				.setOptimizationContext(EssController.EmptyOptimizationContext.INSTANCE)//
+				.setModes(Set.of(mode(EssMode.BALANCING, true)))//
+				.setScheduleContext(_ -> EssControllerEnergyScheduleHandler.EmptyScheduleContext.INSTANCE)//
+				.setSimulatorBeforeControllers((_, _, _, _, ef, mode) -> {
+					if (mode == EssMode.BALANCING) {
+						ef.reserveEssSurplusCharge(ef.getEssMaxCharge());
+					}
+				})//
+				.build();
+
+		final var esh = EnergyScheduler.buildEnergyScheduleHandler(//
+				new DummyController("ctrlEssSingle0"), //
+				_ -> new EnergyScheduler.Config(//
+						ImmutableMap.of(), //
+						ImmutableMap.of("balancing", balancingHandler), //
+						ImmutableSet.of(EssMode.DELAY_CHARGE), //
+						false));
+
+		final var goc = DummyGlobalOptimizationContext.fromHandlers(esh);
+		esh.initialize(goc);
+		final var gsc = GlobalScheduleContext.from(goc);
+		final var csc = esh.createScheduleContext();
+		final var period = goc.periods().getFirst();
+
+		// DELAY_CHARGE reserves 0 -> full surplus remains available
+		final var efDelayCharge = new EnergyFlow.Model(//
+				4000, 250, 2500, 2500, 10000, 10000);
+		esh.simulateBeforeControllers(period, gsc, csc, efDelayCharge, modeIndexOf(esh, EssMode.DELAY_CHARGE),
+				Fitness.builder());
+		assertEquals(3750, efDelayCharge.getSurplusAfterEss());
+
+		// BALANCING reserves full essMaxCharge -> only surplus above essMaxCharge
+		// remains
+		final var efBalancing = new EnergyFlow.Model(//
+				4000, 250, 2500, 2500, 10000, 10000);
+		esh.simulateBeforeControllers(period, gsc, csc, efBalancing, modeIndexOf(esh, EssMode.BALANCING),
+				Fitness.builder());
+		assertEquals(1250, efBalancing.getSurplusAfterEss());
 	}
 
 	@SuppressWarnings("unchecked")

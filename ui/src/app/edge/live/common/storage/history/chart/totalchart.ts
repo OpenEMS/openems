@@ -81,10 +81,9 @@ export class StorageTotalChartComponent extends AbstractHistoryChart {
             },
         );
 
-        const emergencyReserveComponent: EdgeConfig.Component | null =
-            config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .filter((component) => component.isEnabled)[0] ?? null;
+        const emergencyReserveComponent: EdgeConfig.Component | null = config.getFirstEnabledComponentByFactory(
+            "Controller.Ess.EmergencyCapacityReserve",
+        );
         const isReserveSocEnabled = config.getPropertyFromComponent<boolean>(
             emergencyReserveComponent,
             "isReserveSocEnabled",

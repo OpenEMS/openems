@@ -129,6 +129,10 @@ export namespace GetSchedule {
             return this.data24h.some((e) => e._sum[channel] != null);
         }
 
+        public hasModeForEsh(eshId: string): boolean {
+            return this.data24h.some((e) => e.eshs.some((esh) => esh.id === eshId && esh.mode != null));
+        }
+
         public summarizeData24hForChannel(channel: keyof Data["_sum"] | null, date: Date = new Date()) {
             if (channel == null) {
                 throw new Error("Key must not be null");
@@ -220,10 +224,7 @@ export namespace GetSchedule {
                     currentPowerKw = this.convertByDataPoint(null, eshs?.managedConsumption ?? null);
                 } else {
                     // Use _sum channel
-                    currentPowerKw = this.convertByDataPoint(
-                        channel,
-                        entry._sum[channel as keyof Data["_sum"]] ?? null,
-                    );
+                    currentPowerKw = this.convertByDataPoint(channel, entry._sum[channel] ?? null);
                 }
 
                 const energy = (currentPowerKw ?? 0) * timeDeltaHours;

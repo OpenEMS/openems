@@ -67,12 +67,12 @@ export class StorageComponent extends AbstractFlatWidget {
         // Round thisValue to Integer when decimal place equals 0
         if (thisValue > 0) {
             return formatNumber(thisValue, locale, "1.0-1") + " kW";
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if thisValue is 0, then show only when charge and not discharge
             return "0 kW";
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     protected override afterIsInitialized(): void {
@@ -102,8 +102,7 @@ export class StorageComponent extends AbstractFlatWidget {
         ];
 
         this.prepareBatteryExtensionCtrl = this.config
-            .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -126,8 +125,7 @@ export class StorageComponent extends AbstractFlatWidget {
 
         // Get emergencyReserves
         this.emergencyReserveComponents = this.config
-            .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -142,37 +140,24 @@ export class StorageComponent extends AbstractFlatWidget {
         }
         // Get Chargers
         // TODO should be moved to Modal
-        this.chargerComponents = this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.dccharger.api.EssDcCharger")
-            .filter((component) => component.isEnabled);
+        this.chargerComponents = this.config.getEnabledComponentsImplementingNature(
+            "io.openems.edge.ess.dccharger.api.EssDcCharger",
+        );
         for (const component of this.chargerComponents) {
             channelAddresses.push(new ChannelAddress(component.id, "ActualPower"));
         }
 
         // Get ESSs
         this.essComponents = this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter(
-                (component) =>
-                    component.isEnabled &&
-                    !this.config
-                        .getNatureIdsByFactoryId(component.factoryId)
-                        .includes("io.openems.edge.ess.api.MetaEss"),
-            );
+            .getEnabledComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
+            .filter((component) => !this.config.hasComponentNature("io.openems.edge.ess.api.MetaEss", component.id));
 
-        for (const component of this.config
-            .getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter(
-                (component) =>
-                    component.isEnabled &&
-                    !this.config
-                        .getNatureIdsByFactoryId(component.factoryId)
-                        .includes("io.openems.edge.ess.api.MetaEss"),
-            )) {
+        for (const component of this.essComponents) {
             // Check if essComponent is HybridEss
-            this.isHybridEss[component.id] = this.config
-                .getNatureIdsByFactoryId(component.factoryId)
-                .includes("io.openems.edge.ess.api.HybridEss");
+            this.isHybridEss[component.id] = this.config.hasComponentNature(
+                "io.openems.edge.ess.api.HybridEss",
+                component.id,
+            );
 
             channelAddresses.push(
                 new ChannelAddress(component.id, "Soc"),
@@ -252,14 +237,11 @@ export class StorageComponent extends AbstractFlatWidget {
         if (essIsBlocking != null && essIsBlocking == 1) {
             // If ess reached targetSoc
             return { color: "green", text: this.translate.instant("EDGE.INDEX.RETROFITTING.REACHED_TARGET_SOC") };
-        } else if (
-            (essIsCharging != null && essIsCharging == 1) ||
-            (essIsDischarging != null && essIsDischarging == 1)
-        ) {
+        }
+        if ((essIsCharging != null && essIsCharging == 1) || (essIsDischarging != null && essIsDischarging == 1)) {
             // If Ess is charging to or discharging to the targetSoc
             return { color: "orange", text: this.translate.instant("EDGE.INDEX.RETROFITTING.PREPARING") };
-        } else {
-            return null;
         }
+        return null;
     }
 }

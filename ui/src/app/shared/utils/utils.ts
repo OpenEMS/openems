@@ -82,9 +82,8 @@ export class Utils {
     public static absSafely(value: number | null): number | null {
         if (value == null) {
             return value;
-        } else {
-            return Math.abs(value);
         }
+        return Math.abs(value);
     }
 
     /**
@@ -139,11 +138,11 @@ export class Utils {
     public static divideSafely(v1: number | null, v2: number | null): number | null {
         if (v1 == null || v2 == null) {
             return null;
-        } else if (v2 == 0) {
-            return null; // divide by zero
-        } else {
-            return v1 / v2;
         }
+        if (v2 == 0) {
+            return null; // divide by zero
+        }
+        return v1 / v2;
     }
 
     /**
@@ -156,9 +155,8 @@ export class Utils {
     public static multiplySafely(v1: number | null, v2: number | null): number {
         if (v1 == null || v2 == null) {
             return null;
-        } else {
-            return v1 * v2;
         }
+        return v1 * v2;
     }
 
     /**
@@ -194,9 +192,8 @@ export class Utils {
     public static roundSafely(v: number | null): number | null {
         if (v == null) {
             return null;
-        } else {
-            return Math.round(v);
         }
+        return Math.round(v);
     }
 
     /**
@@ -208,9 +205,8 @@ export class Utils {
     public static floorSafely(v: number | null): number | null {
         if (v == null) {
             return null;
-        } else {
-            return Math.floor(v);
         }
+        return Math.floor(v);
     }
 
     /**
@@ -223,9 +219,8 @@ export class Utils {
     public static orElse(v: number | null, orElse: number): number {
         if (v == null) {
             return orElse;
-        } else {
-            return v;
         }
+        return v;
     }
 
     /**
@@ -260,11 +255,11 @@ export class Utils {
         const locale: string = (Language.getByKey(localStorage.LANGUAGE) ?? Language.DEFAULT).i18nLocaleKey;
         if (value == null) {
             return "-";
-        } else if (value >= 0) {
-            return formatNumber(value, locale, "1.0-0") + " W";
-        } else {
-            return "0 W";
         }
+        if (value >= 0) {
+            return formatNumber(value, locale, "1.0-0") + " W";
+        }
+        return "0 W";
     };
 
     /**
@@ -282,9 +277,8 @@ export class Utils {
 
         if (thisValue >= 0) {
             return formatNumber(thisValue, locale, "1.0-1") + " kW";
-        } else {
-            return "0 kW";
         }
+        return "0 kW";
     };
 
     /**
@@ -343,11 +337,11 @@ export class Utils {
         return (value: DefaultTypes.ManualOnOff): string => {
             if (value === "MANUAL_ON") {
                 return translate.instant("GENERAL.ON");
-            } else if (value === "MANUAL_OFF") {
-                return translate.instant("GENERAL.OFF");
-            } else {
-                return "-";
             }
+            if (value === "MANUAL_OFF") {
+                return translate.instant("GENERAL.OFF");
+            }
+            return "-";
         };
     };
 
@@ -367,12 +361,11 @@ export class Utils {
                 name: translate.instant("GENERAL.DISCHARGE"),
                 value: power,
             };
-        } else {
-            return {
-                name: translate.instant("GENERAL.CHARGE"),
-                value: power * -1,
-            };
         }
+        return {
+            name: translate.instant("GENERAL.CHARGE"),
+            value: power * -1,
+        };
     }
 
     /**
@@ -385,13 +378,14 @@ export class Utils {
         return (value: any): string => {
             if (value === "MANUAL") {
                 return translate.instant("GENERAL.MANUALLY");
-            } else if (value === "OFF") {
-                return translate.instant("GENERAL.OFF");
-            } else if (value === "AUTOMATIC") {
-                return translate.instant("GENERAL.AUTOMATIC");
-            } else {
-                return "-";
             }
+            if (value === "OFF") {
+                return translate.instant("GENERAL.OFF");
+            }
+            if (value === "AUTOMATIC") {
+                return translate.instant("GENERAL.AUTOMATIC");
+            }
+            return "-";
         };
     };
 
@@ -446,17 +440,20 @@ export class Utils {
     public static getStorageSocSegment(soc: number | null): string {
         if (!soc || soc < 10) {
             return "0";
-        } else if (soc < 30) {
-            return "20";
-        } else if (soc < 50) {
-            return "40";
-        } else if (soc < 70) {
-            return "60";
-        } else if (soc < 90) {
-            return "80";
-        } else {
-            return "100";
         }
+        if (soc < 30) {
+            return "20";
+        }
+        if (soc < 50) {
+            return "40";
+        }
+        if (soc < 70) {
+            return "60";
+        }
+        if (soc < 90) {
+            return "80";
+        }
+        return "100";
     }
 
     /*
@@ -503,18 +500,13 @@ export class Utils {
             if (consumptionActivePower <= 0) {
                 /* avoid divide by zero; consumption == 0 -> autarchy 100 % */
                 return 100;
-            } else {
-                return /* min 0 */ Math.max(
-                    0,
-                    /* max 100 */ Math.min(
-                        100,
-                        /* calculate autarchy */ (1 - buyFromGrid / consumptionActivePower) * 100,
-                    ),
-                );
             }
-        } else {
-            return null;
+            return /* min 0 */ Math.max(
+                0,
+                /* max 100 */ Math.min(100, /* calculate autarchy */ (1 - buyFromGrid / consumptionActivePower) * 100),
+            );
         }
+        return null;
     }
 
     /**
@@ -872,32 +864,28 @@ export namespace HistoryUtils {
         export const NON_NEGATIVE = (value) => {
             if (value >= 0) {
                 return value;
-            } else {
-                return null;
             }
+            return null;
         };
 
         export const NON_NULL_OR_NEGATIVE = (value) => {
             if (value > 0) {
                 return value;
-            } else {
-                return 0;
             }
+            return 0;
         };
 
         export const POSITIVE_AS_ZERO_AND_INVERT_NEGATIVE = (value) => {
             if (value == null) {
                 return null;
-            } else {
-                return Math.abs(Math.min(0, value));
             }
+            return Math.abs(Math.min(0, value));
         };
         export const ONLY_NEGATIVE_AND_NEGATIVE_AS_POSITIVE = (value: number) => {
             if (value < 0) {
                 return Math.abs(value);
-            } else {
-                return 0;
             }
+            return 0;
         };
     }
 }
@@ -924,12 +912,12 @@ export namespace TimeOfUseTariffUtils {
     export function formatPrice(price: number): number {
         if (price === null || Number.isNaN(price)) {
             return null;
-        } else if (price === 0) {
-            return 0;
-        } else {
-            price = price / 10.0;
-            return Math.round(price * 10000) / 10000.0;
         }
+        if (price === 0) {
+            return 0;
+        }
+        price = price / 10.0;
+        return Math.round(price * 10000) / 10000.0;
     }
 
     /**

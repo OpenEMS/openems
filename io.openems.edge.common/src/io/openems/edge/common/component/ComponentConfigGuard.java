@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.jsonrpc.request.UpdateComponentConfigRequest;
 import io.openems.common.jsonrpc.type.UpdateComponentConfig;
 import io.openems.common.session.Role;
 import io.openems.edge.common.user.User;
@@ -37,7 +38,7 @@ public final class ComponentConfigGuard {
 	 * 'updateComponentConfig', keyed by Factory-PID. Whenever the UI adds or
 	 * changes an editable Component Property, this list has to be updated as well.
 	 */
-	public static final Map<String, Set<String>> UPDATABLE_PROPERTIES = new Builder() //
+	private static final Map<String, Set<String>> UPDATABLE_PROPERTIES = new Builder() //
 			// ui/src/app/edge/live/Controller/EnerixControl/modal/modal.ts
 			// ui/src/app/edge/live/common/storage/installer-owner-guest-modal/installer-owner-guest-modal.component.ts
 			// ui/src/app/edge/live/common/grid/settings/settings.ts
@@ -135,14 +136,18 @@ public final class ComponentConfigGuard {
 			.add(Set.of("Heat.Askoma", "Heat.MyPv"), //
 					"mode", "jsCalendar") //
 			// ui/src/app/edge/live/common/storage/settings/settings.ts
+			// ui/src/app/edge/live/common/storage/manual-control/manual-control.ts
 			.add("Ess.Controller.Single", //
-					"gridSellOptimization") //
+					"gridSellOptimization", "jsCalendar") //
 			// ui/src/app/edge/live/Controller/Evse/pages/home.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/chargemode/chargemode.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/phase-switching/phase-switching.ts
 			// ui/src/app/edge/live/Controller/Evse/pages/energy-limit/energy-limit.ts
 			.add("Evse.Controller.Single", //
 					"mode", "phaseSwitching", "manualEnergySessionLimit", "jsCalendar") //
+			// ui/src/app/edge/live/Controller/Evse/pages/chargemode/chargemode.ts
+			.add("Evse.Controller.Cluster", //
+					"surplusEssHasPriority") //
 			// ui/src/app/edge/live/Multiple/evcs-api-cluster/modal/modal.ts
 			// ui/src/app/edge/live/Multiple/evcs-api-cluster/new-navigation/new-navigation.ts
 			.add("Evcs.Cluster.PeakShaving", //
@@ -231,7 +236,7 @@ public final class ComponentConfigGuard {
 		}
 
 		final var removed = request.properties().stream() //
-				.map(property -> property.name()) //
+				.map(UpdateComponentConfigRequest.Property::name) //
 				.filter(name -> !allowedProperties.contains(name)) //
 				.toList();
 		if (removed.size() == request.properties().size()) {

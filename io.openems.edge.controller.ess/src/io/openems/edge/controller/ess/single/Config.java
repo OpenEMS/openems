@@ -38,6 +38,9 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "Active discharging to grid", description = "Enable active discharging to the grid in this controller. Requires the global Meta permission to discharge to the grid.")
 	boolean dischargeToGridEnabled() default false;
 
+	@AttributeDefinition(name = "JSCalendar Tasks", description = "JSON array of JSCalendar tasks for ESS user events.")
+	String jsCalendar() default "[]";
+
 	@AttributeDefinition(name = "Log-Verbosity", description = "Log verbosity.")
 	LogVerbosity logVerbosity() default LogVerbosity.NONE;
 
