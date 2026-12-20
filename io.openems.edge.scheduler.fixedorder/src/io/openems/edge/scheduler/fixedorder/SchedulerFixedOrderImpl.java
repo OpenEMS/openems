@@ -66,8 +66,8 @@ public class SchedulerFixedOrderImpl extends AbstractOpenemsComponent
 	}
 
 	@Override
-	public LinkedHashSet<String> getControllers() {
-		return this.controllerIds;
+	public synchronized LinkedHashSet<String> getControllers() {
+		return new LinkedHashSet<>(this.controllerIds);
 	}
 
 }
