@@ -13,10 +13,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class SaxPowerEssGridMeterImplTest {
+class SaxPowerEssGridMeterImplTest {
 
 	@Test
-	public void testFeedToGrid() throws Exception {
+	void testFeedToGrid() throws Exception {
 		new ComponentTest(new SaxPowerEssGridMeterImpl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
 						.withRegisters(40072, //
@@ -60,7 +60,7 @@ public class SaxPowerEssGridMeterImplTest {
 	}
 
 	@Test
-	public void testBuyFromGrid() throws Exception {
+	void testBuyFromGrid() throws Exception {
 		new ComponentTest(new SaxPowerEssGridMeterImpl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
 						.withRegisters(40072, //
@@ -80,7 +80,7 @@ public class SaxPowerEssGridMeterImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var sut = new SaxPowerEssGridMeterImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

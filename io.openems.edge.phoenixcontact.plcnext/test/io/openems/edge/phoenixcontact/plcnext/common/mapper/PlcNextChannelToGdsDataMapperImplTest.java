@@ -11,17 +11,17 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.phoenixcontact.plcnext.common.data.PlcNextGdsDataMappingDefinition;
 import io.openems.edge.phoenixcontact.plcnext.ess.PlcNextEssGdsDataWriteMappingDefinition;
 
-public class PlcNextChannelToGdsDataMapperImplTest {
+class PlcNextChannelToGdsDataMapperImplTest {
 
 	private PlcNextChannelToGdsDataMapperImpl dataMapper;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		this.dataMapper = new PlcNextChannelToGdsDataMapperImpl();
 	}
 
 	@Test
-	public void testFindChannelMapping() {
+	void testFindChannelMapping() {
 		// test
 		Optional<PlcNextGdsDataMappingDefinition> result = this.dataMapper.getMappingByChannelId(
 				PlcNextEssGdsDataWriteMappingDefinition.SET_ACTIVE_POWER_EQUALS.getChannelId(),

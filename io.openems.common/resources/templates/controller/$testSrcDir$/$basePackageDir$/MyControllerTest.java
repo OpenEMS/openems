@@ -1,14 +1,14 @@
 package $basePackageName$;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class MyControllerTest {
+class MyControllerTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new MyControllerImpl()) //
 				.activate(MyConfig.create() //
 						.setId("ctrl0") //

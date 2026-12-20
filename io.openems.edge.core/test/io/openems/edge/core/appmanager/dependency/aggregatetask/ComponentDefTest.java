@@ -14,10 +14,10 @@ import io.openems.common.utils.JsonUtils;
 import io.openems.edge.core.appmanager.ComponentUtilImpl;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties.Property;
 
-public class ComponentDefTest {
+class ComponentDefTest {
 
 	@Test
-	public void testFromEdgeConfig() {
+	void testFromEdgeConfig() {
 		var ecc = new EdgeConfig.Component("id", "alias", "factory", JsonUtils.buildJsonObject() //
 				.addProperty("test", "testValue")//
 				.build());
@@ -27,7 +27,7 @@ public class ComponentDefTest {
 	}
 
 	@Test
-	public void testToEdgeConfig() {
+	void testToEdgeConfig() {
 		var cd = new ComponentDef("id", "alias", "factory", new ComponentProperties(//
 				List.of(new Property("test", new JsonPrimitive("testValue")))), null);
 		var ecc = cd.toEdgeConfigComponent();
@@ -36,7 +36,7 @@ public class ComponentDefTest {
 	}
 
 	@Test
-	public void testWithReplacedProperties() {
+	void testWithReplacedProperties() {
 		var cd = new ComponentDef("id", "alias", "factory", new ComponentProperties(//
 				List.of(//
 						new Property("test", new JsonPrimitive("oldValue")), //
@@ -60,7 +60,7 @@ public class ComponentDefTest {
 	}
 
 	@Test
-	public void testWithReplacedPropertiesOnImmutableProperties() {
+	void testWithReplacedPropertiesOnImmutableProperties() {
 		var cd = new ComponentDef("id", "alias", "factory", new ComponentProperties(//
 				List.of(new Property("test", new JsonPrimitive("oldValue")))), //
 				null);

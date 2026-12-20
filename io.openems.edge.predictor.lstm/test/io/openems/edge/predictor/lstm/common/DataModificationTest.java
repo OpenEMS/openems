@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.lstm.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -9,14 +9,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.preprocessing.DataModification;
 
-public class DataModificationTest {
+class DataModificationTest {
 
 	@Test
-	public void testGroupDataByHourAndMinute() {
+	void testGroupDataByHourAndMinute() {
 		ArrayList<Double> testData = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0));
 		ArrayList<OffsetDateTime> testDate = new ArrayList<>(Arrays.asList(OffsetDateTime.parse("2022-01-01T10:15:30Z"),
 				OffsetDateTime.parse("2022-01-01T11:30:45Z"), OffsetDateTime.parse("2022-01-01T10:45:00Z"),
@@ -31,7 +31,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void testCombinedArray() {
+	void testCombinedArray() {
 		ArrayList<ArrayList<Double>> testData1 = new ArrayList<>(
 				Arrays.asList(new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0)),
 						new ArrayList<>(Arrays.asList(4.0, 5.0, 6.0)), new ArrayList<>(Arrays.asList(7.0, 8.0, 9.0))));
@@ -44,7 +44,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void testModifyFortrendPrediction() {
+	void testModifyFortrendPrediction() {
 		ArrayList<Double> testData = new ArrayList<>(List.of(1.0, 2.0, 3.0, 4.0, 5.0));
 		ArrayList<OffsetDateTime> testDates = new ArrayList<>(List.of(OffsetDateTime.parse("2022-01-01T12:30:00Z"),
 				OffsetDateTime.parse("2022-01-01T12:45:00Z"), OffsetDateTime.parse("2022-01-01T13:00:00Z"),
@@ -59,7 +59,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void testScale() {
+	void testScale() {
 		ArrayList<Double> testData = new ArrayList<>();
 		testData.add(10.0);
 		testData.add(20.0);
@@ -73,7 +73,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void testScaleBack() {
+	void testScaleBack() {
 		double scaledValue = 0.5;
 		double minOriginal = 10.0;
 		double maxOriginal = 30.0;
@@ -83,7 +83,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void groupByTest() {
+	void groupByTest() {
 		HyperParameters hyperParameters = new HyperParameters();
 		ArrayList<Double> data = new ArrayList<Double>();
 		ArrayList<OffsetDateTime> date = new ArrayList<OffsetDateTime>();
@@ -108,7 +108,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void getDataInBatchTest() {
+	void getDataInBatchTest() {
 		ArrayList<Double> data = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0));
 		int numberOfGroups = 2;
 		ArrayList<ArrayList<Double>> result = DataModification.getDataInBatch(data, numberOfGroups);
@@ -123,7 +123,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void getDateInBatchTest() {
+	void getDateInBatchTest() {
 
 		ArrayList<OffsetDateTime> dateList = new ArrayList<OffsetDateTime>();
 		HyperParameters hyperParameters = new HyperParameters();
@@ -149,7 +149,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void removeNegatives() {
+	void removeNegatives() {
 
 		ArrayList<Double> inputList = new ArrayList<>(Arrays.asList(5.0, -3.0, 2.0, -7.5));
 		ArrayList<Double> expectedList = new ArrayList<>(Arrays.asList(5.0, 0.0, 2.0, 0.0));
@@ -159,7 +159,7 @@ public class DataModificationTest {
 	}
 
 	@Test
-	public void constantScalingTest() {
+	void constantScalingTest() {
 
 		ArrayList<Double> inputData = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0));
 		double scalingFactor = 2.0;

@@ -20,7 +20,7 @@ import io.openems.edge.controller.ess.sohcycle.ControllerEssSohCycleImpl;
 import io.openems.edge.controller.ess.sohcycle.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ContextRefreshMaxVoltageParamTest {
+class ContextRefreshMaxVoltageParamTest {
 
     private static final String ESS_ID = "ess0";
     private static final String CONTROLLER_ID = "ctrl0";
@@ -43,7 +43,7 @@ public class ContextRefreshMaxVoltageParamTest {
     }
 
 	@BeforeEach
-    public void setup() {
+    void setup() {
         this.controller = new ControllerEssSohCycleImpl();
         this.ess = new DummyManagedSymmetricEss(ESS_ID) //
                 .withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
@@ -67,7 +67,7 @@ public class ContextRefreshMaxVoltageParamTest {
 	 */
 	@ParameterizedTest(name = "{index}: initial={0}, update={1}, expected={2}")
 	@MethodSource("data")
-	public void testRefreshMaxVoltageSequence(Integer initial, Integer update, Integer expected) {
+	void testRefreshMaxVoltageSequence(Integer initial, Integer update, Integer expected) {
         var context = new Context(this.controller, this.config, this.clock, this.ess);
 		// Initial
 		if (initial != null) {

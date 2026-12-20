@@ -1,9 +1,9 @@
 package io.openems.edge.weather.openmeteo.historical;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,11 +18,11 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -35,8 +35,8 @@ import io.openems.edge.weather.api.QuarterlyWeatherSnapshot;
 import io.openems.edge.weather.openmeteo.data.QuarterlyWeatherVariables;
 import io.openems.edge.weather.openmeteo.data.WeatherDataParser;
 
-@RunWith(MockitoJUnitRunner.class)
-public class HistoricalWeatherServiceTest {
+@ExtendWith(MockitoExtension.class)
+class HistoricalWeatherServiceTest {
 
 	private static final String DUMMY_API_KEY = "dummy-api-key";
 
@@ -48,8 +48,8 @@ public class HistoricalWeatherServiceTest {
 
 	private HistoricalWeatherService historicalWeatherService;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.historicalWeatherService = new HistoricalWeatherService(//
 				this.httpBridge, //
 				DUMMY_API_KEY, //
@@ -57,7 +57,7 @@ public class HistoricalWeatherServiceTest {
 	}
 
 	@Test
-	public void testGetWeatherData_ShouldCompleteSuccessfully_WhenValidCoordinates() {
+	void testGetWeatherData_ShouldCompleteSuccessfully_WhenValidCoordinates() {
 		final var coordinates = new Coordinates(52.52, 13.405);
 		final var dateFrom = LocalDate.of(2025, 8, 17);
 		final var dateTo = LocalDate.of(2025, 8, 18);
@@ -90,7 +90,7 @@ public class HistoricalWeatherServiceTest {
 	}
 
 	@Test
-	public void testGetWeatherData_ShouldReturnFailedFuture_WhenNoCoordinates() {
+	void testGetWeatherData_ShouldReturnFailedFuture_WhenNoCoordinates() {
 		var dateFrom = LocalDate.of(2025, 8, 17);
 		var dateTo = LocalDate.of(2025, 8, 18);
 		var zone = ZoneId.of("Europe/Berlin");
@@ -103,7 +103,7 @@ public class HistoricalWeatherServiceTest {
 	}
 
 	@Test
-	public void testBuildHistoricalUrl_ShouldBuildCorrectUrl_WhenApiKey() {
+	void testBuildHistoricalUrl_ShouldBuildCorrectUrl_WhenApiKey() {
 		var coordinates = new Coordinates(52.52, 13.405);
 		var dateFrom = LocalDate.of(2025, 8, 17);
 		var dateTo = LocalDate.of(2025, 8, 18);
@@ -121,7 +121,7 @@ public class HistoricalWeatherServiceTest {
 	}
 
 	@Test
-	public void testBuildHistoricalUrl_ShouldBuildCorrectUrl_WhenNoApiKey() {
+	void testBuildHistoricalUrl_ShouldBuildCorrectUrl_WhenNoApiKey() {
 		this.historicalWeatherService = new HistoricalWeatherService(//
 				this.httpBridge, //
 				null, //

@@ -1,25 +1,25 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class OneHotEncoderTest {
+class OneHotEncoderTest {
 
 	private DataFrame<Integer> testDataFrame;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		var index = Arrays.asList(0, 1, 2);
 		var continuousFeature = new Series<>(index, List.of(1.1, 2.2, 3.3));
 		var categoricalFeature1 = new Series<>(index, List.of(1.0, 2.0, 1.0));
@@ -32,7 +32,7 @@ public class OneHotEncoderTest {
 	}
 
 	@Test
-	public void testTransformDataFrame_ShouldEncodeSpecifiedColumnsCorrectly() {
+	void testTransformDataFrame_ShouldEncodeSpecifiedColumnsCorrectly() {
 		var columnsToEncode = List.of("categorical_feature1", "categorical_feature2");
 		var encoder = new OneHotEncoder<Integer>(columnsToEncode, true);
 		var encodedDataFrame = encoder.transform(this.testDataFrame);
@@ -59,7 +59,7 @@ public class OneHotEncoderTest {
 	}
 
 	@Test
-	public void testTransformDataFrame_ShouldThrow_WhenNotFitted() {
+	void testTransformDataFrame_ShouldThrow_WhenNotFitted() {
 		var encoder = new OneHotEncoder<Integer>(//
 				List.of("categorical_feature1", "categorical_feature2"), //
 				false);
@@ -69,7 +69,7 @@ public class OneHotEncoderTest {
 	}
 
 	@Test
-	public void testTransformDataFrame_ShouldThrow_WhenColumnNotFound() {
+	void testTransformDataFrame_ShouldThrow_WhenColumnNotFound() {
 		var encoder = new OneHotEncoder<Integer>(//
 				List.of("non_existent_column"), //
 				true);

@@ -29,13 +29,13 @@ import io.openems.edge.core.appmanager.DummyPseudoComponentManager;
 import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.dependency.Tasks;
 
-public class PersistencePredictorAggregateTaskImplTest {
+class PersistencePredictorAggregateTaskImplTest {
 
 	private PersistencePredictorAggregateTask task;
 	private DummyPseudoComponentManager componentManager;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.componentManager = new DummyPseudoComponentManager();
 		this.componentManager.setConfigurationAdmin(new DummyConfigurationAdmin());
 		this.task = new PersistencePredictorAggregateTaskImpl(this.componentManager);
@@ -43,7 +43,7 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testAggregate() {
+	void testAggregate() {
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(null, null);
 		this.task.aggregate(config, null);
@@ -52,14 +52,14 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateWithoutPredictor() throws Exception {
+	void testCreateWithoutPredictor() throws Exception {
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(config, null);
 		assertThrows(OpenemsNamedException.class, () -> this.task.create(DUMMY_ADMIN, emptyList()));
 	}
 
 	@Test
-	public void testCreate() throws Exception {
+	void testCreate() throws Exception {
 		this.createPredictor();
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(config, null);
@@ -68,7 +68,7 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDelete() throws Exception {
+	void testDelete() throws Exception {
 		this.createPredictor("test/Test");
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(null, config);
@@ -77,7 +77,7 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDeleteWithUsageOfOtherConfig() throws Exception {
+	void testDeleteWithUsageOfOtherConfig() throws Exception {
 		this.createPredictor("test/Test");
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(null, config);
@@ -86,14 +86,14 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDeleteWithoutPredictor() throws Exception {
+	void testDeleteWithoutPredictor() throws Exception {
 		final var config = new PersistencePredictorConfiguration("test/Test");
 		this.task.aggregate(null, config);
 		this.task.create(DUMMY_ADMIN, emptyList());
 	}
 
 	@Test
-	public void testValidate() {
+	void testValidate() {
 		this.createPredictor("test/Test");
 
 		final var config = AppConfiguration.create() //
@@ -107,7 +107,7 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidateMissingChannel() {
+	void testValidateMissingChannel() {
 		this.createPredictor();
 
 		final var config = AppConfiguration.create() //
@@ -121,7 +121,7 @@ public class PersistencePredictorAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetGeneralFailMessage() {
+	void testGetGeneralFailMessage() {
 		final var dt = TranslationUtil.enableDebugMode();
 
 		for (var l : Language.values()) {

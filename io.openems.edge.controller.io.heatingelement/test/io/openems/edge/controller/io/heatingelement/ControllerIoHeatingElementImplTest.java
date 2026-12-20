@@ -12,7 +12,7 @@ import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT2;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MINUTES;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -22,10 +22,10 @@ import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoHeatingElementImplTest {
+class ControllerIoHeatingElementImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerIoHeatingElementImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //

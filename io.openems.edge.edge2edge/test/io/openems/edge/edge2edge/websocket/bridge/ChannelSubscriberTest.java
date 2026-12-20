@@ -1,6 +1,5 @@
 package io.openems.edge.edge2edge.websocket.bridge;
 
-import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.everyItem;
 import static org.hamcrest.CoreMatchers.hasItem;
@@ -78,8 +77,8 @@ class ChannelSubscriberTest {
 		assertEquals(2, this.channelSubscriber.getSubscribedChannels().size());
 
 		this.channelSubscriber.unsubscribeChannel(DUMMY_CHANNEL_2);
-		assertThat(this.channelSubscriber.getSubscribedChannels(),
-				allOf(hasItem(equalTo(DUMMY_CHANNEL_1)), everyItem(not(equalTo(DUMMY_CHANNEL_2)))));
+		assertThat(this.channelSubscriber.getSubscribedChannels(), hasItem(equalTo(DUMMY_CHANNEL_1)));
+		assertThat(this.channelSubscriber.getSubscribedChannels(), everyItem(not(equalTo(DUMMY_CHANNEL_2))));
 	}
 
 	@Test
@@ -111,7 +110,9 @@ class ChannelSubscriberTest {
 		assertThat(queue.poll(), hasItem(equalTo(DUMMY_CHANNEL_1)));
 
 		this.channelSubscriber.subscribeChannel(DUMMY_CHANNEL_2);
-		assertThat(queue.poll(), allOf(hasItem(equalTo(DUMMY_CHANNEL_2)), everyItem(not(equalTo(DUMMY_CHANNEL_1)))));
+		final var polled = queue.poll();
+		assertThat(polled, hasItem(equalTo(DUMMY_CHANNEL_2)));
+		assertThat(polled, everyItem(not(equalTo(DUMMY_CHANNEL_1))));
 
 		this.channelSubscriber.subscribeChannel(DUMMY_CHANNEL_2);
 		assertTrue(queue.isEmpty());

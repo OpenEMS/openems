@@ -19,7 +19,7 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class CheckBalancingHandlerTest {
+class CheckBalancingHandlerTest {
 
 	private static final String ESS_ID = "ess0";
 	private static final String CONTROLLER_ID = "ctrl0";
@@ -27,7 +27,7 @@ public class CheckBalancingHandlerTest {
 	private static final int DEFAULT_CAPACITY = 10_000;
 
 	@Test
-	public void testBalancingSuccessWhenVoltageDeltaBelowThreshold() throws Exception {
+	void testBalancingSuccessWhenVoltageDeltaBelowThreshold() throws Exception {
 		final var setup = this.createTestSetup();
 		final var test = this.createControllerTest(setup.clock(), setup.ess(),
 				ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING));
@@ -47,7 +47,7 @@ public class CheckBalancingHandlerTest {
 
 
 	@Test
-	public void testBalancingWithExactThresholdValue() throws Exception {
+	void testBalancingWithExactThresholdValue() throws Exception {
 		final var setup = this.createTestSetup();
 		final var test = this.createControllerTest(setup.clock(), setup.ess(),
 				ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING));
@@ -66,7 +66,7 @@ public class CheckBalancingHandlerTest {
 	}
 
 	@Test
-	public void testBalancingMissingDataDefaultsToNotMeasured() throws Exception {
+	void testBalancingMissingDataDefaultsToNotMeasured() throws Exception {
 		final var setup = this.createTestSetup();
 		final var test = this.createControllerTest(setup.clock(), setup.ess(),
 				ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING));
@@ -83,7 +83,7 @@ public class CheckBalancingHandlerTest {
 	}
 
 	@Test
-	public void testBalancingMissingBaselineMinVoltage() throws Exception {
+	void testBalancingMissingBaselineMinVoltage() throws Exception {
 		final var setup = this.createTestSetup();
 		final var test = this.createControllerTest(setup.clock(), setup.ess(),
 				ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING));
@@ -102,7 +102,7 @@ public class CheckBalancingHandlerTest {
 	}
 
 	@Test
-	public void testBalancingNotBalancedAboveThreshold() throws Exception {
+	void testBalancingNotBalancedAboveThreshold() throws Exception {
 		final var setup = this.createTestSetup();
 		final var test = this.createControllerTest(setup.clock(), setup.ess(),
 				ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING));

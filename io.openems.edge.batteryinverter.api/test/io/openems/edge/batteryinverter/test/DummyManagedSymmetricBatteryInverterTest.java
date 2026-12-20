@@ -1,19 +1,19 @@
 package io.openems.edge.batteryinverter.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.function.Supplier;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.session.Language;
 import io.openems.edge.batteryinverter.api.SymmetricBatteryInverter;
 
-public class DummyManagedSymmetricBatteryInverterTest {
+class DummyManagedSymmetricBatteryInverterTest {
 
 	@Test
-	public void testCalculateApparentPowerFromActiveAndReactivePower() {
+	void testCalculateApparentPowerFromActiveAndReactivePower() {
 		final var sut = new DummyManagedSymmetricBatteryInverter("batteryInverter0");
 		final Supplier<Integer> apparentPower = () -> sut.getApparentPowerChannel().getNextValue().get();
 
@@ -30,7 +30,7 @@ public class DummyManagedSymmetricBatteryInverterTest {
 	}
 
 	@Test
-	public void testTranslations() {
+	void testTranslations() {
 		final var sut = new DummyManagedSymmetricBatteryInverter("batteryInverter0");
 
 		var activePowerDoc = sut.getActivePowerChannel().channelDoc();

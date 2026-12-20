@@ -13,10 +13,10 @@ import io.openems.edge.ess.api.SymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 
-public class EssSmaSunnyIslandImplTest {
+class EssSmaSunnyIslandImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ManagedSymmetricEssTest(new EssSmaSunnyIslandImpl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -35,7 +35,7 @@ public class EssSmaSunnyIslandImplTest {
 	 * the Power-Solver is shared by the 3 devices of the Master/Slave cluster.
 	 */
 	@Test
-	public void testApplyPowerAllDischarge() throws Exception {
+	void testApplyPowerAllDischarge() throws Exception {
 		var ess = new EssSmaSunnyIslandImpl();
 		var test = createComponentTest(ess, ALL, false);
 
@@ -49,7 +49,7 @@ public class EssSmaSunnyIslandImplTest {
 	}
 
 	@Test
-	public void testApplyPowerAllCharge() throws Exception {
+	void testApplyPowerAllCharge() throws Exception {
 		var ess = new EssSmaSunnyIslandImpl();
 		var test = createComponentTest(ess, ALL, false);
 
@@ -66,7 +66,7 @@ public class EssSmaSunnyIslandImplTest {
 	 * Integer division truncates towards zero, i.e. at most 2 W are lost.
 	 */
 	@Test
-	public void testApplyPowerAllRounding() throws Exception {
+	void testApplyPowerAllRounding() throws Exception {
 		var ess = new EssSmaSunnyIslandImpl();
 		var test = createComponentTest(ess, ALL, false);
 
@@ -84,7 +84,7 @@ public class EssSmaSunnyIslandImplTest {
 	 * written unchanged.
 	 */
 	@Test
-	public void testApplyPowerSinglePhaseUnchanged() throws Exception {
+	void testApplyPowerSinglePhaseUnchanged() throws Exception {
 		var ess = new EssSmaSunnyIslandImpl();
 		var test = createComponentTest(ess, L1, false);
 
@@ -101,7 +101,7 @@ public class EssSmaSunnyIslandImplTest {
 	 * Verifies that read-only mode suppresses all write-channel updates.
 	 */
 	@Test
-	public void testReadOnlyMode() throws Exception {
+	void testReadOnlyMode() throws Exception {
 		var ess = new EssSmaSunnyIslandImpl();
 		var test = createComponentTest(ess, ALL, true);
 

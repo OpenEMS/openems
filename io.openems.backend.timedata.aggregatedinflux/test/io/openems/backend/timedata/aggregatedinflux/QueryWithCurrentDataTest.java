@@ -1,6 +1,6 @@
 package io.openems.backend.timedata.aggregatedinflux;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -8,7 +8,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import java.util.SortedMap;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSortedMap;
@@ -21,17 +21,17 @@ import io.openems.common.test.TimeLeapClock;
 import io.openems.common.timedata.Resolution;
 import io.openems.common.types.ChannelAddress;
 
-public class QueryWithCurrentDataTest {
+class QueryWithCurrentDataTest {
 
 	private static final ZoneId UTC = ZoneId.of("UTC");
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodDayResUtc() throws Exception {
+	void testQueryHistoricEnergyPerPeriodDayResUtc() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodDayResolutionTimezone(UTC);
 	}
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodDayResEuropeBerlin() throws Exception {
+	void testQueryHistoricEnergyPerPeriodDayResEuropeBerlin() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodDayResolutionTimezone(ZoneId.of("Europe/Berlin"));
 	}
 
@@ -82,12 +82,12 @@ public class QueryWithCurrentDataTest {
 	}
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodMonthResUtc() throws Exception {
+	void testQueryHistoricEnergyPerPeriodMonthResUtc() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodMonthResolutionTimezone(UTC);
 	}
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodMonthResEuropeBerlin() throws Exception {
+	void testQueryHistoricEnergyPerPeriodMonthResEuropeBerlin() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodMonthResolutionTimezone(ZoneId.of("Europe/Berlin"));
 	}
 
@@ -137,12 +137,12 @@ public class QueryWithCurrentDataTest {
 	}
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodYearResUtc() throws Exception {
+	void testQueryHistoricEnergyPerPeriodYearResUtc() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodYearResolutionTimezone(UTC);
 	}
 
 	@Test
-	public void testQueryHistoricEnergyPerPeriodYearResEuropeBerlin() throws Exception {
+	void testQueryHistoricEnergyPerPeriodYearResEuropeBerlin() throws Exception {
 		this.testQueryHistoricEnergyPerPeriodYearResolutionTimezone(ZoneId.of("Europe/Berlin"));
 	}
 

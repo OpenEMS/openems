@@ -14,19 +14,19 @@ import com.google.gson.JsonObject;
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataMappedValue;
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapperImpl;
 
-public class PlcNextGdsLoadCircuitDataToChannelMapperTest {
+class PlcNextGdsLoadCircuitDataToChannelMapperTest {
 
 	private PlcNextGdsDataToChannelMapperImpl dataMapper;
 	private String instanceName;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		this.dataMapper = new PlcNextGdsDataToChannelMapperImpl();
 		this.instanceName = "LoadCircuit.";
 	}
 
 	@Test
-	public void testSinglePrimitiveVariableMapping_Successfully() {
+	void testSinglePrimitiveVariableMapping_Successfully() {
 		// prep
 		var expectedValue = 12345;
 
@@ -46,7 +46,7 @@ public class PlcNextGdsLoadCircuitDataToChannelMapperTest {
 	}
 
 	@Test
-	public void testAllPrimitiveVariableMapping_Successfully() {
+	void testAllPrimitiveVariableMapping_Successfully() {
 		// prep
 		var apiResponse = new JsonObject();
 		apiResponse.addProperty("apVersion", "1.13.0.0");
@@ -77,7 +77,7 @@ public class PlcNextGdsLoadCircuitDataToChannelMapperTest {
 	}
 
 	@Test
-	public void testAllPlcNextVariablesAreMapped_Successfully() {
+	void testAllPlcNextVariablesAreMapped_Successfully() {
 		// prep
 		var variables = new JsonArray();
 

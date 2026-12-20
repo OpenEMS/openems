@@ -1,14 +1,14 @@
 package io.openems.edge.common.channel.calculate;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.OpenemsType;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.ChannelId;
 import io.openems.edge.common.channel.Doc;
 
-public class CalculateAverageTest {
+class CalculateAverageTest {
 
 	private enum TestChannelId implements ChannelId {
 		TEST_INTEGER_CHANNEL(Doc.of(OpenemsType.INTEGER)), //
@@ -30,7 +30,7 @@ public class CalculateAverageTest {
 	}
 
 	@Test
-	public void testIntegerAverage() {
+	void testIntegerAverage() {
 		Channel<Integer> channel = createChannel(TestChannelId.TEST_INTEGER_CHANNEL);
 		CalculateAverage calculateAverage = new CalculateAverage();
 
@@ -43,12 +43,12 @@ public class CalculateAverageTest {
 
 		Integer average = calculateAverage.calculateRounded();
 
-		Assert.assertNotNull(average);
-		Assert.assertEquals(4, (int) average);
+		Assertions.assertNotNull(average);
+		Assertions.assertEquals(4, (int) average);
 	}
 
 	@Test
-	public void testDoubleAverage() {
+	void testDoubleAverage() {
 		Channel<Double> channel = createChannel(TestChannelId.TEST_DOUBLE_CHANNEL);
 		CalculateAverage calculateAverage = new CalculateAverage();
 
@@ -58,16 +58,16 @@ public class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assert.assertNotNull(averageRounded);
-		Assert.assertEquals(3, (int) averageRounded);
+		Assertions.assertNotNull(averageRounded);
+		Assertions.assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assert.assertNotNull(average);
-		Assert.assertEquals(2.5d, average, 0.01);
+		Assertions.assertNotNull(average);
+		Assertions.assertEquals(2.5d, average, 0.01);
 	}
 
 	@Test
-	public void testFloatAverage() {
+	void testFloatAverage() {
 		Channel<Float> channel = createChannel(TestChannelId.TEST_FLOAT_CHANNEL);
 		CalculateAverage calculateAverage = new CalculateAverage();
 
@@ -77,16 +77,16 @@ public class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assert.assertNotNull(averageRounded);
-		Assert.assertEquals(3, (int) averageRounded);
+		Assertions.assertNotNull(averageRounded);
+		Assertions.assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assert.assertNotNull(average);
-		Assert.assertEquals(2.5d, average, 0.01);
+		Assertions.assertNotNull(average);
+		Assertions.assertEquals(2.5d, average, 0.01);
 	}
 
 	@Test
-	public void testShortAverage() {
+	void testShortAverage() {
 		Channel<Short> channel = createChannel(TestChannelId.TEST_SHORT_CHANNEL);
 		CalculateAverage calculateAverage = new CalculateAverage();
 
@@ -96,16 +96,16 @@ public class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assert.assertNotNull(averageRounded);
-		Assert.assertEquals(3, (int) averageRounded);
+		Assertions.assertNotNull(averageRounded);
+		Assertions.assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assert.assertNotNull(average);
-		Assert.assertEquals(3d, average, 0.01);
+		Assertions.assertNotNull(average);
+		Assertions.assertEquals(3d, average, 0.01);
 	}
 
 	@Test
-	public void testLongAverage() {
+	void testLongAverage() {
 		Channel<Long> channel = createChannel(TestChannelId.TEST_LONG_CHANNEL);
 		CalculateAverage calculateAverage = new CalculateAverage();
 
@@ -115,12 +115,12 @@ public class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assert.assertNotNull(averageRounded);
-		Assert.assertEquals(3, (int) averageRounded);
+		Assertions.assertNotNull(averageRounded);
+		Assertions.assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assert.assertNotNull(average);
-		Assert.assertEquals(2.5d, average, 0.01);
+		Assertions.assertNotNull(average);
+		Assertions.assertEquals(2.5d, average, 0.01);
 	}
 
 	private static <T extends Number> void setNextAndProcessChannelValue(Channel<T> channel, T value) {

@@ -21,10 +21,10 @@ import io.openems.edge.io.shelly.common.gen2.IoGen2ShellyBase;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class IoShellyPlugMGen3ImplTest {
+class IoShellyPlugMGen3ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();
 		final var sut = new IoShellyPlugMGen3Impl();
@@ -171,7 +171,7 @@ public class IoShellyPlugMGen3ImplTest {
 	}
 
 	@Test
-	public void testRelay() throws Exception {
+	void testRelay() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();
 		final var sut = new IoShellyPlugMGen3Impl();
@@ -299,7 +299,7 @@ public class IoShellyPlugMGen3ImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();
 		final var sut = new IoShellyPlugMGen3Impl();

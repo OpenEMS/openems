@@ -7,10 +7,10 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class BlueEPlusTest {
+class BlueEPlusTest {
 
 	@Test
-	public void testKernel66() throws Exception {
+	void testKernel66() throws Exception {
 		new ComponentTest(new BlueEPlusImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -30,7 +30,7 @@ public class BlueEPlusTest {
 	}
 
 	@Test
-	public void testKernel419() throws Exception {
+	void testKernel419() throws Exception {
 		new ComponentTest(new BlueEPlusImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //

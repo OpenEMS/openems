@@ -1,18 +1,18 @@
 package io.openems.edge.ess.api;
 
 import static io.openems.edge.ess.api.CalculateGridMode.aggregateGridModes;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.GridMode;
 
-public class CalculateGridModeTest {
+class CalculateGridModeTest {
 
 	@Test
-	public void testAggregateGridModes() {
+	void testAggregateGridModes() {
 		// Empty
 		assertEquals(GridMode.UNDEFINED, //
 				aggregateGridModes(List.of()));

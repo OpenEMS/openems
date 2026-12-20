@@ -19,11 +19,11 @@ import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.Tariff;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.TimeRange;
 
 //CHECKSTYLE:OFF
-public class GermanDSOTest {
+class GermanDSOTest {
 	// CHECKSTYLE:ON
 
 	@Test
-	public void test() {
+	void test() {
 		for (var dso : GermanDSO.values()) {
 			var gf = dso.gridFee;
 			for (var dr : gf.dateRanges()) {
@@ -56,7 +56,7 @@ public class GermanDSOTest {
 	}
 
 	@Test
-	public void testAllDsosCoverYear2027() {
+	void testAllDsosCoverYear2027() {
 		for (var dso : GermanDSO.values()) {
 			assertEquals(LocalDate.of(2027, 12, 31), dso.gridFee.dateRanges().getLast().end(), dso.name());
 		}

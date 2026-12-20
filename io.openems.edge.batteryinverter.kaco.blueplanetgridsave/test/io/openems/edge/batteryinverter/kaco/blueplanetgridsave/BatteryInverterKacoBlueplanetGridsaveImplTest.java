@@ -29,7 +29,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BatteryInverterKacoBlueplanetGridsaveImplTest {
+class BatteryInverterKacoBlueplanetGridsaveImplTest {
 
 	private static class MyComponentTest extends ComponentTest {
 
@@ -54,7 +54,7 @@ public class BatteryInverterKacoBlueplanetGridsaveImplTest {
 
 	@BeforeEach
 	@Test
-	public void prepareTest() throws Exception {
+	void prepareTest() throws Exception {
 		var sut = new BatteryInverterKacoBlueplanetGridsaveImpl();
 
 		test = new MyComponentTest(sut) //
@@ -96,7 +96,7 @@ public class BatteryInverterKacoBlueplanetGridsaveImplTest {
 	}
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		test //
 				.next(new TestCase() //
 						.input(CURRENT_STATE.getChannelId(), S64201CurrentState.STANDBY) //
@@ -115,7 +115,7 @@ public class BatteryInverterKacoBlueplanetGridsaveImplTest {
 	}
 
 	@Test
-	public void testWatchdog() throws Exception {
+	void testWatchdog() throws Exception {
 		test //
 				.next(new TestCase() //
 						.output(WATCHDOG.getChannelId(), WATCHDOG_TIMEOUT_SECONDS)) //

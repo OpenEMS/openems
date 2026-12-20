@@ -1,13 +1,13 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.utilities.UtilityConversion;
 
-public class MovingAverageTest {
+class MovingAverageTest {
 
 	@Test
-	public void test() {
+	void test() {
 
 		double[] data = { 393.0, 555.0, 482.0, 297.0, 317.0, 162.0, 157.0, 208.0, 243.0, 312.0, 377.0, 393.0, 308.0,
 				287.0, 229.0, 226.0, 221.0, 259.0, 277.0, 284.0, 265.0, 250.0, 218.0, 151.0, 155.0, 214.0, 184.0, 148.0,

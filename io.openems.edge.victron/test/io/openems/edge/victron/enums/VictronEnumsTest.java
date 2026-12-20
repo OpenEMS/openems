@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 /**
  * Tests for Victron Enums.
  */
-public class VictronEnumsTest {
+class VictronEnumsTest {
 
 	@Test
-	public void testAlarmValues() {
+	void testAlarmValues() {
 		var values = Alarm.values();
 		assertNotNull(values);
 		assertEquals(4, values.length);
@@ -22,7 +22,7 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testAllowDisallowValues() {
+	void testAllowDisallowValues() {
 		var values = AllowDisallow.values();
 		assertNotNull(values);
 		assertEquals(3, values.length);
@@ -32,7 +32,7 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testEnableDisableValues() {
+	void testEnableDisableValues() {
 		var values = EnableDisable.values();
 		assertNotNull(values);
 		assertEquals(3, values.length);
@@ -42,7 +42,7 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testVeBusStateValues() {
+	void testVeBusStateValues() {
 		var values = VeBusState.values();
 		assertNotNull(values);
 
@@ -55,7 +55,7 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testVeBusErrorValues() {
+	void testVeBusErrorValues() {
 		var values = VeBusError.values();
 		assertNotNull(values);
 
@@ -63,7 +63,7 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testSwitchPositionValues() {
+	void testSwitchPositionValues() {
 		var values = SwitchPosition.values();
 		assertNotNull(values);
 
@@ -74,13 +74,13 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testActiveInputSourceValues() {
+	void testActiveInputSourceValues() {
 		var values = ActiveInputSource.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testActiveInactiveValues() {
+	void testActiveInactiveValues() {
 		var values = ActiveInactive.values();
 		assertNotNull(values);
 
@@ -89,25 +89,25 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testChargeStateEssValues() {
+	void testChargeStateEssValues() {
 		var values = ChargeStateEss.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testBatteryStateValues() {
+	void testBatteryStateValues() {
 		var values = BatteryState.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testChargeStateValues() {
+	void testChargeStateValues() {
 		var values = ChargeState.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testErrorYesNoValues() {
+	void testErrorYesNoValues() {
 		var values = ErrorYesNo.values();
 		assertNotNull(values);
 
@@ -116,19 +116,19 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testDeviceTypeValues() {
+	void testDeviceTypeValues() {
 		var values = DeviceType.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testMppOperationModeValues() {
+	void testMppOperationModeValues() {
 		var values = MppOperationMode.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testOnOffValues() {
+	void testOnOffValues() {
 		var values = OnOff.values();
 		assertNotNull(values);
 
@@ -137,31 +137,31 @@ public class VictronEnumsTest {
 	}
 
 	@Test
-	public void testOpenClosedValues() {
+	void testOpenClosedValues() {
 		var values = OpenClosed.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testPositionValues() {
+	void testPositionValues() {
 		var values = Position.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testSystemSwitchValues() {
+	void testSystemSwitchValues() {
 		var values = SystemSwitch.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testVictronStateValues() {
+	void testVictronStateValues() {
 		var values = VictronState.values();
 		assertNotNull(values);
 	}
 
 	@Test
-	public void testVeBusBmsErrorValues() {
+	void testVeBusBmsErrorValues() {
 		var values = VeBusBmsError.values();
 		assertNotNull(values);
 	}

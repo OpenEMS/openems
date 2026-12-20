@@ -21,12 +21,12 @@ import io.openems.common.bridge.http.time.HttpBridgeTimeServiceImpl;
 import io.openems.edge.phoenixcontact.plcnext.common.auth.PlcNextTokenManager;
 import io.openems.edge.phoenixcontact.plcnext.common.auth.PlcNextTokenManagerImpl;
 
-public class PlcNextGdsDataProviderWriteTest {
+class PlcNextGdsDataProviderWriteTest {
 
 	private PlcNextGdsDataProviderImpl dataProvider;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		DummyBridgeHttp mockDummyBridgeHttp = mock(DummyBridgeHttp.class);
 		when(mockDummyBridgeHttp.createService(any()))
 				.thenReturn(new HttpBridgeTimeServiceImpl(mockDummyBridgeHttp, new DummyBridgeHttpExecutor()));
@@ -37,7 +37,7 @@ public class PlcNextGdsDataProviderWriteTest {
 	}
 
 	@Test
-	public void testSerializationOfJsonObjectStructure() {
+	void testSerializationOfJsonObjectStructure() {
 		// prep
 		var var1 = new JsonObject();
 		var1.addProperty("path", "variable_1");

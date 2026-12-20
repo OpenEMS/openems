@@ -1,20 +1,20 @@
 package io.openems.common.jsonrpc.serialization;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.utils.JsonUtils;
 
-public class BooleanPathActualTest {
+class BooleanPathActualTest {
 
 	@Test
-	public void testFromJsonObjectPathActual() {
+	void testFromJsonObjectPathActual() {
 		final JsonObjectPath json = new JsonObjectPathActual.JsonObjectPathActualNonNull(JsonUtils.buildJsonObject() //
 				.addProperty("value", false) //
 				.addProperty("nonBooleanValue", 99) //
@@ -37,7 +37,7 @@ public class BooleanPathActualTest {
 	}
 
 	@Test
-	public void testFromJsonElementPathActualSuccess() {
+	void testFromJsonElementPathActualSuccess() {
 		final JsonElementPath path = new JsonElementPathActual.JsonElementPathActualNonNull(new JsonPrimitive(true));
 
 		assertTrue(path.getAsBoolean());
@@ -45,7 +45,7 @@ public class BooleanPathActualTest {
 	}
 
 	@Test
-	public void testFromJsonElementPathActualFail() {
+	void testFromJsonElementPathActualFail() {
 		final JsonElementPath path = new JsonElementPathActual.JsonElementPathActualNonNull(
 				new JsonPrimitive("string"));
 
@@ -58,14 +58,14 @@ public class BooleanPathActualTest {
 	}
 
 	@Test
-	public void testNonNull() {
+	void testNonNull() {
 		final BooleanPath booleanPath = new BooleanPathActual.BooleanPathActualNonNull(false);
 
 		assertFalse(booleanPath.get());
 	}
 
 	@Test
-	public void testNullableNonNull() {
+	void testNullableNonNull() {
 		final BooleanPathNullable booleanPath = new BooleanPathActual.BooleanPathActualNullable(false);
 
 		assertFalse(booleanPath.getOrNull());
@@ -74,7 +74,7 @@ public class BooleanPathActualTest {
 	}
 
 	@Test
-	public void testNullableNull() {
+	void testNullableNull() {
 		final BooleanPathNullable booleanPath = new BooleanPathActual.BooleanPathActualNullable(null);
 
 		assertNull(booleanPath.getOrNull());

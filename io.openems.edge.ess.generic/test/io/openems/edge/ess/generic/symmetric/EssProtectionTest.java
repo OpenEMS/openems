@@ -30,12 +30,12 @@ import io.openems.edge.ess.generic.common.essprotection.EssProtection.EssProtect
 import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 
-public class EssProtectionTest {
+class EssProtectionTest {
 
 	// TODO Disabled because its difficult to forward the mocked Clock to PT1Filter
 	@Disabled
 	@Test
-	public void testEssProtection() throws Exception {
+	void testEssProtection() throws Exception {
 		final var ess = new EssGenericManagedSymmetricImpl();
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var batteryInverter = new DummyManagedSymmetricBatteryInverter("batteryInverter0")//

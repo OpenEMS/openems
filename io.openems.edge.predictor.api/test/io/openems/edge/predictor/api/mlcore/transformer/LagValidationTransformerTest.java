@@ -1,20 +1,20 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class LagValidationTransformerTest {
+class LagValidationTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldInvalidateWrongLag() {
+	void testTransformDataFrame_ShouldInvalidateWrongLag() {
 		var index = Arrays.asList(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 1, 2), LocalDate.of(2024, 1, 4));
 		var values = Arrays.asList(Arrays.asList(10.0), Arrays.asList(20.0), Arrays.asList(30.0));
 

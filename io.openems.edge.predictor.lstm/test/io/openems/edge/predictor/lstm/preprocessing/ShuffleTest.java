@@ -1,14 +1,14 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ShuffleTest {
+class ShuffleTest {
 
 	@Test
-	public void testShuffle() {
+	void testShuffle() {
 		double[][] originalData = { //
 				{ 1.0, 2.0, 3.0 }, //
 				{ 4.0, 5.0, 6.0 }, //

@@ -18,7 +18,7 @@ import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_
 import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_L2;
 import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_L3;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.sum.DummySum;
@@ -31,7 +31,7 @@ import io.openems.edge.evcs.api.Status;
 import io.openems.edge.evcs.test.DummyManagedEvcs;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class EvcsClusterPeakShavingImplTest {
+class EvcsClusterPeakShavingImplTest {
 	// TODO: Add eventually something like DummyEvcsController
 
 	private static final DummyManagedSymmetricEss ESS = new DummyManagedSymmetricEss("ess0") //
@@ -47,7 +47,7 @@ public class EvcsClusterPeakShavingImplTest {
 	private static final int HARDWARE_POWER_LIMIT_PER_PHASE = 7000;
 
 	@Test
-	public void clusterMaximum_noEssTest() throws Exception {
+	void clusterMaximum_noEssTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -81,7 +81,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_maxPowerTest() throws Exception {
+	void clusterMaximum_maxPowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -118,7 +118,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_essActivePowerTest() throws Exception {
+	void clusterMaximum_essActivePowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -153,7 +153,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_symmetricGridPowerTest() throws Exception {
+	void clusterMaximum_symmetricGridPowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -189,7 +189,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_assymmetricGridPowerTest() throws Exception {
+	void clusterMaximum_assymmetricGridPowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -224,7 +224,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_symmetricGridPower_essActivePowerTest() throws Exception {
+	void clusterMaximum_symmetricGridPower_essActivePowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -261,7 +261,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterMaximum_essAllowedDischargePowerTest() throws Exception {
+	void clusterMaximum_essAllowedDischargePowerTest() throws Exception {
 		var sut = new EvcsClusterPeakShavingImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -301,7 +301,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_nothingToChargeTest() throws Exception {
+	void clusterDistribution_nothingToChargeTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -362,7 +362,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_chargeTest() throws Exception {
+	void clusterDistribution_chargeTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -409,7 +409,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_chargeTest2() throws Exception {
+	void clusterDistribution_chargeTest2() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -453,7 +453,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_chargeTest_maximumHardwarePowerTest() throws Exception {
+	void clusterDistribution_chargeTest_maximumHardwarePowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -495,7 +495,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_chargeTest_maximumPowerTest() throws Exception {
+	void clusterDistribution_chargeTest_maximumPowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -537,7 +537,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_chargeTest_minimumPowerTest() throws Exception {
+	void clusterDistribution_chargeTest_minimumPowerTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -586,7 +586,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterDistribution_filterTest() throws Exception {
+	void clusterDistribution_filterTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -627,7 +627,7 @@ public class EvcsClusterPeakShavingImplTest {
 	}
 
 	@Test
-	public void clusterStatusTest() throws Exception {
+	void clusterStatusTest() throws Exception {
 		new ComponentTest(new EvcsClusterPeakShavingImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //

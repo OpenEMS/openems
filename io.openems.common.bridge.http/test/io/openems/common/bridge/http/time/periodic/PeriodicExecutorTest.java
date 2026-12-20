@@ -14,7 +14,7 @@ import com.google.common.base.Stopwatch;
 import io.openems.common.bridge.http.time.DelayTimeProvider;
 import io.openems.common.utils.FunctionUtils;
 
-public class PeriodicExecutorTest {
+class PeriodicExecutorTest {
 
 	@Test
 	void testReal() {

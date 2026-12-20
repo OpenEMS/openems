@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.profileclusteringmodel.training;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -18,9 +18,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.meta.types.SubdivisionCode;
@@ -31,27 +31,27 @@ import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 import io.openems.edge.predictor.api.mlcore.transformer.OneHotEncoder;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClassifierFitter;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClustererFitter;
-import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback;
 import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback.ModelBundle;
+import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback;
 import io.openems.edge.predictor.profileclusteringmodel.services.ClassifierTrainingService;
-import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService;
 import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService.FeatureEngineeringTrainingResult;
-import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService;
+import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService;
 import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService.ClusteringResult;
+import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService;
 import io.openems.edge.predictor.profileclusteringmodel.services.TimeSeriesPreprocessingService;
 import io.openems.edge.predictor.profileclusteringmodel.services.TrainingDataService;
 import io.openems.edge.timedata.api.Timedata;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-@RunWith(MockitoJUnitRunner.class)
-public class TrainingOrchestratorTest {
+@ExtendWith(MockitoExtension.class)
+class TrainingOrchestratorTest {
 
 	private static final ChannelAddress DUMMY_CHANNEL_ADDRESS = //
 			new ChannelAddress("_sum", "DummyChannel");
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testRunTraining_ShouldCallAllServicesInOrder() throws Exception {
+	void testRunTraining_ShouldCallAllServicesInOrder() throws Exception {
 		// Mock services
 		var clock = Clock.fixed(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
@@ -134,7 +134,7 @@ public class TrainingOrchestratorTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testRunTraining_ShouldStoreTrainedModels_WhenGivenValidTimeSeriesData() throws Exception {
+	void testRunTraining_ShouldStoreTrainedModels_WhenGivenValidTimeSeriesData() throws Exception {
 		var trainingCallback = mock(TrainingCallback.class);
 
 		var clock = Clock.fixed(//

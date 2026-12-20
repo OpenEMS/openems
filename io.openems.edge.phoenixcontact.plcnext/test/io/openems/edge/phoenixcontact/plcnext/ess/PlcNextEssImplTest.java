@@ -45,7 +45,7 @@ import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChan
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapperImpl;
 import io.openems.edge.phoenixcontact.plcnext.common.utils.PlcNextUrlStringHelper;
 
-public class PlcNextEssImplTest {
+class PlcNextEssImplTest {
 
 	private static final String COMPONENT_ID = "ess0";
 	private static final String SESSION_ID = "1234567890";
@@ -82,7 +82,7 @@ public class PlcNextEssImplTest {
 	private String accessToken;
 
 	@BeforeEach
-	public void setupBefore() throws Exception {
+	void setupBefore() throws Exception {
 		this.myConfig = MyConfig.create() //
 				.setId(COMPONENT_ID) //
 				.build();
@@ -151,7 +151,7 @@ public class PlcNextEssImplTest {
 	}
 
 	@Test
-	public void testRunModuleSuccessfully() throws Exception {
+	void testRunModuleSuccessfully() throws Exception {
 		// prep
 
 		// -- Read
@@ -231,7 +231,7 @@ public class PlcNextEssImplTest {
 	}
 
 	@Test
-	public void testRunModuleGridModeWrongEnum() throws Exception {
+	void testRunModuleGridModeWrongEnum() throws Exception {
 		// prep
 
 		// -- Read
@@ -315,7 +315,7 @@ public class PlcNextEssImplTest {
 	}
 
 	@Test
-	public void testRunModuleGridModeWrongInt() throws Exception {
+	void testRunModuleGridModeWrongInt() throws Exception {
 		// prep
 
 		// -- Read

@@ -15,11 +15,11 @@ import io.openems.edge.core.appmanager.AppManagerTestBundle.PseudoComponentManag
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance.Request;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppConfig;
 
-public class ComponentDefConfigTest {
+class ComponentDefConfigTest {
 	private OpenemsApp app;
 
 	@Test
-	public void testConfig() throws Exception {
+	void testConfig() throws Exception {
 		final var appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(this.app = Apps.testComponentDefConfig(t));
 		}, null, new PseudoComponentManagerFactory());

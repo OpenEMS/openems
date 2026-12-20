@@ -7,13 +7,13 @@ import static io.openems.edge.ess.power.api.Pwr.REACTIVE;
 import static io.openems.edge.ess.power.api.Relationship.EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.GREATER_OR_EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.LESS_OR_EQUALS;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.commons.math3.optim.nonlinear.scalar.GoalType;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.ess.core.power.EssPowerImpl;
@@ -21,12 +21,12 @@ import io.openems.edge.ess.power.api.Relationship;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class PowerDistributionHandlerV2Test {
+class PowerDistributionHandlerV2Test {
 
 	// ========== Single ESS ==========
 
 	@Test
-	public void testEqualsConstraint() throws Exception {
+	void testEqualsConstraint() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -46,7 +46,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testUpperBoundConstraint() throws Exception {
+	void testUpperBoundConstraint() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -67,7 +67,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testLowerBoundConstraint() throws Exception {
+	void testLowerBoundConstraint() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -88,7 +88,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testBoundsClampToZero() throws Exception {
+	void testBoundsClampToZero() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -111,7 +111,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testClampToEssLimits() throws Exception {
+	void testClampToEssLimits() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -131,7 +131,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testClampToChargeLimits() throws Exception {
+	void testClampToChargeLimits() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -151,7 +151,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testNoConstraints() throws Exception {
+	void testNoConstraints() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -168,7 +168,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testConstraintsClearedAfterCycle() throws Exception {
+	void testConstraintsClearedAfterCycle() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -190,7 +190,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testMultipleEss() throws Exception {
+	void testMultipleEss() throws Exception {
 		var p0 = new AtomicInteger();
 		var p1 = new AtomicInteger();
 		final var power = new EssPowerImpl();
@@ -219,7 +219,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testTightestUpperBoundWins() throws Exception {
+	void testTightestUpperBoundWins() throws Exception {
 		var p0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
@@ -244,7 +244,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testReactivePower() throws Exception {
+	void testReactivePower() throws Exception {
 		var p0 = new AtomicInteger();
 		var q0 = new AtomicInteger();
 		final var power = new EssPowerImpl();
@@ -270,7 +270,7 @@ public class PowerDistributionHandlerV2Test {
 	}
 
 	@Test
-	public void testReactivePowerExtremaWithNoConstraint() throws Exception {
+	void testReactivePowerExtremaWithNoConstraint() throws Exception {
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
 				.setPower(power) //
@@ -290,7 +290,7 @@ public class PowerDistributionHandlerV2Test {
 	// ========== Cluster ==========
 
 	@Test
-	public void testClusterSingleMember() throws Exception {
+	void testClusterSingleMember() throws Exception {
 		var p1 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -308,11 +308,11 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster 5kW", cluster0, ALL, ACTIVE, EQUALS, 5000));
 				}));
 
-		assertEquals("ess1 single member", 5000, p1.get());
+		assertEquals(5000, p1.get(), "ess1 single member");
 	}
 
 	@Test
-	public void testClusterSingleMember_NoConstraint() throws Exception {
+	void testClusterSingleMember_NoConstraint() throws Exception {
 		var p1 = new AtomicInteger();
 		final var power = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -326,11 +326,11 @@ public class PowerDistributionHandlerV2Test {
 		var sut = V2TestUtils.createComponentTest(power, cluster0, ess1);
 		sut.next(new TestCase());
 
-		assertEquals("ess1 no power", 0, p1.get());
+		assertEquals(0, p1.get(), "ess1 no power");
 	}
 
 	@Test
-	public void testNoConstraint_AllZero() throws Exception {
+	void testNoConstraint_AllZero() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -358,13 +358,13 @@ public class PowerDistributionHandlerV2Test {
 		var sut = V2TestUtils.createComponentTest(power, cluster0, ess1, ess2, ess3);
 		sut.next(new TestCase());
 
-		assertEquals("ess1", 0, p1.get());
-		assertEquals("ess2", 0, p2.get());
-		assertEquals("ess3", 0, p3.get());
+		assertEquals(0, p1.get(), "ess1");
+		assertEquals(0, p2.get(), "ess2");
+		assertEquals(0, p3.get(), "ess3");
 	}
 
 	@Test
-	public void testDischarge_UnequalCapacities() throws Exception {
+	void testDischarge_UnequalCapacities() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		final var power = new EssPowerImpl();
@@ -389,9 +389,9 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster 20kW", cluster0, ALL, ACTIVE, EQUALS, 20000));
 				}));
 
-		assertEquals("Total", 20000, p1.get() + p2.get());
-		assertEquals("ess1", 5000, p1.get());
-		assertEquals("ess2", 15000, p2.get());
+		assertEquals(20000, p1.get() + p2.get(), "Total");
+		assertEquals(5000, p1.get(), "ess1");
+		assertEquals(15000, p2.get(), "ess2");
 	}
 
 	/**
@@ -399,7 +399,7 @@ public class PowerDistributionHandlerV2Test {
 	 * delivers its maximum.
 	 */
 	@Test
-	public void testDischarge_PartialCapacity() throws Exception {
+	void testDischarge_PartialCapacity() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		final var power = new EssPowerImpl();
@@ -424,15 +424,15 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster 20kW", cluster0, ALL, ACTIVE, EQUALS, 20000));
 				}));
 
-		assertEquals("Total clamped to 10kW", 10000, p1.get() + p2.get());
-		assertEquals("ess1", 5000, p1.get());
-		assertEquals("ess2", 5000, p2.get());
+		assertEquals(10000, p1.get() + p2.get(), "Total clamped to 10kW");
+		assertEquals(5000, p1.get(), "ess1");
+		assertEquals(5000, p2.get(), "ess2");
 	}
 
 	// ========== Nested Cluster ==========
 
 	@Test
-	public void testNestedCluster() throws Exception {
+	void testNestedCluster() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -475,14 +475,14 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster0 20kW", cluster0, ALL, ACTIVE, EQUALS, 20000));
 				}));
 
-		assertEquals("ess1", 5000, p1.get());
-		assertEquals("ess2", 5000, p2.get());
-		assertEquals("ess3", 5000, p3.get());
-		assertEquals("ess4", 5000, p4.get());
+		assertEquals(5000, p1.get(), "ess1");
+		assertEquals(5000, p2.get(), "ess2");
+		assertEquals(5000, p3.get(), "ess3");
+		assertEquals(5000, p4.get(), "ess4");
 	}
 
 	@Test
-	public void testNestedClusterDifferentLimits() throws Exception {
+	void testNestedClusterDifferentLimits() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -530,10 +530,10 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("LEQ", cluster0, ALL, ACTIVE, LESS_OR_EQUALS, 35000));
 				}));
 
-		assertEquals("ess1", -2500, p1.get());
-		assertEquals("ess2", -2500, p2.get());
-		assertEquals("ess3", -2500, p3.get());
-		assertEquals("ess4", -2500, p4.get());
+		assertEquals(-2500, p1.get(), "ess1");
+		assertEquals(-2500, p2.get(), "ess2");
+		assertEquals(-2500, p3.get(), "ess3");
+		assertEquals(-2500, p4.get(), "ess4");
 
 		// Cycle 2: only bounds, no EQUALS → solver picks 0W
 		sut.next(new TestCase() //
@@ -544,14 +544,14 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("LEQ", cluster0, ALL, ACTIVE, LESS_OR_EQUALS, 35000));
 				}));
 
-		assertEquals("ess1", 0, p1.get());
-		assertEquals("ess2", 0, p2.get());
-		assertEquals("ess3", 0, p3.get());
-		assertEquals("ess4", 0, p4.get());
+		assertEquals(0, p1.get(), "ess1");
+		assertEquals(0, p2.get(), "ess2");
+		assertEquals(0, p3.get(), "ess3");
+		assertEquals(0, p4.get(), "ess4");
 	}
 
 	@Test
-	public void testGetPowerExtrema_RespectsConstraint() throws Exception {
+	void testGetPowerExtrema_RespectsConstraint() throws Exception {
 		var ess1 = new DummyManagedSymmetricEss("ess1")//
 				.withAllowedDischargePower(10000)//
 				.withAllowedChargePower(-10000)//
@@ -583,7 +583,7 @@ public class PowerDistributionHandlerV2Test {
 	 * Total delivered = 10+10-2+10 = 28kW.
 	 */
 	@Test
-	public void testEssClusterForceCharge() throws Exception {
+	void testEssClusterForceCharge() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -627,11 +627,11 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster 40kW", cluster0, ALL, ACTIVE, EQUALS, 40000));
 				}));
 
-		assertEquals("ess1", 10000, p1.get());
-		assertEquals("ess2", 10000, p2.get());
-		assertEquals("ess3 force charge", -2000, p3.get());
-		assertEquals("ess4", 10000, p4.get());
-		assertEquals("Total", 28000, p1.get() + p2.get() + p3.get() + p4.get());
+		assertEquals(10000, p1.get(), "ess1");
+		assertEquals(10000, p2.get(), "ess2");
+		assertEquals(-2000, p3.get(), "ess3 force charge");
+		assertEquals(10000, p4.get(), "ess4");
+		assertEquals(28000, p1.get() + p2.get() + p3.get() + p4.get(), "Total");
 	}
 
 	/**
@@ -640,7 +640,7 @@ public class PowerDistributionHandlerV2Test {
 	 * Total delivered = -10-10+2-10 = -28kW.
 	 */
 	@Test
-	public void testEssClusterForceDischarge() throws Exception {
+	void testEssClusterForceDischarge() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -680,11 +680,11 @@ public class PowerDistributionHandlerV2Test {
 							power.createSimpleConstraint("Cluster -40kW", cluster0, ALL, ACTIVE, EQUALS, -40000));
 				}));
 
-		assertEquals("ess1", -10000, p1.get());
-		assertEquals("ess2", -10000, p2.get());
-		assertEquals("ess3 force discharge", 2000, p3.get());
-		assertEquals("ess4", -10000, p4.get());
-		assertEquals("Total", -28000, p1.get() + p2.get() + p3.get() + p4.get());
+		assertEquals(-10000, p1.get(), "ess1");
+		assertEquals(-10000, p2.get(), "ess2");
+		assertEquals(2000, p3.get(), "ess3 force discharge");
+		assertEquals(-10000, p4.get(), "ess4");
+		assertEquals(-28000, p1.get() + p2.get() + p3.get() + p4.get(), "Total");
 	}
 
 	/**
@@ -693,7 +693,7 @@ public class PowerDistributionHandlerV2Test {
 	 * 0W.
 	 */
 	@Test
-	public void testEssClusterNoConstraints() throws Exception {
+	void testEssClusterNoConstraints() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -729,10 +729,10 @@ public class PowerDistributionHandlerV2Test {
 		var sut = V2TestUtils.createComponentTest(power, cluster0, ess1, ess2, ess3, ess4);
 		sut.next(new TestCase());
 
-		assertEquals("ess1", 0, p1.get());
-		assertEquals("ess2", 0, p2.get());
-		assertEquals("ess3 force discharge", 2000, p3.get());
-		assertEquals("ess4", 0, p4.get());
-		assertEquals("Total", 2000, p1.get() + p2.get() + p3.get() + p4.get());
+		assertEquals(0, p1.get(), "ess1");
+		assertEquals(0, p2.get(), "ess2");
+		assertEquals(2000, p3.get(), "ess3 force discharge");
+		assertEquals(0, p4.get(), "ess4");
+		assertEquals(2000, p1.get() + p2.get() + p3.get() + p4.get(), "Total");
 	}
 }

@@ -6,7 +6,7 @@ import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.simulator.datasource.csv.direct.SimulatorDatasourceCsvDirectImpl;
 
-public class SimulatorPvInverterImplTest {
+class SimulatorPvInverterImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

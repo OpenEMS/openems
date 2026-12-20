@@ -1,11 +1,11 @@
 package io.openems.edge.controller.api.rest;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.component.OpenemsComponent;
@@ -13,13 +13,13 @@ import io.openems.edge.common.component.OpenemsComponent;
 /**
  * Test class for RestHandler.
  */
-public class RestHandlerTest {
+class RestHandlerTest {
 
 	/**
 	 * Tests the getChannels method.
 	 */
 	@Test
-	public void testGetChannels() {
+	void testGetChannels() {
 		var foo0 = new DummyComponent("foo0");
 		var bar0 = new DummyComponent("bar0");
 		var dummyComponent = new DummyComponent("dummyComponent");
@@ -78,7 +78,7 @@ public class RestHandlerTest {
 	}
 
 	@Test
-	public void testSplitPathPreservingBracketsWithoutRegex() {
+	void testSplitPathPreservingBracketsWithoutRegex() {
 		final var parts = RestHandler.splitPathPreservingBrackets("rest/channel/_sum/EssSoc");
 
 		assertEquals(4, parts.size());
@@ -89,7 +89,7 @@ public class RestHandlerTest {
 	}
 
 	@Test
-	public void testSplitPathPreservingBracketsWithRegex() {
+	void testSplitPathPreservingBracketsWithRegex() {
 		final var parts = RestHandler.splitPathPreservingBrackets("rest/channel/_sum/Ess[\\/]Soc");
 
 		assertEquals(4, parts.size());

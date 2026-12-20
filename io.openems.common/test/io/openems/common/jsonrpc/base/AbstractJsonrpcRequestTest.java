@@ -1,17 +1,17 @@
 package io.openems.common.jsonrpc.base;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
 import io.openems.common.jsonrpc.request.EdgeRpcRequest;
 
-public class AbstractJsonrpcRequestTest {
+class AbstractJsonrpcRequestTest {
 
 	@Test
-	public void testGetFullyQualifiedMethod() {
+	void testGetFullyQualifiedMethod() {
 		assertEquals("foo", //
 				new GenericJsonrpcRequest("foo", new JsonObject()) //
 						.getFullyQualifiedMethod());

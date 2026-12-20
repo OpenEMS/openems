@@ -54,7 +54,7 @@ import io.openems.edge.timeofusetariff.test.DummyTimeOfUseTariffProvider;
 public class TimeOfUseTariffControllerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		create(//
 				clock, //

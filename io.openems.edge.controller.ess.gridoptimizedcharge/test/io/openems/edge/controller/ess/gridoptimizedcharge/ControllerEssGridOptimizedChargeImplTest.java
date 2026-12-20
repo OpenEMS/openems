@@ -82,7 +82,7 @@ import io.openems.edge.predictor.api.prediction.Prediction;
 import io.openems.edge.predictor.api.test.DummyPredictor;
 import io.openems.edge.predictor.api.test.DummyPredictorManager;
 
-public class ControllerEssGridOptimizedChargeImplTest {
+class ControllerEssGridOptimizedChargeImplTest {
 
 	@Nested
 	class EssControllerTest {
@@ -256,7 +256,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	private DummyMeta meta;
 
 	@BeforeEach
-	public void beforeEach() {
+	void beforeEach() {
 		this.meta = new DummyMeta() //
 				.withGridLimit(l -> l //
 						.setGridSellHardLimit(7000) //
@@ -264,7 +264,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_default_predictions_at_midnight_test() throws Exception {
+	void automatic_default_predictions_at_midnight_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -318,7 +318,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_default_predictions_at_midday_test() throws Exception {
+	void automatic_default_predictions_at_midday_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
 		final var midnight = Instant.now(clock).truncatedTo(DAYS);
 		final var cm = new DummyComponentManager(clock);
@@ -374,7 +374,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_default_predictions_at_midday_averaged_test() throws Exception {
+	void automatic_default_predictions_at_midday_averaged_test() throws Exception {
 		// Sleep between every TestCase to make sure that the Channel Values are added
 		// to the pastValues Map. This is required because the Channel Value timestamp
 		// does not consider the mocked Clock.
@@ -458,7 +458,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_default_predictions_at_evening_test() throws Exception {
+	void automatic_default_predictions_at_evening_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T20:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -534,7 +534,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_no_predictions_test() throws Exception {
+	void automatic_no_predictions_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
 		final var predictorManager = new DummyPredictorManager(
@@ -577,7 +577,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_sell_to_grid_limit_test() throws Exception {
+	void automatic_sell_to_grid_limit_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
 		final var predictorManager = new DummyPredictorManager(
@@ -679,7 +679,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_sell_to_grid_limit_test_with_full_ess() throws Exception {
+	void automatic_sell_to_grid_limit_test_with_full_ess() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
 		final var predictorManager = new DummyPredictorManager(
@@ -784,7 +784,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void automatic_sell_to_grid_limit_buffer_test() throws Exception {
+	void automatic_sell_to_grid_limit_buffer_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
 		final var predictorManager = new DummyPredictorManager(
@@ -886,7 +886,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void manual_midnight_test() throws Exception {
+	void manual_midnight_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -941,7 +941,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void manual_midday_test() throws Exception {
+	void manual_midday_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -994,7 +994,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void hybridEss_manual_midday_test() throws Exception {
+	void hybridEss_manual_midday_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -1050,7 +1050,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void mode_off_test() throws Exception {
+	void mode_off_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -1102,7 +1102,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void no_capacity_left_test() throws Exception {
+	void no_capacity_left_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);
@@ -1156,7 +1156,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void start_production_not_enough_test() throws Exception {
+	void start_production_not_enough_test() throws Exception {
 		// Sleep between every TestCase to make sure that the Channel Values are added
 		// to the pastValues Map. This is required because the Channel Value timestamp
 		// does not consider the mocked Clock.
@@ -1222,7 +1222,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void start_production_average_test() throws Exception {
+	void start_production_average_test() throws Exception {
 		// Sleep between every TestCase to make sure that the Channel Values are added
 		// to the pastValues Map. This is required because the Channel Value timestamp
 		// does not consider the mocked Clock.
@@ -1379,7 +1379,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void getCalculatedPowerLimit_middayTest() {
+	void getCalculatedPowerLimit_middayTest() {
 		/*
 		 * Initial values
 		 */
@@ -1488,7 +1488,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 
 	@Test
 	@Disabled // Avoid creating files in every automatic build
-	public void getCalculatedPowerLimit_wholeDayTest() {
+	void getCalculatedPowerLimit_wholeDayTest() {
 
 		/*
 		 * Initial values
@@ -1838,7 +1838,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void calculateAvailEnergy_test() throws Exception {
+	void calculateAvailEnergy_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		final var midnight = Instant.now(clock).truncatedTo(DAYS);
 		final var cm = new DummyComponentManager(clock);
@@ -1885,7 +1885,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void calculateAvailEnergy_emptyPrediction_test() {
+	void calculateAvailEnergy_emptyPrediction_test() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 
 		// Empty arrays should return 0 instead of throwing IndexOutOfBoundsException
@@ -1895,7 +1895,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void calculateAvailEnergy_shortPrediction_test() {
+	void calculateAvailEnergy_shortPrediction_test() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 
 		// Only 2 prediction entries but targetMinute at 12:00 requires endIndex=16.
@@ -1908,7 +1908,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void testPredictedChargeStart() throws OpenemsException {
+	void testPredictedChargeStart() throws OpenemsException {
 		int targetMinute = ControllerEssGridOptimizedChargeImplTest.getValidTargetMinute("17:00");
 		TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		int capacity = 10_000;
@@ -1954,7 +1954,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void getCalculatedPowerLimit_morningTest_HighCap() {
+	void getCalculatedPowerLimit_morningTest_HighCap() {
 
 		/*
 		 * Initial values
@@ -2007,7 +2007,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void testPvWarning() throws Exception {
+	void testPvWarning() throws Exception {
 
 		var sut = new ControllerEssGridOptimizedChargeImpl();
 		new ControllerTest(sut) //
@@ -2042,7 +2042,7 @@ public class ControllerEssGridOptimizedChargeImplTest {
 	}
 
 	@Test
-	public void testRun_shouldNotTouchEss_untilBothExecutionGatesAllowIt() throws Exception {
+	void testRun_shouldNotTouchEss_untilBothExecutionGatesAllowIt() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T12:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
 		final var predictorManager = new DummyPredictorManager(

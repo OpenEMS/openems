@@ -1,9 +1,9 @@
 package io.openems.edge.predictor.production.linearmodel.prediction;
 
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.when;
 
@@ -16,11 +16,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.types.ChannelAddress;
@@ -30,8 +30,8 @@ import io.openems.edge.timedata.test.DummyTimedata;
 import io.openems.edge.weather.api.QuarterlyWeatherSnapshot;
 import io.openems.edge.weather.api.Weather;
 
-@RunWith(MockitoJUnitRunner.class)
-public class SnowStateMachineTest {
+@ExtendWith(MockitoExtension.class)
+class SnowStateMachineTest {
 
 	private static final ChannelAddress PRODUCTION_CHANNEL_ADDRESS = new ChannelAddress("_sum", "ProductionChannel");
 
@@ -46,8 +46,8 @@ public class SnowStateMachineTest {
 	private SnowStateMachine sut;
 	private DummyTimedata timedata;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.timedata = new DummyTimedata("timedata0");
 		this.sut = new SnowStateMachine(//
 				this.weather, //
@@ -59,7 +59,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldSwitchToSnow_WhenSnowIsFallingAndSnowWillStay() throws Exception {
+	void testRun_ShouldSwitchToSnow_WhenSnowIsFallingAndSnowWillStay() throws Exception {
 		var snowfalls = List.of(1., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 1., 0., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -73,7 +73,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToSnow_WhenSnowIsFallingButSnowWillNotStay() throws Exception {
+	void testRun_ShouldNotSwitchToSnow_WhenSnowIsFallingButSnowWillNotStay() throws Exception {
 		var snowfalls = List.of(1., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 0., 0., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -87,7 +87,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToSnow_WhenSnowIsNotFallingButSnowWillStay() throws Exception {
+	void testRun_ShouldNotSwitchToSnow_WhenSnowIsNotFallingButSnowWillStay() throws Exception {
 		var snowfalls = List.of(0., 1., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 1., 0., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -101,7 +101,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldSwitchToNormal_WhenNoSnowOnGroundAndSnowWillNotStay() throws Exception {
+	void testRun_ShouldSwitchToNormal_WhenNoSnowOnGroundAndSnowWillNotStay() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(0., 1., 1., 1., 0., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -117,7 +117,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToNormal_WhenStillSnowOnGroundButSnowWillNotStay() throws Exception {
+	void testRun_ShouldNotSwitchToNormal_WhenStillSnowOnGroundButSnowWillNotStay() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 0., 0., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -134,7 +134,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToNormal_WhenNoSnowOnGroundButSnowWillStay() throws Exception {
+	void testRun_ShouldNotSwitchToNormal_WhenNoSnowOnGroundButSnowWillStay() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(0., 1., 1., 1., 1., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -151,7 +151,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldSwitchToNormal_WhenSnowAtLeast24hAndStableHighProduction() throws Exception {
+	void testRun_ShouldSwitchToNormal_WhenSnowAtLeast24hAndStableHighProduction() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 1., 1., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -177,7 +177,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToNormal_WhenSnowAtLeast24hButNoStableHighProduction() throws Exception {
+	void testRun_ShouldNotSwitchToNormal_WhenSnowAtLeast24hButNoStableHighProduction() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 1., 1., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -203,7 +203,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldNotSwitchToNormal_WhenSnowNotAtLeast24hButStableHighProduction() throws Exception {
+	void testRun_ShouldNotSwitchToNormal_WhenSnowNotAtLeast24hButStableHighProduction() throws Exception {
 		var snowfalls = List.of(0., 0., 0., 0., 0., 0., 0., 0., 0., 0.);
 		var snowDepths = List.of(1., 1., 1., 1., 1., 1., 1., 1., 1., 1.);
 		var weatherData = this.buildWeatherData(snowfalls, snowDepths);
@@ -227,7 +227,7 @@ public class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldThrowException_WhenNoWeatherData() throws Exception {
+	void testRun_ShouldThrowException_WhenNoWeatherData() throws Exception {
 		when(this.weather.getQuarterlyWeatherForecast(anyInt())).thenThrow(OpenemsException.class);
 
 		var exception = assertThrows(PredictionException.class, () -> {

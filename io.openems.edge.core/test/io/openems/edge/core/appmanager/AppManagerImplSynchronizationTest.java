@@ -22,12 +22,12 @@ import io.openems.edge.core.appmanager.AppManagerTestBundle.PseudoComponentManag
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.DeleteAppInstance;
 
-public class AppManagerImplSynchronizationTest {
+class AppManagerImplSynchronizationTest {
 
 	private AppManagerImpl appManager;
 
 	@BeforeEach
-	public void before() throws Exception {
+	void before() throws Exception {
 		final var appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					Apps.kebaEvcs(t), //
@@ -43,7 +43,7 @@ public class AppManagerImplSynchronizationTest {
 	}
 
 	@Test
-	public void testInstallationOfNotAvailableApp() throws Exception {
+	void testInstallationOfNotAvailableApp() throws Exception {
 		assertThrows(OpenemsNamedException.class, () -> {
 			this.appManager.handleAddAppInstanceRequest(DUMMY_ADMIN,
 					new AddAppInstance.Request("someAppId", "key", "alias", JsonUtils.buildJsonObject() //
@@ -57,7 +57,7 @@ public class AppManagerImplSynchronizationTest {
 	}
 
 	@Test
-	public void testRemoveOfNotAvailableInstance() throws Exception {
+	void testRemoveOfNotAvailableInstance() throws Exception {
 		this.appManager.handleDeleteAppInstanceRequest(DUMMY_ADMIN, new DeleteAppInstance.Request(UUID.randomUUID()));
 
 		// if instance is not existing no need to modify
@@ -67,7 +67,7 @@ public class AppManagerImplSynchronizationTest {
 	}
 
 	@Test
-	public void testSimulateAfterInstallation() throws Exception {
+	void testSimulateAfterInstallation() throws Exception {
 		assertTrue(this.appManager.lockModifyingApps.tryLock());
 		this.appManager.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.PvInverter.SolarEdge", "key", "alias", JsonUtils.buildJsonObject() //
@@ -80,7 +80,7 @@ public class AppManagerImplSynchronizationTest {
 
 	@Test
 	@Disabled
-	public void testSimulateLockWaitingForModification() throws Exception {
+	void testSimulateLockWaitingForModification() throws Exception {
 		this.appManager.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.PvInverter.SolarEdge", "key", "alias", JsonUtils.buildJsonObject() //
 						.build()));
@@ -110,7 +110,7 @@ public class AppManagerImplSynchronizationTest {
 	}
 
 	@Test
-	public void testSimulateBeforeModified() throws Exception {
+	void testSimulateBeforeModified() throws Exception {
 		// simulate after an instance got created and the configuration was requested to
 		// update
 		assertTrue(this.appManager.lockModifyingApps.tryLock());

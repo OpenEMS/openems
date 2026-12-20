@@ -35,10 +35,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class ControllerCleverPvImplTest {
+class ControllerCleverPvImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var sut = new ControllerCleverPvImpl();
 		final var sum = new DummySum();
@@ -97,7 +97,7 @@ public class ControllerCleverPvImplTest {
 	}
 
 	@Test
-	public void testNoDischarge() throws Exception {
+	void testNoDischarge() throws Exception {
 		final var clock = createDummyClock();
 		final var executor = dummyBridgeHttpExecutor(clock);
 		final var fetcher = dummyEndpointFetcher();
@@ -181,7 +181,7 @@ public class ControllerCleverPvImplTest {
 	}
 
 	@Test
-	public void testReadOnly() throws Exception {
+	void testReadOnly() throws Exception {
 		final var clock = createDummyClock();
 		final var executor = dummyBridgeHttpExecutor(clock);
 		final var fetcher = dummyEndpointFetcher();

@@ -1,13 +1,13 @@
 package io.openems.edge.bridge.mbus;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class BridgeMbusImplTest {
+class BridgeMbusImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new BridgeMbusImpl()) //
 				.activate(MyConfig.create() //
 						.setId("mbus0") //

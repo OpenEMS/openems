@@ -5,7 +5,7 @@ import static io.openems.edge.fenecon.mini.ess.FeneconMiniEss.ChannelId.PCS_MODE
 import static io.openems.edge.fenecon.mini.ess.FeneconMiniEss.ChannelId.SETUP_MODE;
 import static io.openems.edge.fenecon.mini.ess.FeneconMiniEss.ChannelId.STATE_MACHINE;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -14,7 +14,7 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 import io.openems.edge.fenecon.mini.ess.statemachine.StateMachine.State;
 
-public class FeneconMiniEssImplTest {
+class FeneconMiniEssImplTest {
 
 	/**
 	 * Tests activating write-mode when it was not activated before.
@@ -22,7 +22,7 @@ public class FeneconMiniEssImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testWriteModeSet() throws Exception {
+	void testWriteModeSet() throws Exception {
 		new ManagedSymmetricEssTest(new FeneconMiniEssImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("power", new DummyPower()) //
@@ -63,7 +63,7 @@ public class FeneconMiniEssImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testWriteModeAlreadySet() throws Exception {
+	void testWriteModeAlreadySet() throws Exception {
 		new ManagedSymmetricEssTest(new FeneconMiniEssImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("power", new DummyPower()) //
@@ -91,7 +91,7 @@ public class FeneconMiniEssImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testReadonlyModeSet() throws Exception {
+	void testReadonlyModeSet() throws Exception {
 		new ManagedSymmetricEssTest(new FeneconMiniEssImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("power", new DummyPower()) //
@@ -132,7 +132,7 @@ public class FeneconMiniEssImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testReadonlyModeAlreadySet() throws Exception {
+	void testReadonlyModeAlreadySet() throws Exception {
 		new ManagedSymmetricEssTest(new FeneconMiniEssImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("power", new DummyPower()) //

@@ -16,10 +16,10 @@ import com.google.gson.JsonPrimitive;
 
 import io.openems.common.types.ChannelAddress;
 
-public class SerialNumberSaverImplConfigDiffTest {
+class SerialNumberSaverImplConfigDiffTest {
 
 	@Test
-	public void testApplyToNoChange() {
+	void testApplyToNoChange() {
 		final var diff = new SerialNumberStorageImpl.ConfigDiff(emptyList(), emptyList());
 
 		final var data = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
@@ -33,7 +33,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testApplyToElementAdded() {
+	void testApplyToElementAdded() {
 		final var diff = new SerialNumberStorageImpl.ConfigDiff(List.of(//
 				Map.entry(new ChannelAddress("key", "value2Key"), new JsonPrimitive("value2")) //
 		), emptyList());
@@ -50,7 +50,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testApplyToElementAddedDifferentComponent() {
+	void testApplyToElementAddedDifferentComponent() {
 		final var diff = new SerialNumberStorageImpl.ConfigDiff(List.of(//
 				Map.entry(new ChannelAddress("key2", "value1Key"), new JsonPrimitive("value")) //
 		), emptyList());
@@ -66,7 +66,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testApplyToElementChanged() {
+	void testApplyToElementChanged() {
 		final var diff = new SerialNumberStorageImpl.ConfigDiff(List.of(//
 				Map.entry(new ChannelAddress("key", "value1Key"), new JsonPrimitive("newValue")) //
 		), emptyList());
@@ -82,7 +82,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testApplyToElementRemoved() {
+	void testApplyToElementRemoved() {
 		final var diff = new SerialNumberStorageImpl.ConfigDiff(emptyList(),
 				List.of(new ChannelAddress("key", "value1Key")));
 
@@ -95,7 +95,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenNoChange() {
+	void testBetweenNoChange() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> t.put("value1Key", new JsonPrimitive("value"))));
 		});
@@ -110,7 +110,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenValueChanged() {
+	void testBetweenValueChanged() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> t.put("value1Key", new JsonPrimitive("value"))));
 		});
@@ -129,7 +129,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenValueRemoved() {
+	void testBetweenValueRemoved() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> {
 				t.put("value1Key", new JsonPrimitive("value"));
@@ -150,7 +150,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenValueRemovedWholeComponent() {
+	void testBetweenValueRemovedWholeComponent() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> {
 				t.put("value1Key", new JsonPrimitive("value"));
@@ -174,7 +174,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenValueAdded() {
+	void testBetweenValueAdded() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> t.put("value1Key", new JsonPrimitive("value"))));
 		});
@@ -196,7 +196,7 @@ public class SerialNumberSaverImplConfigDiffTest {
 	}
 
 	@Test
-	public void testBetweenValueAddedDifferentComponent() {
+	void testBetweenValueAddedDifferentComponent() {
 		final var data1 = apply(new HashMap<String, Map<String, JsonElement>>(), map -> {
 			map.put("key", apply(new HashMap<>(), t -> t.put("value1Key", new JsonPrimitive("value"))));
 		});

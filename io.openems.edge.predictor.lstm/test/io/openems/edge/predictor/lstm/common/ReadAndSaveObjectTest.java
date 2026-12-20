@@ -1,14 +1,12 @@
 package io.openems.edge.predictor.lstm.common;
 
 import static io.openems.edge.predictor.lstm.common.ReadAndSaveModels.MODEL_FOLDER;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-
-//import org.junit.Test;
 
 import io.openems.common.OpenemsConstants;
 
@@ -18,7 +16,7 @@ import io.openems.common.OpenemsConstants;
  * HyperParameters class and involve saving objects to JSON files and reading
  * them back for validation.
  */
-public class ReadAndSaveObjectTest {
+class ReadAndSaveObjectTest {
 
 	/**
 	 * Test method for saving an object to a file using Gson serialization.

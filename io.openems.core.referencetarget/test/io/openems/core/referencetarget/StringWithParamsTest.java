@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class StringWithParamsTest {
 
 	@Test
-	public void testSingleArgument() {
+	void testSingleArgument() {
 		final var s = new StringWithParams("(id=${config.id})");
 
 		assertEquals(1, s.parameter().size());
@@ -20,7 +20,7 @@ class StringWithParamsTest {
 	}
 
 	@Test
-	public void testArrayArgument() {
+	void testArrayArgument() {
 		final var s = new StringWithParams("(id=${config.ids})");
 
 		assertEquals(1, s.parameter().size());
@@ -31,7 +31,7 @@ class StringWithParamsTest {
 	}
 
 	@Test
-	public void testArraySingleValueArgument() {
+	void testArraySingleValueArgument() {
 		final var s = new StringWithParams("(id=${config.ids})");
 
 		assertEquals(1, s.parameter().size());
@@ -42,7 +42,7 @@ class StringWithParamsTest {
 	}
 
 	@Test
-	public void testArrayEmptyValueArgument() {
+	void testArrayEmptyValueArgument() {
 		final var s = new StringWithParams("(id=${config.ids})");
 
 		assertEquals(1, s.parameter().size());

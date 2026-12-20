@@ -1,13 +1,13 @@
 package io.openems.edge.ess.core.power.v1.optimizers;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 
 import org.apache.commons.math3.optim.PointValuePair;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.function.ThrowingFunction;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
@@ -18,7 +18,7 @@ import io.openems.edge.ess.power.api.Inverter;
 import io.openems.edge.ess.power.api.ThreePhaseInverter;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ReduceNumberOfUsedInvertersTest {
+class ReduceNumberOfUsedInvertersTest {
 
 	private static ReduceNumberOfUsedInverters sut;
 
@@ -33,8 +33,8 @@ public class ReduceNumberOfUsedInvertersTest {
 	private static ThreePhaseInverter inverter2;
 	private static ThreePhaseInverter inverter3;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		ess0 = new DummyManagedSymmetricEss("ess0").withSoc(10);
 		ess1 = new DummyManagedSymmetricEss("ess1").withSoc(20);
 		ess2 = new DummyManagedSymmetricEss("ess2").withSoc(30);
@@ -54,7 +54,7 @@ public class ReduceNumberOfUsedInvertersTest {
 	}
 
 	@Test
-	public void testNumberOfUsedInverters() {
+	void testNumberOfUsedInverters() {
 		var requiredNumberOfInverters = 3;
 
 		var validateFunction = new ValidateFunction(allInverters, requiredNumberOfInverters);
@@ -69,7 +69,7 @@ public class ReduceNumberOfUsedInvertersTest {
 	}
 
 	@Test
-	public void testActualInvertersOnDischarge() {
+	void testActualInvertersOnDischarge() {
 		var validateFunction = new ValidateFunction(allInverters, 2);
 		var inverters = sut.apply(allInverters, TargetDirection.DISCHARGE, validateFunction);
 
@@ -84,7 +84,7 @@ public class ReduceNumberOfUsedInvertersTest {
 	}
 
 	@Test
-	public void testActualInvertersOnCharge() {
+	void testActualInvertersOnCharge() {
 		var validateFunction = new ValidateFunction(allInverters, 3);
 		var inverters = sut.apply(allInverters, TargetDirection.CHARGE, validateFunction);
 

@@ -6,7 +6,7 @@ import static io.openems.edge.common.sum.Sum.ChannelId.GRID_ACTIVE_POWER;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.LEVEL;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.test.TimeLeapClock;
@@ -19,7 +19,7 @@ import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerHeatingElementImplTest4 {
+class ControllerHeatingElementImplTest4 {
 
 	private static final TimeLeapClock CLOCK = createDummyClock();
 
@@ -48,7 +48,7 @@ public class ControllerHeatingElementImplTest4 {
 	}
 
 	@Test
-	public void testDischargeTakeIntoAccount() throws OpenemsNamedException, Exception {
+	void testDischargeTakeIntoAccount() throws OpenemsNamedException, Exception {
 		prepareTest(Mode.AUTOMATIC, Level.LEVEL_3)//
 				.next(new TestCase()//
 						.input(GRID_ACTIVE_POWER, -2500)//
@@ -71,7 +71,7 @@ public class ControllerHeatingElementImplTest4 {
 	}
 
 	@Test
-	public void realDataTest() throws OpenemsNamedException, Exception {
+	void realDataTest() throws OpenemsNamedException, Exception {
 		prepareTest(Mode.AUTOMATIC, Level.LEVEL_3)//
 				// ramp up to level 3, with one Level change per minimumSwitchingTime
 				.next(new TestCase()//

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class TreeSolverConservationRegressionTest {
+class TreeSolverConservationRegressionTest {
 
 	private static DummyManagedSymmetricEss ess(String id, int chargeMin, int dischargeMax) {
 		return new DummyManagedSymmetricEss(id) //
@@ -24,7 +24,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testFeasibleClusterTargetWithPositiveMinimumDischarge() {
+	void testFeasibleClusterTargetWithPositiveMinimumDischarge() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
 		var cluster = new DummyMetaEss("cluster", a, b);
@@ -40,7 +40,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testSameTargetWithReverseMemberOrder() {
+	void testSameTargetWithReverseMemberOrder() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
 		var cluster = new DummyMetaEss("cluster", b, a);
@@ -54,7 +54,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testZeroClusterTargetWithForcedDischarge() {
+	void testZeroClusterTargetWithForcedDischarge() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
 		var cluster = new DummyMetaEss("cluster", a, b);
@@ -70,7 +70,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testOrdinaryProportionalDistributionUnchanged() {
+	void testOrdinaryProportionalDistributionUnchanged() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", -10000, 10000);
 		var cluster = new DummyMetaEss("cluster", a, b);
@@ -84,7 +84,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testResidualSharedByAvailableHeadroom() {
+	void testResidualSharedByAvailableHeadroom() {
 		var a = ess("essA", -5000, 5000);
 		var c = ess("essC", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
@@ -100,7 +100,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testResidualSharesUnaffectedByChildOrder() {
+	void testResidualSharesUnaffectedByChildOrder() {
 		var a = ess("essA", -5000, 5000);
 		var c = ess("essC", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
@@ -116,7 +116,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testFeasibleNegativeTargetWithForcedCharging() {
+	void testFeasibleNegativeTargetWithForcedCharging() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", -10000, -4000);
 		var cluster = new DummyMetaEss("cluster", a, b);
@@ -131,7 +131,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testInfeasibleTargetStillRespectsHardwareMaximum() {
+	void testInfeasibleTargetStillRespectsHardwareMaximum() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
 		var cluster = new DummyMetaEss("cluster", a, b);
@@ -145,7 +145,7 @@ public class TreeSolverConservationRegressionTest {
 	}
 
 	@Test
-	public void testNoClusterConstraintPreservesForcedDischarge() {
+	void testNoClusterConstraintPreservesForcedDischarge() {
 		var a = ess("essA", -10000, 10000);
 		var b = ess("essB", 4000, 10000);
 		var cluster = new DummyMetaEss("cluster", a, b);

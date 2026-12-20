@@ -1,27 +1,24 @@
 package io.openems.edge.controller.ess.sohcycle.statemachine;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.Arrays;
-import java.util.Collection;
+import java.util.stream.Stream;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
-import org.junit.runners.Parameterized.Parameters;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import io.openems.edge.controller.ess.sohcycle.Config;
 import io.openems.edge.controller.ess.sohcycle.ControllerEssSohCycleImpl;
 import io.openems.edge.controller.ess.sohcycle.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-@RunWith(Parameterized.class)
-public class ContextCellVoltageDeltaParamTest {
+class ContextCellVoltageDeltaParamTest {
 
     private static final String ESS_ID = "ess0";
     private static final String CONTROLLER_ID = "ctrl0";
@@ -33,30 +30,19 @@ public class ContextCellVoltageDeltaParamTest {
     private Config config;
     private Clock clock;
 
-    @Parameters(name = "{index}: max={0}, storedMin={1} => expectedDelta={2}")
-    public static Collection<Object[]> data() {
-        return Arrays.asList(new Object[][] {
+    static Stream<Arguments> data() {
+        return Stream.of(//
             // max, storedMin, expectedDelta
-            { null, 3200, null },      // undefined max
-            { 3300, null, null },      // undefined min
-            { 3300, 3200, 100 },       // positive delta
-            { 3200, 3250, null },      // negative delta treated as undefined
-            { 3230, 3230, 0 },         // zero delta
-        });
+            Arguments.of(null, 3200, null), // undefined max
+            Arguments.of(3300, null, null), // undefined min
+            Arguments.of(3300, 3200, 100), // positive delta
+            Arguments.of(3200, 3250, null), // negative delta treated as undefined
+            Arguments.of(3230, 3230, 0) // zero delta
+        );
     }
 
-    private final Integer max;
-    private final Integer storedMin;
-    private final Integer expected;
-
-    public ContextCellVoltageDeltaParamTest(Integer max, Integer storedMin, Integer expected) {
-        this.max = max;
-        this.storedMin = storedMin;
-        this.expected = expected;
-    }
-
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         this.controller = new ControllerEssSohCycleImpl();
         this.ess = new DummyManagedSymmetricEss(ESS_ID) //
                 .withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
@@ -69,24 +55,24 @@ public class ContextCellVoltageDeltaParamTest {
                 .build();
     }
 
-    @Test
-    public void testDelta() {
+    @ParameterizedTest(name = "{index}: max={0}, storedMin={1} => expectedDelta={2}")
+    @MethodSource("data")
+    void testDelta(Integer max, Integer storedMin, Integer expected) {
         var context = new Context(this.controller, this.config, this.clock, this.ess);
 
-        if (this.storedMin != null) {
-            context.setMeasurementChargingMaxMinVoltage(this.storedMin);
+        if (storedMin != null) {
+            context.setMeasurementChargingMaxMinVoltage(storedMin);
         }
 
-        if (this.max != null) {
-            context.setMeasurementChargingMaxVoltage(this.max);
+        if (max != null) {
+            context.setMeasurementChargingMaxVoltage(max);
         }
 
         var delta = context.calculateCellVoltageDelta();
-        if (this.expected == null) {
+        if (expected == null) {
             assertNull(delta);
         } else {
-            assertEquals(this.expected, delta);
+            assertEquals(expected, delta);
         }
     }
 }
-

@@ -1,11 +1,11 @@
 package io.openems.edge.controller.api.backend;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Lists;
 
@@ -18,52 +18,52 @@ import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.backend.SendChannelValuesWorkerTest.DummyComponent.DummyEnum;
 
-public class SendChannelValuesWorkerTest {
+class SendChannelValuesWorkerTest {
 
 	@Test
-	public void testAggregateNaturalCumulated() {
+	void testAggregateNaturalCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(true, OpenemsType.LONG, //
 				Lists.newArrayList(2, 4));
 		assertEquals(4, value.getAsLong());
 	}
 
 	@Test
-	public void testAggregateNaturalNotCumulated() {
+	void testAggregateNaturalNotCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(false, OpenemsType.LONG, //
 				Lists.newArrayList(2, 7));
 		assertEquals(5, value.getAsLong());
 	}
 
 	@Test
-	public void testAggregateFloatingCumulated() {
+	void testAggregateFloatingCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(true, OpenemsType.DOUBLE, //
 				Lists.newArrayList(2.23, 4.75));
 		assertEquals(4.75, value.getAsDouble(), 0);
 	}
 
 	@Test
-	public void testAggregateFloatingNotCumulated() {
+	void testAggregateFloatingNotCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(false, OpenemsType.DOUBLE, //
 				Lists.newArrayList(2.9, 7.1));
 		assertEquals(5, value.getAsDouble(), 0);
 	}
 
 	@Test
-	public void testAggregateStringCumulated() {
+	void testAggregateStringCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(true, OpenemsType.STRING, //
 				Lists.newArrayList("a", "b", "c", "d", "e"));
 		assertEquals("a", value.getAsString());
 	}
 
 	@Test
-	public void testAggregateStringNotCumulated() {
+	void testAggregateStringNotCumulated() {
 		final var value = SendChannelValuesWorker.aggregate(false, OpenemsType.STRING, //
 				Lists.newArrayList("a", "b", "c", "d", "e"));
 		assertEquals("a", value.getAsString());
 	}
 
 	@Test
-	public void testAggregateEnumDocExactValueInsteadOfRounded() throws Exception {
+	void testAggregateEnumDocExactValueInsteadOfRounded() throws Exception {
 		testAggregateEnumChannel(4, channel -> {
 			writeValue(channel, DummyEnum.VALUE_1);
 			writeValue(channel, DummyEnum.VALUE_3);
@@ -74,7 +74,7 @@ public class SendChannelValuesWorkerTest {
 	}
 
 	@Test
-	public void testAggregateEnumChannelHandleNulls() throws Exception {
+	void testAggregateEnumChannelHandleNulls() throws Exception {
 		testAggregateEnumChannel(5, channel -> {
 			writeValue(channel, DummyEnum.VALUE_1);
 			writeValue(channel, null);
@@ -86,7 +86,7 @@ public class SendChannelValuesWorkerTest {
 	}
 
 	@Test
-	public void testAggregateEnumChannelSameAmountButLatests() throws Exception {
+	void testAggregateEnumChannelSameAmountButLatests() throws Exception {
 		testAggregateEnumChannel(5, channel -> {
 			writeValue(channel, DummyEnum.VALUE_1);
 			writeValue(channel, DummyEnum.VALUE_1);
@@ -98,7 +98,7 @@ public class SendChannelValuesWorkerTest {
 	}
 
 	@Test
-	public void testAggregateEnumChannelSameAmountButLatestsWithAll() throws Exception {
+	void testAggregateEnumChannelSameAmountButLatestsWithAll() throws Exception {
 		testAggregateEnumChannel(4, channel -> {
 			writeValue(channel, DummyEnum.VALUE_1);
 			writeValue(channel, DummyEnum.VALUE_2);
@@ -109,7 +109,7 @@ public class SendChannelValuesWorkerTest {
 	}
 
 	@Test
-	public void testAggregateEnumChannelSameAmountButLatestsWithAllViceVersa() throws Exception {
+	void testAggregateEnumChannelSameAmountButLatestsWithAllViceVersa() throws Exception {
 		testAggregateEnumChannel(4, channel -> {
 			writeValue(channel, DummyEnum.VALUE_3);
 			writeValue(channel, DummyEnum.VALUE_2);

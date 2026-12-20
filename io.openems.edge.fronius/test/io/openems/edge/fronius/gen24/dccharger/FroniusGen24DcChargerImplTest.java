@@ -7,7 +7,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.fronius.enums.PvString;
 
-public class FroniusGen24DcChargerImplTest {
+class FroniusGen24DcChargerImplTest {
 
 	@Test
 	void test() throws Exception {

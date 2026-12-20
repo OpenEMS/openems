@@ -3,26 +3,26 @@ package io.openems.edge.ess.core.power.v1;
 import static io.openems.edge.common.type.Phase.SingleOrAllPhase.ALL;
 import static io.openems.edge.ess.power.api.Pwr.ACTIVE;
 import static io.openems.edge.ess.power.api.Relationship.EQUALS;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.ess.core.power.v1.data.TargetDirection;
 import io.openems.edge.ess.core.power.v1.solver.LinearConstraintsSolver;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class TargetDirectionTest {
+class TargetDirectionTest {
 
 	private static DummyManagedSymmetricEss ess0;
 	private static Data data;
 
 	public static final LinearConstraintsSolver linearConstraintsSolver = new LinearConstraintsSolver();
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		ess0 = new DummyManagedSymmetricEss("ess0") //
 				.withAllowedChargePower(-9000) //
 				.withAllowedDischargePower(9000) //
@@ -31,7 +31,7 @@ public class TargetDirectionTest {
 	}
 
 	@Test
-	public void testGetTargetDirection() throws Exception {
+	void testGetTargetDirection() throws Exception {
 		// #1
 		data.addSimpleConstraint("", ess0.id(), ALL, ACTIVE, EQUALS, 0);
 		assertEquals(TargetDirection.KEEP_ZERO, //

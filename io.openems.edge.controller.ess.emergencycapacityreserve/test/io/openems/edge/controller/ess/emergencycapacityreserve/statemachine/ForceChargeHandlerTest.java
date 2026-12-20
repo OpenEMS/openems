@@ -1,16 +1,16 @@
 package io.openems.edge.controller.ess.emergencycapacityreserve.statemachine;
 
 import static io.openems.edge.controller.ess.emergencycapacityreserve.statemachine.ForceChargePvHandler.getAcPvProduction;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 
-public class ForceChargeHandlerTest {
+class ForceChargeHandlerTest {
 
 	@Test
-	public void testGetAcPvProduction() {
+	void testGetAcPvProduction() {
 		var sum = new DummySum();
 
 		// Fallback to 'zero' for null

@@ -2,7 +2,7 @@ package io.openems.edge.evcs.goe.http;
 
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.ofBridgeImpl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
 import io.openems.edge.bridge.http.cycle.HttpBridgeCycleServiceDefinition;
@@ -10,10 +10,10 @@ import io.openems.edge.bridge.http.cycle.dummy.DummyCycleSubscriber;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.PhaseRotation;
 
-public class EvcsGoeHttpImplTest {
+class EvcsGoeHttpImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new EvcsGoeHttpImpl()) //
 				.addReference("httpBridgeFactory",
 						ofBridgeImpl(DummyBridgeHttpFactory::dummyEndpointFetcher,

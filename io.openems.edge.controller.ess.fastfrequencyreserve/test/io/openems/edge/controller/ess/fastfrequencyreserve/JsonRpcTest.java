@@ -1,7 +1,6 @@
 package io.openems.edge.controller.ess.fastfrequencyreserve;
 
 import java.net.URI;
-//import org.junit.Test;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -10,8 +9,8 @@ import java.util.Map;
 
 import io.openems.edge.controller.ess.fastfrequencyreserve.enums.ActivationTime;
 import io.openems.edge.controller.ess.fastfrequencyreserve.enums.SupportDuration;
-import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest;
 import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest.ActivateFastFreqReserveSchedule;
+import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest;
 
 /**
  * This Test demonstrates the usage of the OpenEMS Backend-to-Backend API
@@ -19,7 +18,7 @@ import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFa
  * the B2bWebsocket component via Apache Felix. Afterwards uncomment the "@Test"
  * annotations below and execute the Tests.
  */
-public class JsonRpcTest {
+class JsonRpcTest {
 
 	private static final String URI = "ws://localhost:8076";
 	private static final String USERNAME = "user";

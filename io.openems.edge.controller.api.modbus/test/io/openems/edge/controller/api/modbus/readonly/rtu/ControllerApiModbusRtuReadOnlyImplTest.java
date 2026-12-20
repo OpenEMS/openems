@@ -13,10 +13,10 @@ import io.openems.edge.controller.api.modbus.LogVerbosity;
 import io.openems.edge.controller.api.modbus.MyRtuConfig;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerApiModbusRtuReadOnlyImplTest {
+class ControllerApiModbusRtuReadOnlyImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerApiModbusRtuReadOnlyImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //

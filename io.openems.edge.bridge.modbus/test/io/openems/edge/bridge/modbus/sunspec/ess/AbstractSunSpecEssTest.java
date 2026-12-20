@@ -29,7 +29,7 @@ import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.api.SymmetricEss;
 import io.openems.edge.ess.power.api.Power;
 
-public class AbstractSunSpecEssTest {
+class AbstractSunSpecEssTest {
 
 	private static class DummySunSpecEssImpl extends AbstractSunSpecEss
 			implements ManagedSymmetricEss, SymmetricEss, OpenemsComponent {
@@ -83,19 +83,19 @@ public class AbstractSunSpecEssTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var sut = new DummySunSpecEssImpl();
 		assertNotNull(sut.debugLog());
 	}
 
 	@Test
-	public void testOnSunSpecInitializationCompleted() throws Exception {
+	void testOnSunSpecInitializationCompleted() throws Exception {
 		var sut = new DummySunSpecEssImpl();
 		sut.onSunSpecInitializationCompleted();
 	}
 
 	@Test
-	public void testGetSunSpecChannel() throws Exception {
+	void testGetSunSpecChannel() throws Exception {
 		var sut = new DummySunSpecEssImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -130,7 +130,7 @@ public class AbstractSunSpecEssTest {
 	}
 
 	@Test
-	public void testGetSunSpecChannelOrError() throws Exception {
+	void testGetSunSpecChannelOrError() throws Exception {
 		var sut = new DummySunSpecEssImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //

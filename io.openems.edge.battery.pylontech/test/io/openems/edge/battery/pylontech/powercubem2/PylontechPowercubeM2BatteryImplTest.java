@@ -1,6 +1,6 @@
 package io.openems.edge.battery.pylontech.powercubem2;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.pylontech.powercubem2.statemachine.StateMachine;
@@ -14,10 +14,10 @@ import io.openems.edge.common.test.DummyComponentManager;
  * Checks that the battery wakes up correctly and progresses through the state
  * machine in response to commands.
  */
-public class PylontechPowercubeM2BatteryImplTest {
+class PylontechPowercubeM2BatteryImplTest {
 
 	@Test
-	public void wakeUpBattery() throws Exception {
+	void wakeUpBattery() throws Exception {
 		new ComponentTest(new PylontechPowercubeM2BatteryImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -42,7 +42,7 @@ public class PylontechPowercubeM2BatteryImplTest {
 	}
 
 	@Test
-	public void stopBattery() throws Exception {
+	void stopBattery() throws Exception {
 		new ComponentTest(new PylontechPowercubeM2BatteryImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -66,7 +66,7 @@ public class PylontechPowercubeM2BatteryImplTest {
 	}
 
 	@Test
-	public void faultTest() throws Exception { // TODO: Set faults for this test
+	void faultTest() throws Exception { // TODO: Set faults for this test
 		new ComponentTest(new PylontechPowercubeM2BatteryImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -83,7 +83,7 @@ public class PylontechPowercubeM2BatteryImplTest {
 	}
 
 	@Test
-	public void nPilesTest() throws Exception { // Check that channels can be added dynamically
+	void nPilesTest() throws Exception { // Check that channels can be added dynamically
 		new ComponentTest(new PylontechPowercubeM2BatteryImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //

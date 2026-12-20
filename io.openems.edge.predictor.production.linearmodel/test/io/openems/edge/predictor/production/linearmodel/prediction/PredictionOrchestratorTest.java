@@ -1,6 +1,6 @@
 package io.openems.edge.predictor.production.linearmodel.prediction;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -11,10 +11,10 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.regression.Regressor;
@@ -22,8 +22,8 @@ import io.openems.edge.predictor.production.linearmodel.services.FeatureEngineer
 import io.openems.edge.predictor.production.linearmodel.services.PredictionDataService;
 import io.openems.edge.weather.api.Weather;
 
-@RunWith(MockitoJUnitRunner.class)
-public class PredictionOrchestratorTest {
+@ExtendWith(MockitoExtension.class)
+class PredictionOrchestratorTest {
 
 	@Mock
 	private PredictionDataService predictionDataService;
@@ -38,7 +38,7 @@ public class PredictionOrchestratorTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testRunPrediction_ShouldPredictExpectedValues() throws Exception {
+	void testRunPrediction_ShouldPredictExpectedValues() throws Exception {
 		var predictionContext = new PredictionContext(//
 				mock(Weather.class), //
 				mock(Clock.class), //

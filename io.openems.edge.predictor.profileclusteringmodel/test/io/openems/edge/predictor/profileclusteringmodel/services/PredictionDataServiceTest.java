@@ -1,22 +1,22 @@
 package io.openems.edge.predictor.profileclusteringmodel.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class PredictionDataServiceTest {
+class PredictionDataServiceTest {
 
 	@Test
-	public void testFetchSeriesForWindow_ShouldReturnCorrectSeries() throws Exception {
+	void testFetchSeriesForWindow_ShouldReturnCorrectSeries() throws Exception {
 		var timedata = new DummyTimedata("timedata0");
 		var clock = Clock.fixed(ZonedDateTime.parse("2025-07-10T00:00:00+02:00").toInstant(),
 				ZoneId.of("Europe/Berlin"));
@@ -56,7 +56,7 @@ public class PredictionDataServiceTest {
 	}
 
 	@Test
-	public void testFetchSeriesForToday_ShouldReturnDataForToday() throws Exception {
+	void testFetchSeriesForToday_ShouldReturnDataForToday() throws Exception {
 		var timedata = new DummyTimedata("timedata0");
 		var clock = Clock.fixed(//
 				ZonedDateTime.parse("2025-07-10T12:00:00+02:00").toInstant(), //

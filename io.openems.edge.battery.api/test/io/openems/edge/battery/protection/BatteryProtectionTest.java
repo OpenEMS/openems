@@ -112,7 +112,7 @@ public class BatteryProtectionTest {
 	private static final String BATTERY_ID = "battery0";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var battery = new DummyBattery(BATTERY_ID);
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
@@ -397,7 +397,7 @@ public class BatteryProtectionTest {
 	}
 
 	@Test
-	public void testDynamicForceDischargeCurrent() throws Exception {
+	void testDynamicForceDischargeCurrent() throws Exception {
 		final var battery = new DummyBattery(BATTERY_ID);
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);
@@ -605,7 +605,7 @@ public class BatteryProtectionTest {
 	}
 
 	@Test
-	public void testDynamicForceChargeCurrent() throws Exception {
+	void testDynamicForceChargeCurrent() throws Exception {
 		final var battery = new DummyBattery(BATTERY_ID);
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var cm = new DummyComponentManager(clock);

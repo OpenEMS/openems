@@ -4,7 +4,7 @@ package io.openems.edge.core.host;
  * This is not a real JUnit test, but can be used to mock the JsonRpc-Calls from
  * UI.
  */
-public class HostImplTest {
+class HostImplTest {
 
 //	private final static User OWNER = new DummyUser("owner", "owner", Role.OWNER);
 //

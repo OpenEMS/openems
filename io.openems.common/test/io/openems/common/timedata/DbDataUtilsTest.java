@@ -1,8 +1,8 @@
 package io.openems.common.timedata;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -12,19 +12,19 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.types.ChannelAddress;
 
-public class DbDataUtilsTest {
+class DbDataUtilsTest {
 
 	private static final ZoneId ZONE = ZoneId.of("UTC");
 
 	@Test
-	public void testNormalizeTable() {
+	void testNormalizeTable() {
 		final var dummyChannel = new ChannelAddress("cmp0", "chn0");
 		final SortedMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>> data = new TreeMap<>();
 		data.put(ZonedDateTime.of(2020, 1, 1, 0, 0, 0, 0, ZONE), newMap(map -> {
@@ -53,7 +53,7 @@ public class DbDataUtilsTest {
 	}
 
 	@Test
-	public void testCalculateLastMinusFirst() {
+	void testCalculateLastMinusFirst() {
 		final var dummyChannel = new ChannelAddress("cmp0", "chn0");
 		final SortedMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>> data = new TreeMap<>();
 		data.put(ZonedDateTime.of(2020, 1, 1, 0, 0, 0, 0, ZONE), newMap(map -> {

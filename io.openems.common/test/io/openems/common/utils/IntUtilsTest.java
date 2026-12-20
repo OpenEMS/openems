@@ -20,10 +20,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.IntUtils.Round;
 
-public class IntUtilsTest {
+class IntUtilsTest {
 
 	@Test
-	public void testRoundToPrecision() {
+	void testRoundToPrecision() {
 		assertEquals(1300, roundToPrecision(1300, Round.AWAY_FROM_ZERO, 100));
 		assertEquals(1400, roundToPrecision(1301, Round.AWAY_FROM_ZERO, 100));
 		assertEquals(1300, roundToPrecision(1300, Round.AWAY_FROM_ZERO, 10));
@@ -37,13 +37,13 @@ public class IntUtilsTest {
 	}
 
 	@Test
-	public void testMinInt() {
+	void testMinInt() {
 		assertEquals(1, minInt(1, 2, null, 3, null));
 		assertEquals(1, minInt(1, null, null));
 	}
 
 	@Test
-	public void testMinInteger() {
+	void testMinInteger() {
 		assertEquals(25, (int) minInteger(null, 25, null, 40, null));
 		assertEquals(17, (int) minInteger(null, 17, 25, 40));
 		assertEquals(34, (int) minInteger(null, 34, 40));
@@ -51,13 +51,13 @@ public class IntUtilsTest {
 	}
 
 	@Test
-	public void testMaxInt() {
+	void testMaxInt() {
 		assertEquals(3, maxInt(1, 2, null, 3, null));
 		assertEquals(1, maxInt(1, null, null));
 	}
 
 	@Test
-	public void testMaxInteger() {
+	void testMaxInteger() {
 		assertEquals(40, (int) maxInteger(null, 25, null, 40, null));
 		assertEquals(40, (int) maxInteger(null, 17, 25, 40));
 		assertEquals(40, (int) maxInteger(null, 34, 40));
@@ -65,13 +65,13 @@ public class IntUtilsTest {
 	}
 
 	@Test
-	public void testSumInt() {
+	void testSumInt() {
 		assertEquals(6, sumInt(1, 2, null, 3, null));
 		assertEquals(1, sumInt(1, null, null));
 	}
 
 	@Test
-	public void testSumInteger() {
+	void testSumInteger() {
 		assertEquals(65, (int) sumInteger(null, 25, null, 40, null));
 		assertEquals(65, (int) sumInteger(Arrays.asList(null, 25, null, 40, null)));
 
@@ -84,10 +84,10 @@ public class IntUtilsTest {
 
 	@Nested
 	@DisplayName("getOrNull()")
-	public class GetOrNullTest {
+	class GetOrNullTest {
 
 		@Test
-		public void shouldReturnNull_whenOptionalIsEmpty() {
+		void shouldReturnNull_whenOptionalIsEmpty() {
 			final var valueOpt = OptionalInt.empty();
 
 			final var result = getOrNull(valueOpt);
@@ -96,7 +96,7 @@ public class IntUtilsTest {
 		}
 
 		@Test
-		public void shouldReturnValue_whenOptionalHasValue() {
+		void shouldReturnValue_whenOptionalHasValue() {
 			final var valueOpt = OptionalInt.of(42);
 
 			final var result = getOrNull(valueOpt);

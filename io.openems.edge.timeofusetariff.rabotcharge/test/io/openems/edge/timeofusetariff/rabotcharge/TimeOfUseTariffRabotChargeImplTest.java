@@ -37,12 +37,12 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyOAuthBackend;
 import io.openems.edge.controller.api.backend.dummy.DummyControllerApiBackend;
 
-public class TimeOfUseTariffRabotChargeImplTest {
+class TimeOfUseTariffRabotChargeImplTest {
 
 	private static final ZoneId UTC = ZoneId.of("UTC");
 
 	@Test
-	public void testBackendFlowRegisterAndComputePrices() throws Exception {
+	void testBackendFlowRegisterAndComputePrices() throws Exception {
 		final var clock = createDummyClock();
 
 		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
@@ -98,7 +98,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testZoneFallbackPayload() throws Exception {
+	void testZoneFallbackPayload() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(
@@ -134,7 +134,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testDeactivateUnsubscribesFromRabotPrices() throws Exception {
+	void testDeactivateUnsubscribesFromRabotPrices() throws Exception {
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(
 				request -> CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId())));
@@ -168,7 +168,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testConnectCodeRegistersCustomer() throws Exception {
+	void testConnectCodeRegistersCustomer() throws Exception {
 		final var clock = createDummyClock();
 		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
 		final var backend = new DummyControllerApiBackend("backend0");
@@ -210,7 +210,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testDisconnectResetsPriceSourceAndConnectionState() throws Exception {
+	void testDisconnectResetsPriceSourceAndConnectionState() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(
@@ -252,7 +252,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testDisconnectInvalidatesPendingConnectFlow() throws Exception {
+	void testDisconnectInvalidatesPendingConnectFlow() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(request -> {
@@ -294,7 +294,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testParsePricesCalculation() throws Exception {
+	void testParsePricesCalculation() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(
@@ -343,7 +343,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testReconnectWithoutCustomerSendsUnregister() throws Exception {
+	void testReconnectWithoutCustomerSendsUnregister() throws Exception {
 		final var clock = createDummyClock();
 		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
 		final var backend = new DummyControllerApiBackend("backend0");
@@ -379,7 +379,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testConnectCodeMigratesToCustomerToken() throws Exception {
+	void testConnectCodeMigratesToCustomerToken() throws Exception {
 		final var clock = createDummyClock();
 		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
 		final var backend = new DummyControllerApiBackend("backend0");
@@ -430,7 +430,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testTokenWrittenToConfigOnlyOnChange() throws Exception {
+	void testTokenWrittenToConfigOnlyOnChange() throws Exception {
 		final var clock = createDummyClock();
 		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
 		final var responseToken = new AtomicReference<>("token-A");
@@ -494,7 +494,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testRejectedCustomerTokenIsCleared() throws Exception {
+	void testRejectedCustomerTokenIsCleared() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(request -> {
@@ -533,7 +533,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testTransientRegistrationErrorKeepsCustomerToken() throws Exception {
+	void testTransientRegistrationErrorKeepsCustomerToken() throws Exception {
 		final var clock = createDummyClock();
 		final var backend = new DummyControllerApiBackend("backend0");
 		backend.setRequestHandler(request -> {
@@ -574,7 +574,7 @@ public class TimeOfUseTariffRabotChargeImplTest {
 	}
 
 	@Test
-	public void testExpiredLinkFlowDropsStaleCustomerNumber() throws Exception {
+	void testExpiredLinkFlowDropsStaleCustomerNumber() throws Exception {
 		final var clock = createDummyClock();
 		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
 		final var backend = new DummyControllerApiBackend("backend0");

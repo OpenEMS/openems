@@ -24,7 +24,7 @@ import eu.chargetime.ocpp.model.core.StopTransactionRequest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.evcs.ocpp.common.OcppInformations;
 
-public class CoreEventHandlerImplTest {
+class CoreEventHandlerImplTest {
 
 	private static final ZonedDateTime NOW = ZonedDateTime.parse("2026-01-01T12:00:00Z");
 
@@ -61,7 +61,7 @@ public class CoreEventHandlerImplTest {
 	}
 
 	@Test
-	public void testVoltageIsSetInMillivolt() {
+	void testVoltageIsSetInMillivolt() {
 		var sut = setup(Set.of(CORE_METER_VALUES_VOLTAGE));
 
 		sut.handler.handleMeterValuesRequest(sut.session, meterValues(NOW, //
@@ -71,7 +71,7 @@ public class CoreEventHandlerImplTest {
 	}
 
 	@Test
-	public void testFrequencyIsSetInMillihertz() {
+	void testFrequencyIsSetInMillihertz() {
 		var sut = setup(Set.of(CORE_METER_VALUES_FREQUENCY));
 
 		sut.handler.handleMeterValuesRequest(sut.session, meterValues(NOW, //
@@ -81,7 +81,7 @@ public class CoreEventHandlerImplTest {
 	}
 
 	@Test
-	public void testSampledValuesWithoutUnit() {
+	void testSampledValuesWithoutUnit() {
 		var sut = setup(Set.of(CORE_METER_VALUES_CURRENT_IMPORT, CORE_METER_VALUES_POWER_ACTIVE_IMPORT));
 
 		// OCPP 1.6: "unit" is optional
@@ -94,7 +94,7 @@ public class CoreEventHandlerImplTest {
 	}
 
 	@Test
-	public void testActivePowerIsCalculatedFromEnergy() {
+	void testActivePowerIsCalculatedFromEnergy() {
 		var sut = setup(Set.of(CORE_METER_VALUES_ENERGY_ACTIVE_IMPORT_REGISTER));
 
 		sut.handler.handleMeterValuesRequest(sut.session, meterValues(NOW, //
@@ -113,7 +113,7 @@ public class CoreEventHandlerImplTest {
 	}
 
 	@Test
-	public void testStopTransactionForUnknownSession() {
+	void testStopTransactionForUnknownSession() {
 		var sut = setup(Set.of());
 
 		var response = assertDoesNotThrow(() -> sut.handler.handleStopTransactionRequest(UUID.randomUUID(),

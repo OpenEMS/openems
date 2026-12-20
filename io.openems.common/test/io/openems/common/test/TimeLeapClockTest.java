@@ -1,8 +1,8 @@
 package io.openems.common.test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -11,12 +11,12 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TimeLeapClockTest {
+class TimeLeapClockTest {
 
 	@Test
-	public void testConstructor() {
+	void testConstructor() {
 		var instant = Instant.MIN;
 		var zone = ZoneOffset.UTC;
 
@@ -37,11 +37,11 @@ public class TimeLeapClockTest {
 		var clock3 = clock.withZone(zone);
 		assertEquals(clock, clock3);
 
-		assertNotNull("ToString should return valid String!", clock.toString());
+		assertNotNull(clock.toString(), "ToString should return valid String!");
 	}
 
 	@Test
-	public void testMillis() {
+	void testMillis() {
 		var millis = 101L;
 		var instant = Instant.ofEpochMilli(millis);
 
@@ -51,7 +51,7 @@ public class TimeLeapClockTest {
 	}
 
 	@Test
-	public void testLeap() {
+	void testLeap() {
 		var dateTime = ZonedDateTime.of(2023, 1, 2, 3, 4, 5, 6, ZoneId.of("UTC"));
 
 		final var instant = dateTime.toInstant();
@@ -77,7 +77,7 @@ public class TimeLeapClockTest {
 	}
 
 	@Test
-	public void testEquals() {
+	void testEquals() {
 		final var instant = Instant.ofEpochMilli(512);
 		final var zone = ZoneOffset.UTC;
 

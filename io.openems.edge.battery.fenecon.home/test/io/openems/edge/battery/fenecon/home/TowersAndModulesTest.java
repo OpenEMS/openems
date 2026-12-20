@@ -17,14 +17,14 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummySerialNumberStorage;
 
-public class TowersAndModulesTest {
+class TowersAndModulesTest {
 
 	private static final int TOWERS = 1;
 	private static final int MODULES = 5;
 	private static final int CELLS = 14;
 
 	@Test
-	public void testChannelsCreatedDynamicallyBasedOnRegister() throws Exception {
+	void testChannelsCreatedDynamicallyBasedOnRegister() throws Exception {
 		var battery = new BatteryFeneconHomeImpl();
 		var componentTest = new ComponentTest(battery) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -60,31 +60,31 @@ public class TowersAndModulesTest {
 	}
 
 	@Test
-	public void testSerialNumberFormatterForBms() {
+	void testSerialNumberFormatterForBms() {
 		assertEquals("519100001009210104000035", //
 				BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_52, 707002403L));
 	}
 
 	@Test
-	public void testSerialNumberFormatterForOldBms() {
+	void testSerialNumberFormatterForOldBms() {
 		assertNull(BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_52, 0L));
 	}
 
 	@Test
-	public void testSerialNumberFormatterForBattery() {
+	void testSerialNumberFormatterForBattery() {
 		assertEquals("519110001210201219000039", //
 				BatteryFeneconHomeImpl.buildSerialNumberForModule(BatteryFeneconHomeHardwareType.BATTERY_52,
 						697499687L));
 	}
 
 	@Test
-	public void testSerialNumberFormatterForBmsBattery71() {
+	void testSerialNumberFormatterForBmsBattery71() {
 		assertEquals("519100001740260415000013", //
 				BatteryFeneconHomeImpl.buildSerialNumberForBms(BatteryFeneconHomeHardwareType.BATTERY_71, 2048524301L));
 	}
 
 	@Test
-	public void testSerialNumberFormatterForModuleBattery71() {
+	void testSerialNumberFormatterForModuleBattery71() {
 		assertEquals("519110003037260515000002", //
 				BatteryFeneconHomeImpl.buildSerialNumberForModule(BatteryFeneconHomeHardwareType.BATTERY_71,
 						2056912898L));

@@ -1,7 +1,7 @@
 package io.openems.common.timedata;
 
 import static io.openems.common.utils.JsonUtils.toJson;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,11 +11,11 @@ import com.google.common.collect.ImmutableSortedMap;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.timedata.XlsxExportDetailData.XlsxExportCategory;
 import io.openems.common.timedata.XlsxExportDetailData.XlsxExportDataEntry.HistoricTimedataSaveType;
-import io.openems.common.types.EdgeConfig;
 import io.openems.common.types.EdgeConfig.ActualEdgeConfig;
 import io.openems.common.types.EdgeConfig.Component;
-import io.openems.common.types.EdgeConfig.Factory;
 import io.openems.common.types.EdgeConfig.Factory.Property;
+import io.openems.common.types.EdgeConfig.Factory;
+import io.openems.common.types.EdgeConfig;
 
 class XlsxExportUtilTest {
 

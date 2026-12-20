@@ -5,11 +5,11 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.goodwe.ess.GoodWeEssImpl;
 
-public class GoodWeChargerTwoStringImplTest {
+class GoodWeChargerTwoStringImplTest {
 
 	@SuppressWarnings("deprecation")
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new GoodWeChargerTwoStringImpl()) //
 				.addReference("essOrBatteryInverter", new GoodWeEssImpl()) //
 				.activate(MyConfig.create() //

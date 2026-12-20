@@ -36,7 +36,7 @@ import io.openems.edge.phoenixcontact.plcnext.common.data.PlcNextGdsDataProvider
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapperImpl;
 import io.openems.edge.phoenixcontact.plcnext.common.utils.PlcNextUrlStringHelper;
 
-public class PlcNextMeterImplTest {
+class PlcNextMeterImplTest {
 
 	private static final String COMPONENT_ID = "meter0";
 	private static final String SESSION_ID = "1234567890";
@@ -64,7 +64,7 @@ public class PlcNextMeterImplTest {
 	private String accessToken;
 
 	@BeforeEach
-	public void setupBefore() throws Exception {
+	void setupBefore() throws Exception {
 		this.myConfig = MyConfig.create() //
 				.setId(COMPONENT_ID) //
 				.build();
@@ -128,7 +128,7 @@ public class PlcNextMeterImplTest {
 	}
 
 	@Test
-	public void testRunModuleSuccessfully() throws Exception {
+	void testRunModuleSuccessfully() throws Exception {
 		// prep
 		var variables = new JsonArray();
 

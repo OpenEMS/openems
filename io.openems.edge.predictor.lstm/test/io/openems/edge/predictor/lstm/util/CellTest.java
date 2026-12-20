@@ -1,10 +1,10 @@
 package io.openems.edge.predictor.lstm.util;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.openems.edge.predictor.lstm.utilities.MathUtils;
 
-public class CellTest {
+class CellTest {
 	private double wi = 1;
 	private double wo = 1;
 	private double wz = 1;

@@ -14,10 +14,10 @@ import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 
-public class StringWordElementTest {
+class StringWordElementTest {
 
 	@Test
-	public void testReadBigEndianMswLsw() throws OpenemsException {
+	void testReadBigEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new StringWordElement(0, 4), STRING);
 		sut.element.setInputValue(new Register[] { //
@@ -30,7 +30,7 @@ public class StringWordElementTest {
 	}
 
 	@Test
-	public void testReadBigEndianLswMsw() throws OpenemsException {
+	void testReadBigEndianLswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new StringWordElement(0, 4).wordOrder(LSWMSW), STRING);
 		sut.element.setInputValue(new Register[] { //
@@ -43,7 +43,7 @@ public class StringWordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianMswLsw() throws OpenemsException {
+	void testReadLittleEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new StringWordElement(0, 4).byteOrder(LITTLE_ENDIAN), STRING);
 		sut.element.setInputValue(new Register[] { //
@@ -56,7 +56,7 @@ public class StringWordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianLswMsw() throws OpenemsException {
+	void testReadLittleEndianLswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new StringWordElement(0, 4).wordOrder(LSWMSW).byteOrder(LITTLE_ENDIAN), STRING);
 		sut.element.setInputValue(new Register[] { //
@@ -69,7 +69,7 @@ public class StringWordElementTest {
 	}
 
 	@Test
-	public void testWriteBigEndian() throws IllegalArgumentException, OpenemsNamedException {
+	void testWriteBigEndian() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC16WriteRegisters<>(new StringWordElement(0, 6), STRING);
 		sut.channel.setNextWriteValueFromObject("OpenEMS");
 		var registers = sut.element.getNextWriteValueAndReset();

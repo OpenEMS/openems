@@ -10,11 +10,11 @@ import static io.openems.edge.evse.chargepoint.keba.common.KebaModbusTest.prepar
 import static io.openems.edge.evse.chargepoint.keba.common.KebaModbusTest.testKebaModbusChannels;
 import static io.openems.edge.evse.chargepoint.keba.common.KebaTest.testKebaChannels;
 import static io.openems.edge.meter.api.PhaseRotation.L2_L3_L1;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -28,10 +28,10 @@ import io.openems.edge.evcs.test.DummyEvcsPower;
 import io.openems.edge.evse.chargepoint.keba.common.Keba;
 import io.openems.edge.meter.api.PhaseRotation;
 
-public class EvcsKebaModbusImplTest {
+class EvcsKebaModbusImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new EvcsKebaModbusImpl()) //
 				.addReference("evcsPower", new DummyEvcsPower()) //
@@ -71,7 +71,7 @@ public class EvcsKebaModbusImplTest {
 	}
 
 	@Test
-	public void test2() throws Exception {
+	void test2() throws Exception {
 		final var sut = new EvcsKebaModbusImpl();
 		final var tc = new TestCase() //
 				.activateStrictMode();

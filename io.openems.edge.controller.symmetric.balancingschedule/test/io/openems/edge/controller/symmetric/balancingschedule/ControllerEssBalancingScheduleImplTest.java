@@ -23,10 +23,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerEssBalancingScheduleImplTest {
+class ControllerEssBalancingScheduleImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var start = 1577836800L;
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(start) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);

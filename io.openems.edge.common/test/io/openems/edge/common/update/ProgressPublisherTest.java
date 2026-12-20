@@ -1,17 +1,17 @@
 package io.openems.edge.common.update;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
-public class ProgressPublisherTest {
+class ProgressPublisherTest {
 
 	@Test
-	public void testFori() {
+	void testFori() {
 		final var history = new ProgressHistory();
 		final var progress = new ProgressPublisher();
 		progress.addListener(history::addProgress);
@@ -51,7 +51,7 @@ public class ProgressPublisherTest {
 	}
 
 	@Test
-	public void testSubProgress() {
+	void testSubProgress() {
 		final var history = new ProgressHistory();
 		final var progress = new ProgressPublisher();
 		progress.addListener(history::addProgress);
@@ -66,7 +66,7 @@ public class ProgressPublisherTest {
 	}
 
 	@Test
-	public void testOutOfRange() {
+	void testOutOfRange() {
 		final var progress = new ProgressPublisher();
 		assertThrows(IllegalArgumentException.class, () -> {
 			progress.setPercentage(-1);
@@ -77,8 +77,8 @@ public class ProgressPublisherTest {
 	}
 
 	@Test
-	@Ignore
-	public void testSleep() throws Exception {
+	@Disabled
+	void testSleep() throws Exception {
 		final var progress = new ProgressPublisher();
 		progress.addListener(value -> {
 			System.out.println("Progress: " + value);

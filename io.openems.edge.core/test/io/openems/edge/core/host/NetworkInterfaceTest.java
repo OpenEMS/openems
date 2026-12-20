@@ -10,17 +10,17 @@ import java.net.InetAddress;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class NetworkInterfaceTest {
+class NetworkInterfaceTest {
 
 	private static Inet4AddressWithSubnetmask inet4AddressWithNetmask;
 
 	@BeforeEach
-	public void beforeEach() throws Exception {
+	void beforeEach() throws Exception {
 		inet4AddressWithNetmask = Inet4AddressWithSubnetmask.fromString("", "192.168.178.1/24");
 	}
 
 	@Test
-	public void testGetNetmaskAsString() throws Exception {
+	void testGetNetmaskAsString() throws Exception {
 		assertEquals("255.0.0.0", Inet4AddressWithSubnetmask.fromString("", "192.168.178.1/8").getSubnetmaskAsString());
 		assertEquals("255.127.0.0",
 				Inet4AddressWithSubnetmask.fromString("", "192.168.178.1/9").getSubnetmaskAsString());
@@ -42,7 +42,7 @@ public class NetworkInterfaceTest {
 	}
 
 	@Test
-	public void testGetCidrFromSubnetmask() throws Exception {
+	void testGetCidrFromSubnetmask() throws Exception {
 		assertEquals(0, //
 				Inet4AddressWithSubnetmask.getCidrFromSubnetmask((Inet4Address) InetAddress.getByName("0.0.0.0")));
 		assertEquals(1, //
@@ -62,7 +62,7 @@ public class NetworkInterfaceTest {
 	}
 
 	@Test
-	public void testIsInSameNetwork() throws Exception {
+	void testIsInSameNetwork() throws Exception {
 		assertTrue(
 				inet4AddressWithNetmask.isInSameNetwork(Inet4AddressWithSubnetmask.fromString("", "192.168.178.2/24")));
 		assertFalse(

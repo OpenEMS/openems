@@ -7,7 +7,7 @@ import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingEl
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.test.TimeLeapClock;
@@ -25,7 +25,7 @@ import io.openems.edge.io.test.DummyInputOutput;
  * A test to simulate three days with the configuration of a task scheduler in
  * the workmode Time.
  */
-public class ControllerHeatingElementImplTest10 {
+class ControllerHeatingElementImplTest10 {
 
 	private static final TimeLeapClock CLOCK = createDummyClock();
 
@@ -67,7 +67,7 @@ public class ControllerHeatingElementImplTest10 {
 	}
 
 	@Test
-	public void testWithSchedule() throws Exception {
+	void testWithSchedule() throws Exception {
 		var test = prepareTest();
 		for (int i = 0; i < 3; i++) {
 			this.daySimulation(test);

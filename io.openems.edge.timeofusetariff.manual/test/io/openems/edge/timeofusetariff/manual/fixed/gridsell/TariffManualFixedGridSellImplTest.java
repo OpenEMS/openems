@@ -2,20 +2,20 @@ package io.openems.edge.timeofusetariff.manual.fixed.gridsell;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.utils.DateUtils.QUARTERS_PER_DAY;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 
-public class TariffManualFixedGridSellImplTest {
+class TariffManualFixedGridSellImplTest {
 
 	@Test
-	public void testGetGridSellPrices_ShouldReturnFixedPrices() throws Exception {
+	void testGetGridSellPrices_ShouldReturnFixedPrices() throws Exception {
 		final var clock = createDummyClock();
 		final var sut = new TariffManualFixedGridSellImpl();
 		new ComponentTest(sut) //

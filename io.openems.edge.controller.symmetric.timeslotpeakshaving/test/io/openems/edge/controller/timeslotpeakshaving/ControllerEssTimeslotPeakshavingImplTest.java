@@ -7,7 +7,7 @@ import static java.time.temporal.ChronoUnit.MINUTES;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.GridMode;
@@ -20,10 +20,10 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerEssTimeslotPeakshavingImplTest {
+class ControllerEssTimeslotPeakshavingImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-02-03T08:30:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssTimeslotPeakshavingImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //

@@ -2,14 +2,14 @@ package io.openems.edge.meter.discovergy;
 
 import static io.openems.common.types.MeterType.GRID;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class MeterDiscovergyImplTest {
+class MeterDiscovergyImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MeterDiscovergyImpl()) //
 				.activate(MyConfig.create() //
 						.setId("meter0") //

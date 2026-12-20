@@ -4,17 +4,17 @@ import static io.openems.edge.controller.io.alarm.DummyComponent.ChannelId.STATE
 import static io.openems.edge.controller.io.alarm.DummyComponent.ChannelId.STATE_1;
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT0;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoAlarmImplTest {
+class ControllerIoAlarmImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerIoAlarmImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummyComponent("dummy0")) //

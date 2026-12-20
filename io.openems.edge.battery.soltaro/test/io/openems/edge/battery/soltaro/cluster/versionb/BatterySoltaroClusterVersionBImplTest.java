@@ -6,7 +6,7 @@ import static io.openems.edge.battery.soltaro.cluster.SoltaroCluster.ChannelId.S
 import static io.openems.edge.battery.soltaro.cluster.SoltaroCluster.ChannelId.SUB_MASTER_4_COMMUNICATION_FAILURE;
 import static io.openems.edge.battery.soltaro.cluster.SoltaroCluster.ChannelId.SUB_MASTER_5_COMMUNICATION_FAILURE;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.soltaro.common.enums.BatteryState;
@@ -16,10 +16,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BatterySoltaroClusterVersionBImplTest {
+class BatterySoltaroClusterVersionBImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var sut = new BatterySoltaroClusterVersionBImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

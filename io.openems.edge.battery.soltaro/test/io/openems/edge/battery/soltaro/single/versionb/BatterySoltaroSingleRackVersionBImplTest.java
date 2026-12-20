@@ -1,6 +1,6 @@
 package io.openems.edge.battery.soltaro.single.versionb;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.soltaro.common.enums.ModuleType;
@@ -9,10 +9,10 @@ import io.openems.edge.common.startstop.StartStopConfig;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BatterySoltaroSingleRackVersionBImplTest {
+class BatterySoltaroSingleRackVersionBImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new BatterySoltaroSingleRackVersionBImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //

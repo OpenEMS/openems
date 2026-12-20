@@ -18,7 +18,7 @@ import io.openems.common.bridge.http.dummy.DummyEndpointFetcher;
 import io.openems.common.bridge.http.time.HttpBridgeTimeServiceDefinition;
 import io.openems.common.test.TimeLeapClock;
 
-public class BridgeHttpTimeTest {
+class BridgeHttpTimeTest {
 
 	private BridgeHttpImpl bridgeHttp;
 	private TimeLeapClock clock;

@@ -11,7 +11,7 @@ import org.osgi.framework.Constants;
 
 import io.openems.edge.core.componentmanager.MyDummyComponent;
 
-public class ComponentTrackerTest {
+class ComponentTrackerTest {
 
 	private static TrackedComponents newTrackedComponents() {
 		return new TrackedComponents();
@@ -22,7 +22,7 @@ public class ComponentTrackerTest {
 	}
 
 	@Test
-	public void testBind() throws Exception {
+	void testBind() throws Exception {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 
@@ -42,7 +42,7 @@ public class ComponentTrackerTest {
 	}
 
 	@Test
-	public void testUnbind() throws Exception {
+	void testUnbind() throws Exception {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 
@@ -65,7 +65,7 @@ public class ComponentTrackerTest {
 	}
 
 	@Test
-	public void testDuplicates() throws Exception {
+	void testDuplicates() throws Exception {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 

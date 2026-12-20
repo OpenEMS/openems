@@ -1,22 +1,22 @@
 package io.openems.common.jsonrpc.request;
 
 import static io.openems.common.jsonrpc.request.GetEdgesRequest.PaginationOptions.SortOrder.ASC;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.utils.JsonUtils;
 
-public class GetEdgesRequestTest {
+class GetEdgesRequestTest {
 
 	@Test
-	public void testFrom() throws Exception {
+	void testFrom() throws Exception {
 		final var request = new GenericJsonrpcRequest(GetEdgesRequest.METHOD, JsonUtils.buildJsonObject() //
 				.addProperty("page", 3) //
 				.addProperty("limit", 19) //
@@ -31,7 +31,7 @@ public class GetEdgesRequestTest {
 	}
 
 	@Test
-	public void testFromSearchParamsNoOrderState() throws Exception {
+	void testFromSearchParamsNoOrderState() throws Exception {
 		final var request = new GenericJsonrpcRequest(GetEdgesRequest.METHOD, JsonUtils.buildJsonObject() //
 				.addProperty("page", 0) //
 				.addProperty("limit", 20) //
@@ -49,7 +49,7 @@ public class GetEdgesRequestTest {
 	}
 
 	@Test
-	public void testFromSearchParamsOrderState() throws Exception {
+	void testFromSearchParamsOrderState() throws Exception {
 		final var request = new GenericJsonrpcRequest(GetEdgesRequest.METHOD, JsonUtils.buildJsonObject() //
 				.addProperty("page", 0) //
 				.addProperty("limit", 20) //
@@ -72,7 +72,7 @@ public class GetEdgesRequestTest {
 	}
 
 	@Test
-	public void testToJsonObjectSearchParamsNoOrderState() throws Exception {
+	void testToJsonObjectSearchParamsNoOrderState() throws Exception {
 		final var rawJsonRequest = JsonUtils.buildJsonObject() //
 				.addProperty("page", 0) //
 				.addProperty("limit", 20) //
@@ -87,7 +87,7 @@ public class GetEdgesRequestTest {
 	}
 
 	@Test
-	public void testToJsonObjectSearchParamsOrderState() throws Exception {
+	void testToJsonObjectSearchParamsOrderState() throws Exception {
 		final var rawJsonRequest = JsonUtils.buildJsonObject() //
 				.addProperty("page", 0) //
 				.addProperty("limit", 20) //

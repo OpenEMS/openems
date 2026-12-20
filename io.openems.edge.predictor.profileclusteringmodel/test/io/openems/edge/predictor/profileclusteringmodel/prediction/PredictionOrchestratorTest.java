@@ -2,8 +2,8 @@ package io.openems.edge.predictor.profileclusteringmodel.prediction;
 
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.DAY_OF_WEEK;
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.LABEL_LAG_1_DAY;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.when;
@@ -19,11 +19,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.meta.types.SubdivisionCode;
@@ -40,8 +40,8 @@ import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteri
 import io.openems.edge.predictor.profileclusteringmodel.services.TimeSeriesPreprocessingService;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-@RunWith(MockitoJUnitRunner.class)
-public class PredictionOrchestratorTest {
+@ExtendWith(MockitoExtension.class)
+class PredictionOrchestratorTest {
 
 	private static final ChannelAddress DUMMY_CHANNEL_ADDRESS = new ChannelAddress(//
 			"_sum", "DummyChannel");
@@ -74,8 +74,8 @@ public class PredictionOrchestratorTest {
 	private DummyTimedata timedata;
 	private OneHotEncoder<LocalDate> oneHotEncoder;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.clock = Clock.fixed(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
 				ZoneOffset.UTC);
@@ -94,7 +94,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldThrowException_WhenForecastDaysIsLessThanOne() {
+	void testPredictProfiles_ShouldThrowException_WhenForecastDaysIsLessThanOne() {
 		var orchestrator = new PredictionOrchestrator(//
 				null, //
 				this.rawTimeSeriesService, //
@@ -108,7 +108,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldPredictNewProfile_WhenCurrentProfileIsNull() throws Exception {
+	void testPredictProfiles_ShouldPredictNewProfile_WhenCurrentProfileIsNull() throws Exception {
 		when(this.clusterer.predict(any())).thenAnswer(invocation -> {
 			DataFrame<LocalDate> dataframe = invocation.getArgument(0);
 
@@ -161,7 +161,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldPredictNewProfile_WhenCurrentProfileIsOutdated() throws Exception {
+	void testPredictProfiles_ShouldPredictNewProfile_WhenCurrentProfileIsOutdated() throws Exception {
 		when(this.clusterer.predict(any())).thenAnswer(invocation -> {
 			DataFrame<LocalDate> dataframe = invocation.getArgument(0);
 
@@ -216,7 +216,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldUseBetterProfile_WhenBetterProfileIsAvailable() throws Exception {
+	void testPredictProfiles_ShouldUseBetterProfile_WhenBetterProfileIsAvailable() throws Exception {
 		when(this.clusterer.predict(any())).thenAnswer(invocation -> {
 			DataFrame<LocalDate> dataframe = invocation.getArgument(0);
 
@@ -272,7 +272,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldKeepCurrentProfile_WhenNoBetterProfileIsAvailable() throws Exception {
+	void testPredictProfiles_ShouldKeepCurrentProfile_WhenNoBetterProfileIsAvailable() throws Exception {
 		when(this.clusterer.predict(any())).thenAnswer(invocation -> {
 			DataFrame<LocalDate> dataframe = invocation.getArgument(0);
 
@@ -324,7 +324,7 @@ public class PredictionOrchestratorTest {
 	}
 
 	@Test
-	public void testPredictProfiles_ShouldPredictFutureProfiles_WhenForecastDaysAreMoreThanOne() throws Exception {
+	void testPredictProfiles_ShouldPredictFutureProfiles_WhenForecastDaysAreMoreThanOne() throws Exception {
 		when(this.clusterer.predict(any())).thenAnswer(invocation -> {
 			DataFrame<LocalDate> dataframe = invocation.getArgument(0);
 

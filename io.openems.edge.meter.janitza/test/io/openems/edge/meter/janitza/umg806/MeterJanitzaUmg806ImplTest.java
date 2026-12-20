@@ -9,7 +9,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterJanitzaUmg806ImplTest {
+class MeterJanitzaUmg806ImplTest {
 
 	private static ComponentTest prepareTest() throws Exception {
 		return new ComponentTest(new MeterJanitzaUmg806Impl()) //

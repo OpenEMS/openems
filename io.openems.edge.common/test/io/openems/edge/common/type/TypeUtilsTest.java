@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Optional;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonPrimitive;
 
@@ -23,10 +23,10 @@ import io.openems.common.function.ThrowingRunnable;
 import io.openems.common.types.OptionsEnum;
 import io.openems.edge.common.channel.value.Value;
 
-public class TypeUtilsTest {
+class TypeUtilsTest {
 
 	@Test
-	public void testAverageInt() {
+	void testAverageInt() {
 		// int values input, avg - rounding previous value
 		assertEquals(Integer.valueOf(0), TypeUtils.averageInt(0, 0, 1));
 
@@ -41,7 +41,7 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void testAverage() {
+	void testAverage() {
 		// null values
 		assertEquals(null, TypeUtils.average(null, null, null));
 
@@ -56,7 +56,7 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void testAverageRounded() {
+	void testAverageRounded() {
 		// no values
 		assertEquals(null, TypeUtils.averageRounded());
 
@@ -74,20 +74,20 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void testSumDouble() {
+	void testSumDouble() {
 		assertNull(sum((Double) null, null));
 		assertEquals(4.0, sum(1.5, 2.5), 0.1);
 	}
 
 	@Test
-	public void testSubtractDouble() {
+	void testSubtractDouble() {
 		assertNull(TypeUtils.subtract((Double) null, null));
 		assertEquals(2.0, TypeUtils.subtract(4.5, 2.5), 0.1);
 		assertEquals(4.5, TypeUtils.subtract(4.5, null), 0.1);
 	}
 
 	@Test
-	public void testGetAsType() {
+	void testGetAsType() {
 		/*
 		 * Extract values
 		 */
@@ -267,7 +267,7 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void testGetAsJson() {
+	void testGetAsJson() {
 		assertEquals(INSTANCE, getAsJson(INTEGER, null));
 		assertEquals(new JsonPrimitive(0), getAsJson(BOOLEAN, false));
 		assertEquals(new JsonPrimitive(1), getAsJson(BOOLEAN, true));
@@ -280,21 +280,21 @@ public class TypeUtilsTest {
 	}
 
 	@Test
-	public void sumFloat() {
+	void sumFloat() {
 		assertEquals(6F, sum(1F, 2F, 3F).floatValue(), 0.001F);
 		assertNull(sum((Float) null));
 		assertEquals(6F, sum(1F, null, 2F, 3F).floatValue(), 0.001F);
 	}
 
 	@Test
-	public void sumLong() {
+	void sumLong() {
 		assertEquals(6L, sum(1L, 2L, 3L).longValue());
 		assertNull(sum((Long) null));
 		assertEquals(6L, sum(1L, null, 2L, 3L).longValue());
 	}
 
 	@Test
-	public void sumDouble() {
+	void sumDouble() {
 		assertEquals(6., sum(1., 2., 3.).doubleValue(), 0.001);
 		assertNull(sum((Double) null));
 		assertEquals(6., sum(1., null, 2., 3.).doubleValue(), 0.001);

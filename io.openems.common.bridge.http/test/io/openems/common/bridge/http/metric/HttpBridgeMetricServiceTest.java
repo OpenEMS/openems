@@ -10,7 +10,7 @@ import io.openems.common.bridge.http.BridgeHttpImpl;
 import io.openems.common.bridge.http.NetworkEndpointFetcher;
 import io.openems.common.bridge.http.api.BridgeHttp;
 
-public class HttpBridgeMetricServiceTest {
+class HttpBridgeMetricServiceTest {
 
 	@Test
 	@Disabled

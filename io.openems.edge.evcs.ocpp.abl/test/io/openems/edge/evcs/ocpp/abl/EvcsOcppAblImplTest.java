@@ -1,15 +1,15 @@
 package io.openems.edge.evcs.ocpp.abl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.evcs.test.DummyEvcsPower;
 
-public class EvcsOcppAblImplTest {
+class EvcsOcppAblImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new EvcsOcppAblImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("evcsPower", new DummyEvcsPower()) //

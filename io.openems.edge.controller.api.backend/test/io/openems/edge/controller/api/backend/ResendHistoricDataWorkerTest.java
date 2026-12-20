@@ -1,12 +1,12 @@
 package io.openems.edge.controller.api.backend;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -14,10 +14,10 @@ import com.google.gson.JsonPrimitive;
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.controller.api.backend.ResendHistoricDataWorker.TriggerState;
 
-public class ResendHistoricDataWorkerTest {
+class ResendHistoricDataWorkerTest {
 
 	@Test
-	public void testState() throws Throwable {
+	void testState() throws Throwable {
 		final var worker = new ResendHistoricDataWorker();
 
 		assertEquals(TriggerState.INIT, worker.triggerState.get());
@@ -29,7 +29,7 @@ public class ResendHistoricDataWorkerTest {
 	}
 
 	@Test
-	public void testMapResendData() {
+	void testMapResendData() {
 		final var testTimestamp = 1L;
 		final var testChannel = new ChannelAddress("c1", "test");
 		final var testValue = new JsonPrimitive("value");

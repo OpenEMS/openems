@@ -2,23 +2,23 @@ package io.openems.edge.predictor.lstm.utillities;
 
 import static io.openems.edge.predictor.lstm.utilities.DataUtility.combine;
 import static io.openems.edge.predictor.lstm.utilities.DataUtility.getMinute;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 
-public class DataUtilityTest {
+class DataUtilityTest {
 
 	private static final HyperParameters HYPER_PARAMETERS = new HyperParameters();
 
 	@Test
-	public void test() {
+	void test() {
 		var dateTime1 = ZonedDateTime.of(2022, 1, 1, 12, 4, 0, 0, ZoneId.systemDefault());
 		var res = getMinute(dateTime1, HYPER_PARAMETERS).intValue();
 		assertEquals(0, res);
@@ -38,7 +38,7 @@ public class DataUtilityTest {
 	}
 
 	@Test
-	public void testCombine() {
+	void testCombine() {
 		var testData = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0));
 		var testData1 = new ArrayList<>(Arrays.asList(100.0, 200.0, 300.0, 400.0));
 		var res = combine(testData1, testData);

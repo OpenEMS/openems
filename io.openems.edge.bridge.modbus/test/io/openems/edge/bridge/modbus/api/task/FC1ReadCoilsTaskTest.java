@@ -1,7 +1,7 @@
 package io.openems.edge.bridge.modbus.api.task;
 
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.IntStream;
@@ -16,10 +16,10 @@ import io.openems.edge.bridge.modbus.api.LogVerbosity;
 import io.openems.edge.bridge.modbus.api.element.CoilElement;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class FC1ReadCoilsTaskTest {
+class FC1ReadCoilsTaskTest {
 
 	@Test
-	public void test() throws OpenemsException {
+	void test() throws OpenemsException {
 		var component = new DummyModbusComponent();
 		var value = new AtomicReference<Boolean>();
 		var element10 = new CoilElement(10);

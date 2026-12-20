@@ -14,12 +14,12 @@ import io.openems.edge.solaredge.enums.ControlMode;
 import io.openems.edge.solaredge.ess.SolarEdgeEssImpl;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class SolarEdgeChargerImplTest {
+class SolarEdgeChargerImplTest {
 
 	private static final int CYCLE_TIME = 1000;
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -46,13 +46,13 @@ public class SolarEdgeChargerImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		assertNotNull(charger.debugLog());
 	}
 
 	@Test
-	public void testChannelIds() {
+	void testChannelIds() {
 		var channelIds = SolarEdgeCharger.ChannelId.values();
 		for (var channelId : channelIds) {
 			assertNotNull(channelId.doc());

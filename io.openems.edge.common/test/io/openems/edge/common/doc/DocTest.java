@@ -3,19 +3,19 @@ package io.openems.edge.common.doc;
 import static io.openems.edge.common.doc.TestComponent.ChannelId.TEST_ENUM_CHANNEL;
 import static io.openems.edge.common.doc.TestComponent.ChannelId.TEST_INTEGER_CHANNEL;
 import static io.openems.edge.common.doc.TestComponent.ChannelId.TEST_STRING_CHANNEL;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.AbstractComponentConfig;
 import io.openems.common.test.DummyOptionsEnum;
 import io.openems.edge.common.test.AbstractComponentTest;
 import io.openems.edge.common.test.ComponentTest;
 
-public class DocTest {
+class DocTest {
 
 	@Test
-	public void testTextByChannel() throws Exception {
+	void testTextByChannel() throws Exception {
 
 		final var component = new TestComponent("dummy0");
 		final var docForEnum = component.channel(TestComponent.ChannelId.TEST_ERROR_CHANNEL_FOR_ENUM).channelDoc();

@@ -1,16 +1,16 @@
 package io.openems.edge.evse.chargepoint.keba.modbus;
 
 import static io.openems.edge.evse.chargepoint.keba.modbus.KebaModbusUtils.handleFirmwareVersion;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.channel.IntegerReadChannel;
 import io.openems.edge.common.channel.StateChannel;
@@ -18,10 +18,10 @@ import io.openems.edge.common.channel.StringReadChannel;
 import io.openems.edge.evcs.keba.modbus.EvcsKebaModbusImpl;
 import io.openems.edge.evse.chargepoint.keba.common.KebaModbus;
 
-public class KebaModbusUtilsTest {
+class KebaModbusUtilsTest {
 
 	@Test
-	public void testHandleFirmwareVersion() {
+	void testHandleFirmwareVersion() {
 		final var sut = new EvcsKebaModbusImpl();
 		final Supplier<Integer> major = () -> ((IntegerReadChannel) sut.channel(KebaModbus.ChannelId.FIRMWARE_MAJOR))
 				.getNextValue().get();

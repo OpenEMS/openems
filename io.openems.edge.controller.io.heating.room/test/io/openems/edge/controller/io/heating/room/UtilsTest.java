@@ -1,18 +1,18 @@
 package io.openems.edge.controller.io.heating.room;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jscalendar.JSCalendar;
 
-public class UtilsTest {
+class UtilsTest {
 
 	@Test
-	public void test() {
+	void test() {
 		var clock = createDummyClock();
 		var schedule = JSCalendar.Tasks.fromStringOrEmpty(clock, """
 				[

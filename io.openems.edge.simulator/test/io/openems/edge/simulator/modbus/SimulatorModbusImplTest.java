@@ -6,10 +6,10 @@ import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SimulatorModbusImplTest {
+class SimulatorModbusImplTest {
 
 	@Test
-	public void test() throws OpenemsException, Exception {
+	void test() throws OpenemsException, Exception {
 		new ComponentTest(new SimulatorModbusImpl()) //
 				.activate(MyConfig.create() //
 						.setId("modbus0") //

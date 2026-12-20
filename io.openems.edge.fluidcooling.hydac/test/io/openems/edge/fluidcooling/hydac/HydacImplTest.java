@@ -11,10 +11,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.fluidcooling.hydac.Hydac.ChannelId;
 
-public class HydacImplTest {
+class HydacImplTest {
 
 	@Test
-	public void testHydac() throws Exception {
+	void testHydac() throws Exception {
 		final var hydac = new HydacImpl();
 		var test = new ComponentTest(hydac) //
 				.addReference("componentManager", new DummyComponentManager()) //

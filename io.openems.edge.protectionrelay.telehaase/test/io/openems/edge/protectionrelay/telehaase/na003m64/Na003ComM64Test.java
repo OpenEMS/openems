@@ -1,8 +1,8 @@
 package io.openems.edge.protectionrelay.telehaase.na003m64;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.Level;
 import io.openems.edge.bridge.modbus.api.ModbusComponent;
@@ -12,7 +12,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.protectionrelay.telehaase.na003m64.enums.ModbusProperties;
 
-public class Na003ComM64Test {
+class Na003ComM64Test {
 
 	/**
 	 * Creates a DummyModbusBridge with a process image matching the read task on
@@ -36,7 +36,7 @@ public class Na003ComM64Test {
 	}
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new Na003ComM64Impl()) //
 				.addReference("setModbus", createModbusBridge()) //
 				.activate(MyConfig.create() //
@@ -91,7 +91,7 @@ public class Na003ComM64Test {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var sut = new Na003ComM64Impl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", createModbusBridge()) //

@@ -15,12 +15,12 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.api.PhaseRotation;
 
-public class MeterChintDtsu666ImplTest {
+class MeterChintDtsu666ImplTest {
 
 	private ComponentTest testBasis;
 
 	@BeforeEach
-	public void setup() throws OpenemsException, Exception {
+	void setup() throws OpenemsException, Exception {
 		this.testBasis = new ComponentTest(new MeterChintDtsu666Impl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
 						.withInputRegisters(0x2006, //
@@ -43,7 +43,7 @@ public class MeterChintDtsu666ImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //
@@ -87,7 +87,7 @@ public class MeterChintDtsu666ImplTest {
 	}
 
 	@Test
-	public void testInvertAndPhaseRotation() throws Exception {
+	void testInvertAndPhaseRotation() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //

@@ -4,7 +4,7 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.sum.Sum.ChannelId.GRID_ACTIVE_POWER;
 import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingElement.ChannelId.LEVEL;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -20,10 +20,10 @@ import io.openems.edge.meter.test.DummyElectricityMeter;
 /**
  * A test to check if the meter is correct referred to the heating element.
  */
-public class ControllerIoHeatingElementImplTest5 {
+class ControllerIoHeatingElementImplTest5 {
     
     @Test
-    public void test() throws Exception {
+    void test() throws Exception {
         final var clock = createDummyClock();
         new ControllerTest(new ControllerIoHeatingElementImpl()) //
                 .addReference("componentManager", new DummyComponentManager(clock)) //

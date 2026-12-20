@@ -1,27 +1,27 @@
 package io.openems.edge.energy.api.simulation;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.Map;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
-public class GocUtilsTest {
+@ExtendWith(MockitoExtension.class)
+class GocUtilsTest {
 
 	@Test
-	public void testNormalizeModePreferenceRanks_ShouldReturnEmptyMapIfInputIsEmpty() {
+	void testNormalizeModePreferenceRanks_ShouldReturnEmptyMapIfInputIsEmpty() {
 		final var result = GocUtils.normalizeModePreferenceRanks(Map.of());
 
 		assertTrue(result.isEmpty());
 	}
 
 	@Test
-	public void testNormalizeModePreferenceRanks_ShouldNormalizeSingleEntryToZero() {
+	void testNormalizeModePreferenceRanks_ShouldNormalizeSingleEntryToZero() {
 		final var input = Map.of(1, 42);
 
 		final var result = GocUtils.normalizeModePreferenceRanks(input);
@@ -31,7 +31,7 @@ public class GocUtilsTest {
 	}
 
 	@Test
-	public void testNormalizeModePreferenceRanks_ShouldNormalizeMultipleDistinctRanks() {
+	void testNormalizeModePreferenceRanks_ShouldNormalizeMultipleDistinctRanks() {
 		final var input = Map.of(//
 				1, 10, //
 				2, 20, //
@@ -45,7 +45,7 @@ public class GocUtilsTest {
 	}
 
 	@Test
-	public void testNormalizeModePreferenceRanks_ShouldUseDenseRankingForDuplicateRanks() {
+	void testNormalizeModePreferenceRanks_ShouldUseDenseRankingForDuplicateRanks() {
 		final var input = Map.of(//
 				1, 10, //
 				2, 10, //
@@ -59,7 +59,7 @@ public class GocUtilsTest {
 	}
 
 	@Test
-	public void testNormalizeModePreferenceRanks_ShouldTreatNullAsHighestRank() {
+	void testNormalizeModePreferenceRanks_ShouldTreatNullAsHighestRank() {
 		final var input = new HashMap<Integer, Integer>();
 		input.put(1, 5);
 		input.put(2, null);

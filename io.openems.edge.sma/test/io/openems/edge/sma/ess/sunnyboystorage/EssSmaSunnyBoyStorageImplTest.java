@@ -14,14 +14,14 @@ import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.api.SymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class EssSmaSunnyBoyStorageImplTest {
+class EssSmaSunnyBoyStorageImplTest {
 
 	/**
 	 * Smoke test: component activates, runs one cycle, and deactivates without
 	 * errors.
 	 */
 	@Test
-	public void testActivateDeactivate() throws Exception {
+	void testActivateDeactivate() throws Exception {
 		new ComponentTest(new EssSmaSunnyBoyStorageImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -39,7 +39,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies that static limits set during activation are correct.
 	 */
 	@Test
-	public void testStaticLimits() throws Exception {
+	void testStaticLimits() throws Exception {
 		new ComponentTest(new EssSmaSunnyBoyStorageImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -58,7 +58,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * discharge (activePower > 0). min=max=activePower forces the exact power rate.
 	 */
 	@Test
-	public void testApplyPowerDischarge() throws Exception {
+	void testApplyPowerDischarge() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		var test = new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -84,7 +84,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * (activePower < 0). min=max=abs(activePower) forces the exact rate.
 	 */
 	@Test
-	public void testApplyPowerCharge() throws Exception {
+	void testApplyPowerCharge() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		var test = new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -110,7 +110,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * and allows full charge/discharge range for internal BMS control.
 	 */
 	@Test
-	public void testApplyPowerStandby() throws Exception {
+	void testApplyPowerStandby() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		var test = new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -135,7 +135,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies that read-only mode suppresses all write-channel updates.
 	 */
 	@Test
-	public void testReadOnlyMode() throws Exception {
+	void testReadOnlyMode() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		var test = new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -156,7 +156,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies debugLog() returns a non-null string in the expected format.
 	 */
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -174,7 +174,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies getPowerPrecision() returns 1 W resolution.
 	 */
 	@Test
-	public void testGetPowerPrecision() throws Exception {
+	void testGetPowerPrecision() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -189,7 +189,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies getPower() returns the injected Power instance.
 	 */
 	@Test
-	public void testGetPower() throws Exception {
+	void testGetPower() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -204,7 +204,7 @@ public class EssSmaSunnyBoyStorageImplTest {
 	 * Verifies getModbusSlaveTable() returns a valid table for all access modes.
 	 */
 	@Test
-	public void testGetModbusSlaveTable() throws Exception {
+	void testGetModbusSlaveTable() throws Exception {
 		var ess = new EssSmaSunnyBoyStorageImpl();
 		new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //

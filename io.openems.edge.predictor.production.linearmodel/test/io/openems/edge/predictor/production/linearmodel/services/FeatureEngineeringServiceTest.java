@@ -13,12 +13,12 @@ import org.junit.jupiter.params.provider.CsvSource;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.production.linearmodel.ColumnNames;
 
-public class FeatureEngineeringServiceTest {
+class FeatureEngineeringServiceTest {
 
 	private ZonedDateTime now = ZonedDateTime.of(2025, 9, 10, 15, 30, 0, 0, ZoneId.of("Europe/Berlin"));
 
 	@Test
-	public void testTransformForTraining_ShouldReturnExpectedMatrix() {
+	void testTransformForTraining_ShouldReturnExpectedMatrix() {
 		var index = List.of(//
 				this.now.minusMinutes(30), //
 				this.now.minusMinutes(15));
@@ -40,7 +40,7 @@ public class FeatureEngineeringServiceTest {
 	}
 
 	@Test
-	public void testTransformForPrediction_ShouldReturnExpectedMatrix() {
+	void testTransformForPrediction_ShouldReturnExpectedMatrix() {
 		var index = List.of(//
 				this.now.plusMinutes(15), //
 				this.now.plusMinutes(30));

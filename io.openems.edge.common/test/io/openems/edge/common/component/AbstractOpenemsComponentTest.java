@@ -1,10 +1,10 @@
 package io.openems.edge.common.component;
 
 import static io.openems.edge.common.component.AbstractOpenemsComponent.propertyIdToMethodName;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
@@ -20,7 +20,7 @@ import com.google.gson.JsonObject;
 import io.openems.common.channel.PropertyChannel;
 import io.openems.common.types.EdgeConfig;
 
-public class AbstractOpenemsComponentTest {
+class AbstractOpenemsComponentTest {
 
 	/**
 	 * Test configuration interface with select property.
@@ -33,7 +33,7 @@ public class AbstractOpenemsComponentTest {
 	}
 
 	@Test
-	public void testPropertyIdToMethodName() {
+	void testPropertyIdToMethodName() {
 		assertEquals("modbus_id", propertyIdToMethodName("modbus.id"));
 		assertEquals("modbus_component_id", propertyIdToMethodName("modbus.component.id"));
 		assertEquals("alias", propertyIdToMethodName("alias"));
@@ -51,12 +51,12 @@ public class AbstractOpenemsComponentTest {
 	}
 
 	@Test
-	public void test() {
+	void test() {
 		assertThrows(IllegalArgumentException.class, () -> new DummyComponent(null));
 	}
 
 	@Test
-	public void testAddChannelsForProperties() throws Exception {
+	void testAddChannelsForProperties() throws Exception {
 		// This test verifies that getOrCreateChannel correctly parses select schema
 		// (templateOptions.options) and adds channels with string options
 
@@ -98,25 +98,25 @@ public class AbstractOpenemsComponentTest {
 		Object result = method.invoke(comp, property, io.openems.common.types.OpenemsType.STRING, TestConfig.class);
 
 		// Verify that the channel was created successfully
-		assertNotNull("Channel should be created", result);
+		assertNotNull(result, "Channel should be created");
 
 		// Verify that it's actually a Channel
-		assertTrue("Result should be a Channel instance", result instanceof io.openems.edge.common.channel.Channel);
+		assertTrue(result instanceof io.openems.edge.common.channel.Channel, "Result should be a Channel instance");
 
 		io.openems.edge.common.channel.Channel<?> channel = (io.openems.edge.common.channel.Channel<?>) result;
 
 		// Verify the channel has the correct ID
-		assertNotNull("Channel ID should not be null", channel.channelId());
+		assertNotNull(channel.channelId(), "Channel ID should not be null");
 
 		// Verify that the channel was added to the component
 		io.openems.edge.common.channel.Doc doc = channel.channelId().doc();
-		assertNotNull("Channel Doc should not be null", doc);
+		assertNotNull(doc, "Channel Doc should not be null");
 
 		// Select-schema property becomes a real EnumDoc carrying the schema options
-		assertTrue("Doc should be a StringEnumDoc", doc instanceof io.openems.edge.common.channel.StringEnumDoc);
+		assertTrue(doc instanceof io.openems.edge.common.channel.StringEnumDoc, "Doc should be a StringEnumDoc");
 		var enumDoc = (io.openems.edge.common.channel.StringEnumDoc) doc;
 		List<String> docOptionValues = Arrays.stream(enumDoc.getOptions()).toList();
-		assertTrue("Enum options should match the schema values", docOptionValues.containsAll(optionValues));
+		assertTrue(docOptionValues.containsAll(optionValues), "Enum options should match the schema values");
 	}
 
 }

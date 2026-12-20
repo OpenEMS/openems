@@ -7,10 +7,10 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-public class MapUtilsTest {
+class MapUtilsTest {
 
 	@Test
-	public void getString() {
+	void getString() {
 		final var map = Map.<String, Object>of("key1", "value1", "key2", 123L);
 
 		final var value1 = MapUtils.getAsOptionalString(map, "key1");
@@ -29,7 +29,7 @@ public class MapUtilsTest {
 	}
 
 	@Test
-	public void getBoolean() {
+	void getBoolean() {
 		final var map = Map.<String, Object>of("key1", true, "key2", "true");
 
 		final var value1 = MapUtils.getAsOptionalBoolean(map, "key1");
@@ -48,7 +48,7 @@ public class MapUtilsTest {
 	}
 
 	@Test
-	public void getLong() {
+	void getLong() {
 		final var map = Map.<String, Object>of("key1", 123, "key2", 123L, "key3", "123");
 		final var testValue = Long.valueOf(123L);
 

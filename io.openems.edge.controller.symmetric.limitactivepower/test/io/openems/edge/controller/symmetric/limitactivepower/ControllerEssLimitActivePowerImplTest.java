@@ -1,14 +1,14 @@
 package io.openems.edge.controller.symmetric.limitactivepower;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerEssLimitActivePowerImplTest {
+class ControllerEssLimitActivePowerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerEssLimitActivePowerImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //

@@ -16,7 +16,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.Prediction;
 import io.openems.edge.predictor.api.test.DummyPredictor;
 
-public class PredictorManagerImplTest {
+class PredictorManagerImplTest {
 
 	private static final String PREDICTOR_ID0 = "predictor0";
 	private static final String PREDICTOR_ID1 = "predictor1";
@@ -25,7 +25,7 @@ public class PredictorManagerImplTest {
 			"ConsumptionActivePower");
 
 	@Test
-	public void testGetPrediction_ShouldReturnCorrectPrediction() throws Exception {
+	void testGetPrediction_ShouldReturnCorrectPrediction() throws Exception {
 		final var clock = createDummyClock();
 		final var componentManager = new DummyComponentManager(clock);
 		final var sum = new DummySum();
@@ -61,7 +61,7 @@ public class PredictorManagerImplTest {
 	}
 
 	@Test
-	public void testGetPrediction_ShouldFallbackToNextPredictorWhenFirstIsEmpty() throws Exception {
+	void testGetPrediction_ShouldFallbackToNextPredictorWhenFirstIsEmpty() throws Exception {
 		final var clock = createDummyClock();
 		final var componentManager = new DummyComponentManager(clock);
 		final var sum = new DummySum();
@@ -97,7 +97,7 @@ public class PredictorManagerImplTest {
 	}
 
 	@Test
-	public void testGetPrediction_ShouldReturnEmptyPredictionWhenNoPredictorMatchesChannel() throws Exception {
+	void testGetPrediction_ShouldReturnEmptyPredictionWhenNoPredictorMatchesChannel() throws Exception {
 		final var clock = createDummyClock();
 		final var componentManager = new DummyComponentManager(clock);
 		final var sum = new DummySum();
@@ -133,7 +133,7 @@ public class PredictorManagerImplTest {
 	}
 
 	@Test
-	public void testGetPrediction_ShouldMatchCorrectPredictorUsingWildcards() throws Exception {
+	void testGetPrediction_ShouldMatchCorrectPredictorUsingWildcards() throws Exception {
 		final var clock = createDummyClock();
 		final var componentManager = new DummyComponentManager(clock);
 		final var sum = new DummySum();

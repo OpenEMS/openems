@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.JsonUtils;
 
-public class ResolveDependenciesTest {
+class ResolveDependenciesTest {
 
 	private AppManagerTestBundle testBundle;
 
 	@BeforeEach
-	public void before() throws Exception {
+	void before() throws Exception {
 		this.testBundle = new AppManagerTestBundle(//
 				null, MyConfig.create() //
 						.setApps(JsonUtils.buildJsonArray() //
@@ -50,7 +50,7 @@ public class ResolveDependenciesTest {
 	}
 
 	@Test
-	public void testResolveDependencies() {
+	void testResolveDependencies() {
 		assertEquals(1, this.testBundle.sut.getInstantiatedApps().size());
 		ResolveDependencies.resolveDependencies(DUMMY_ADMIN, this.testBundle.sut, this.testBundle.appManagerUtil);
 		assertEquals(4, this.testBundle.sut.getInstantiatedApps().size());

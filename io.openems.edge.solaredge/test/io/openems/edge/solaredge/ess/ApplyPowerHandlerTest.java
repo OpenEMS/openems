@@ -1,8 +1,8 @@
 package io.openems.edge.solaredge.ess;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,12 +30,12 @@ import io.openems.edge.solaredge.enums.ControlMode;
 import io.openems.edge.solaredge.enums.MeterCommunicateStatus;
 import io.openems.edge.solaredge.enums.SeControlMode;
 
-public class ApplyPowerHandlerTest {
+class ApplyPowerHandlerTest {
 
 	private static final int CYCLE_TIME = 1000;
 
 	@Test
-	public void testApply() throws Exception {
+	void testApply() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		new ComponentTest(charger) //
 				.addReference("essInverter", new SolarEdgeEssImpl())
@@ -195,7 +195,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCalculate() throws Exception {
+	void testCalculate() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		new ComponentTest(charger) //
 				.addReference("essInverter", new SolarEdgeEssImpl())
@@ -296,7 +296,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCheckControlModeWithActivePid() throws OpenemsNamedException {
+	void testCheckControlModeWithActivePid() throws OpenemsNamedException {
 		var ess = new SolarEdgeEssImpl();
 		var applyPowerHandler = new ApplyPowerHandler();
 
@@ -332,7 +332,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCheckControlModeRequiresAcCharge() throws Exception {
+	void testCheckControlModeRequiresAcCharge() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		var applyPowerHandler = new ApplyPowerHandler();
 
@@ -450,7 +450,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCheckControlModeRequiresRemoteControl() throws Exception {
+	void testCheckControlModeRequiresRemoteControl() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		var applyPowerHandler = new ApplyPowerHandler();
 
@@ -599,7 +599,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCheckControlModeRequiresSmartMeter() throws Exception {
+	void testCheckControlModeRequiresSmartMeter() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		var applyPowerHandler = new ApplyPowerHandler();
 
@@ -657,7 +657,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testApplyWithPowerSetPoints() throws Exception {
+	void testApplyWithPowerSetPoints() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		new ComponentTest(charger) //
 				.addReference("essInverter", new SolarEdgeEssImpl())

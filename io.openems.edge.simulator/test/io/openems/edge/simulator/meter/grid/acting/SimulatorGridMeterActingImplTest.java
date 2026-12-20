@@ -12,7 +12,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.simulator.datasource.api.DummyDatasource;
 
-public class SimulatorGridMeterActingImplTest {
+class SimulatorGridMeterActingImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

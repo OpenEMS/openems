@@ -1,19 +1,19 @@
 package io.openems.edge.timeofusetariff.api.utils;
 
 import static io.openems.edge.timeofusetariff.api.utils.TimeOfUseTariffUtils.generateDebugLog;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Clock;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.currency.Currency;
 import io.openems.edge.timeofusetariff.test.DummyTimeOfUseTariffProvider;
 
-public class TimeOfUseTariffUtilsTest {
+class TimeOfUseTariffUtilsTest {
 
 	@Test
-	public void testGenerateDebugLog() {
+	void testGenerateDebugLog() {
 		var prices = DummyTimeOfUseTariffProvider.fromQuarterlyPrices(Clock.systemDefaultZone(), //
 				123.4567, 234.5678, 345.6789);
 

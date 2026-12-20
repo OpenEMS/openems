@@ -13,19 +13,19 @@ import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapper;
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapperImpl;
 
-public class PlcNextGdsMeterDataToChannelMapperTest {
+class PlcNextGdsMeterDataToChannelMapperTest {
 
 	private PlcNextGdsDataToChannelMapper dataMapper;
 	private String instanceName;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		this.dataMapper = new PlcNextGdsDataToChannelMapperImpl();
 		this.instanceName = "MeasurementDevice.";
 	}
 
 	@Test
-	public void testSinglePrimitiveVariableMapping_Successfully() {
+	void testSinglePrimitiveVariableMapping_Successfully() {
 		// prep
 		var expectedValue = 12345;
 
@@ -44,7 +44,7 @@ public class PlcNextGdsMeterDataToChannelMapperTest {
 	}
 
 	@Test
-	public void testAllPrimitiveVariableMapping_Successfully() {
+	void testAllPrimitiveVariableMapping_Successfully() {
 		// prep
 		var apiResponse = new JsonObject();
 		apiResponse.addProperty("apVersion", "1.13.0.0");
@@ -74,7 +74,7 @@ public class PlcNextGdsMeterDataToChannelMapperTest {
 	}
 
 	@Test
-	public void testAllPlcNextVariablesAreMapped_Successfully() {
+	void testAllPlcNextVariablesAreMapped_Successfully() {
 		// prep
 		var variables = new JsonArray();
 

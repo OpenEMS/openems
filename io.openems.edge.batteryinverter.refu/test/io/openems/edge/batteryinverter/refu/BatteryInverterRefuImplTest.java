@@ -7,8 +7,8 @@ import static java.time.temporal.ChronoUnit.SECONDS;
 
 import java.util.stream.IntStream;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.test.TimeLeapClock;
@@ -24,7 +24,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BatteryInverterRefuImplTest {
+class BatteryInverterRefuImplTest {
 
 	private static class MyComponentTest extends ComponentTest {
 
@@ -51,8 +51,8 @@ public class BatteryInverterRefuImplTest {
 	private static final TimeLeapClock CLOCK = createDummyClock();
 	private static ComponentTest test;
 
-	@Before
-	public void prepareTest() throws Exception {
+	@BeforeEach
+	void prepareTest() throws Exception {
 		var sut = new BatteryInverterRefuImpl();
 
 		test = new MyComponentTest(sut) //
@@ -88,7 +88,7 @@ public class BatteryInverterRefuImplTest {
 	}
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		((MyComponentTest) test).withBatteryStartStop(StartStop.START);
 		test//
 				.next(new TestCase("one") //

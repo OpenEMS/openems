@@ -1,16 +1,16 @@
 package io.openems.common.jsonrpc.serialization;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class BooleanPathDummyTest {
+class BooleanPathDummyTest {
 
 	@Test
-	public void testFromJsonObjectPathDummy() {
+	void testFromJsonObjectPathDummy() {
 		final JsonObjectPath json = new JsonObjectPathDummy.JsonObjectPathDummyNonNull();
 
 		assertNotNull(json.getBoolean("value"));
@@ -18,7 +18,7 @@ public class BooleanPathDummyTest {
 	}
 
 	@Test
-	public void testFromJsonElementPathActualSuccess() {
+	void testFromJsonElementPathActualSuccess() {
 		final JsonElementPath path = new JsonElementPathDummy.JsonElementPathDummyNonNull();
 
 		assertNotNull(path.getAsBoolean());
@@ -26,7 +26,7 @@ public class BooleanPathDummyTest {
 	}
 
 	@Test
-	public void testNonNull() {
+	void testNonNull() {
 		final var booleanPath = new BooleanPathDummy.BooleanPathDummyNonNull();
 
 		assertFalse(booleanPath.get());
@@ -34,7 +34,7 @@ public class BooleanPathDummyTest {
 	}
 
 	@Test
-	public void testNullable() {
+	void testNullable() {
 		final var booleanPath = new BooleanPathDummy.BooleanPathDummyNullable();
 
 		assertNull(booleanPath.getOrNull());

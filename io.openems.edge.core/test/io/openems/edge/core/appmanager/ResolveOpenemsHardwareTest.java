@@ -24,7 +24,7 @@ import io.openems.edge.common.test.DummyComponentContext;
 import io.openems.edge.common.test.DummyComponentInstance;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 
-public class ResolveOpenemsHardwareTest {
+class ResolveOpenemsHardwareTest {
 
 	@TempDir
 	private Path folder;
@@ -34,7 +34,7 @@ public class ResolveOpenemsHardwareTest {
 	private OpenemsApp dummyHardwareApp2;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					this.dummyHardwareApp = Apps.techbaseCm4(t), //
@@ -45,7 +45,7 @@ public class ResolveOpenemsHardwareTest {
 	}
 
 	@Test
-	public void testSuccessfulInstallation() throws Exception {
+	void testSuccessfulInstallation() throws Exception {
 		this.setHardwareApp(this.dummyHardwareApp.getAppId());
 
 		final var completed = new CompletableFuture<Void>();
@@ -68,7 +68,7 @@ public class ResolveOpenemsHardwareTest {
 	}
 
 	@Test
-	public void testNotExistingAppId() throws Exception {
+	void testNotExistingAppId() throws Exception {
 		this.setHardwareApp("Random.App.Id");
 
 		final var completed = new CompletableFuture<Void>();
@@ -91,7 +91,7 @@ public class ResolveOpenemsHardwareTest {
 	}
 
 	@Test
-	public void testAppIdNotSet() throws Exception {
+	void testAppIdNotSet() throws Exception {
 		final var completed = new CompletableFuture<Void>();
 		final var context = new DummyComponentContext(new Hashtable<String, Object>(), DummyComponentInstance.create() //
 				.setDispose(() -> completed.complete(null)) //
@@ -112,7 +112,7 @@ public class ResolveOpenemsHardwareTest {
 	}
 
 	@Test
-	public void testWrongHardwareAppInstalled() throws Exception {
+	void testWrongHardwareAppInstalled() throws Exception {
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request(this.dummyHardwareApp2.getAppId(), "key", null, new JsonObject()));
 

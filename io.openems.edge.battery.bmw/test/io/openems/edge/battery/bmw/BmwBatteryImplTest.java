@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.HttpError;
 import io.openems.common.bridge.http.api.HttpMethod;
@@ -29,7 +29,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BmwBatteryImplTest {
+class BmwBatteryImplTest {
 
 	private static final String BATTERY_ID = "battery1";
 	private static final String MODBUS_ID = "modbus0";
@@ -41,7 +41,7 @@ public class BmwBatteryImplTest {
 	}
 
 	@Test
-	public void startBattery() throws Exception {
+	void startBattery() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -152,7 +152,7 @@ public class BmwBatteryImplTest {
 	}
 
 	@Test
-	public void stopBattery() throws Exception {
+	void stopBattery() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);

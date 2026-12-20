@@ -3,21 +3,21 @@ package io.openems.edge.predictor.lstm.train;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 import io.openems.edge.predictor.lstm.common.ReadAndSaveModels;
 import io.openems.edge.predictor.lstm.common.ReadCsv;
 import io.openems.edge.predictor.lstm.preprocessing.DataModification;
 
-public class BatchImplementationTest {
+class BatchImplementationTest {
 	/**
 	 * Batch testing.
 	 */
-	@Ignore
+	@Disabled
 	@Test
-	public void trainInBatchtest() {
+	void trainInBatchtest() {
 
 		HyperParameters hyperParameters;
 		String modelName = "ConsumptionActivePower";

@@ -1,11 +1,11 @@
 package io.openems.edge.timedata.rrd4j.version;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class VersionHandlerTest {
+class VersionHandlerTest {
 
 	private VersionHandler versionHandler;
 
@@ -13,8 +13,8 @@ public class VersionHandlerTest {
 	private Version2 version2;
 	private Version3 version3;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.versionHandler = new VersionHandler();
 		this.version1 = new Version1(VersionTest.createDummyVersionComponentContext(1));
 		this.version2 = Version3Test.createDummyVersion2();
@@ -25,12 +25,12 @@ public class VersionHandlerTest {
 	}
 
 	@Test
-	public void testGetLatestVersion() {
+	void testGetLatestVersion() {
 		assertEquals(this.version3, this.versionHandler.getLatestVersion());
 	}
 
 	@Test
-	public void testGetLatestVersionNumber() {
+	void testGetLatestVersionNumber() {
 		assertEquals(this.version3.getVersion(), this.versionHandler.getLatestVersionNumber());
 	}
 

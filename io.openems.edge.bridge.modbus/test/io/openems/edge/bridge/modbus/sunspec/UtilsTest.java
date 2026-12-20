@@ -5,10 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class UtilsTest {
+class UtilsTest {
 
 	@Test
-	public void testToLabel() {
+	void testToLabel() {
 		assertEquals("Not Configured", toLabel("NOT_CONFIGURED"));
 		assertEquals("Reserved 8", toLabel("RESERVED_8"));
 		assertEquals("FixedPF", toLabel("FixedPF"));

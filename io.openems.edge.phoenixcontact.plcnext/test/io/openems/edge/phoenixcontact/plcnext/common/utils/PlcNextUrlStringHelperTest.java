@@ -3,12 +3,12 @@ package io.openems.edge.phoenixcontact.plcnext.common.utils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
-public class PlcNextUrlStringHelperTest {
+class PlcNextUrlStringHelperTest {
 
 	private static final String EXPECTED_RESULT = "https://test.local/baseUrl/hello/world";
 
 	@Test
-	public void testUrlConcatenationWithoutTrailingSlashOnBaseUrlAndWithoutLeadingSlashOnPath_Successfully() {
+	void testUrlConcatenationWithoutTrailingSlashOnBaseUrlAndWithoutLeadingSlashOnPath_Successfully() {
 		String baseUrl = "https://test.local/baseUrl";
 		String resourcePath = "hello/world";
 
@@ -18,7 +18,7 @@ public class PlcNextUrlStringHelperTest {
 	}
 
 	@Test
-	public void testUrlConcatenationWithTrailingSlashOnBaseUrlAndWithLeadingSlashOnPath_Successfully() {
+	void testUrlConcatenationWithTrailingSlashOnBaseUrlAndWithLeadingSlashOnPath_Successfully() {
 		String baseUrl = "https://test.local/baseUrl/";
 		String resourcePath = "/hello/world";
 
@@ -28,7 +28,7 @@ public class PlcNextUrlStringHelperTest {
 	}
 
 	@Test
-	public void testUrlConcatenationWithTrailingSlashOnBaseUrlAndWithoutLeadingSlashOnPath_Successfully() {
+	void testUrlConcatenationWithTrailingSlashOnBaseUrlAndWithoutLeadingSlashOnPath_Successfully() {
 		String baseUrl = "https://test.local/baseUrl/";
 		String resourcePath = "hello/world";
 
@@ -38,7 +38,7 @@ public class PlcNextUrlStringHelperTest {
 	}
 
 	@Test
-	public void testUrlConcatenationWithoutTrailingSlashOnBaseUrlAndWithLeadingSlashOnPath_Successfully() {
+	void testUrlConcatenationWithoutTrailingSlashOnBaseUrlAndWithLeadingSlashOnPath_Successfully() {
 		String baseUrl = "https://test.local/baseUrl";
 		String resourcePath = "/hello/world";
 

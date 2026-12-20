@@ -17,13 +17,13 @@ import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttp;
 import io.openems.common.types.HttpStatus;
 
-public class PlcNextTokenManagerTest {
+class PlcNextTokenManagerTest {
 	private PlcNextAuthConfig authClientConfig;
 
 	private PlcNextTokenManagerImpl tokenManager;
 
 	@BeforeEach
-	public void setup() {
+	void setup() {
 		this.authClientConfig = new PlcNextAuthConfig("https://localhost/auth", "/v1.3/auth", "junit", "junit");
 
 		var dummyAuthBridgeHttp = new DummyBridgeHttp() {
@@ -44,7 +44,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testFetchAccessToken_Successfully() {
+	void testFetchAccessToken_Successfully() {
 		// test
 		this.tokenManager.fetchToken(this.authClientConfig).join();
 
@@ -55,7 +55,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testBuildAuthTokenEndpoint_Successfully() {
+	void testBuildAuthTokenEndpoint_Successfully() {
 		// prep
 		var expectedRequestUrl = this.authClientConfig.authUrl() + PlcNextTokenManager.PATH_AUTH_TOKEN;
 		var expectedRequestBody = "{\"scope\":\"variables\" }";
@@ -69,7 +69,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testBuildAccessTokenEndpoint_Successfully() {
+	void testBuildAccessTokenEndpoint_Successfully() {
 		// prep
 		var expectedRequestUrl = this.authClientConfig.authUrl() + PlcNextTokenManager.PATH_ACCESS_TOKEN;
 		var expectedRequestBody = new StringBuilder("{ ") //
@@ -91,7 +91,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testFetchAccessToken_AuthTokenCallFailed() {
+	void testFetchAccessToken_AuthTokenCallFailed() {
 		// prep
 		var dummyAuthBridgeHttpFailing = new DummyBridgeHttp() {
 			@Override
@@ -118,7 +118,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testFetchAccessToken_AuthTokenCallFailedDueToException() {
+	void testFetchAccessToken_AuthTokenCallFailedDueToException() {
 		// prep
 		var dummyAuthBridgeHttpFailing = new DummyBridgeHttp() {
 			@Override
@@ -143,7 +143,7 @@ public class PlcNextTokenManagerTest {
 	}
 
 	@Test
-	public void testFetchAccessToken_AccessTokenCallFailedWithInvalidResponse() {
+	void testFetchAccessToken_AccessTokenCallFailedWithInvalidResponse() {
 		// prep
 		var dummyAuthBridgeHttpFailing = new DummyBridgeHttp() {
 			@Override

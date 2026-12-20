@@ -1,14 +1,14 @@
 package io.openems.common.utils;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Instant;
 import java.util.Objects;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonPrimitive;
 
@@ -16,9 +16,9 @@ import io.openems.common.jsonrpc.serialization.JsonElementPath;
 import io.openems.common.jsonrpc.serialization.JsonSerializerUtil;
 import io.openems.common.timedata.DurationUnit;
 
-public class TimeRangeValuesTest {
+class TimeRangeValuesTest {
 	@Test
-	public void testTimeRangeValues() {
+	void testTimeRangeValues() {
 		var start = instant("00:00:00");
 		var end = instant("02:00:00");
 
@@ -54,7 +54,7 @@ public class TimeRangeValuesTest {
 	}
 
 	@Test
-	public void testClone() {
+	void testClone() {
 		var start = instant("00:00:00");
 		var end = instant("12:00:00");
 
@@ -79,7 +79,7 @@ public class TimeRangeValuesTest {
 	}
 
 	@Test
-	public void testSerialization() {
+	void testSerialization() {
 		var intSerializer = JsonSerializerUtil.jsonSerializer(Integer.class, JsonElementPath::getAsInt,
 				JsonPrimitive::new);
 		var serializer = TimeRangeValues.serializer(Integer[]::new, intSerializer);

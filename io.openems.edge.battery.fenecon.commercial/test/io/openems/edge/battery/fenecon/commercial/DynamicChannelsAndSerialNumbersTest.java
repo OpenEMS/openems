@@ -5,9 +5,9 @@ import static io.openems.edge.battery.fenecon.commercial.BatteryFeneconCommercia
 import static io.openems.edge.battery.fenecon.commercial.BatteryFeneconCommercial.ChannelId.NUMBER_OF_MODULES_PER_TOWER;
 import static io.openems.edge.battery.fenecon.commercial.BatteryFeneconCommercial.ChannelId.NUMBER_OF_TOWERS;
 import static io.openems.edge.battery.fenecon.commercial.BatteryFeneconCommercialImpl.VERSION_CONVERTER;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.api.Battery;
@@ -18,14 +18,14 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class DynamicChannelsAndSerialNumbersTest {
+class DynamicChannelsAndSerialNumbersTest {
 
 	private static final int TOWERS = 1;
 	private static final int MODULES = 10;
 	private static final int CELLS = 120;/* Read from register as cells*modules */
 
 	@Test
-	public void testSerialNum() throws Exception {
+	void testSerialNum() throws Exception {
 		var battery = new BatteryFeneconCommercialImpl();
 
 		var componentTest = new ComponentTest(battery) //

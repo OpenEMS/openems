@@ -1,10 +1,10 @@
 package io.openems.edge.io.gpio;
 
 import static io.openems.edge.io.gpio.hardware.HardwareType.MODBERRY_X500_M40804_WB;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,10 +13,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.channel.WriteChannel;
@@ -29,8 +28,9 @@ import io.openems.edge.io.gpio.api.AbstractGpioChannel;
 import io.openems.edge.io.gpio.api.ReadChannelId;
 import io.openems.edge.io.gpio.api.WriteChannelId;
 
-public class ModberryCM4Test {
+class ModberryCM4Test {
 
+	@TempDir
 	private File root;
 
 	private static final List<AbstractGpioChannel> CHANNEL_IDS = List.of(//
@@ -44,21 +44,12 @@ public class ModberryCM4Test {
 			new WriteChannelId(25, "DigitalOutput4") //
 	);
 
-	@Rule
-	public TemporaryFolder folder = new TemporaryFolder();
-
-	@Before
-	public void setUp() throws IOException {
-		try {
-			this.folder.create();
-			this.root = this.folder.getRoot();
-			new File(this.root.getAbsolutePath() + "/gpio").mkdir();
-			this.fileWithDirectoryAssurance(this.root.getAbsolutePath() + File.separator + "gpio", "export");
-		} catch (IOException ioe) {
-			throw new IOException("error creating temporary test file in " + this.getClass().getSimpleName());
-		}
+	@BeforeEach
+	void setUp() throws IOException {
+		new File(this.root.getAbsolutePath() + "/gpio").mkdir();
+		this.fileWithDirectoryAssurance(this.root.getAbsolutePath() + File.separator + "gpio", "export");
 		for (var channelId : CHANNEL_IDS) {
-			this.createDirectoryForGpio(this.folder, channelId.gpio);
+			this.createDirectoryForGpio(this.root, channelId.gpio);
 		}
 	}
 
@@ -70,8 +61,8 @@ public class ModberryCM4Test {
 		return new File(directory + File.separatorChar + filename);
 	}
 
-	private void createDirectoryForGpio(TemporaryFolder root, int gpioNumber) throws IOException {
-		var rootPath = root.getRoot().getAbsolutePath();
+	private void createDirectoryForGpio(File root, int gpioNumber) throws IOException {
+		var rootPath = root.getAbsolutePath();
 		var basePath = rootPath + File.separatorChar + "gpio" + File.separatorChar + "gpio" + gpioNumber;
 		var valueFile = this.fileWithDirectoryAssurance(basePath, "value");
 		Files.writeString(valueFile.toPath(), "0", Charset.defaultCharset());
@@ -89,12 +80,12 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testChannelIdsAreCorrect() throws Exception {
+	void testChannelIdsAreCorrect() throws Exception {
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		IoGpio modberryComponent = new IoGpioImpl();
@@ -103,12 +94,12 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testComponentLoadsSucesfully() throws Exception {
+	void testComponentLoadsSucesfully() throws Exception {
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		new ComponentTest(new IoGpioImpl()) //
@@ -116,12 +107,12 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testInputValuesAreDefault() throws Exception {
+	void testInputValuesAreDefault() throws Exception {
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		new ComponentTest(new IoGpioImpl()) //
@@ -135,7 +126,7 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testChangeOutputWrittenToFs() throws Exception {
+	void testChangeOutputWrittenToFs() throws Exception {
 		assertEquals(this.readGpioFile(this.root, 22), "0");
 		assertEquals(this.readGpioFile(this.root, 23), "0");
 		assertEquals(this.readGpioFile(this.root, 24), "0");
@@ -144,7 +135,7 @@ public class ModberryCM4Test {
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		new ComponentTest(new IoGpioImpl()) //
@@ -162,7 +153,7 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testChangeInputIsDetected() throws Exception {
+	void testChangeInputIsDetected() throws Exception {
 		assertEquals(this.readGpioFile(this.root, 18), "0");
 		assertEquals(this.readGpioFile(this.root, 19), "0");
 		assertEquals(this.readGpioFile(this.root, 20), "0");
@@ -172,7 +163,7 @@ public class ModberryCM4Test {
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 
@@ -206,13 +197,13 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testJavaApi() throws Exception {
+	void testJavaApi() throws Exception {
 		this.setGpioFile(this.root, 22, 0);
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		var componentManager = new DummyComponentManager();
@@ -227,13 +218,13 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testInterfaceDigitalOutputChannels() throws Exception {
+	void testInterfaceDigitalOutputChannels() throws Exception {
 		this.setGpioFile(this.root, 22, 0);
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		var componentManager = new DummyComponentManager();
@@ -245,13 +236,13 @@ public class ModberryCM4Test {
 	}
 
 	@Test
-	public void testInterfaceDigitalInputChannels() throws Exception {
+	void testInterfaceDigitalInputChannels() throws Exception {
 		this.setGpioFile(this.root, 22, 0);
 		var config = MyConfig.create() //
 				.setId("io0") //
 				.setAlias("io0") //
 				.setEnabled(true) //
-				.setGpioPath(this.folder.getRoot().getAbsolutePath()) //
+				.setGpioPath(this.root.getAbsolutePath()) //
 				.setHardwareType(MODBERRY_X500_M40804_WB) //
 				.build();
 		var componentManager = new DummyComponentManager();

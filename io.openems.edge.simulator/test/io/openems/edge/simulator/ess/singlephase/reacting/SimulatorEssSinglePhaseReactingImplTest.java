@@ -11,7 +11,7 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 import io.openems.edge.simulator.datasource.csv.direct.SimulatorDatasourceCsvDirectImplTest;
 
-public class SimulatorEssSinglePhaseReactingImplTest {
+class SimulatorEssSinglePhaseReactingImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

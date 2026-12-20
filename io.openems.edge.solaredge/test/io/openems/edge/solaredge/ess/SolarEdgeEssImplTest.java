@@ -1,9 +1,9 @@
 package io.openems.edge.solaredge.ess;
 
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -26,12 +26,12 @@ import io.openems.edge.ess.dccharger.api.EssDcCharger;
 import io.openems.edge.solaredge.charger.SolarEdgeChargerImpl;
 import io.openems.edge.solaredge.enums.ControlMode;
 
-public class SolarEdgeEssImplTest {
+class SolarEdgeEssImplTest {
 
 	private static final int CYCLE_TIME = 1000;
 
 	@Test
-	public void testCalculateAndSetActualPvPower() throws Exception {
+	void testCalculateAndSetActualPvPower() throws Exception {
 		final ThrowingRunnable<Exception> sleep = () -> Thread.sleep(CYCLE_TIME);
 
 		var charger = new SolarEdgeChargerImpl();
@@ -106,7 +106,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testOnSunSpecInitializationCompleted() throws Exception {
+	void testOnSunSpecInitializationCompleted() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		final StateChannel warningWrongPhaseConfigured = ess.channel(SolarEdgeEss.ChannelId.WRONG_PHASE_CONFIGURED);
 
@@ -208,19 +208,19 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testIgnoreImpossibleMinPower() {
+	void testIgnoreImpossibleMinPower() {
 		assertEquals(0, (int) SolarEdgeEssImpl.ignoreImpossibleMinPower(25));
 		assertEquals(75, (int) SolarEdgeEssImpl.ignoreImpossibleMinPower(75));
 	}
 
 	@Test
-	public void testGetPowerPrecision() throws Exception {
+	void testGetPowerPrecision() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		assertEquals(1, ess.getPowerPrecision());
 	}
 
 	@Test
-	public void testGetPhaseL1() throws Exception {
+	void testGetPhaseL1() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -240,7 +240,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testGetPhaseL2() throws Exception {
+	void testGetPhaseL2() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -260,7 +260,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testGetPhaseL3() throws Exception {
+	void testGetPhaseL3() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -280,7 +280,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testGetPhaseAll() throws Exception {
+	void testGetPhaseAll() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -300,7 +300,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testSurplusPower() throws Exception {
+	void testSurplusPower() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		new ComponentTest(charger) //
 				.addReference("essInverter", new SolarEdgeEssImpl())
@@ -330,7 +330,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testApplyPvExportLimit() throws Exception {
+	void testApplyPvExportLimit() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		final var componentTest = new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -366,7 +366,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testApplyPvExportLimitClampsNegativeValuesToZero() throws Exception {
+	void testApplyPvExportLimitClampsNegativeValuesToZero() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		final var componentTest = new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -402,7 +402,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testApplyPvExportLimitFailed() throws Exception {
+	void testApplyPvExportLimitFailed() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		final var componentTest = new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -436,7 +436,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testApplyPvExportLimitDisabled() throws Exception {
+	void testApplyPvExportLimitDisabled() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		final var componentTest = new ComponentTest(ess) //
 				.addReference("cycle", new DummyCycle(CYCLE_TIME)) //
@@ -470,7 +470,7 @@ public class SolarEdgeEssImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var ess = new SolarEdgeEssImpl();
 		assertNotNull(ess.debugLog());
 	}

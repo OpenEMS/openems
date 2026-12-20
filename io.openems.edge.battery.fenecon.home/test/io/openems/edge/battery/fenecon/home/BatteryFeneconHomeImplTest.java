@@ -38,7 +38,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummySerialNumberStorage;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class BatteryFeneconHomeImplTest {
+class BatteryFeneconHomeImplTest {
 
 	private static final int TOWER_4_OFFSET = 4 * 2000 + 10000;
 
@@ -52,7 +52,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -134,7 +134,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test2() throws Exception {
+	void test2() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -193,7 +193,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test3() throws Exception {
+	void test3() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -238,7 +238,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test4() throws Exception {
+	void test4() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -290,7 +290,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testGetHardwareTypeFromRegisterValue() {
+	void testGetHardwareTypeFromRegisterValue() {
 		assertNull(BatteryFeneconHomeImpl.parseHardwareTypeFromRegisterValue(0));
 
 		assertNull(BatteryFeneconHomeImpl.parseHardwareTypeFromRegisterValue(123));
@@ -308,7 +308,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testHardwareTypeUnknownOnInvalidRegisterValue() throws Exception {
+	void testHardwareTypeUnknownOnInvalidRegisterValue() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -332,7 +332,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageGoStopped() throws Exception {
+	void testMinVoltageGoStopped() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -448,7 +448,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageGoStoppedPassedValues() throws Exception {
+	void testMinVoltageGoStoppedPassedValues() throws Exception {
 		final var clock = createDummyClock();
 
 		var sut = new BatteryFeneconHomeImpl();
@@ -547,7 +547,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageCharging() throws Exception {
+	void testMinVoltageCharging() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -615,7 +615,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testNumberOfTowers() throws Exception {
+	void testNumberOfTowers() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -674,7 +674,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testBatteryProtectionSocLimitations() throws Exception {
+	void testBatteryProtectionSocLimitations() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -739,7 +739,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testReadModbus() throws Exception {
+	void testReadModbus() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		createSoftwareVersionTest(sut, new DummyModbusBridge("modbus0") //
 				.withRegisters(10019, 520) //
@@ -752,7 +752,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testReadSoftwareVersionModbus() throws Exception {
+	void testReadSoftwareVersionModbus() throws Exception {
 		// 0x0111 -> 1.17
 		var sut = new BatteryFeneconHomeImpl();
 		createSoftwareVersionTest(sut, new DummyModbusBridge("modbus0") //
@@ -795,13 +795,13 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testReadRegister44002_onGrid() throws Exception {
+	void testReadRegister44002_onGrid() throws Exception {
 		// 0x01F4 = on-grid (bit15=0), 500 mA (bits14-0=0x1F4)
 		testReadRegister44002(0x01F4, 500, false);
 	}
 
 	@Test
-	public void testReadRegister44002_offGrid() throws Exception {
+	void testReadRegister44002_offGrid() throws Exception {
 		// 0x81F4 = off-grid (bit15=1), 500 mA (bits14-0=0x1F4)
 		testReadRegister44002(0x81F4, 500, true);
 	}
@@ -874,7 +874,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testReadTowerRegisters() throws Exception {
+	void testReadTowerRegisters() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

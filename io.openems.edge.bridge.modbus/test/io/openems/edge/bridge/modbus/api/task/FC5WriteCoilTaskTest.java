@@ -12,10 +12,10 @@ import io.openems.edge.bridge.modbus.DummyModbusComponent;
 import io.openems.edge.bridge.modbus.api.LogVerbosity;
 import io.openems.edge.bridge.modbus.api.element.CoilElement;
 
-public class FC5WriteCoilTaskTest {
+class FC5WriteCoilTaskTest {
 
 	@Test
-	public void testToLogMessage() throws OpenemsException {
+	void testToLogMessage() throws OpenemsException {
 		var component = new DummyModbusComponent();
 		var task = new FC5WriteCoilTask(20, new CoilElement(20));
 		task.setParent(component);
