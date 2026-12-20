@@ -248,20 +248,8 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 
 	@Override
 	public void connectComplete(boolean reconnect, String serverUri) {
-		this.log.info("{}connected to MQTT broker: {}", reconnect ? "Re" : "", serverUri);
-		if (this.connectionCallback != null) {
-			this.connectionCallback.onConnected();
-		}
-		// Re-subscribe to all topics after reconnect
-		if (reconnect) {
-			for (var entry : this.subscriptions.entrySet()) {
-				try {
-					this.client.subscribe(entry.getKey(), 1); // Default QoS 1
-				} catch (MqttException e) {
-					this.log.error("Failed to re-subscribe to {}: {}", entry.getKey(), e.getMessage());
-				}
-			}
-		}
+		// Automatic reconnect is disabled. connect() notifies the bridge after waitForCompletion()
+		// on every connection, including retries. The bridge restores its subscriptions there.
 	}
 
 	@Override

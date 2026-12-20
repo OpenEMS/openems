@@ -19,6 +19,37 @@ import io.openems.edge.bridge.mqtt.api.QoS;
 public class Mqtt5ConnectionHandlerTest {
 
 	@Test
+	public void testConnectCompleteDoesNotRepeatConnectionNotification() throws Exception {
+		var handler = new Mqtt5ConnectionHandler(MyConfig.create().build(), "tcp://localhost:1883", "client");
+		var callback = new MqttConnectionHandler.ConnectionCallback() {
+			private int connections;
+
+			@Override
+			public void onConnected() {
+				this.connections++;
+			}
+
+			@Override
+			public void onConnectionFailed(String error) {
+				throw new AssertionError(error);
+			}
+
+			@Override
+			public void onDisconnected(String reason) {
+				throw new AssertionError(reason);
+			}
+		};
+		var field = Mqtt5ConnectionHandler.class.getDeclaredField("connectionCallback");
+		field.setAccessible(true);
+		field.set(handler, callback);
+
+		// connect() notifies the bridge after waitForCompletion(). Paho also calls connectComplete().
+		callback.onConnected();
+		handler.connectComplete(false, "tcp://localhost:1883");
+		assertEquals(1, callback.connections);
+	}
+
+	@Test
 	public void testConstructor() {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
