@@ -111,8 +111,8 @@ class EvseChargePointAmbiboxTest {
 						.output(ElectricityMeter.ChannelId.CURRENT_L2, 15200) //
 						.output(ElectricityMeter.ChannelId.CURRENT_L3, 14800) //
 						.output(ElectricityMeter.ChannelId.FREQUENCY, 50020) //
-						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 123456L) //
-						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 789L) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 123456L) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, 789L) //
 						.output(EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, 640L) //
 						.output(EvseChargePointAmbibox.ChannelId.INVERTER_TEMPERATURE, 13) //
 						.output(EvseChargePointAmbibox.ChannelId.EV_SOC, 55) //
@@ -129,11 +129,22 @@ class EvseChargePointAmbiboxTest {
 
 	@Test
 	void testNotControllableState() throws Exception {
+		// Idle charger reports DISABLED while no EV is connected -> no warning
+		this.receive("evConnected", "false");
 		this.receive("controlMode", "DISABLED");
 
 		this.test //
 				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.DISABLED) //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false));
+
+		// EV connected and charger DISABLED -> warning; the charger re-publishes
+		// controlMode after the EV connects
+		this.receive("evConnected", "true");
+		this.receive("controlMode", "DISABLED");
+
+		this.test //
+				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, true));
 
 		this.test.deactivate();

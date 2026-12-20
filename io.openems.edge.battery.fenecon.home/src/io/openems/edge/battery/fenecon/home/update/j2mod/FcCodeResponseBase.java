@@ -9,11 +9,16 @@ abstract class FcCodeResponseBase extends CustomResponse {
 
 	public static final int STATUS_CODE_NOT_READ_YET = -1;
 
-	public FcCodeResponseBase(int functionCode, int statusCode) {
+	protected FcCodeResponseBase(BatteryUpdateProtocol protocol, int functionCode, int statusCode) {
+		super(protocol);
 		setFunctionCode(functionCode);
-		setDataLength(2);
+		setDataLength(protocol.dataLength(1));
 
 		this.statusCode = statusCode;
+	}
+
+	public boolean isDuplicate() {
+		return this.getStatusCode() == ResponseStatusCode.DUPLICATE_FILE_PACKAGE.getStatusCode();
 	}
 
 	public int getStatusCode() {
@@ -32,14 +37,14 @@ abstract class FcCodeResponseBase extends CustomResponse {
 
 	@Override
 	public void writeData(DataOutput output) throws IOException {
-		output.writeByte(1); // Length of message. Always 1.
+		this.protocol.writeLength(output, 1);
 		output.writeByte(this.statusCode);
 	}
 
 	@Override
 	public void readData(DataInput input) throws IOException {
-		Utils.readStaticByte(input, (byte) 1, "Invalid data length value");
-		this.statusCode = input.readByte();
+		this.protocol.readExpectedLength(input, 1, "Invalid data length value");
+		this.statusCode = input.readUnsignedByte();
 	}
 
 	@Override

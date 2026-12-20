@@ -124,9 +124,9 @@ public class OctopusGo extends AbstractOpenemsAppWithProps<OctopusGo, Property, 
 			final var lowPrice = this.getDouble(p, Property.LOW_PRICE);
 
 			final var paragraph14aCheck = this.getBoolean(p, Property.PARAGRAPH_14A_CHECK);
-			final var germanDso = paragraph14aCheck ? this.getEnum(p, GermanDSO.class, Property.GERMAN_DSO) : null;
+			final var germanDso = paragraph14aCheck ? this.getString(p, Property.GERMAN_DSO) : null;
 
-			final var tariffTable = paragraph14aCheck && germanDso == GermanDSO.OTHER
+			final var tariffTable = paragraph14aCheck && GermanDSO.isOther(germanDso)
 					? this.getJsonArray(p, Property.TARIFF_TABLE)
 					: null;
 

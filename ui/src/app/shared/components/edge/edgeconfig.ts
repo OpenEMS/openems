@@ -339,9 +339,8 @@ export class EdgeConfig {
         const factory = this.factories[factoryId];
         if (factory) {
             return factory.componentIds;
-        } else {
-            return [];
         }
+        return [];
     }
 
     /**
@@ -357,6 +356,25 @@ export class EdgeConfig {
             return result[0];
         }
         return null;
+    }
+
+    /**
+     * Gets enabled Component instances by the given Factory.
+     *
+     * @param factoryId The Factory PID.
+     */
+    public getEnabledComponentsByFactory(factoryId: string): EdgeConfig.Component[] {
+        return this.getComponentsByFactory(factoryId).filter((component) => component.isEnabled === true);
+    }
+
+    /**
+     * Gets the first enabled component filtered by factory id.
+     *
+     * @param factoryId The factory id
+     * @returns The first enabled component with this factory id, or null if none is found
+     */
+    public getFirstEnabledComponentByFactory(factoryId: string): EdgeConfig.Component | null {
+        return this.getEnabledComponentsByFactory(factoryId)[0] ?? null;
     }
 
     public getFactoriesByNature(natureId: string): EdgeConfig.Factory[] {
@@ -474,6 +492,15 @@ export class EdgeConfig {
     }
 
     /**
+     * Get enabled Components that implement the given Nature.
+     *
+     * @param natureId The given Nature.
+     */
+    public getEnabledComponentsImplementingNature(natureId: string): EdgeConfig.Component[] {
+        return this.getComponentsImplementingNature(natureId).filter((component) => component.isEnabled === true);
+    }
+
+    /**
      * Get the implemented NatureIds by Factory-ID.
      *
      * @param factoryId The Factory-ID
@@ -482,9 +509,8 @@ export class EdgeConfig {
         const factory = this.factories[factoryId];
         if (factory) {
             return factory.natureIds;
-        } else {
-            return [];
         }
+        return [];
     }
 
     /**
@@ -505,9 +531,8 @@ export class EdgeConfig {
                 return null;
             }
             return this.components[id];
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**
@@ -545,18 +570,16 @@ export class EdgeConfig {
     public hasStorage(): boolean {
         if (this.getComponentIdsImplementingNature("io.openems.edge.ess.api.SymmetricEss").length > 0) {
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /** Determines if Edge has a Meter device */
     public hasMeter(): boolean {
         if (this.getComponentIdsImplementingNature("io.openems.edge.meter.api.ElectricityMeter").length > 0) {
             return true;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /** Determines if Edge has a producing device */
@@ -769,9 +792,8 @@ export class EdgeConfig {
         const component = this.components[componentId];
         if (component) {
             return component.properties;
-        } else {
-            return {};
         }
+        return {};
     }
 
     /**
@@ -783,9 +805,8 @@ export class EdgeConfig {
         const component = this.components[address.componentId];
         if (component?.channels) {
             return component.channels[address.channelId];
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**
@@ -841,7 +862,7 @@ export class EdgeConfig {
             const component = this.components[componentId];
             component.id = componentId;
             if ("enabled" in component.properties) {
-                component.isEnabled = component.properties["enabled"];
+                component.isEnabled = component.hasPropertyValue("enabled", true);
             } else {
                 component.isEnabled = true;
             }

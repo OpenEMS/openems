@@ -1,23 +1,16 @@
 package io.openems.edge.timeofusetariff.rabotcharge;
 
-import static io.openems.common.types.HttpStatus.UNAUTHORIZED;
 import static io.openems.edge.timeofusetariff.api.utils.TimeOfUseTariffUtils.generateDebugLog;
-import static java.time.temporal.ChronoUnit.MINUTES;
-import static java.time.temporal.ChronoUnit.SECONDS;
 
-import java.time.Clock;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 
 import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
@@ -32,26 +25,16 @@ import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-import io.openems.common.bridge.http.api.BridgeHttp;
-import io.openems.common.bridge.http.api.BridgeHttp.Endpoint;
-import io.openems.common.bridge.http.api.BridgeHttpFactory;
-import io.openems.common.bridge.http.api.HttpAuthorization;
-import io.openems.common.bridge.http.api.HttpError;
-import io.openems.common.bridge.http.api.HttpHeader;
-import io.openems.common.bridge.http.api.HttpMediaType;
-import io.openems.common.bridge.http.api.HttpMethod;
-import io.openems.common.bridge.http.api.HttpResponse;
-import io.openems.common.bridge.http.authentication.HttpBridgeAuthenticationService;
-import io.openems.common.bridge.http.authentication.HttpBridgeAuthenticationServiceDefinition;
-import io.openems.common.bridge.http.logging.HttpBridgeLoggingServiceConfiguration;
-import io.openems.common.bridge.http.logging.HttpBridgeLoggingServiceDefinition;
-import io.openems.common.bridge.http.time.DelayTimeProvider;
-import io.openems.common.bridge.http.time.DelayTimeProviderChain;
-import io.openems.common.bridge.http.time.HttpBridgeTimeService.TimeEndpoint;
+import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
-import io.openems.common.oem.OpenemsEdgeOem;
-import io.openems.common.types.DebugMode;
-import io.openems.common.utils.JsonUtils;
+import io.openems.common.jsonrpc.base.JsonrpcResponseSuccess;
+import io.openems.common.jsonrpc.request.RabotCustomerLinkRequest;
+import io.openems.common.jsonrpc.request.RabotRegisterCustomerRequest;
+import io.openems.common.jsonrpc.response.RabotCustomerLinkResponse;
+import io.openems.common.jsonrpc.response.RabotRegisterCustomerResponse;
+import io.openems.common.jsonrpc.syncable.SyncableEntry;
+import io.openems.common.jsonrpc.syncable.SyncableKey;
+import io.openems.common.jsonrpc.syncable.types.SyncableRabotPriceData;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
@@ -61,11 +44,21 @@ import io.openems.edge.common.oauth.OAuthBackend;
 import io.openems.edge.common.oauth.OAuthCore;
 import io.openems.edge.common.oauth.OAuthProvider;
 import io.openems.edge.common.oauth.jsonrpc.InitiateOAuthConnect;
+import io.openems.edge.common.services.syncable.SyncableRepository;
+import io.openems.edge.common.services.syncable.SyncableSubscription;
+import io.openems.edge.controller.api.backend.api.ControllerApiBackend;
+import io.openems.edge.controller.api.backend.services.BackendConnectionState;
+import io.openems.edge.controller.api.backend.services.BackendConnectionStateListener;
 import io.openems.edge.timeofusetariff.api.TimeOfUsePrices;
 import io.openems.edge.timeofusetariff.api.TimeOfUseTariff;
-import io.openems.edge.timeofusetariff.rabotcharge.RabotChargeApi.PriceComponents;
-import io.openems.edge.timeofusetariff.rabotcharge.RabotChargeApiService.RabotApiException;
 
+/**
+ * Time-Of-Use Tariff for rabot.energy. The rabot partner token is managed by
+ * the OpenEMS Backend only; this Edge registers its customer number at the
+ * Backend and receives raw price data (zone prices + contract cost components)
+ * via {@link SyncableKey.RabotPrices}. The final price is calculated locally,
+ * so individual price components can be displayed later.
+ */
 @Designate(ocd = Config.class, factory = true)
 @Component(//
 		name = "TimeOfUseTariff.RabotCharge", //
@@ -75,22 +68,15 @@ import io.openems.edge.timeofusetariff.rabotcharge.RabotChargeApiService.RabotAp
 public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 		implements TimeOfUseTariff, OpenemsComponent, TimeOfUseTariffRabotCharge, OAuthProvider {
 
-	protected static final String RABOT_CHARGE_API_URL = "https://api.rabot-charge.de/partner/v1/day-ahead-prices/limited";
-
-	private static final DateTimeFormatter URL_DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
-	private static final ZoneId UTC = ZoneId.of("UTC");
-	private static final int API_EXECUTE_HOUR = 16;
-	private static final int INTERNAL_ERROR = -1; // parsing, handle exception...
 	private static final double VAT_GERMANY = 1.19;
+	// 1 ct/kWh = 10 EUR/MWh
+	private static final double CENT_PER_KWH_TO_EUR_PER_MWH = 10.0;
 
 	private final Logger log = LoggerFactory.getLogger(TimeOfUseTariffRabotChargeImpl.class);
 	private final AtomicReference<TimeOfUsePrices> prices = new AtomicReference<>(TimeOfUsePrices.EMPTY_PRICES);
 
 	@Reference
 	private Meta meta;
-
-	@Reference
-	private OpenemsEdgeOem oem;
 
 	@Reference
 	private ComponentManager componentManager;
@@ -102,21 +88,35 @@ public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 	private OAuthBackend authBackend;
 
 	@Reference
-	private BridgeHttpFactory httpBridgeFactory;
-	private BridgeHttp httpBridge;
+	private ControllerApiBackend controllerApiBackend;
 
-	private RabotChargeApiService apiService;
-	private RabotChargeApiService authenticatedApiService;
-	private HttpBridgeAuthenticationService<HttpHeader> authenticationService;
-	private String customerNumber;
-	private String contractId;
-	private TimeEndpoint<HttpResponse<String>> pricePollingEndpoint;
+	@Reference
+	private SyncableRepository syncableRepository;
+
+	@Reference
+	private BackendConnectionStateListener backendConnectionStateListener;
+
+	// accessed from JSON-RPC, backend-answer and connection-listener threads
+	private volatile String customerNumber;
+	private volatile String customerToken;
+	private volatile OAuthBackend.OAuthClientBackendRegistration oAuthClientBackendRegistration;
+	private volatile InitiatedConnectState lastConnectionStateInitiator;
+
+	// guards the subscription and the deactivated flag; resubscribe runs on the
+	// OSGi thread and on the backend-answer thread
+	private final Object rabotPricesLock = new Object();
+	private SyncableSubscription<SyncableRabotPriceData> rabotPricesSubscription;
+	private boolean deactivated;
+
+	// incremented on disconnect; in-flight registrations of the previous epoch are
+	// dropped when they complete
+	private final AtomicLong registrationEpoch = new AtomicLong();
+
+	private final Consumer<BackendConnectionState> onBackendConnectionStateFunc = this::handleBackendConnectionState;
+	private final Consumer<SyncableEntry<SyncableRabotPriceData>> onRabotPricesFunc = this::handleRabotPrices;
 
 	private record InitiatedConnectState(String state) {
 	}
-
-	private OAuthBackend.OAuthClientBackendRegistration oAuthClientBackendRegistration;
-	private InitiatedConnectState lastConnectionStateInitiator;
 
 	public TimeOfUseTariffRabotChargeImpl() {
 		super(//
@@ -130,165 +130,40 @@ public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 	private void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
 
-		if (!config.enabled()) {
-			return;
-		}
-
-		this.httpBridge = this.httpBridgeFactory.get();
-		this.httpBridge.setDebugMode(DebugMode.DETAILED);
-		this.httpBridge.setMaximumPoolSize(10);
-
-		this.httpBridge.createService(
-				new HttpBridgeLoggingServiceDefinition(HttpBridgeLoggingServiceConfiguration.contextId(config.id())));
-
+		// the OAuth provider has to stay usable when the component is disabled,
+		// otherwise initiateConnect() fails on the missing registration
 		this.oAuthClientBackendRegistration = new OAuthBackend.OAuthClientBackendRegistration(
 				config.backendOAuthClientIdentifier(), List.of("openid", "profile"));
 
-		// Determine Partner Credentials
-		var partnerReg = this.oem.getRabotChargeCredentials();
-
-		if (partnerReg == null) {
-			this.log.error("Missing Rabot Charge Partner Credentials");
-			this._setOAuthConnectionState(ConnectionState.UNDEFINED);
+		if (!config.enabled()) {
+			this._setOAuthConnectionState(ConnectionState.NOT_CONNECTED);
 			return;
 		}
 
-		// Initialize Service
-		this.apiService = new RabotChargeApiService(this.httpBridge, partnerReg);
-		this.authenticationService = this.httpBridge
-				.createService(HttpBridgeAuthenticationServiceDefinition.of(() -> this.apiService.getPartnerToken()
-						.thenApply(token -> HttpHeader.authorization(HttpAuthorization.bearer(token)))));
-		this.authenticatedApiService = new RabotChargeApiService(this.authenticationService, partnerReg);
+		this.customerToken = config.customerToken();
+		this.backendConnectionStateListener.getConnectionState().subscribe(this.onBackendConnectionStateFunc);
+		synchronized (this.rabotPricesLock) {
+			this.deactivated = false;
+		}
+		this.resubscribeRabotPrices();
 
-		this.scheduleDataRefresh();
+		if (this.customerToken == null || this.customerToken.isBlank()) {
+			this.log.info("No customer configured yet. Waiting for OAuth customer-link flow.");
+			this._setOAuthConnectionState(ConnectionState.NOT_CONNECTED);
+		}
+		// registration happens in handleBackendConnectionState once the backend is
+		// connected
 	}
 
 	@Override
 	@Deactivate
 	protected void deactivate() {
 		super.deactivate();
-		this.httpBridgeFactory.unget(this.httpBridge);
-	}
-
-	private void scheduleDataRefresh() {
-
-		if (this.customerNumber == null || this.customerNumber.isBlank()) {
-			this.log.info("No customer number configured. Falling back to base net market prices.");
-			this._setOAuthConnectionState(ConnectionState.NOT_CONNECTED);
-			this.startFallbackDayAheadPriceLoop();
-		} else {
-			this._setOAuthConnectionState(ConnectionState.CONNECTED);
-			this.fetchContracts();
+		this.backendConnectionStateListener.getConnectionState().unsubscribe(this.onBackendConnectionStateFunc);
+		synchronized (this.rabotPricesLock) {
+			this.deactivated = true;
+			this.disposeRabotPricesSubscription();
 		}
-	}
-
-	private void fetchContracts() {
-		// Fetch the contract ID for the customer
-		if (this.contractId == null || this.contractId.isBlank()) {
-			this.authenticatedApiService.getContracts(this.customerNumber).thenAccept(response -> {
-				final var contracts = response.contracts();
-				if (contracts != null && !contracts.isEmpty()) {
-					var contract = contracts.stream().filter(c -> "Delivery".equalsIgnoreCase(c.contractState()))
-							.findFirst().orElse(contracts.getFirst());
-
-					this.contractId = contract.contractNumber();
-					this.log.info("Found Contract ID: {}", this.contractId);
-					this.fetchCostsAndStartLoop();
-				} else {
-					this.log.warn("No contracts found for customer {}", this.customerNumber);
-					this.startFallbackDayAheadPriceLoop();
-				}
-			}).exceptionally(this::handleDataFetchErrorAndFallback);
-		} else {
-			this.fetchCostsAndStartLoop();
-		}
-	}
-
-	private void fetchCostsAndStartLoop() {
-		// Use the authenticated service to fetch contract costs automatically
-		this.authenticatedApiService.getCosts(this.customerNumber, this.contractId) //
-				.thenAccept(costs -> {
-					this.startDayAheadPriceLoop(costs);
-				}).exceptionally(this::handleApiError);
-	}
-
-	private void startDayAheadPriceLoop(PriceComponents costs) {
-		var timeService = this.authenticatedApiService.getTimeService();
-
-		if (this.pricePollingEndpoint != null) {
-			timeService.removeTimeEndpoint(this.pricePollingEndpoint);
-		}
-
-		this.pricePollingEndpoint = timeService.subscribeTime(
-				new RabotChargeDelayTimeProvider(this.componentManager.getClock()), //
-				this.createRabotChargeEndpoint(), //
-				response -> this.handleEndpointResponse(response, costs), //
-				this::handleEndpointError);
-	}
-
-	private Endpoint createRabotChargeEndpoint() {
-		return BridgeHttp.create(RABOT_CHARGE_API_URL) //
-				.setMethod(HttpMethod.GET) //
-				.setHeader(HttpHeader.accept(HttpMediaType.Application.JSON)) //
-				.build();
-	}
-
-	private Void handleApiError(Throwable e) {
-		var cause = e instanceof CompletionException ce ? ce.getCause() : e;
-
-		if (cause != null && cause.getMessage() != null && cause.getMessage().contains("Closed by interrupt")) {
-			this.log.info("HTTP request interrupted (usually due to component deactivation).");
-			return null;
-		}
-
-		if (cause instanceof RabotApiException apiException) {
-			this.handleEndpointError(apiException.getHttpError());
-		} else {
-			this.log.error("Rabot API Error", cause);
-			this._setHttpStatusCode(INTERNAL_ERROR);
-			this._setStatusAuthenticationFailed(true);
-		}
-		return null;
-	}
-
-	/**
-	 * Handles errors during the initial data fetch (Customer, Contract, Costs). If
-	 * the error is an authentication error, it triggers the appropriate handling.
-	 * For other errors, it logs a warning and starts the fallback price loop with
-	 * base net market prices.
-	 * 
-	 * @param e the exception thrown during data fetch
-	 * @return null (required for exceptionally callback)
-	 */
-	private Void handleDataFetchErrorAndFallback(Throwable e) {
-		var cause = e instanceof CompletionException ce ? ce.getCause() : e;
-
-		// Immediately exit if component is being deactivated
-		if (cause != null && cause.getMessage() != null && cause.getMessage().contains("Closed by interrupt")) {
-			return this.handleApiError(e);
-		}
-
-		if (cause instanceof HttpError.ResponseError re && re.status.code() == UNAUTHORIZED.code()) {
-			return this.handleApiError(e);
-		}
-
-		if (cause instanceof RabotApiException apiException
-				&& apiException.getHttpError() instanceof HttpError.ResponseError re
-				&& re.status.code() == UNAUTHORIZED.code()) {
-			return this.handleApiError(e);
-		}
-
-		this.log.warn("Customer/Contract/Cost data unavailable. Falling back to base net market prices. Reason: {}",
-				cause.getMessage());
-		this.startFallbackDayAheadPriceLoop();
-
-		return null;
-	}
-
-	private void startFallbackDayAheadPriceLoop() {
-		// empty / Default PriceComponents object (all zero costs) to calculate the
-		// universal base net price
-		this.startDayAheadPriceLoop(PriceComponents.DEFAULT);
 	}
 
 	@Override
@@ -301,21 +176,33 @@ public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 		final var state = UUID.randomUUID().toString();
 		this.lastConnectionStateInitiator = new InitiatedConnectState(state);
 
-		// Get Metadata (Redirect URL)
 		return this.authBackend.getInitMetadata(this.oAuthClientBackendRegistration.identifier()) //
 				.thenCompose(metadata -> {
 					final var redirectUrl = metadata.redirectUrl();
-					return this.authenticatedApiService.createCustomerLink(redirectUrl).thenApply(authUrl -> {
-						return new InitiateOAuthConnect.Response(//
-								authUrl.authorizationUrl(), // The Rabot link URL
-								"", // ClientID not used here
-								metadata.redirectUrl(), //
-								this.oAuthClientBackendRegistration.scopes(), //
-								state, // State
-								null, // Code Challenge
-								null // Method
-						);
-					});
+					// include the state in the redirect url, so rabot returns it on the callback
+					// and the UI can verify it against its cookie state
+					final var redirectUrlWithState = redirectUrl + (redirectUrl.contains("?") ? "&" : "?") + "state="
+							+ state;
+					// the customer link is created by the backend, which holds the partner
+					// credentials
+					return this.controllerApiBackend //
+							.sendRequest(null, new RabotCustomerLinkRequest(redirectUrlWithState)) //
+							.thenApply(r -> {
+								try {
+									return RabotCustomerLinkResponse.from(r).getAuthorizationUrl();
+								} catch (OpenemsNamedException e) {
+									throw new CompletionException(e);
+								}
+							}) //
+							.thenApply(authUrl -> new InitiateOAuthConnect.Response(//
+									authUrl, //
+									"", // ClientID not used here
+									metadata.redirectUrl(), //
+									this.oAuthClientBackendRegistration.scopes(), //
+									state, //
+									null, //
+									null //
+					));
 				});
 	}
 
@@ -325,81 +212,170 @@ public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 		if (lastConnectionStateInitiator == null) {
 			throw new RuntimeException("No ongoing connection");
 		}
-		if (!lastConnectionStateInitiator.state.equals(state)) {
+		if (!lastConnectionStateInitiator.state().equals(state)) {
 			throw new RuntimeException("States do not match");
 		}
+		if (code == null || code.isBlank()) {
+			throw new RuntimeException("Code must not be empty");
+		}
+		// state is single-use
+		this.lastConnectionStateInitiator = null;
 
-		// The 'code' here IS the customerNumber because we set
-		// 'customerNumberQueryParameterName': 'code'
-		var receivedCustomerNumber = code;
-		this.log.info("Received Customer Number via OAuth flow: " + receivedCustomerNumber);
-
-		// Store it
-		this.customerNumber = receivedCustomerNumber;
-		this.contractId = null; // Clear contract to force refetch
-		this._setOAuthConnectionState(ConnectionState.CONNECTED);
-
-		// Refresh logic (fetch contract, etc)
-		this.scheduleDataRefresh();
+		// the 'code' here IS the customerNumber ('customerNumberQueryParameterName':
+		// 'code');
+		// kept in memory only until the backend answers with a customer token
+		this.customerNumber = code;
+		// CONNECTED is set once the backend confirms the registration
+		this._setOAuthConnectionState(ConnectionState.VALIDATING);
+		this.sendRegistration();
 
 		return CompletableFuture.completedFuture(null);
 	}
 
 	@Override
 	public void disconnect() {
+		this.registrationEpoch.incrementAndGet();
+		this.controllerApiBackend //
+				.sendRequest(null, new RabotRegisterCustomerRequest("")) //
+				.whenComplete((_, error) -> {
+					if (error != null) {
+						this.log.warn("Unable to unregister rabot customer at backend", error);
+					}
+				});
 		this.customerNumber = null;
-		this.contractId = null;
+		this.customerToken = null;
+		// invalidate a pending initiateConnect flow, so a late OAuth callback cannot
+		// reconnect
+		this.lastConnectionStateInitiator = null;
+		OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(), "customerToken", "");
 		this._setOAuthConnectionState(ConnectionState.NOT_CONNECTED);
 		this.prices.set(TimeOfUsePrices.EMPTY_PRICES);
+		this._setPriceSource(null);
 	}
 
-	private void handleEndpointResponse(HttpResponse<String> response, PriceComponents costs)
-			throws OpenemsNamedException {
-		this._setHttpStatusCode(response.status().code());
-		this._setStatusBadRequest(false);
-		this._setStatusAuthenticationFailed(false);
-
-		// Parse prices directly without components
-		this.prices.set(parsePrices(response.data(), costs));
-	}
-
-	private void handleEndpointError(HttpError error) {
-		var code = error instanceof HttpError.ResponseError re //
-				? re.status.code() //
-				: INTERNAL_ERROR;
-
-		this._setHttpStatusCode(code);
-		this._setStatusAuthenticationFailed(code == UNAUTHORIZED.code());
-
-		// If unauthorized (token expired), restart the flow to get a new token
-		if (code == UNAUTHORIZED.code()) {
-			this.scheduleDataRefresh();
+	private void handleBackendConnectionState(BackendConnectionState state) {
+		if (state instanceof BackendConnectionState.Connected) {
+			// always send the current registration, so a stale mapping at the backend is
+			// cleared
+			this.sendRegistration();
 		}
 	}
 
-	protected static TimeOfUsePrices parsePrices(String jsonData, PriceComponents costs) throws OpenemsNamedException {
-		var result = ImmutableSortedMap.<Instant, Double>naturalOrder();
-
-		var jsonObject = JsonUtils.parseToJsonObject(jsonData);
-		var data = JsonUtils.getAsJsonObject(jsonObject, "data");
-		var prices = JsonUtils.getAsJsonArray(data, "prices");
-
-		for (var element : prices) {
-			var elementObj = JsonUtils.getAsJsonObject(element);
-
-			// Raw Price in Cent/kWh -> Convert to EUR/MWh
-			// 1 Cent/kWh = 10 EUR/MWh
-			final var rawPriceCentPerKwh = JsonUtils.getAsDouble(elementObj, "price");
-			final var grossDayAhead = rawPriceCentPerKwh * VAT_GERMANY;
-			final var totalGrossCentPerKwh = grossDayAhead + costs.getVariableFeesGross();
-			final var totalEurPerMwh = totalGrossCentPerKwh * 10;
-
-			var timeString = JsonUtils.getAsString(elementObj, "at");
-			var localDateTime = LocalDateTime.parse(timeString, URL_DATE_FORMATTER);
-			var timestamp = localDateTime.atZone(UTC).toInstant();
-			result.put(timestamp, totalEurPerMwh);
+	private void resubscribeRabotPrices() {
+		synchronized (this.rabotPricesLock) {
+			if (this.deactivated) {
+				return;
+			}
+			this.disposeRabotPricesSubscription();
+			this.rabotPricesSubscription = this.syncableRepository.subscribe(new SyncableKey.RabotPrices());
+			this.rabotPricesSubscription.getEntry().subscribe(this.onRabotPricesFunc);
 		}
-		return TimeOfUsePrices.from(result.build());
+	}
+
+	// must be called while holding rabotPricesLock
+	private void disposeRabotPricesSubscription() {
+		if (this.rabotPricesSubscription != null) {
+			this.rabotPricesSubscription.getEntry().unsubscribe(this.onRabotPricesFunc);
+			this.rabotPricesSubscription.dispose();
+			this.rabotPricesSubscription = null;
+		}
+	}
+
+	// pushed raw prices are converted locally: (net ct/kWh * VAT + fees gross
+	// ct/kWh) * 10 = EUR/MWh
+	private void handleRabotPrices(SyncableEntry<SyncableRabotPriceData> entry) {
+		if (entry == null || entry.value() == null) {
+			// no prices -> last prices are intentionally kept until they age out
+			this._setPriceSource(null);
+			return;
+		}
+		final var data = entry.value();
+		if (data.zonePrices() == null || data.costComponents() == null) {
+			// not expected from the wire format -> treat like no prices
+			this._setPriceSource(null);
+			return;
+		}
+		this._setPriceSource(data.source());
+
+		var feesGross = data.variableFeesGross();
+		// duplicate instants (e.g. a DST label sent more than twice) must not throw;
+		// the first slot wins
+		var result = new TreeMap<Instant, Double>();
+		for (var slot : data.zonePrices()) {
+			var grossCtPerKwh = slot.netCtPerKwh() * VAT_GERMANY + feesGross;
+			result.putIfAbsent(slot.at(), grossCtPerKwh * CENT_PER_KWH_TO_EUR_PER_MWH);
+		}
+		this.prices.set(TimeOfUsePrices.from(ImmutableSortedMap.copyOf(result)));
+	}
+
+	private void sendRegistration() {
+		// a token replaces the plain customer number; both blank means unregister
+		final var customerToken = this.customerToken == null ? "" : this.customerToken;
+		final var customerNumber = customerToken.isBlank() && this.customerNumber != null ? this.customerNumber : "";
+		final var hasCustomer = !customerNumber.isBlank() || !customerToken.isBlank();
+		final var epoch = this.registrationEpoch.get();
+		this.controllerApiBackend //
+				.sendRequest(null, new RabotRegisterCustomerRequest(customerNumber, customerToken)) //
+				.whenComplete((response, error) -> {
+					if (epoch != this.registrationEpoch.get()) {
+						// a disconnect happened while the request was in flight
+						return;
+					}
+					if (error != null) {
+						this.log.warn("Unable to send rabot customer registration to backend", error);
+						var permanent = false;
+						if (!customerToken.isBlank() && error instanceof OpenemsNamedException ne
+								&& ne.getError() == OpenemsError.COMMON_AUTHENTICATION_FAILED) {
+							// stored token rejected (e.g. after a secret rotation): drop it, so a
+							// new OAuth customer-link flow can start
+							this.customerToken = null;
+							OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(),
+									"customerToken", "");
+							permanent = true;
+						} else if (customerToken.isBlank() && !customerNumber.isBlank()
+								&& error instanceof OpenemsNamedException ne
+								&& (ne.getError() == OpenemsError.BACKEND_RABOT_NO_PENDING_LINK_FLOW
+										|| ne.getError() == OpenemsError.BACKEND_RABOT_CUSTOMER_ALREADY_BOUND)) {
+							// link window at the backend was consumed or expired, or the customer
+							// number is bound to another edge: drop the stale customer number, so
+							// reconnects do not re-send a doomed registration
+							this.customerNumber = null;
+							permanent = true;
+						}
+						// transient errors stay VALIDATING; the registration is re-sent on the
+						// next backend reconnect
+						this._setOAuthConnectionState(
+								permanent || !hasCustomer ? ConnectionState.NOT_CONNECTED : ConnectionState.VALIDATING);
+						return;
+					}
+					this.handleRegistrationResponse(response);
+					this._setOAuthConnectionState(hasCustomer //
+							? ConnectionState.CONNECTED //
+							: ConnectionState.NOT_CONNECTED);
+					this.resubscribeRabotPrices();
+				});
+	}
+
+	// migrates the plain customer number to the backend-issued token; the plain
+	// number is never persisted
+	private void handleRegistrationResponse(JsonrpcResponseSuccess response) {
+		final String newToken;
+		try {
+			newToken = RabotRegisterCustomerResponse.from(response).getToken();
+		} catch (OpenemsNamedException e) {
+			// backend without token support
+			return;
+		}
+		if (newToken == null || newToken.isBlank()) {
+			return;
+		}
+		if (newToken.equals(this.customerToken)) {
+			return;
+		}
+		this.customerToken = newToken;
+		OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(), "customerToken",
+				newToken);
+		this.customerNumber = null;
 	}
 
 	@Override
@@ -410,50 +386,6 @@ public class TimeOfUseTariffRabotChargeImpl extends AbstractOpenemsComponent
 	@Override
 	public String debugLog() {
 		return generateDebugLog(this, this.meta.getCurrency());
-	}
-
-	public static class RabotChargeDelayTimeProvider implements DelayTimeProvider<HttpResponse<String>> {
-
-		private final Clock clock;
-
-		public RabotChargeDelayTimeProvider(Clock clock) {
-			this.clock = clock;
-		}
-
-		@Override
-		public Delay onFirstRunDelay() {
-			return Delay.immediate();
-		}
-
-		@Override
-		public Delay onSuccessRunDelay(HttpResponse<String> result) {
-			var now = ZonedDateTime.now(this.clock).truncatedTo(ChronoUnit.HOURS);
-			final ZonedDateTime nextRun;
-			// EPEX Spot prices usually available around 14:00 for the next day
-			if (now.getHour() < API_EXECUTE_HOUR) {
-				nextRun = now.withHour(API_EXECUTE_HOUR);
-			} else {
-				nextRun = now.plusDays(1).withHour(API_EXECUTE_HOUR);
-			}
-			return DelayTimeProviderChain.fixedDelay(Duration.between(now, nextRun)) //
-					.plusRandomDelay(10, MINUTES) //
-					.plusRandomDelay(60, SECONDS) //
-					.getDelay();
-		}
-
-		@Override
-		public Delay onErrorRunDelay(HttpError error) {
-			return switch (error) {
-			case HttpError.ResponseError r when r.status.equals(UNAUTHORIZED) -> {
-				// Reschedule triggers a token refresh immediately via scheduleDataRefresh
-				// but here we wait to avoid spin loops if refresh fails
-				yield Delay.of(Duration.ofMinutes(1));
-			}
-			default -> DelayTimeProviderChain.fixedDelay(Duration.ofHours(1))//
-					.plusRandomDelay(60, SECONDS) //
-					.getDelay();
-			};
-		}
 	}
 
 }

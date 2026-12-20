@@ -19,6 +19,7 @@ final class StandardEssModes {
 		return switch (mode) {
 		case ZERO, //
 				GRID_BUY_LIMIT, //
+				FUSE_PROTECTION, //
 				GRID_SELL_LIMIT //
 			-> true;
 
@@ -36,7 +37,8 @@ final class StandardEssModes {
 		case ZERO //
 			-> resolveZeroSetPoint(ess, powerFlow);
 
-		case GRID_BUY_LIMIT //
+		case GRID_BUY_LIMIT, //
+				FUSE_PROTECTION //
 			-> resolveGridBuyLimitSetPoint(powerFlow);
 
 		case GRID_SELL_LIMIT //
@@ -110,7 +112,8 @@ final class StandardEssModes {
 		case ZERO //
 			-> ef.commitEss(0);
 
-		case GRID_BUY_LIMIT //
+		case GRID_BUY_LIMIT, //
+				FUSE_PROTECTION //
 			-> simulateGridBuyLimit(//
 					period.duration(), //
 					gsc.goc.grid().maxBuyPower(), //

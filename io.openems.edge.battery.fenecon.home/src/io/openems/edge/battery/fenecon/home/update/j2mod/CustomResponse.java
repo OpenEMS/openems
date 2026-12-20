@@ -7,6 +7,13 @@ import java.io.IOException;
 import com.ghgande.j2mod.modbus.msg.ModbusResponse;
 
 public abstract class CustomResponse extends ModbusResponse {
+
+	protected final BatteryUpdateProtocol protocol;
+
+	protected CustomResponse(BatteryUpdateProtocol protocol) {
+		this.protocol = protocol;
+	}
+
 	@Override
 	public byte[] getMessage() {
 		var memoryStream = new ByteArrayOutputStream();

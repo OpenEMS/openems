@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.util.List;
 
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
+import io.openems.common.bridge.http.api.HttpBridgeServiceDefinition;
 import io.openems.common.tariff.api.TariffUpdateStatus;
 import io.openems.common.tariff.api.spottariff.SpotTariff;
 import io.openems.common.tariff.api.spottariff.SpotTariffProvider;
@@ -19,15 +20,22 @@ public class SmardTariffProvider implements SpotTariffProvider {
 	private final BridgeHttpFactory bridgeHttpFactory;
 	private final Clock clock;
 	private final String componentId;
+	private final HttpBridgeServiceDefinition<?> metricServiceDefinition;
 
 	private final BehaviorSubject<List<LoadedTariffInfo>> infosAboutLoadedTariffs = new BehaviorSubject<>(List.of());
 
 	public SmardTariffProvider(SmardTariffConfig config, BridgeHttpFactory bridgeHttpFactory, Clock clock,
 			String componentId) {
+		this(config, bridgeHttpFactory, clock, componentId, null);
+	}
+
+	public SmardTariffProvider(SmardTariffConfig config, BridgeHttpFactory bridgeHttpFactory, Clock clock,
+			String componentId, HttpBridgeServiceDefinition<?> metricServiceDefinition) {
 		this.config = config;
 		this.bridgeHttpFactory = bridgeHttpFactory;
 		this.clock = clock;
 		this.componentId = componentId;
+		this.metricServiceDefinition = metricServiceDefinition;
 	}
 
 	public void activate() {
@@ -89,7 +97,7 @@ public class SmardTariffProvider implements SpotTariffProvider {
 		protected SmardSpotTariff createNewInstance(SmardBiddingZone biddingZone) {
 			return new SmardSpotTariff(biddingZone, SmardTariffProvider.this.config,
 					SmardTariffProvider.this.bridgeHttpFactory, SmardTariffProvider.this.clock,
-					SmardTariffProvider.this.componentId);
+					SmardTariffProvider.this.componentId, SmardTariffProvider.this.metricServiceDefinition);
 		}
 
 		@Override

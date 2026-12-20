@@ -515,9 +515,8 @@ export class KeyModalComponent implements OnInit {
     private getRawAppKey(): string {
         if (this.model.useRegisteredKeys) {
             return this.model.registeredKey;
-        } else {
-            return this.model.key;
         }
+        return this.model.key;
     }
 }
 

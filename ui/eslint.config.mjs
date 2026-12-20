@@ -38,29 +38,40 @@ export default defineConfig([
             ecmaVersion: 5,
             sourceType: "commonjs",
             parserOptions: {
-                project: ["tsconfig.json"],
-                createDefaultProgram: true,
+                projectService: true,
+                tsconfigRootDir: import.meta.dirname,
             },
         },
         rules: {
-            "check-file/filename-naming-convention": [
-                "off",
-                {
-                    "**/*.{ts}": "KEBAB_CASE",
-                },
-            ],
-            curly: "error",
-            "unused-imports/no-unused-imports": "error",
-            "import-x/order": [
+            "@angular-eslint/directive-selector": [
                 "error",
                 {
-                    groups: ["builtin", "external", "internal", "parent", "sibling", "index"],
-                    alphabetize: {
-                        order: "asc",
-                        caseInsensitive: true,
-                    },
+                    type: "attribute",
+                    prefix: ["app", "oe", "ngVar", "ngDomChange"],
+                    style: "camelCase",
                 },
             ],
+            "@angular-eslint/use-lifecycle-interface": ["error"],
+
+            "@angular-eslint/prefer-inject": "off",
+            // Deactivated for angular migration purposes
+            "@angular-eslint/prefer-on-push-component-change-detection": "off",
+            "@angular-eslint/prefer-standalone": "off",
+
+            // TODO reapply this rule
+            // "@angular-eslint/template/accessibility-interactive-supports-focus": "error"
+            "@stylistic/eol-last": "error",
+            "@stylistic/no-multiple-empty-lines": ["error", { max: 2, maxEOF: 1, maxBOF: 0 }],
+            "@stylistic/no-trailing-spaces": "error",
+            "@stylistic/quote-props": ["warn", "as-needed"],
+            "@stylistic/quotes": [
+                "error",
+                "double",
+                {
+                    avoidEscape: true,
+                },
+            ],
+            "@stylistic/semi": "error",
             "@typescript-eslint/explicit-member-accessibility": [
                 "error",
                 {
@@ -74,21 +85,12 @@ export default defineConfig([
                     },
                 },
             ],
-            "@angular-eslint/use-lifecycle-interface": ["error"],
-            "@angular-eslint/prefer-standalone": "off",
-            "@angular-eslint/directive-selector": [
-                "error",
-                {
-                    type: "attribute",
-                    prefix: ["app", "oe", "ngVar", "ngDomChange"],
-                    style: "camelCase",
-                },
-            ],
-            "@stylistic/semi": "error",
-            "@stylistic/quote-props": ["warn", "as-needed"],
-            "@stylistic/eol-last": "error",
-            "@stylistic/no-trailing-spaces": "error",
-            "no-unused-vars": "off",
+            "@typescript-eslint/member-ordering": "error",
+            "@typescript-eslint/no-empty-object-type": "off",
+            "@typescript-eslint/no-explicit-any": 0,
+            "@typescript-eslint/no-namespace": 0,
+            "@typescript-eslint/no-restricted-types": 0,
+            "@typescript-eslint/no-unused-expressions": "off",
             "@typescript-eslint/no-unused-vars": [
                 "error",
                 {
@@ -97,21 +99,25 @@ export default defineConfig([
                     varsIgnorePattern: "^_",
                 },
             ],
-
-            "@typescript-eslint/no-explicit-any": 0,
-            "@typescript-eslint/no-namespace": 0,
-            "@typescript-eslint/no-restricted-types": 0,
-            "@typescript-eslint/member-ordering": "error",
-            "@typescript-eslint/no-unused-expressions": "off",
-            "@typescript-eslint/no-empty-object-type": "off",
-            "@stylistic/no-multiple-empty-lines": ["error", { max: 2, maxEOF: 1, maxBOF: 0 }],
-            "@stylistic/quotes": [
-                "error",
-                "double",
+            "check-file/filename-naming-convention": [
+                "off",
                 {
-                    avoidEscape: true,
+                    "**/*.{ts}": "KEBAB_CASE",
                 },
             ],
+            curly: "error",
+            "import-x/order": [
+                "error",
+                {
+                    groups: ["builtin", "external", "internal", "parent", "sibling", "index"],
+                    alphabetize: {
+                        order: "asc",
+                        caseInsensitive: true,
+                    },
+                },
+            ],
+            "no-else-return": ["error", { allowElseIf: false }],
+            "no-nested-ternary": "error",
             "no-restricted-syntax": [
                 "error",
                 {
@@ -147,12 +153,8 @@ export default defineConfig([
                     message: "Ionic lifecycle methods are not allowed. Use Angular lifecycle hooks instead.",
                 },
             ],
-            // TODO reapply this rule
-            // "@angular-eslint/template/accessibility-interactive-supports-focus": "error"
-            "@angular-eslint/prefer-inject": "off",
-
-            // Deactivated for angular migration purposes
-            "@angular-eslint/prefer-on-push-component-change-detection": "off",
+            "no-unused-vars": "off",
+            "unused-imports/no-unused-imports": "error",
         },
         settings: {
             "import-x/resolver-next": [createTypeScriptImportResolver({ project: "./tsconfig.json" })],
@@ -176,10 +178,10 @@ export default defineConfig([
             "@angular-eslint/template": angularTemplate,
         },
         rules: {
-            "@angular-eslint/template/no-positive-tabindex": "error",
-            "@angular-eslint/template/no-autofocus": "error",
-            "@angular-eslint/template/mouse-events-have-key-events": "error",
             "@angular-eslint/template/click-events-have-key-events": "error",
+            "@angular-eslint/template/mouse-events-have-key-events": "error",
+            "@angular-eslint/template/no-autofocus": "error",
+            "@angular-eslint/template/no-positive-tabindex": "error",
         },
     },
     {

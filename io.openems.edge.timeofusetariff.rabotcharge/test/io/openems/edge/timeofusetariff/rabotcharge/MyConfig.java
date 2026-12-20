@@ -7,7 +7,9 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	public static class Builder {
 		private String id;
+		private boolean enabled = true;
 		private String backendOAuthClientIdentifier;
+		private String customerToken = "";
 
 		private Builder() {
 		}
@@ -17,8 +19,18 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 			return this;
 		}
 
+		public Builder setEnabled(boolean enabled) {
+			this.enabled = enabled;
+			return this;
+		}
+
 		public Builder setbackendOAuthClientIdentifier(String backendOAuthClientIdentifier) {
 			this.backendOAuthClientIdentifier = backendOAuthClientIdentifier;
+			return this;
+		}
+
+		public Builder setCustomerToken(String customerToken) {
+			this.customerToken = customerToken;
 			return this;
 		}
 
@@ -44,8 +56,18 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	}
 
 	@Override
+	public boolean enabled() {
+		return this.builder.enabled;
+	}
+
+	@Override
 	public String backendOAuthClientIdentifier() {
 		return this.builder.backendOAuthClientIdentifier;
+	}
+
+	@Override
+	public String customerToken() {
+		return this.builder.customerToken;
 	}
 
 }

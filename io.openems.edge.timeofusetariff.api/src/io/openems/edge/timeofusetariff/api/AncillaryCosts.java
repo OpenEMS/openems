@@ -31,6 +31,7 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonObjectPathActual;
+import io.openems.common.utils.DateUtils;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.type.TypeUtils;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.Tariff;
@@ -324,7 +325,7 @@ public class AncillaryCosts {
 
 			if (start.isBefore(end)) {
 				// Normal case (e.g. 05:00–17:00)
-				return !time.isBefore(start) && time.isBefore(end);
+				return DateUtils.isBetween(time, start, end);
 			} else {
 				// Overnight case (e.g. 21:00–00:00)
 				return (!time.isBefore(start) || time.isBefore(end));
@@ -340,8 +341,9 @@ public class AncillaryCosts {
 	 * <p>
 	 * If a valid {@code dso} (Distribution System Operator) is specified and mapped
 	 * to a known {@link GermanDSO} enum constant, the corresponding predefined
-	 * {@link GridFee} schedule is returned.
-	 * 
+	 * {@link GridFee} schedule is returned. If it is an id of the
+	 * {@link GermanDsoCatalog}, the schedule of that operator is parsed.
+	 *
 	 * <p>
 	 * If the {@code dso} field is missing or contains an invalid value (e.g.,
 	 * {@code "OTHER"}, {@code null}, or an unrecognized string), this method falls
@@ -368,6 +370,11 @@ public class AncillaryCosts {
 			// Invalid enum value like "OTHER" or "null"
 		}
 
+		var catalogSchedule = GermanDsoCatalog.getSchedule(j.getStringOrNull("dso"));
+		if (catalogSchedule.isPresent()) {
+			return parseSchedule(clock, catalogSchedule.get());
+		}
+
 		var schedule = j.getJsonArrayOrNull("schedule");
 
 		if (schedule == null) {
@@ -390,8 +397,8 @@ public class AncillaryCosts {
 	 * 
 	 * @param ancillaryCosts the ancillary costs configuration as a JSON string,
 	 *                       which may contain either a "dso" field with a
-	 *                       {@link GermanDSO} value or a "schedule" field with
-	 *                       custom pricing rules
+	 *                       {@link GermanDSO} value or a {@link GermanDsoCatalog}
+	 *                       id, or a "schedule" field with custom pricing rules
 	 * @param time           the {@link ZonedDateTime} for which to retrieve the
 	 *                       standard price
 	 * @return the standard ancillary price in ct/kWh for the given time, or 0.0 if
@@ -414,6 +421,11 @@ public class AncillaryCosts {
 			}
 		} catch (IllegalArgumentException e) {
 			// Invalid enum value like "OTHER" or "null"
+		}
+
+		var catalogSchedule = GermanDsoCatalog.getSchedule(j.getStringOrNull("dso"));
+		if (catalogSchedule.isPresent()) {
+			return parseScheduleForStandardPrice(catalogSchedule.get(), time);
 		}
 
 		var schedule = j.getJsonArrayOrNull("schedule");

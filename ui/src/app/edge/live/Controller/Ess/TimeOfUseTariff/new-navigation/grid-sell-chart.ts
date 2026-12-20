@@ -114,9 +114,9 @@ export class ScheduleGridSellChartComponent extends AbstractHistoryChart impleme
         this.chartType = "line";
 
         const meta: EdgeConfig.Component = this.config.getComponent("_meta");
-        const currency = this.config.getPropertyFromComponent<string>(meta, "currency");
+        const currency = this.config.getPropertyFromComponent<Currency.Code>(meta, "currency");
         this.currencyLabel = Currency.getCurrencyLabelByCurrency(currency);
-        this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency ?? "EUR");
+        this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency);
         this.chartObject = this.getChartData();
 
         try {

@@ -1,4 +1,4 @@
-import { Signal, signal } from "@angular/core";
+import { DestroyRef, Signal, signal } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { compareVersions } from "compare-versions";
 import { BehaviorSubject, firstValueFrom, Subject } from "rxjs";
@@ -10,6 +10,7 @@ import { JsonrpcRequest, JsonrpcResponseSuccess } from "../../jsonrpc/base";
 import { JsonRpcUtils } from "../../jsonrpc/jsonrpcutils";
 import { CurrentDataNotification } from "../../jsonrpc/notification/currentDataNotification";
 import { EdgeConfigNotification } from "../../jsonrpc/notification/edgeConfigNotification";
+import { ScheduleNotification, SubscribeScheduleNotification as SubscribeScheduleRequest, } from "../../jsonrpc/notification/schedule-notification";
 import { SystemLogNotification } from "../../jsonrpc/notification/systemLogNotification";
 import { ComponentJsonApiRequest } from "../../jsonrpc/request/componentJsonApiRequest";
 import { CreateComponentConfigRequest } from "../../jsonrpc/request/createComponentConfigRequest";
@@ -29,12 +30,14 @@ import { Channel, GetChannelsOfComponentResponse } from "../../jsonrpc/response/
 import { GetEdgeConfigResponse } from "../../jsonrpc/response/getEdgeConfigResponse";
 import { GetPropertiesOfFactoryResponse } from "../../jsonrpc/response/getPropertiesOfFactoryResponse";
 import { User } from "../../jsonrpc/shared";
-import { ChannelAddress, Service, SystemLog, Websocket } from "../../shared";
+import { ChannelAddress, EdgePermission, Service, SystemLog, Websocket } from "../../shared";
 import { Role } from "../../type/role";
+import { subscriptionSignal } from "../../type/signal/subscription-signal";
 import { AssertionUtils } from "../../utils/assertions/assertions.utils";
 import { StringUtils } from "../../utils/string/string.utils";
 import { SharedBottomNavigationBar } from "../navigation/bottom-bar/shared";
 import { NavigationId, NavigationTree } from "../navigation/shared";
+import { GetSchedule } from "./config-components/energy/getSchedule";
 import { CurrentData } from "./currentdata";
 import { EdgeConfig } from "./edgeconfig";
 
@@ -70,6 +73,12 @@ export class Edge {
     // holds config
     private config: BehaviorSubject<EdgeConfig | null> = new BehaviorSubject<EdgeConfig | null>(null);
     private _config = signal<EdgeConfig | null>(null);
+
+    /** Holds the latest schedule notification. */
+    private schedule = subscriptionSignal<ScheduleNotification["params"]>((websocket, subscribe) =>
+        this.sendStatefulRequest(websocket, new SubscribeScheduleRequest({ subscribe })),
+    );
+    private fallbackSchedule: Promise<GetSchedule.Response> | null = null;
 
     // holds currently subscribed channels, identified by source id
     private subscribedChannels: { [sourceId: string]: ChannelAddress[] } = {};
@@ -117,6 +126,32 @@ export class Edge {
             this.refreshConfig(websocket);
         }
         return this.config;
+    }
+
+    /** Gets the schedule subscription state, which holds the latest schedule once subscribed. */
+    public getSchedule() {
+        return this.schedule.asReadonly();
+    }
+
+    /**
+     * Loads and caches the schedule via JSON-RPC request for edges without push notifications or when subscription
+     * fails.
+     *
+     * @param websocket The Websocket
+     * @param fromDate The start date for the schedule query
+     * @returns The cached or freshly fetched schedule response
+     */
+    public loadFallbackSchedule(websocket: Websocket, fromDate: Date): Promise<GetSchedule.Response> {
+        if (this.fallbackSchedule === null) {
+            const request = GetSchedule.getSchedule(this, websocket, fromDate);
+            this.fallbackSchedule = request;
+            request.catch(() => {
+                if (this.fallbackSchedule === request) {
+                    this.fallbackSchedule = null;
+                }
+            });
+        }
+        return this.fallbackSchedule;
     }
 
     /**
@@ -223,6 +258,49 @@ export class Edge {
         }
 
         this.sendSubscribeChannelsWithState(websocket);
+    }
+
+    /**
+     * Subscribes to {@link ScheduleNotification}s with checking websocket states first.
+     *
+     * The request is sent only once: calls while it is pending or after it succeeded send no further request. After a
+     * failed request the next call tries again. Never rejects, the outcome is available via {@link getSchedule}.
+     * Unsubscribes automatically once all owners are destroyed.
+     *
+     * @param websocket The Websocket
+     * @param owner The DestroyRef of the caller, e.g. `inject(DestroyRef)` of a component
+     */
+    public subscribeScheduleWithState(websocket: Websocket, owner: DestroyRef): Promise<void> {
+        if (!EdgePermission.hasScheduleNotification(this)) {
+            return Promise.resolve();
+        }
+
+        return this.schedule.subscribe(websocket, owner);
+    }
+
+    /**
+     * Re-subscribes to {@link ScheduleNotification}s after a websocket reconnect if already subscribed, and clears any
+     * cached fallback schedule.
+     *
+     * @param websocket The Websocket
+     */
+    public resubscribeSchedule(websocket: Websocket): Promise<void> {
+        this.fallbackSchedule = null;
+        if (!EdgePermission.hasScheduleNotification(this)) {
+            return Promise.resolve();
+        }
+
+        return this.schedule.resubscribe(websocket);
+    }
+
+    /**
+     * Unsubscribes from {@link ScheduleNotification}s and forgets the latest schedule.
+     *
+     * @param websocket The Websocket
+     */
+    public unsubscribeSchedule(websocket: Websocket): Promise<void> {
+        this.fallbackSchedule = null;
+        return this.schedule.unsubscribe(websocket);
     }
 
     /**
@@ -352,6 +430,11 @@ export class Edge {
     /** Handles a SystemLogNotification */
     public handleSystemLogNotification(message: SystemLogNotification): void {
         this.systemLog.next(message.params.line);
+    }
+
+    /** Handles a ScheduleNotification */
+    public handleScheduleNotification(message: ScheduleNotification): void {
+        this.schedule.handle(message.params);
     }
 
     /**
@@ -506,12 +589,15 @@ export class Edge {
     public updateAppConfig(
         ws: Websocket,
         componentId: string,
-        properties: { name: string; value: string | number | boolean }[],
+        properties: { name: string; value: string | number | boolean | Array<unknown> }[],
     ): Promise<JsonrpcResponseSuccess> {
-        const jsonObject = properties.reduce<Record<string, string | number | boolean>>((acc, current) => {
-            acc[current.name] = current.value;
-            return acc;
-        }, {});
+        const jsonObject = properties.reduce<Record<string, string | number | boolean | Array<unknown>>>(
+            (acc, current) => {
+                acc[current.name] = current.value;
+                return acc;
+            },
+            {},
+        );
         const payload = new UpdateAppConfigRequest({
             componentId: componentId,
             properties: jsonObject,
@@ -636,6 +722,11 @@ export class Edge {
             includes: Array.isArray(favorites?.includes) ? favorites.includes : [],
             excludes: Array.isArray(favorites?.excludes) ? favorites.excludes : [],
         };
+    }
+
+    /** Cleans up the schedule subscription when the edge is no longer needed. */
+    public destroy(websocket: Websocket): void {
+        void this.unsubscribeSchedule(websocket);
     }
 
     /** Removes the channel subscription entry for the given subscription id. */

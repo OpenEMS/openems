@@ -1,287 +1,631 @@
 package io.openems.edge.timeofusetariff.rabotcharge;
 
-import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyBridgeHttpExecutor;
-import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyEndpointFetcher;
-import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.ofBridgeImpl;
 import static io.openems.common.test.TestUtils.createDummyClock;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Test;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
-import io.openems.common.bridge.http.api.HttpError;
-import io.openems.common.bridge.http.api.HttpResponse;
-import io.openems.common.oem.DummyOpenemsEdgeOem;
+import org.junit.jupiter.api.Test;
+
+import io.openems.common.exceptions.OpenemsError;
+import io.openems.common.jsonrpc.base.GenericJsonrpcResponseSuccess;
+import io.openems.common.jsonrpc.request.RabotCustomerLinkRequest;
+import io.openems.common.jsonrpc.request.RabotRegisterCustomerRequest;
+import io.openems.common.jsonrpc.response.RabotCustomerLinkResponse;
+import io.openems.common.jsonrpc.response.RabotRegisterCustomerResponse;
+import io.openems.common.jsonrpc.syncable.SyncableEntry;
+import io.openems.common.jsonrpc.syncable.SyncableKey;
+import io.openems.common.jsonrpc.syncable.types.SyncableRabotPriceData;
+import io.openems.common.jsonrpc.syncable.types.SyncableRabotPriceData.PriceSlot;
+import io.openems.common.jsonrpc.syncable.types.SyncableRabotPriceData.PriceSource;
 import io.openems.common.test.DummyConfigurationAdmin;
-import io.openems.common.types.ChannelAddress;
-import io.openems.common.types.HttpStatus;
-import io.openems.common.utils.JsonUtils;
+import io.openems.edge.common.oauth.ConnectionState;
+import io.openems.edge.common.services.syncable.DummySyncableRepository;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyOAuthBackend;
-import io.openems.edge.timeofusetariff.rabotcharge.RabotChargeApi.PriceComponents;
+import io.openems.edge.controller.api.backend.dummy.DummyControllerApiBackend;
 
 public class TimeOfUseTariffRabotChargeImplTest {
 
-	private static final String SAMPLE_CUSTOMERS_JSON = """
-			{
-			    "count": 1,
-			    "hasMoreItems": false,
-			    "data": [
-			        {
-			            "customerNumber": "75741496",
-			            "externalIdentifier": null,
-			            "firstName": "Loris",
-			            "lastName": "Wagner",
-			            "businessName": null,
-			            "emailAddress": "test_loris.wagner@rabot-charge.de",
-			            "relations": [
-			                "Linked"
-			            ]
-			        }
-			    ],
-			    "isSuccess": true,
-			    "message": null,
-			    "error": null
-			}
-			""";
-
-	private static final String SAMPLE_CONTRACTS_JSON = """
-			{
-			    "count": 1,
-			    "hasMoreItems": false,
-			    "data": [
-			        {
-			            "contractNumber": "15333823",
-			            "tariffName": "rabot.home",
-			            "contractState": "Delivery",
-			            "deliveryAddress": {
-			                "firstName": "Joscha",
-			                "lastName": "Pletsch",
-			                "streetName": "Max-Liebermann-Str.",
-			                "houseNumber": "1",
-			                "city": "Jennyland",
-			                "postCode": "10405"
-			            },
-			            "meterNumber": "4TEST21394713",
-			            "actualDateOfDelivery": "2024-08-20"
-			        }
-			    ],
-			    "isSuccess": true,
-			    "message": null,
-			    "error": null
-			}
-			""";
-
-	private static final String SAMPLE_COSTS_JSON = """
-			{
-			    "data": {
-			        "validFrom": "2026-05-01 00:00",
-			        "amountKind": "Gross",
-			        "baseServiceFee": { "value": 4.9900 },
-			        "variableServiceFee": { "value": 1.7850 },
-			        "baseGridFee": { "value": 3.3082 },
-			        "variableGridFee": { "value": 11.8643 },
-			        "meteringFee": { "value": 1.0740 },
-			        "expectedEnergyCost": { "value": 12.3248 },
-			        "guaranteeOfOrigin": { "value": 0.5355 },
-			        "concessionFee": { "value": 2.8441 },
-			        "kwkgFee": { "value": 0.3296 },
-			        "electricityTax": { "value": 2.4395 },
-			        "savingsShare": { "value": 0.0000 },
-			        "estimatedConsumption": { "value": 125.0000 },
-			        "offshoreFee": { "value": 0.9710 },
-			        "p19Fee": { "value": 1.8540 },
-			        "exchangeFee": { "value": 0.0357 },
-			        "savingToComparisonTariff": { "value": 8.6976 }
-			    },
-			    "isSuccess": true,
-			    "message": null,
-			    "error": null
-			}
-			""";
-
-	private static final String SAMPLE_MARKET_PRICES_JSON = """
-			{
-			    "data": {
-			        "pricesUnit": {
-			            "main": "Cent",
-			            "per": "Kwh"
-			        },
-			        "pricesKind": "Net",
-			        "from": "2026-05-19 00:00",
-			        "to": "2026-05-21 00:00",
-			        "prices": [
-			            {
-			                "at": "2026-05-19 00:00",
-			                "price": 15.9630
-			            },
-			            {
-			                "at": "2026-05-19 00:15",
-			                "price": 14.8470
-			            },
-			            {
-			                "at": "2026-05-19 00:30",
-			                "price": 14.3890
-			            }
-			        ]
-			    },
-			    "isSuccess": true,
-			    "message": null,
-			    "error": null
-			}
-			""";
+	private static final ZoneId UTC = ZoneId.of("UTC");
 
 	@Test
-	public void testParseCostsJson() throws Exception {
-		var jsonObject = JsonUtils.parseToJsonObject(SAMPLE_COSTS_JSON);
-
-		// Deserialize using the corrected serializer definition
-		var priceComponents = RabotChargeApi.PriceComponents.serializer().deserialize(jsonObject);
-
-		assertNotNull(priceComponents);
-
-		// Assert individual fields were reached inside their nested { "value": ... }
-		// structures
-		assertEquals(11.8643, priceComponents.variableGridFee(), 0.0001);
-		assertEquals(2.8441, priceComponents.concessionFee(), 0.0001);
-		assertEquals(0.3296, priceComponents.kwkgFee(), 0.0001);
-		assertEquals(2.4395, priceComponents.electricityTax(), 0.0001);
-		assertEquals(0.9710, priceComponents.offshoreFee(), 0.0001);
-		assertEquals(1.8540, priceComponents.p19Fee(), 0.0001);
-		assertEquals(0.0357, priceComponents.exchangeFee(), 0.0001);
-		assertEquals(0.5355, priceComponents.guaranteeOfOrigin(), 0.0001);
-		assertEquals(1.7850, priceComponents.variableServiceFee(), 0.0001);
-
-		// Expected sum calculation:
-		// 11.8643 + 2.8441 + 0.3296 + 2.4395 + 0.9710 + 1.8540 + 0.0357 + 0.5355 +
-		// 1.7850 = 22.6587
-		double expectedGrossVariableFees = 22.6587;
-		assertEquals(expectedGrossVariableFees, priceComponents.getVariableFeesGross(), 0.0001);
-	}
-
-	@Test
-	public void testParsePricesCalculation() throws Exception {
-		var costs = new PriceComponents(11.8643, 2.8441, 0.3296, 2.4395, 0.9710, 1.8540, 0.0357, 0.5355, 1.7850);
-		var timeOfUsePrices = TimeOfUseTariffRabotChargeImpl.parsePrices(SAMPLE_MARKET_PRICES_JSON, costs);
-
-		assertNotNull(timeOfUsePrices);
-
-		// Base Day-Ahead Price = 15.9630 ct/kWh (Net)
-		// Day-Ahead Gross (with 19% VAT) = 15.9630 * 1.19 = 18.99597 ct/kWh
-		// Constant Variable Fees (Gross) = 22.6587 ct/kWh
-		// Total Consumer Price (ct/kWh) = 18.99597 + 22.6587 = 41.65467 ct/kWh
-		// Conversion to Base Price Unit (EUR/MWh) = 41.65467 * 10 = 416.5467 EUR/MWh
-
-		double expectedEurPerMwh = 416.5467;
-
-		var pricesMap = timeOfUsePrices.toMap();
-
-		// Ensure we parsed all 3 items from the trimmed JSON array
-		assertEquals(3, pricesMap.size());
-
-		// Get the first chronologically ordered value
-		var firstCalculatedValue = pricesMap.values().stream().findFirst().orElse(0.0);
-
-		assertEquals(expectedEurPerMwh, firstCalculatedValue, 0.001);
-	}
-
-	@Test
-	public void test() throws Exception {
+	public void testBackendFlowRegisterAndComputePrices() throws Exception {
 		final var clock = createDummyClock();
-		final var endpointFetcher = dummyEndpointFetcher();
 
-		endpointFetcher.addEndpointHandler(endpoint -> {
-			final var url = endpoint.url();
-
-			// Mock Token Endpoint
-			if (url.contains("/connect/token")) {
-				return HttpResponse.ok(JsonUtils.buildJsonObject()//
-						.addProperty("access_token", "mock_partner_token_xyz") //
-						// Required for OpenEMS standard parsing
-						.addProperty("refresh_token", "dummy_refresh_token_value") //
-						.addProperty("expires_in", 3600) //
-						.build().toString());
+		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequest.set(r);
+				return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
 			}
-
-			// Mock Customer Link Endpoint (REQUIRED TO AVOID DEADLOCK)
-			if (url.contains("/customers/link")) {
-				return HttpResponse.ok(JsonUtils.buildJsonObject() //
-						.addProperty("authorizationUrl", "https://mock-rabot-auth-url") //
-						.build().toString());
+			if (request instanceof RabotCustomerLinkRequest) {
+				return CompletableFuture.completedFuture(
+						new RabotCustomerLinkResponse(request.getId(), "https://auth.rabot-charge.de/link?xyz"));
 			}
-
-			if (url.endsWith("/customers") || url.endsWith("/customers/")) {
-				return HttpResponse.ok(SAMPLE_CUSTOMERS_JSON);
-			}
-
-			// Mock Contracts Endpoint
-			if (url.contains("/contracts") && !url.contains("/costs")) {
-				return HttpResponse.ok(SAMPLE_CONTRACTS_JSON);
-			}
-
-			// Mock Costs Endpoint
-			if (url.contains("/costs")) {
-				return HttpResponse.ok(SAMPLE_COSTS_JSON);
-			}
-
-			// Mock Prices Endpoint
-			if (url.contains("/day-ahead-prices/limited")) {
-				return HttpResponse.ok(SAMPLE_MARKET_PRICES_JSON);
-			}
-
-			throw HttpError.ResponseError.notFound();
+			return CompletableFuture.failedFuture(new RuntimeException("unexpected request"));
 		});
-
-		final var executor = dummyBridgeHttpExecutor();
-		final var factory = ofBridgeImpl(//
-				() -> endpointFetcher, //
-				() -> executor //
-		);
+		final var syncableRepository = new DummySyncableRepository();
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
 
 		final var sut = new TimeOfUseTariffRabotChargeImpl();
 		new ComponentTest(sut) //
-				.addReference("httpBridgeFactory", factory) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
-				.addReference("oem", new DummyOpenemsEdgeOem() {
-					@Override
-					public OAuthClientRegistration getRabotChargeCredentials() {
-						return new OAuthClientRegistration("dummy_id", "dummy_secret");
-					}
-				}) //
 				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", syncableRepository) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("test-token") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							assertNotNull(registeredRequest.get());
+							assertEquals("", registeredRequest.get().getCustomerNumber());
+							assertEquals("test-token", registeredRequest.get().getCustomerToken());
+
+							var from = LocalDate.now(UTC).minusDays(1).atStartOfDay(UTC).toInstant();
+							var to = from.plusSeconds(2 * 24 * 3600);
+							var payload = SyncableRabotPriceData.contract(from, to,
+									List.of(new PriceSlot(from, 15.9630)),
+									Map.of("variableGridFee", 11.8643, "concessionFee", 2.8441));
+							var key = new SyncableKey.RabotPrices();
+							syncableRepository.setEntry(key, new SyncableEntry<>(key, payload, from));
+
+							assertEquals(337.0437, sut.getPrices().toMap().get(from), 0.001);
+						}));
+
+		assertEquals(ConnectionState.CONNECTED, sut.getOAuthConnectionState().asEnum());
+		assertEquals(PriceSource.CONTRACT, sut.getPriceSource().asEnum());
+	}
+
+	@Test
+	public void testZoneFallbackPayload() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(
+				request -> CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId())));
+		final var syncableRepository = new DummySyncableRepository();
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", syncableRepository) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("test-token") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							var from = LocalDate.now(UTC).minusDays(1).atStartOfDay(UTC).toInstant();
+							var to = from.plusSeconds(2 * 24 * 3600);
+							var payload = SyncableRabotPriceData.zoneOnly(from, to,
+									List.of(new PriceSlot(from, 15.9630)));
+							var key = new SyncableKey.RabotPrices();
+							syncableRepository.setEntry(key, new SyncableEntry<>(key, payload, from));
+
+							assertEquals(189.9597, sut.getPrices().toMap().get(from), 0.001);
+						}));
+		assertEquals(PriceSource.ZONE, sut.getPriceSource().asEnum());
+	}
+
+	@Test
+	public void testDeactivateUnsubscribesFromRabotPrices() throws Exception {
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(
+				request -> CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId())));
+		final var syncableRepository = new DummySyncableRepository();
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(createDummyClock())) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", syncableRepository) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("test-token") //
+						.build()) //
+				.deactivate();
+
+		final var from = LocalDate.now(UTC).minusDays(1).atStartOfDay(UTC).toInstant();
+		final var payload = SyncableRabotPriceData.zoneOnly(from, from.plusSeconds(2 * 24 * 3600),
+				List.of(new PriceSlot(from, 15.9630)));
+		final var key = new SyncableKey.RabotPrices();
+		syncableRepository.setEntry(key, new SyncableEntry<>(key, payload, from));
+
+		// a leaked listener would only write the next value, so apply it first
+		sut.getPriceSourceChannel().nextProcessImage();
+		assertNotEquals(PriceSource.ZONE, sut.getPriceSource().asEnum());
+	}
+
+	@Test
+	public void testConnectCodeRegistersCustomer() throws Exception {
+		final var clock = createDummyClock();
+		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequest.set(r);
+				return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+			}
+			if (request instanceof RabotCustomerLinkRequest) {
+				return CompletableFuture.completedFuture(
+						new RabotCustomerLinkResponse(request.getId(), "https://auth.rabot-charge.de/link?xyz"));
+			}
+			return CompletableFuture.failedFuture(new RuntimeException("unexpected request"));
+		});
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
 				.activate(MyConfig.create() //
 						.setId("ctrl0") //
 						.setbackendOAuthClientIdentifier("rabot_prod") //
 						.build()) //
 				.next(new TestCase() //
 						.onBeforeProcessImage(() -> {
-
-							// initiateConnect() -> queues getPartnerToken
 							var connectFuture = sut.initiateConnect();
-
-							// Process token request -> queues createCustomerLink
-							executor.update();
-
-							// Process link request -> safely completes connectFuture
-							executor.update();
-
-							// safely extract the state without deadlocking
 							var response = connectFuture.join();
-
-							// Simulate OAuth callback completion
 							sut.connectCode(response.state(), "75741496");
+							assertNotNull(registeredRequest.get());
+							assertEquals("75741496", registeredRequest.get().getCustomerNumber());
+						}));
 
-							executor.update(); // Interceptor calls getPartnerToken()
-							executor.update(); // fetches /contracts
-							executor.update(); // fetches /costs
-							executor.update(); // day-ahead polling timer scheduled
-							executor.update(); // fires market prices endpoint
-							executor.update(); // parses payload & updates OpenEMS state channel
-						}) //
-						.output(new ChannelAddress("ctrl0", "HttpStatusCode"), HttpStatus.OK.code()));
+		assertEquals(ConnectionState.CONNECTED, sut.getOAuthConnectionState().asEnum());
 	}
 
+	@Test
+	public void testDisconnectResetsPriceSourceAndConnectionState() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(
+				request -> CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId())));
+		final var syncableRepository = new DummySyncableRepository();
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", syncableRepository) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("test-token") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							var from = LocalDate.now(UTC).minusDays(1).atStartOfDay(UTC).toInstant();
+							var to = from.plusSeconds(2 * 24 * 3600);
+							var payload = SyncableRabotPriceData.contract(from, to,
+									List.of(new PriceSlot(from, 15.9630)), Map.of("variableGridFee", 11.8643));
+							var key = new SyncableKey.RabotPrices();
+							syncableRepository.setEntry(key, new SyncableEntry<>(key, payload, from));
+						}))
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							assertEquals(PriceSource.CONTRACT, sut.getPriceSource().asEnum());
+
+							sut.disconnect();
+						}));
+
+		assertEquals(ConnectionState.NOT_CONNECTED, sut.getOAuthConnectionState().asEnum());
+		assertFalse(sut.getPriceSource().isDefined());
+	}
+
+	@Test
+	public void testDisconnectInvalidatesPendingConnectFlow() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotCustomerLinkRequest) {
+				return CompletableFuture.completedFuture(
+						new RabotCustomerLinkResponse(request.getId(), "https://auth.rabot-charge.de/link?xyz"));
+			}
+			return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+		});
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							var response = sut.initiateConnect().join();
+							sut.disconnect();
+
+							// a late OAuth callback with the old state must be rejected
+							try {
+								sut.connectCode(response.state(), "75741496");
+								fail("expected RuntimeException");
+							} catch (RuntimeException e) {
+								assertEquals("No ongoing connection", e.getMessage());
+							}
+						}));
+
+		assertEquals(ConnectionState.NOT_CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testParsePricesCalculation() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(
+				request -> CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId())));
+		final var syncableRepository = new DummySyncableRepository();
+
+		final var from = LocalDate.now(UTC).minusDays(1).atStartOfDay(UTC).toInstant();
+		final var to = from.plusSeconds(2 * 24 * 3600);
+		final var slots = List.of(//
+				new PriceSlot(from, 15.9630), //
+				new PriceSlot(from.plusSeconds(900), 14.8470), //
+				new PriceSlot(from.plusSeconds(1800), 14.3890));
+		final var feesGross = 11.8643 + 2.8441;
+		final var costs = Map.of("variableGridFee", 11.8643, "concessionFee", 2.8441);
+		final var payload = SyncableRabotPriceData.contract(from, to, slots, costs);
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", syncableRepository) //
+				.addReference("backendConnectionStateListener",
+						new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener()) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("test-token") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							var key = new SyncableKey.RabotPrices();
+							syncableRepository.setEntry(key, new SyncableEntry<>(key, payload, from));
+
+							var pricesMap = sut.getPrices().toMap();
+
+							assertEquals(3, pricesMap.size());
+							for (var slot : slots) {
+								var expected = (slot.netCtPerKwh() * 1.19 + feesGross) * 10;
+								assertEquals(expected, pricesMap.get(slot.at()), 0.001);
+							}
+
+							assertEquals(337.0437, pricesMap.values().stream().findFirst().orElse(0.0), 0.001);
+						}));
+	}
+
+	@Test
+	public void testReconnectWithoutCustomerSendsUnregister() throws Exception {
+		final var clock = createDummyClock();
+		final var registeredRequest = new AtomicReference<RabotRegisterCustomerRequest>();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequest.set(r);
+			}
+			return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+		});
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.build()) //
+				.next(new TestCase());
+
+		// no customer configured -> unregister ("") is sent, clearing a stale backend
+		// mapping
+		assertNotNull(registeredRequest.get());
+		assertEquals("", registeredRequest.get().getCustomerNumber());
+		assertEquals(ConnectionState.NOT_CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testConnectCodeMigratesToCustomerToken() throws Exception {
+		final var clock = createDummyClock();
+		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequests.add(r);
+				return CompletableFuture
+						.completedFuture(new RabotRegisterCustomerResponse(request.getId(), "dG9rZW4.YWJiejEyMw"));
+			}
+			if (request instanceof RabotCustomerLinkRequest) {
+				return CompletableFuture.completedFuture(
+						new RabotCustomerLinkResponse(request.getId(), "https://auth.rabot-charge.de/link?xyz"));
+			}
+			return CompletableFuture.failedFuture(new RuntimeException("unexpected request"));
+		});
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							var response = sut.initiateConnect().join();
+							sut.connectCode(response.state(), "75741496");
+
+							assertEquals(1, registeredRequests.size());
+							assertEquals("75741496", registeredRequests.get(0).getCustomerNumber());
+							assertEquals("", registeredRequests.get(0).getCustomerToken());
+
+							// reconnect: now the token is sent instead of the plain number
+							backendConnectionStateListener.setConnectionState(
+									new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+							assertEquals(2, registeredRequests.size());
+							assertEquals("", registeredRequests.get(1).getCustomerNumber());
+							assertEquals("dG9rZW4.YWJiejEyMw", registeredRequests.get(1).getCustomerToken());
+						}));
+
+		assertEquals(ConnectionState.CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testTokenWrittenToConfigOnlyOnChange() throws Exception {
+		final var clock = createDummyClock();
+		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
+		final var responseToken = new AtomicReference<>("token-A");
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequests.add(r);
+				return CompletableFuture
+						.completedFuture(new RabotRegisterCustomerResponse(request.getId(), responseToken.get()));
+			}
+			return CompletableFuture.failedFuture(new RuntimeException("unexpected request"));
+		});
+		final var configurationAdmin = new DummyConfigurationAdmin();
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", configurationAdmin) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("token-A") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							// an unchanged response token must not be written to the config again
+							// (config update -> re-activation -> registration loop)
+							assertEquals(1, registeredRequests.size());
+							assertEquals("token-A", registeredRequests.get(0).getCustomerToken());
+							assertEquals(0, changeCount(configurationAdmin));
+
+							backendConnectionStateListener.setConnectionState(
+									new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+							assertEquals(2, registeredRequests.size());
+							assertEquals(0, changeCount(configurationAdmin));
+
+							responseToken.set("token-B");
+							backendConnectionStateListener.setConnectionState(
+									new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+							assertEquals(3, registeredRequests.size());
+							assertEquals("token-A", registeredRequests.get(2).getCustomerToken());
+							assertEquals(1, changeCount(configurationAdmin));
+							assertEquals("token-B", configurationAdmin.getConfiguration("ctrl0", "?") //
+									.getProperties().get("customerToken"));
+
+							backendConnectionStateListener.setConnectionState(
+									new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+							assertEquals(4, registeredRequests.size());
+							assertEquals("token-B", registeredRequests.get(3).getCustomerToken());
+							assertEquals(1, changeCount(configurationAdmin));
+						}));
+
+		assertEquals(ConnectionState.CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testRejectedCustomerTokenIsCleared() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest) {
+				return CompletableFuture.failedFuture(
+						OpenemsError.COMMON_AUTHENTICATION_FAILED.exception("Invalid rabot customer token signature"));
+			}
+			return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+		});
+		final var configurationAdmin = new DummyConfigurationAdmin();
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", configurationAdmin) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("invalid-token") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							// the rejected token is dropped from the config, so a new link flow can start
+							assertEquals("", configurationAdmin.getConfiguration("ctrl0", "?") //
+									.getProperties().get("customerToken"));
+						}));
+
+		assertEquals(ConnectionState.NOT_CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testTransientRegistrationErrorKeepsCustomerToken() throws Exception {
+		final var clock = createDummyClock();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest) {
+				// non-auth error (e.g. transport problem): must not clear the token
+				return CompletableFuture.failedFuture(new RuntimeException("backend not reachable"));
+			}
+			return CompletableFuture.completedFuture(new GenericJsonrpcResponseSuccess(request.getId()));
+		});
+		final var configurationAdmin = new DummyConfigurationAdmin();
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", configurationAdmin) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.setCustomerToken("token-A") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							// the token is kept: the error was not an authentication failure
+							assertEquals("token-A", configurationAdmin.getConfiguration("ctrl0", "?") //
+									.getProperties().get("customerToken"));
+							assertEquals(0, changeCount(configurationAdmin));
+						}));
+
+		// transient error: state stays VALIDATING instead of flapping to NOT_CONNECTED
+		assertEquals(ConnectionState.VALIDATING, sut.getOAuthConnectionState().asEnum());
+	}
+
+	@Test
+	public void testExpiredLinkFlowDropsStaleCustomerNumber() throws Exception {
+		final var clock = createDummyClock();
+		final var registeredRequests = new ArrayList<RabotRegisterCustomerRequest>();
+		final var backend = new DummyControllerApiBackend("backend0");
+		backend.setRequestHandler(request -> {
+			if (request instanceof RabotRegisterCustomerRequest r) {
+				registeredRequests.add(r);
+				// link window at the backend was consumed or expired
+				return CompletableFuture
+						.failedFuture(OpenemsError.BACKEND_RABOT_NO_PENDING_LINK_FLOW.exception("edge0"));
+			}
+			if (request instanceof RabotCustomerLinkRequest) {
+				return CompletableFuture.completedFuture(
+						new RabotCustomerLinkResponse(request.getId(), "https://auth.rabot-charge.de/link?xyz"));
+			}
+			return CompletableFuture.failedFuture(new RuntimeException("unexpected request"));
+		});
+		final var backendConnectionStateListener = new io.openems.edge.controller.api.backend.services.DummyBackendConnectionStateListener();
+		backendConnectionStateListener.setConnectionState(
+				new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+
+		final var sut = new TimeOfUseTariffRabotChargeImpl();
+		new ComponentTest(sut) //
+				.addReference("componentManager", new DummyComponentManager(clock)) //
+				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
+				.addReference("authBackend", new DummyOAuthBackend()) //
+				.addReference("controllerApiBackend", backend) //
+				.addReference("syncableRepository", new DummySyncableRepository()) //
+				.addReference("backendConnectionStateListener", backendConnectionStateListener) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setbackendOAuthClientIdentifier("rabot_prod") //
+						.build()) //
+				.next(new TestCase() //
+						.onBeforeProcessImage(() -> {
+							final var response = sut.initiateConnect().join();
+							sut.connectCode(response.state(), "75741496");
+							// reconnect after the named error must not re-send the stale customer
+							// number
+							backendConnectionStateListener.setConnectionState(
+									new io.openems.edge.controller.api.backend.services.BackendConnectionState.Connected());
+							final var last = registeredRequests.getLast();
+							assertEquals("", last.getCustomerNumber());
+							assertEquals("", last.getCustomerToken());
+						}));
+
+		// permanent error: NOT_CONNECTED, so a new OAuth customer-link flow can start
+		assertEquals(ConnectionState.NOT_CONNECTED, sut.getOAuthConnectionState().asEnum());
+	}
+
+	private static long changeCount(DummyConfigurationAdmin configurationAdmin) throws Exception {
+		return ((DummyConfigurationAdmin.DummyConfiguration) configurationAdmin.getConfiguration("ctrl0", "?")) //
+				.getChangeCount();
+	}
 }

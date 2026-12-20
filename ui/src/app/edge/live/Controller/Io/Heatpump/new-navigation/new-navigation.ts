@@ -30,24 +30,38 @@ export class ControllerIoHeatpumpHomeComponent extends AbstractFormlyComponent {
         component: EdgeConfig.Component,
         config: EdgeConfig | null,
     ): OeFormlyView {
-        const lines: OeFormlyField[] = [];
-        const consumptionMeter = SharedControllerIoHeatpump.getConsumptionMeter(config, component);
+        const lines = this.buildLiveLines(translate, component, config);
+        return {
+            title: component.alias,
+            helpKey: "REDIRECT.CONTROLLER_IO_HEAT_PUMP_SG_READY",
+            lines,
+            component,
+        };
+    }
 
-        lines.push({
-            type: "image-line",
-            img: {
-                url: "icons/component/heatpump.svg",
-                width: 20,
-                height: 20,
-                color: "var(--ion-color-normal)",
-                style: {
-                    maxWidth: "20rem",
-                    justifySelf: "center",
-                    paddingBottom: "var(--ion-padding)",
+    private static buildLiveLines(
+        translate: TranslateService,
+        component: EdgeConfig.Component,
+        config: EdgeConfig | null,
+    ): OeFormlyField[] {
+        const lines: OeFormlyField[] = [
+            {
+                type: "image-line",
+                img: {
+                    url: "icons/component/heatpump.svg",
+                    width: 20,
+                    height: 20,
+                    color: "var(--ion-color-normal)",
+                    style: {
+                        maxWidth: "20rem",
+                        justifySelf: "center",
+                        paddingBottom: "var(--ion-padding)",
+                    },
                 },
             },
-        });
+        ];
 
+        const consumptionMeter = SharedControllerIoHeatpump.getConsumptionMeter(config, component);
         if (consumptionMeter) {
             lines.push({
                 type: "channel-line",
@@ -81,15 +95,11 @@ export class ControllerIoHeatpumpHomeComponent extends AbstractFormlyComponent {
                 ],
             },
         );
-        return {
-            title: component.alias,
-            helpKey: "REDIRECT.CONTROLLER_IO_HEAT_PUMP_SG_READY",
-            lines: lines,
-            component: component,
-        };
+
+        return lines;
     }
 
-    protected override generateView(): OeFormlyView {
+    protected override async generateView(): Promise<OeFormlyView> {
         const edge = this.service.currentEdge();
         const config = edge.getCurrentConfig();
         const component = this.component ?? this.getComponent();

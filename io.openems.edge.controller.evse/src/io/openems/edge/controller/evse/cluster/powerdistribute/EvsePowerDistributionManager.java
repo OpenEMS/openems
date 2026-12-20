@@ -410,10 +410,27 @@ public class EvsePowerDistributionManager {
 	}
 
 	public static class SumExcessPowerSupplier implements ExcessPowerSupplier {
+
+		// Treat the ESS as fully charged from 98% SoC,
+		// as reaching exactly 100% may take a long time.
+		// similar logic as by evcs
+		public static final int ESS_PRIORITY_SOC_THRESHOLD = 97;
+
+		// Gradually reduce EV charging power to free up surplus
+		// for ESS charging, even when there is no grid feed-in.
+		// similar logic as by evcs
+		public static final int ESS_PRIORITY_POWER_BUFFER = 200;
+
 		private final Sum sum;
+		private final boolean surplusEssHasPriority;
 
 		public SumExcessPowerSupplier(Sum sum) {
+			this(sum, false);
+		}
+
+		public SumExcessPowerSupplier(Sum sum, boolean surplusEssHasPriority) {
 			this.sum = sum;
+			this.surplusEssHasPriority = surplusEssHasPriority;
 		}
 
 		@Override
@@ -421,7 +438,11 @@ public class EvsePowerDistributionManager {
 			final var buyFromGrid = this.sum.getGridActivePower().orElse(0);
 			final var essDischarge = this.sum.getEssDischargePower().orElse(0);
 
-			return max(0, totalEvseChargePower - buyFromGrid - essDischarge);
+			if (!this.surplusEssHasPriority || this.sum.getEssSoc().orElse(100) > ESS_PRIORITY_SOC_THRESHOLD) {
+				return max(0, totalEvseChargePower - buyFromGrid - essDischarge);
+			}
+
+			return max(0, totalEvseChargePower - buyFromGrid - max(0, essDischarge) - ESS_PRIORITY_POWER_BUFFER);
 		}
 	}
 

@@ -3,6 +3,7 @@ import localDE from "@angular/common/locales/de";
 import localeDeExtra from "@angular/common/locales/extra/de";
 import { LOCALE_ID, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
+import { provideRouter } from "@angular/router";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
 import { TranslateLoader, TranslateModule, TranslateService } from "@ngx-translate/core";
 import { BehaviorSubject } from "rxjs";
@@ -30,6 +31,7 @@ describe("Edge", () => {
     let settingsComponent: SettingsComponent;
     const navigationServiceStub = {
         headerTitle: signal({ text: null }),
+        setHeaderTitle: () => {},
     };
     const userServiceSpyObj = jasmine.createSpyObj<UserService>("UserService", ["currentUser"], {
         currentUser: signal(new User("", "", "admin", "", true, { theme: Theme.LIGHT })),
@@ -47,6 +49,7 @@ describe("Edge", () => {
                 }),
             ],
             providers: [
+                provideRouter([]),
                 { provide: NavigationService, useValue: navigationServiceStub },
                 { provide: UserService, useValue: userServiceSpyObj },
                 TranslateService,

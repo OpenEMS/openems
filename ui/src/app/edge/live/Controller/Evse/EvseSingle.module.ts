@@ -8,6 +8,7 @@ import { ModalModule } from "src/app/shared/components/modal/modal.module";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
 import { OneTasksComponent } from "src/app/shared/components/schedule/one-tasks/one-tasks";
 import { ScheduleComponent } from "src/app/shared/components/schedule/schedule.component";
+import { StatsComponent } from "src/app/shared/components/stats/stats";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
 import { SharedModule } from "src/app/shared/shared.module";
 import { Language } from "src/app/shared/type/language";
@@ -45,13 +46,14 @@ import sv from "./shared/i18n/sv.json";
         AppModule,
         UpdateAppComponent,
         ScheduleComponent,
+        StatsComponent,
         EvseAddTaskComponent,
         OneTasksComponent,
+        EvseHistoryPageComponent,
     ],
     declarations: [
         FlatComponent,
         ModalComponent,
-        EvseHistoryPageComponent,
         ChargeModeComponent,
         EvseForecastPageComponent,
         EvseEnergyLimitComponent,

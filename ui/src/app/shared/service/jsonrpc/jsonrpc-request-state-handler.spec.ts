@@ -3,9 +3,9 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, convertToParamMap, Router } from "@angular/router";
 import { ModalController } from "@ionic/angular";
 import { of } from "rxjs";
-import { EdgeComponent } from "src/app/edge/edge.component";
 import { JsonrpcRequest } from "../../jsonrpc/base";
 import { EdgeRpcRequest } from "../../jsonrpc/request/edgeRpcRequest";
+import { Edge } from "../../shared";
 import { States } from "../../states/states";
 import { AuthService } from "../auth/auth.service";
 import { Pagination } from "../pagination";
@@ -21,7 +21,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
     let websocket: Websocket;
     let request: EdgeRpcRequest;
     const state = signal(States.EDGE_SELECTED);
-    const currentEdge = signal(null);
+    const currentEdge = signal<Edge | null>(null);
     const authenticate = jasmine.createSpy("authenticate");
     const reconnectIfNeeded = jasmine.createSpy("reconnectIfNeeded");
     const sendStatelessRequest = jasmine.createSpy("sendStatelessRequest");
@@ -36,6 +36,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         sendStatelessRequest.calls.reset();
         navigate.calls.reset();
         navigate.and.resolveTo(true);
+        updateCurrentEdge.calls.reset();
         updateCurrentEdge.and.resolveTo(null);
         handler = new JsonrpcRequestStateHandler();
         const websocketMock = {
@@ -48,7 +49,6 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         TestBed.configureTestingModule({
             providers: [
                 Pagination,
-                EdgeComponent,
                 { provide: Websocket, useValue: websocketMock },
                 { provide: AuthService, useValue: { authenticate } },
                 { provide: Service, useValue: { currentEdge, updateCurrentEdge } },
@@ -119,16 +119,61 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         expect(subscribeEdge).not.toHaveBeenCalled();
     });
 
-    it("handles subscription failure during component initialization", async () => {
-        const component = TestBed.inject(EdgeComponent);
-        await expectAsync(component.ngOnInit()).toBeResolved();
-        expect(navigate).toHaveBeenCalledOnceWith(["index"]);
+    it("resubscribes the edge schedule when re-subscribing the edge after a websocket reconnect", async () => {
+        const resubscribeSchedule = jasmine.createSpy("resubscribeSchedule").and.resolveTo();
+        const subscribeChannelsOnReconnect = jasmine.createSpy("subscribeChannelsOnReconnect");
+        const edge = { id: "edge0", resubscribeSchedule, subscribeChannelsOnReconnect } as unknown as Edge;
+        currentEdge.set(edge);
+        updateCurrentEdge.and.resolveTo(edge);
+        (websocket as unknown as { sendStatefulRequest: jasmine.Spy }).sendStatefulRequest = jasmine
+            .createSpy("sendStatefulRequest")
+            .and.resolveTo({});
+        (TestBed.inject(Service) as unknown as { websocket: Websocket }).websocket = websocket;
+        state.set(States.WEBSOCKET_CONNECTION_CLOSED);
+        reconnectIfNeeded.calls.reset();
+
+        await expectAsync(handler.establishRequestMinState(request, websocket)).toBeResolved();
+        expect(reconnectIfNeeded).toHaveBeenCalledOnceWith();
+        expect(state()).toBe(States.EDGE_SUBSCRIBED);
+        expect(subscribeChannelsOnReconnect).toHaveBeenCalledOnceWith(websocket);
+        expect(resubscribeSchedule).toHaveBeenCalledOnceWith(websocket);
     });
 
-    it("handles edge lookup failure during component initialization", async () => {
-        updateCurrentEdge.and.rejectWith(new Error("Edge lookup failed"));
-        const component = TestBed.inject(EdgeComponent);
-        await expectAsync(component.ngOnInit()).toBeResolved();
-        expect(navigate).toHaveBeenCalledOnceWith(["index"]);
+    it("subscribes to a new edge and resubscribes its channels when switching edges", async () => {
+        const edge0 = {
+            id: "edge0",
+            resubscribeSchedule: jasmine.createSpy("resubscribeSchedule0").and.resolveTo(),
+            subscribeChannelsOnReconnect: jasmine.createSpy("subscribeChannelsOnReconnect0"),
+        } as unknown as Edge;
+        const edge1 = {
+            id: "edge1",
+            resubscribeSchedule: jasmine.createSpy("resubscribeSchedule1").and.resolveTo(),
+            subscribeChannelsOnReconnect: jasmine.createSpy("subscribeChannelsOnReconnect1"),
+        } as unknown as Edge;
+        const sendStatefulRequest = jasmine.createSpy("sendStatefulRequest").and.resolveTo({});
+        (websocket as unknown as { sendStatefulRequest: jasmine.Spy }).sendStatefulRequest = sendStatefulRequest;
+        (TestBed.inject(Service) as unknown as { websocket: Websocket }).websocket = websocket;
+
+        await pagination.subscribeEdge(edge0, websocket);
+        expect(state()).toBe(States.EDGE_SUBSCRIBED);
+        expect(sendStatefulRequest).toHaveBeenCalledTimes(1);
+
+        // Switching to a different edge must send SubscribeEdgesRequest even though state is already EDGE_SUBSCRIBED
+        await pagination.subscribeEdge(edge1, websocket);
+        expect(sendStatefulRequest).toHaveBeenCalledTimes(2);
+        expect(edge1.subscribeChannelsOnReconnect).toHaveBeenCalledOnceWith(websocket);
+        expect(edge1.resubscribeSchedule).toHaveBeenCalledOnceWith(websocket);
+    });
+
+    it("fetches the requested edge in getEdge when currentEdge is a different edge", async () => {
+        const edge0 = { id: "edge0" } as unknown as Edge;
+        const edge1 = { id: "edge1" } as unknown as Edge;
+        currentEdge.set(edge0);
+        updateCurrentEdge.and.resolveTo(edge1);
+        state.set(States.EDGE_SUBSCRIBED);
+
+        const resolved = await pagination.getEdge("edge1", websocket);
+        expect(updateCurrentEdge).toHaveBeenCalledOnceWith("edge1");
+        expect(resolved).toBe(edge1);
     });
 });

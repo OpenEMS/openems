@@ -15,6 +15,7 @@ import com.google.common.base.Stopwatch;
 
 import io.openems.common.exceptions.NotImplementedException;
 import io.openems.edge.battery.fenecon.home.TwoPartVersion;
+import io.openems.edge.battery.fenecon.home.update.j2mod.BatteryUpdateProtocol;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC40Request;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC40Response;
 import io.openems.edge.battery.fenecon.home.update.j2mod.FC41Request;
@@ -33,12 +34,18 @@ public class BatterySerialListenerMock extends ModbusSerialListenerMock {
 	public static final TwoPartVersion INITIAL_FIRMWARE_VERSION = TwoPartVersion.fromString("1.0");
 	public static final TwoPartVersion AFTER_UPDATE_FIRMWARE_VERSION = TwoPartVersion.fromString("1.1");
 
+	private final BatteryUpdateProtocol protocol;
+	private final int duplicateFrameIndex;
+
 	private Long fileSize;
 	private TwoPartVersion firmwareVersion = INITIAL_FIRMWARE_VERSION;
 	private BatteryUpdateState updateState = new BatteryUpdateState.NormalOperation();
 
-	public BatterySerialListenerMock(AbstractSerialConnection serialCon) {
+	public BatterySerialListenerMock(AbstractSerialConnection serialCon, BatteryUpdateProtocol protocol,
+			int duplicateFrameIndex) {
 		super(serialCon);
+		this.protocol = protocol;
+		this.duplicateFrameIndex = duplicateFrameIndex;
 	}
 
 	@Override
@@ -61,20 +68,20 @@ public class BatterySerialListenerMock extends ModbusSerialListenerMock {
 		this.fileSize = request.getFileSize();
 
 		this.setUpdateState(new BatteryUpdateState.UpdateInitiated());
-		return new FC40Response(ResponseStatusCode.OK.getStatusCode());
+		return new FC40Response(this.protocol, ResponseStatusCode.OK.getStatusCode());
 	}
 
 	private FC41Response handle(FC41Request request) throws Exception {
 		this.ensureUpdateState(BatteryUpdateState.UpdateInitiated.class);
 
 		this.setUpdateState(new BatteryUpdateState.FlashErased());
-		return new FC41Response(ResponseStatusCode.OK.getStatusCode());
+		return new FC41Response(this.protocol, ResponseStatusCode.OK.getStatusCode());
 	}
 
 	private FC42Response handle(FC42Request request) throws Exception {
 		switch (this.updateState) {
 		case BatteryUpdateState.FlashErased() -> {
-			if (request.getFrameIndex() != 1) {
+			if (request.getFrameIndex() != this.protocol.firstFrameIndex) {
 				throw new Exception("First data frame must have index 1, got %d".formatted(request.getFrameIndex()));
 			}
 
@@ -95,12 +102,17 @@ public class BatterySerialListenerMock extends ModbusSerialListenerMock {
 		}
 		}
 
-		return new FC42Response(ResponseStatusCode.OK.getStatusCode());
+		if (request.getFrameIndex() == this.duplicateFrameIndex) {
+			return new FC42Response(this.protocol, ResponseStatusCode.DUPLICATE_FILE_PACKAGE.getStatusCode());
+		}
+
+		return new FC42Response(this.protocol, ResponseStatusCode.OK.getStatusCode());
 	}
 
 	private FC43Response handle(FC43Request request) throws Exception {
 		var receiveState = this.ensureUpdateState(BatteryUpdateState.FirmwareReceive.class);
-		var expectedLastFrame = (int) Math.ceil((double) this.fileSize / FC42Request.MAX_DATA_LEN);
+		var expectedLastFrame = this.protocol.firstFrameIndex + UpdateHandler.getTotalFrames(this.fileSize.intValue())
+				- 1;
 
 		if (receiveState.lastReceivedFrameIndex() != expectedLastFrame) {
 			throw new Exception("Battery has not received full firmware. Expected last frame index of %d, got %d"
@@ -108,24 +120,24 @@ public class BatterySerialListenerMock extends ModbusSerialListenerMock {
 		}
 
 		this.setUpdateState(new BatteryUpdateState.FirmwareVerified());
-		return new FC43Response(ResponseStatusCode.OK.getStatusCode());
+		return new FC43Response(this.protocol, ResponseStatusCode.OK.getStatusCode());
 	}
 
 	private FC44Response handle(FC44Request request) throws Exception {
 		switch (this.updateState) {
 		case BatteryUpdateState.FirmwareVerified() -> {
 			this.setUpdateState(new BatteryUpdateState.SlaveUpdateInProgress(Stopwatch.createStarted()));
-			return new FC44Response(ResponseStatusCode.WAIT.getStatusCode(), 0);
+			return new FC44Response(this.protocol, ResponseStatusCode.WAIT.getStatusCode(), 0);
 		}
 		case BatteryUpdateState.SlaveUpdateInProgress(var stopwatch) -> {
 			var remainingTime = stopwatch.elapsed().minus(SLAVE_UPDATE_DURATION);
 			if (remainingTime.isNegative()) {
 				this.completeFirmwareUpdate();
-				return new FC44Response(ResponseStatusCode.UPDATE_FINISHED.getStatusCode(), 100);
+				return new FC44Response(this.protocol, ResponseStatusCode.UPDATE_FINISHED.getStatusCode(), 100);
 			}
 
 			int percentage = (int) Math.ceil((double) SLAVE_UPDATE_DURATION.toMillis() / remainingTime.toMillis());
-			return new FC44Response(ResponseStatusCode.WAIT.getStatusCode(), percentage);
+			return new FC44Response(this.protocol, ResponseStatusCode.WAIT.getStatusCode(), percentage);
 		}
 		default -> {
 			throw new Exception(

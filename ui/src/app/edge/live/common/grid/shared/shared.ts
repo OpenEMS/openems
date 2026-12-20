@@ -12,6 +12,7 @@ import { ChartAnnotationState, GridMode } from "src/app/shared/type/general";
 import { Role } from "src/app/shared/type/role";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { GridSectionComponent } from "../../../energymonitor/chart/section/grid.component";
+import { SharedEssModes } from "../../storage/shared/ess-mode";
 import { transformRcrValues } from "../history/shared-grid";
 
 export namespace SharedGrid {
@@ -275,6 +276,7 @@ export namespace SharedGrid {
             return null;
         }
         const currentAndVoltage = NavigationConstants.CommonNodes.CURRENT_AND_VOLTAGE(translate, edge, "grid");
+        const hasActiveSingleController = SharedEssModes.getActiveSingleController(config) != null;
 
         return new NavigationTree(
             "grid",
@@ -314,7 +316,11 @@ export namespace SharedGrid {
                     ),
                 ]),
                 NavigationConstants.CommonNodes.SETTINGS(translate, "grid", "LOW", [
-                    ...(edge.isVersionAtLeast("2026.11.2") && edge.roleIsAtLeast(Role.ADMIN)
+                    ...([
+                        edge.isVersionAtLeast("2026.11.2"),
+                        edge.roleIsAtLeast(Role.OWNER),
+                        hasActiveSingleController,
+                    ].every(Boolean)
                         ? [
                               new NavigationTree(
                                   "grid-buy-limit",

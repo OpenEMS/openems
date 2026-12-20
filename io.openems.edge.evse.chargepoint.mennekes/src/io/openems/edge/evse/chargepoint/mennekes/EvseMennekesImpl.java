@@ -128,13 +128,7 @@ public class EvseMennekesImpl extends AbstractMennekes implements EvseChargePoin
 					MIN_CURRENT / 1000, //
 					MAX_CURRENT / 1000);
 		} else {
-			final var minPower = convertMilliAmpereToWatt(phaseAbility, MIN_CURRENT);
-			final var maxPower = convertMilliAmpereToWatt(phaseAbility, MAX_CURRENT);
-
-			setPointAbility = new ApplySetPoint.Ability.Watt(//
-					phaseAbility, //
-					minPower, //
-					maxPower);
+			setPointAbility = this.createWattSetPointAbility(phaseAbility);
 		}
 
 		var abilities = ChargePointAbilities.create() //
@@ -173,8 +167,37 @@ public class EvseMennekesImpl extends AbstractMennekes implements EvseChargePoin
 		case TO_SINGLE_PHASE -> SingleOrThreePhase.SINGLE_PHASE;
 		case TO_THREE_PHASE -> SingleOrThreePhase.THREE_PHASE;
 		};
-		return new ApplySetPoint.Ability.Watt(oppositePhase, convertMilliAmpereToWatt(oppositePhase, MIN_CURRENT),
-				convertMilliAmpereToWatt(oppositePhase, MAX_CURRENT));
+		return this.createWattSetPointAbility(oppositePhase);
+	}
+
+	private ApplySetPoint.Ability.Watt createWattSetPointAbility(SingleOrThreePhase phase) {
+		final var configuredPhase = this.config.wiring();
+		final var fallbackMin = convertMilliAmpereToWatt(phase, MIN_CURRENT);
+		final var fallbackMax = convertMilliAmpereToWatt(phase, MAX_CURRENT);
+
+		final var maxPower = this.getHemsMaxPower().asOptional() //
+				.filter(v -> v > 0) //
+				.map(v -> scalePowerToPhase(v, configuredPhase, phase)) //
+				.filter(v -> v >= fallbackMin) //
+				.orElse(fallbackMax);
+		final var minPower = this.getHemsMinPower().asOptional() //
+				.filter(v -> v > 0) //
+				.map(v -> scalePowerToPhase(v, configuredPhase, phase)) //
+				.filter(v -> v <= maxPower) //
+				.map(v -> Math.max(v, fallbackMin)) //
+				.orElse(fallbackMin);
+
+		return new ApplySetPoint.Ability.Watt(//
+				phase, //
+				minPower, //
+				maxPower);
+	}
+
+	private static int scalePowerToPhase(int power, SingleOrThreePhase fromPhase, SingleOrThreePhase toPhase) {
+		if (fromPhase == toPhase) {
+			return power;
+		}
+		return Math.round(power * (float) toPhase.count / fromPhase.count);
 	}
 
 	private SingleOrThreePhase getPhaseAbility() {

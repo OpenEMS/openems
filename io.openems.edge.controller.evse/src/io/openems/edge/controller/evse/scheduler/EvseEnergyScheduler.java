@@ -4,6 +4,7 @@ import static com.google.common.collect.ImmutableMap.toImmutableMap;
 import static io.openems.common.utils.IntUtils.minInt;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonUtils.toJsonArray;
+import static io.openems.edge.controller.evse.cluster.powerdistribute.EvsePowerDistributionManager.SumExcessPowerSupplier.ESS_PRIORITY_SOC_THRESHOLD;
 import static io.openems.edge.controller.evse.scheduler.EshUtils.generateModes;
 
 import java.time.Clock;
@@ -52,7 +53,8 @@ public class EvseEnergyScheduler {
 
 	public static record OptimizationContextSingle(//
 			Params params, //
-			UserEventsEsh<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEventsEsh) {
+			UserEventsEsh<EvseUserEvent> userEventsEsh, //
+			EvseUserEventManager.EshContext eventsEshContext) {
 	}
 
 	public static record OptimizationContext(//
@@ -174,9 +176,8 @@ public class EvseEnergyScheduler {
 	public static class SingleScheduleContext {
 		private final OptimizationContextSingle singleCoc;
 		public final EvsePenaltyTracker penaltyTracker;
-		public final EshSchedule<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEventsEshSchedule;
+		public final EshSchedule<EvseUserEvent> userEventsEshSchedule;
 		public final ChargeSession chargeSession;
-		private int previousPeriodChargedWh;
 
 		public SingleScheduleContext(OptimizationContextSingle singleCoc, Clock clock) {
 			this.singleCoc = singleCoc;
@@ -197,7 +198,6 @@ public class EvseEnergyScheduler {
 		 */
 		public void applyCharge(int chargedWh) {
 			this.chargeSession.addChargedWh(chargedWh);
-			this.previousPeriodChargedWh = chargedWh;
 		}
 	}
 
@@ -224,10 +224,14 @@ public class EvseEnergyScheduler {
 
 					final var singlesBuilder = ImmutableList.<OptimizationContextSingle>builder();
 					for (var params : clusterConfig.singleParams().values()) {
-						final var userEventsEsh = params.userEvents().createEshSnapshot(
-								new EvseUserEventManager.EshContext(), goc.periods().toUserEventPeriodInfos());
+						final var userEventsEsh = params.userEvents()
+								.createEshSnapshot(goc.periods().toUserEventPeriodInfos());
+						final var eventsEshContext = new EvseUserEventManager.EshContext();
+						for (var event : userEventsEsh.getBaseEventInstances()) {
+							event.buildEshDetails(eventsEshContext);
+						}
 
-						singlesBuilder.add(new OptimizationContextSingle(params, userEventsEsh));
+						singlesBuilder.add(new OptimizationContextSingle(params, userEventsEsh, eventsEshContext));
 					}
 
 					final var singles = singlesBuilder.build();
@@ -247,7 +251,14 @@ public class EvseEnergyScheduler {
 
 				.setSimulator((_, period, gsc, coc, csc, ef, mode, _, isFinalRun) -> {
 
-					final var surplusPower = period.duration().convertEnergyToPower(ef.getSurplus());
+					final int surplusPower;
+					final var totalEnergy = gsc.goc.ess().totalEnergy();
+					if (coc.clusterConfig.surplusEssHasPriority() && totalEnergy > 0
+							&& (gsc.ess.getInitialEnergy() * 100L) / totalEnergy <= ESS_PRIORITY_SOC_THRESHOLD) {
+						surplusPower = period.duration().convertEnergyToPower(ef.getSurplusAfterEss());
+					} else {
+						surplusPower = period.duration().convertEnergyToPower(ef.getSurplus());
+					}
 					final var runParams = buildRunParams(csc, period, mode);
 					final var actualModesPerComponent = runParams.stream() //
 							.collect(ImmutableMap.toImmutableMap(//
@@ -267,6 +278,12 @@ public class EvseEnergyScheduler {
 						singleCsc.applyCharge(actualManagedConsumption);
 						singleCsc.penaltyTracker.onPeriod(period, actualModesPerComponent.get(entry.getKey()),
 								entry.getValue().getSetPointInWatt());
+
+						var activeEvent = singleCsc.userEventsEshSchedule.getEventByPeriod(period.indexRange());
+						if (activeEvent != null) {
+							activeEvent.trackChargedEnergy(actualManagedConsumption,
+									getEventScheduleEditor(singleCsc, activeEvent, period.indexRange()));
+						}
 					}
 
 					if (isFinalRun) {
@@ -285,7 +302,7 @@ public class EvseEnergyScheduler {
 
 						for (var single : csc.singleCscs.values()) {
 							for (var event : single.userEventsEshSchedule.getEvents()) {
-								((EvseUserEvent) event).evaluateWholeEshRun(fitness);
+								event.evaluateWholeEshRun(fitness);
 							}
 
 							fitness.addCustomConstraint(EVSE_AMOUNT_OF_SHORT_CHARGE_OR_NOT_CHARGE_STATES,
@@ -320,17 +337,11 @@ public class EvseEnergyScheduler {
 		var runContext = new EvseUserEventManager.RunContext(//
 				eshMode.getMode(single.getParams().ctrlSingleId()), //
 				single.getParams().mode(), //
-				single.previousPeriodChargedWh, //
 				single.getParams().createApplySetPointForAllPhases(), //
 				single.getParams().combinedAbilities().chargePointAbilities().isEvConnected() //
 		);
 		if (event.isExecutionPossible(runContext)) {
-			event.run(runContext, new ScheduleEditor() {
-				@Override
-				public void markEventAsCompleted() {
-					single.userEventsEshSchedule.markEventAsCompleted(period.indexRange(), event);
-				}
-			});
+			event.run(runContext, getEventScheduleEditor(single, event, period.indexRange()));
 		}
 
 		final var targetMode = runContext.getModeToApply() != null ? runContext.getModeToApply()
@@ -353,24 +364,38 @@ public class EvseEnergyScheduler {
 		return options.build();
 	}
 
+	private static ScheduleEditor getEventScheduleEditor(SingleScheduleContext single, EvseUserEvent userEvent,
+			IndexRange periodRange) {
+		return new ScheduleEditor() {
+			@Override
+			public void markEventAsCompleted() {
+				single.userEventsEshSchedule.markEventAsCompleted(periodRange.increment(1), userEvent);
+			}
+		};
+	}
+
 	public static record ClusterEshConfig(//
 			DistributionStrategy distributionStrategy, //
 			LogVerbosity logVerbosity, //
+			boolean surplusEssHasPriority, //
 			ImmutableMap<String, Params> singleParams) {
 
 		/**
 		 * Creates a {@link ClusterEshConfig} from the given parameters.
 		 * 
-		 * @param distributionStrategy the {@link DistributionStrategy}
-		 * @param logVerbosity         the {@link LogVerbosity}
-		 * @param singleParams         the {@link Params} of all Single-Controllers
+		 * @param distributionStrategy  the {@link DistributionStrategy}
+		 * @param logVerbosity          the {@link LogVerbosity}
+		 * @param surplusEssHasPriority whether storage has priority over surplus
+		 *                              charging
+		 * @param singleParams          the {@link Params} of all Single-Controllers
 		 * @return the created {@link ClusterEshConfig}
 		 */
 		public static ClusterEshConfig from(//
 				DistributionStrategy distributionStrategy, //
 				LogVerbosity logVerbosity, //
+				boolean surplusEssHasPriority, //
 				ImmutableList<Params> singleParams) {
-			return new ClusterEshConfig(distributionStrategy, logVerbosity, singleParams.stream() //
+			return new ClusterEshConfig(distributionStrategy, logVerbosity, surplusEssHasPriority, singleParams.stream() //
 					.collect(toImmutableMap(Params::ctrlSingleId, p -> p)));
 		}
 
@@ -395,11 +420,13 @@ public class EvseEnergyScheduler {
 				return ClusterEshConfig.from(//
 						json.getEnum("distributionStrategy", DistributionStrategy.class), //
 						LogVerbosity.NONE, //
+						json.getOptionalBoolean("surplusEssHasPriority").orElse(false), //
 						json.getImmutableList("params", Params.serializer(clock)) //
 				);
 			}, obj -> {
 				return buildJsonObject() //
 						.addProperty("distributionStrategy", obj.distributionStrategy) //
+						.addProperty("surplusEssHasPriority", obj.surplusEssHasPriority) //
 						.add("params", obj.singleParams.values().stream() //
 								.map(Params.serializer(clock)::serialize) //
 								.collect(toJsonArray())) //
