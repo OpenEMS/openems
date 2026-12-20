@@ -4,6 +4,7 @@ import { ChartDataset } from "chart.js";
 import { QueryHistoricTimeseriesDataResponse } from "src/app/shared/jsonrpc/response/queryHistoricTimeseriesDataResponse";
 import { QueryHistoricTimeseriesEnergyPerPeriodResponse } from "src/app/shared/jsonrpc/response/queryHistoricTimeseriesEnergyPerPeriodResponse";
 import { CurrentData, EdgeConfig } from "src/app/shared/shared";
+import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
@@ -363,7 +364,7 @@ export class OeChartTester {
             chartType,
             testContext,
             channels,
-            testContext.translate.currentLang(),
+            testContext.translate.currentLang() ?? Language.DEFAULT.key,
             config,
             configuration.datasets,
             xAxisScalingType,

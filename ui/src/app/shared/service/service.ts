@@ -421,11 +421,6 @@ export class Service extends AbstractService {
      * @returns A Promise with the selected Edge
      */
     public async updateCurrentEdge(edgeId: string): Promise<Edge> {
-        // TODO INTERSOLAR
-        if (this.metadata.getValue()?.user.id === "intersolar@fenecon.de") {
-            this.setLang(edgeId === "fems17289" ? Language.EN : Language.DE);
-        }
-
         const existingEdge = this.metadata.value?.edges[edgeId];
         if (existingEdge) {
             return this.activateEdge(existingEdge);
