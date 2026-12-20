@@ -7,7 +7,7 @@ import { SystemLocationValidatorComponent } from "src/app/shared/components/syst
 import { Edge, EdgeConfig, Service } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
 import { PromiseUtils } from "src/app/shared/utils/promise/promise.utils";
-import cz from "../i18n/cz.json";
+import cs from "../i18n/cs.json";
 import de from "../i18n/de.json";
 import en from "../i18n/en.json";
 import es from "../i18n/es.json";
@@ -88,17 +88,7 @@ export class LocationValidatorComponent implements OnInit {
     private translate: TranslateService = inject(TranslateService);
 
     public async ngOnInit() {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }

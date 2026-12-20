@@ -20,7 +20,7 @@ import { Environment, environment } from "src/environments";
 import { CommonUiModule } from "../../../shared/common-ui.module";
 import { Edge, Service, Websocket } from "../../../shared/shared";
 import { ExecuteSystemUpdate } from "../system/executeSystemUpdate";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -122,17 +122,7 @@ export class IndexComponent implements OnInit, OnDestroy {
         private router: Router,
         private modalController: ModalController,
     ) {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -350,7 +340,7 @@ export class IndexComponent implements OnInit, OnDestroy {
             this.router.navigate(["single"], {
                 queryParams: { name: app.name, appId: app.appId },
                 state: {
-                    app: app,
+                    app,
                     appKey: this.key.keyId,
                     useMasterKey: this.useMasterKey,
                 },

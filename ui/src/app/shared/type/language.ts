@@ -11,7 +11,7 @@ import { TranslateLoader } from "@ngx-translate/core";
 import { Locale } from "date-fns";
 import { cs as dateFnsLocaleCs, de as dateFnsLocaleDe, enUS as dateFnsLocaleEn, es as dateFnsLocaleEs, fr as dateFnsLocaleFr, ja as dateFnsLocaleJa, lt as dateFnsLocaleLt, nl as dateFnsLocaleNl, sv as dateFnsLocaleSv, } from "date-fns/locale";
 import { Observable, of } from "rxjs";
-import cz from "src/assets/i18n/cz.json";
+import cs from "src/assets/i18n/cs.json";
 import de from "src/assets/i18n/de.json";
 
 import en from "src/assets/i18n/en.json";
@@ -44,7 +44,7 @@ export class Language {
         "Czech",
         "cs",
         "de",
-        cz,
+        cs,
         localCS /* NOTE: there is no locale in @angular/common for Czech */,
         dateFnsLocaleCs,
     );
@@ -190,10 +190,12 @@ export class Language {
      * @param translations The translation files
      * @returns Translations params
      */
-    public static async normalizeAdditionalTranslationFiles(translations: Record<LanguageKeyUnion, any>) {
-        return Object.entries(translations).map(([key, value]) => ({
-            lang: key,
-            translation: value,
+    public static async normalizeAdditionalTranslationFiles(
+        translations: Partial<Record<LanguageKeyUnion, Translation>>,
+    ): Promise<{ lang: LanguageKeyUnion; translation: Translation; shouldMerge: boolean }[]> {
+        return Object.entries(translations).map(([lang, translation]) => ({
+            lang: lang as LanguageKeyUnion,
+            translation,
             shouldMerge: true,
         }));
     }

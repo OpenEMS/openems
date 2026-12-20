@@ -7,7 +7,7 @@ import { SharedModule } from "src/app/shared/shared.module";
 import { Language } from "src/app/shared/type/language";
 import { ControllerHeatComponent } from "./flat/flat";
 import { ControllerHeat } from "./history/heat-history";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -24,17 +24,7 @@ import { HeatEditTaskComponent } from "./schedule/task/edit/edit";
 import { ControllerHeatSettingsComponent } from "./settings/settings";
 
 function initializeHeatTranslations(translate: TranslateService): void {
-    void Language.normalizeAdditionalTranslationFiles({
-        cs: cz,
-        de: de,
-        en: en,
-        es: es,
-        fr: fr,
-        ja: ja,
-        lt: lt,
-        nl: nl,
-        sv: sv,
-    }).then((translations) => {
+    void Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
         for (const { lang, translation, shouldMerge } of translations) {
             translate.setTranslation(lang, translation, shouldMerge);
         }

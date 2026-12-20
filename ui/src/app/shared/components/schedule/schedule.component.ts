@@ -19,7 +19,7 @@ import { RouteService } from "../../service/route/route.service";
 import { Language } from "../../type/language";
 import { ComponentsBaseModule } from "../components.module";
 import { FlatWidgetButtonComponent } from "../flat/flat-widget-button/flat-widget-button";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -83,17 +83,7 @@ export class ScheduleComponent extends AbstractModal {
     ) {
         super(websocket, route, service, modalController, translate, formBuilder, ref);
 
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }

@@ -27,7 +27,7 @@ import { NumberUtils } from "src/app/shared/utils/number/number-utils";
 import { SohCycleSectionComponent } from "../../soh/components/soh-cycle-section/soh-cycle-section";
 import { SohDeterminationService } from "../../soh/service/soh-determination.service";
 import { SharedEssModes } from "../shared/ess-mode";
-import cz from "../shared/i18n/cz.json";
+import cs from "../shared/i18n/cs.json";
 import de from "../shared/i18n/de.json";
 import en from "../shared/i18n/en.json";
 import es from "../shared/i18n/es.json";
@@ -87,7 +87,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
     constructor() {
         super();
         this.translationsReady = Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
+            cs,
             de,
             en,
             es,
@@ -519,7 +519,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         }
 
         return {
-            lines: lines,
+            lines,
             title: viewContext.translate.instant("MENU.SETTINGS"),
             useCiFont: true,
             component: new EdgeConfig.Component(),

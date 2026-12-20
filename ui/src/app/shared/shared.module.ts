@@ -60,7 +60,7 @@ import { HelpPopoverButtonComponent } from "./components/shared/view-component/h
 import { StatsComponent } from "./components/stats/stats";
 import { SystemStatusComponent } from "./components/status/system/system-status.component";
 import { DirectiveModule } from "./directive/directive";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -76,7 +76,7 @@ import { RouteService } from "./service/route/route.service";
 import { Service } from "./service/service";
 import { Utils, Websocket } from "./shared";
 import { AppStateTracker } from "./states/app-state-tracker";
-import tourCz from "./tour/i18n/cz.json";
+import tourCs from "./tour/i18n/cs.json";
 import tourDe from "./tour/i18n/de.json";
 import tourEn from "./tour/i18n/en.json";
 import tourEs from "./tour/i18n/es.json";
@@ -442,7 +442,7 @@ export class SharedModule {
         SharedModule.injector = injector;
 
         Language.normalizeAdditionalTranslationFiles({
-            cs: { ...cz, ...tourCz },
+            cs: { ...cs, ...tourCs },
             de: { ...de, ...tourDe },
             en: { ...en, ...tourEn },
             es: { ...es, ...tourEs },

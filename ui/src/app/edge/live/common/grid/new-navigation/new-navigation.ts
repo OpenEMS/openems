@@ -14,7 +14,7 @@ import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { LiveDataService } from "../../../livedataservice";
 import { GridLimitPayload } from "../settings/buy-limit/grid-limit-payload";
-import cz from "../settings/buy-limit/i18n/cz.json";
+import cs from "../settings/buy-limit/i18n/cs.json";
 import de from "../settings/buy-limit/i18n/de.json";
 import en from "../settings/buy-limit/i18n/en.json";
 import es from "../settings/buy-limit/i18n/es.json";
@@ -39,17 +39,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
     constructor() {
         super();
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -97,7 +87,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                     type: "component-line",
                     component: GridBuySellChartComponent,
                     inputs: {
-                        edge: edge,
+                        edge,
                         refresh: false,
                         data: energyScheduler.schedule,
                     },
@@ -121,7 +111,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "component-line",
                         component: GridBuyPriceChartComponent,
                         inputs: {
-                            edge: edge,
+                            edge,
                             refresh: false,
                             data: energyScheduler.schedule,
                         },
@@ -146,7 +136,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "component-line",
                         component: GridSellPriceChartComponent,
                         inputs: {
-                            edge: edge,
+                            edge,
                             refresh: false,
                             data: energyScheduler.schedule,
                         },

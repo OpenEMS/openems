@@ -5,7 +5,7 @@ import { SharedModule } from "src/app/shared/shared.module";
 import { Language } from "src/app/shared/type/language";
 import { ControllerIoHeatingRoomHomeComponent } from "./new-navigation/new-navigation";
 import { ControllerIoHeatingRoomModeComponent } from "./pages/mode/mode";
-import cz from "./shared/i18n/cz.json";
+import cs from "./shared/i18n/cs.json";
 import de from "./shared/i18n/de.json";
 import en from "./shared/i18n/en.json";
 import es from "./shared/i18n/es.json";
@@ -22,17 +22,7 @@ import sv from "./shared/i18n/sv.json";
 })
 export class Controller_Io_HeatingRoom {
     constructor(private readonly translate: TranslateService) {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }
