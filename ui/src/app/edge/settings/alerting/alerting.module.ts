@@ -23,7 +23,6 @@ const routes: Routes = [
         IonicModule,
         TranslatePipe,
     ],
-    declarations: [],
     exports: [RouterModule, AlertingComponent],
 })
 export class AlertingModule {}

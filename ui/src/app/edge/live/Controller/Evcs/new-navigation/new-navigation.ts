@@ -17,7 +17,6 @@ import { SharedEvcs } from "../shared/shared";
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-
     imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })

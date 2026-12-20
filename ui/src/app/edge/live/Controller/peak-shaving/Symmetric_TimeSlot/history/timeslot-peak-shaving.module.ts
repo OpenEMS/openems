@@ -22,7 +22,6 @@ const routes: Routes = [{ path: "", component: ControllerPeakShavingTimeslotOver
         HistoryDataErrorModule,
         NgxSpinnerModule,
     ],
-    declarations: [],
     exports: [RouterModule],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

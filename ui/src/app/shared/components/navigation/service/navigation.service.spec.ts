@@ -114,7 +114,6 @@ describe("NavigationService", () => {
     beforeEach(async () => {
         service = jasmine.createSpyObj<Service>("Service", ["getCurrentEdge"], {});
         await TestBed.configureTestingModule({
-            declarations: [],
             imports: [PipeComponentsModule],
             providers: [
                 provideTranslateService(),

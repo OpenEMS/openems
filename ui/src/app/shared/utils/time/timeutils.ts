@@ -3,6 +3,7 @@ import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "../../components/shared/converter";
 import { Utils } from "../../shared";
 import { Language } from "../../type/language";
+
 type TimeOnly = `${number}:${number}:${number}`;
 
 export class TimeUtils {

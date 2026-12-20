@@ -7,6 +7,7 @@ import { IonicModule } from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import { FlatWidgetButtonComponent } from "../../flat/flat-widget-button/flat-widget-button";
 import { FooterNavigationComponent } from "./footerNavigation";
+
 @NgModule({
     imports: [IonicModule, CommonModule, FormsModule, RouterModule, TranslatePipe, FlatWidgetButtonComponent],
     declarations: [FooterNavigationComponent],
@@ -17,7 +18,6 @@ export class FooterNavigationComponentsModule {}
 
 @NgModule({
     imports: [BrowserModule, FooterNavigationComponentsModule],
-    declarations: [],
     exports: [FooterNavigationComponentsModule],
     schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
