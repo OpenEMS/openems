@@ -262,7 +262,7 @@ export interface Environment {
              * The current order of the displayed image of an app is: Image from edge -> Image from Url -> No image just
              * the app name
              *
-             * @param language The currently used language; can be obtained with {@link TranslateService#currentLang}
+             * @param language The currently used language; can be obtained with {@link TranslateService#getCurrentLang}
              * @param appId The appId of the image
              * @returns The url of the image or null if not provided
              */
