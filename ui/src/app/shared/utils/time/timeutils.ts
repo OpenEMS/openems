@@ -55,12 +55,12 @@ export class TimeUtils {
      * - Uses Intl.DateTimeFormat for HH:mm or h:mm AM/PM
      * - Detects 12h vs 24h and appends locale-specific suffix (Uhr, h, hodin, etc.)
      *
-     * @param translate TranslateService (for currentLang)
+     * @param translate TranslateService (for getCurrentLang)
      * @param locale Locale tag (e.g. "de", "en", "cs")
      * @returns (minutes: number) ⇒ formatted time string
      */
     public static CONVERT_MINUTE_TO_TIME_OF_DAY = (translate: TranslateService, locale: string) => {
-        const effectiveLocale = locale ?? translate.currentLang() ?? Language.DEFAULT.key;
+        const effectiveLocale = locale ?? translate.getCurrentLang() ?? Language.DEFAULT.key;
         const dtf = new Intl.DateTimeFormat(effectiveLocale, { hour: "2-digit", minute: "2-digit" });
 
         // Helper to get a translated suffix

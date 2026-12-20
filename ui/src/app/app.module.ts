@@ -7,7 +7,7 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { RouteReuseStrategy } from "@angular/router";
 import { IonicModule, IonicRouteStrategy } from "@ionic/angular";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { provideTranslateService, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { AngularMyDatePickerModule } from "@nodro7/angular-mydatepicker";
 import { provideCharts, withDefaultRegisterables } from "ng2-charts";
 import { CookieService } from "ngx-cookie-service";
@@ -61,7 +61,7 @@ import { UserModule } from "./user/user.module";
     ],
     providers: [
         provideTranslateService({
-            loader: MyTranslateLoader,
+            loader: provideTranslateLoader(MyTranslateLoader),
             fallbackLang: Language.EN.key,
         }),
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },

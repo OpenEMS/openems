@@ -19,7 +19,7 @@ import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { SharedControllerIoHeatpump } from "../../shared/shared";
 import { ChartComponent } from "../chart/chart";
-import cz from "../shared/i18n/cz.json";
+import cs from "../shared/i18n/cs.json";
 import de from "../shared/i18n/de.json";
 import en from "../shared/i18n/en.json";
 import es from "../shared/i18n/es.json";
@@ -54,7 +54,7 @@ export class ControllerIoHeatpumpHistoryComponent extends AbstractFormlyComponen
     constructor() {
         super();
         this.translationsReady = Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
+            cs,
             de,
             en,
             es,
@@ -89,7 +89,7 @@ export class ControllerIoHeatpumpHistoryComponent extends AbstractFormlyComponen
                 component: ChartComponent,
                 inputs: {
                     isOnlyChart: true,
-                    component: component,
+                    component,
                     customChartHeightPercentage: 60,
                 },
             },

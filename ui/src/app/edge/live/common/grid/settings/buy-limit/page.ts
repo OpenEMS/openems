@@ -19,7 +19,7 @@ import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { LiveDataService } from "../../../../livedataservice";
 import { CommonGridBuyLimitScheduleComponent } from "./buy-limit";
 import { GridLimitPayload } from "./grid-limit-payload";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -51,17 +51,7 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
 
     constructor() {
         super();
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -151,7 +141,7 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
         return {
             title: translate.instant("GRID_BUY_LIMIT.TITLE"),
             useCiFont: true,
-            lines: lines,
+            lines,
             component: new EdgeConfig.Component("_meta"),
         };
     }

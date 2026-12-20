@@ -1,7 +1,7 @@
 import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { Router } from "@angular/router";
-import { provideTranslateService, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { PlatFormService } from "src/app/platform.service";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { UserService } from "src/app/shared/service/user.service";
@@ -47,7 +47,7 @@ describe("ControllerGroupListComponent", () => {
             imports: [ControllerGroupListComponent],
             providers: [
                 provideTranslateService({
-                    loader: MyTranslateLoader,
+                    loader: provideTranslateLoader(MyTranslateLoader),
                 }),
                 { provide: Service, useValue: service },
                 { provide: Router, useValue: router },

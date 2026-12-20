@@ -2,7 +2,7 @@ import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { URLOpenListenerEvent } from "@capacitor/app";
 import { ModalController } from "@ionic/angular";
-import { provideTranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService } from "@ngx-translate/core";
 import { CookieService } from "ngx-cookie-service";
 import { Theme } from "src/app/edge/history/shared";
 import { PlatFormService } from "src/app/platform.service";
@@ -28,7 +28,7 @@ describe("OAuthService", () => {
         TestBed.configureTestingModule({
             providers: [
                 provideTranslateService({
-                    loader: MyTranslateLoader,
+                    loader: provideTranslateLoader(MyTranslateLoader),
                     fallbackLang: Language.DEFAULT.key,
                 }),
                 { provide: CookieService, useValue: cookieServiceSpy },

@@ -15,7 +15,7 @@ import { NumberFormatPipe } from "./pipes/number-format.pipe";
 import { WeatherCodeDescriptionPipe } from "./pipes/weather-code-description.pipe";
 import { WeatherCodeIconPipe } from "./pipes/weather-code-icon.pipe";
 import { WeekdayFormatPipe } from "./pipes/weekday-format.pipe";
-import cz from "./shared/i18n/cz.json";
+import cs from "./shared/i18n/cs.json";
 import de from "./shared/i18n/de.json";
 import en from "./shared/i18n/en.json";
 import es from "./shared/i18n/es.json";
@@ -52,17 +52,7 @@ import { SecondsToHoursPipe } from "./shared/weather.constants";
 export class WeatherModule {
     constructor(private translate: TranslateService) {
         registerWeatherIcons();
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }

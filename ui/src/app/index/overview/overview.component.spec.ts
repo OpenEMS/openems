@@ -5,7 +5,7 @@ import { By } from "@angular/platform-browser";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { InfiniteScrollCustomEvent, IonicModule } from "@ionic/angular";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { provideTranslateService, TranslateDirective, TranslatePipe, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateDirective, TranslatePipe, TranslateService, } from "@ngx-translate/core";
 import { BehaviorSubject } from "rxjs";
 import { routes } from "src/app/app-routing.module";
 import { Theme } from "src/app/edge/history/shared";
@@ -60,7 +60,7 @@ describe("OverviewComponent", () => {
             declarations: [OverviewComponent],
             providers: [
                 provideTranslateService({
-                    loader: MyTranslateLoader,
+                    loader: provideTranslateLoader(MyTranslateLoader),
                     fallbackLang: Language.DEFAULT.key,
                 }),
                 {

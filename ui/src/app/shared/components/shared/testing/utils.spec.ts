@@ -5,7 +5,7 @@ import { LOCALE_ID } from "@angular/core";
 import { TestBed, TestModuleMetadata } from "@angular/core/testing";
 import { ActivatedRoute, RouterModule } from "@angular/router";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { provideTranslateService, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { routes } from "src/app/app-routing.module";
 import { PlatFormService } from "src/app/platform.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -18,7 +18,7 @@ export type TestContext = { translate: TranslateService; service: Service };
 export const BASE_TEST_BED: TestModuleMetadata = {
     providers: [
         provideTranslateService({
-            loader: MyTranslateLoader,
+            loader: provideTranslateLoader(MyTranslateLoader),
             fallbackLang: Language.DEFAULT.key,
         }),
         PlatFormService,
