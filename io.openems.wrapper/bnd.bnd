@@ -26,6 +26,7 @@ Bundle-Description: This wraps external java libraries that do not have OSGi hea
 	eu.chargetime.ocpp:ocpp16;version='2.0',\
 	fr.turri:aXMLRPC;version='1.17.0',\
 	info.faljse:SDNotify;version='1.6.0',\
+	io.github.meiskalt7:json-logic-java;version='1.0.0',\
 	io.helins:linux-common;version='0.1.4',\
 	io.helins:linux-errno;version='1.0.2',\
 	io.helins:linux-i2c;version='1.0.2',\
