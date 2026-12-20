@@ -46,7 +46,7 @@ export class ModalComponent extends AbstractModal {
         if (meta == null) {
             return;
         }
-        const currency: string | null = this.config?.getPropertyFromComponent<string>(meta, "currency");
+        const currency: Currency.Code | null = this.config?.getPropertyFromComponent<Currency.Code>(meta, "currency");
         if (currency == null) {
             return;
         }

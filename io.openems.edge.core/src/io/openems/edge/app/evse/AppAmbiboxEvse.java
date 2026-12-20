@@ -73,10 +73,12 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 		MQTT_URI(AppDef.copyOfGeneric(defaultDef())//
 				.setTranslatedLabelWithAppPrefix(".mqttUri.label")//
 				.setTranslatedDescriptionWithAppPrefix(".mqttUri.description")//
+				.setField(JsonFormlyUtil::buildInputFromNameable)//
 				.setRequired(true)//
 				.setDefaultValue("tcp://192.168.0.100:1883")),
 		MQTT_USERNAME(AppDef.copyOfGeneric(defaultDef())//
-				.setTranslatedLabelWithAppPrefix(".mqttUsername.label")),
+				.setTranslatedLabelWithAppPrefix(".mqttUsername.label")//
+				.setField(JsonFormlyUtil::buildInputFromNameable)),
 		MQTT_PASSWORD(AppDef.copyOfGeneric(defaultDef(), def -> def//
 				.setTranslatedLabelWithAppPrefix(".mqttPassword.label")//
 				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> field //
@@ -93,8 +95,7 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 				}))),
 
 		// Charger
-		READ_ONLY(EvseProps.readOnly()),
-		;
+		READ_ONLY(EvseProps.readOnly()),;
 
 		private final AppDef<? super AppAmbiboxEvse, ? super Property, ? super BundleParameter> def;
 
@@ -147,7 +148,7 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 
 			var alias = this.getString(p, l, Property.ALIAS);
 			var mqttUsername = this.getStringOrNull(p, Property.MQTT_USERNAME);
-			var mqttPassword = this.getString(p, Property.MQTT_PASSWORD);
+			var mqttPassword = this.getStringOrNull(p, Property.MQTT_PASSWORD);
 
 			// MQTT bridge to the charger's IPC broker
 			components.add(//
@@ -163,7 +164,7 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 									.onlyIf(mqttPassword != null && !mqttPassword.equals(CommonProps.MASKED_PASSWORD),
 											b -> b.addProperty("password", mqttPassword)) //
 									.build() //
-				));
+			));
 
 			// Charge-Point
 			components.add(//
@@ -175,7 +176,7 @@ public class AppAmbiboxEvse extends AbstractOpenemsAppWithProps<AppAmbiboxEvse, 
 									.addProperty("mqtt.id", mqttId) //
 									.addProperty("readOnly", this.getBoolean(p, Property.READ_ONLY)) //
 									.build() //
-				));
+			));
 
 			var instance = this.appManagerUtil.findInstanceById(vehicleId);
 			var vehicleComponentId = "";

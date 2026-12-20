@@ -3,7 +3,7 @@ import { NgModule } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { RouterModule, Routes } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { AlertingComponent } from "./component/alerting.component";
 import { AlertingViewComponent } from "./view/view";
 
@@ -21,13 +21,8 @@ const routes: Routes = [
         ReactiveFormsModule,
         CommonModule,
         IonicModule,
-        TranslateModule,
+        TranslatePipe,
     ],
-    declarations: [
-    ],
-    exports: [
-        RouterModule,
-        AlertingComponent,
-    ],
+    exports: [RouterModule, AlertingComponent],
 })
-export class AlertingModule { }
+export class AlertingModule {}

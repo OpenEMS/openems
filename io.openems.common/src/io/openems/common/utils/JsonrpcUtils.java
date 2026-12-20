@@ -24,7 +24,7 @@ public class JsonrpcUtils {
 		}
 		var paramsOpt = JsonUtils.getAsOptionalJsonObject(j, "params");
 		if (paramsOpt.isPresent()) {
-			var params = JsonUtils.hidePassword(paramsOpt.get());
+			var params = JsonUtils.sanitize(paramsOpt.get());
 			j.add("params", params);
 
 			// recursive call for payload

@@ -2,6 +2,7 @@ package io.openems.edge.controller.ess.single;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
 import static io.openems.edge.controller.ess.single.ControllerEssSingle.isInternalMode;
+import static io.openems.edge.energy.api.EnergyUtils.energyToSoc;
 
 import java.util.Collection;
 import java.util.EnumSet;
@@ -13,6 +14,10 @@ import com.google.common.collect.ImmutableSet;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.userevent.manager.UserEventsEsh;
+import io.openems.edge.common.userevent.schedule.EshSchedule;
+import io.openems.edge.controller.ess.single.userevent.EssUserEvent;
+import io.openems.edge.controller.ess.single.userevent.EssUserEventRunContext;
 import io.openems.edge.energy.api.handler.DifferentModes;
 import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.handler.EshWithDifferentModes;
@@ -26,13 +31,28 @@ import io.openems.edge.ess.controller.api.EssMode;
 import io.openems.edge.ess.controller.api.LimitControllerEnergyScheduleHandler;
 import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
 
-public class EnergyScheduler {
+public final class EnergyScheduler {
+
+	private EnergyScheduler() {
+	}
 
 	public record Config(//
 			ImmutableMap<String, LimitControllerEnergyScheduleHandler<?, ?>> limitControllerEshsByControllerId, //
 			ImmutableMap<String, SetPointControllerEnergyScheduleHandler<?, ?>> setPointControllerEshsByControllerId, //
 			ImmutableSet<EssMode> internalModesForOptimization, //
-			boolean surplusChargeObjectiveEnabled) {
+			boolean surplusChargeObjectiveEnabled, //
+			UserEventsEsh<EssUserEvent> userEventsEsh, //
+			boolean chargeFromGridAllowed, //
+			boolean dischargeToGridAllowed) {
+
+		public Config(//
+				ImmutableMap<String, LimitControllerEnergyScheduleHandler<?, ?>> limitControllerEshsByControllerId, //
+				ImmutableMap<String, SetPointControllerEnergyScheduleHandler<?, ?>> setPointControllerEshsByControllerId, //
+				ImmutableSet<EssMode> internalModesForOptimization, //
+				boolean surplusChargeObjectiveEnabled) {
+			this(limitControllerEshsByControllerId, setPointControllerEshsByControllerId, internalModesForOptimization,
+					surplusChargeObjectiveEnabled, UserEventsEsh.empty(), false, false);
+		}
 	}
 
 	public record SetPointControllerEshs(//
@@ -55,7 +75,10 @@ public class EnergyScheduler {
 			SetPointControllerEshs setPointControllerEshs, //
 			ImmutableSet<EssMode> internalModesForOptimization, //
 			boolean surplusChargeObjectiveEnabled, //
-			EssControllerOptimizationContext essContext) {
+			EssControllerOptimizationContext essContext, //
+			UserEventsEsh<EssUserEvent> userEventsEsh, //
+			boolean chargeFromGridAllowed, //
+			boolean dischargeToGridAllowed) {
 
 		static OptimizationContext from(EssControllerOptimizationContext context, Config config) {
 			return new OptimizationContext(//
@@ -63,12 +86,16 @@ public class EnergyScheduler {
 					SetPointControllerEshs.from(config.setPointControllerEshsByControllerId()), //
 					config.internalModesForOptimization(), //
 					config.surplusChargeObjectiveEnabled(), //
-					context);
+					context, //
+					config.userEventsEsh(), //
+					config.chargeFromGridAllowed(), //
+					config.dischargeToGridAllowed());
 		}
 	}
 
 	public record ScheduleContext(//
-			ImmutableMap<EssControllerEnergyScheduleHandler<?, ?>, EssControllerEnergyScheduleHandler.ScheduleContext> essControllerCscs) {
+			ImmutableMap<EssControllerEnergyScheduleHandler<?, ?>, EssControllerEnergyScheduleHandler.ScheduleContext> essControllerCscs, //
+			EshSchedule<EssUserEvent> userEventsSchedule) {
 	}
 
 	/**
@@ -119,7 +146,7 @@ public class EnergyScheduler {
 					final var cscsBuilder = ImmutableMap.<EssControllerEnergyScheduleHandler<?, ?>, EssControllerEnergyScheduleHandler.ScheduleContext>builder();
 					addScheduleContexts(cscsBuilder, coc.setPointControllerEshs().byControllerId().values());
 					addScheduleContexts(cscsBuilder, coc.limitControllerEshsByControllerId().values());
-					return new ScheduleContext(cscsBuilder.build());
+					return new ScheduleContext(cscsBuilder.build(), coc.userEventsEsh().createRun());
 				})//
 
 				.setSimulatorBeforeControllers((_, period, gsc, coc, csc, ef, mode, _) -> {
@@ -127,29 +154,44 @@ public class EnergyScheduler {
 					for (var esh : coc.limitControllerEshsByControllerId().values()) {
 						simulate(esh, csc, period, gsc, ef, mode);
 					}
+
+					// Reserve surplus for ESS charging according to the selected mode
+					if (isInternalMode(mode)) {
+						simulateInternalModeBeforeControllers(ef, mode);
+					} else {
+						final var esh = coc.setPointControllerEshs().byMode().get(mode);
+						if (esh != null) {
+							simulateBeforeControllers(esh, csc, period, gsc, ef, mode);
+						}
+					}
 				})//
 
 				.setSimulator((_, period, gsc, coc, csc, ef, mode, _, isFinalRun) -> {
 					// Snapshot after limits, before setpoints, used for post-processing
 					final var efAfterLimits = isFinalRun ? EnergyFlow.Model.copyOf(ef) : null;
 
-					if (isInternalMode(mode)) {
-						simulateInternalMode(period, gsc, ef, mode);
+					final var userEventOverride = evaluateUserEvent(period, gsc, coc, csc);
+					final var hasUserEventMode = userEventOverride != null && userEventOverride.getMode() != null;
+					final var effectiveMode = hasUserEventMode ? userEventOverride.getMode() : mode;
+					final var eventPower = hasUserEventMode ? userEventOverride.getPowerW() : null;
+
+					if (isInternalMode(effectiveMode)) {
+						simulateInternalMode(period, gsc, ef, effectiveMode, eventPower);
 
 					} else {
-						final var esh = coc.setPointControllerEshs().byMode().get(mode);
+						final var esh = coc.setPointControllerEshs().byMode().get(effectiveMode);
 						if (esh != null) {
-							simulate(esh, csc, period, gsc, ef, mode);
+							simulate(esh, csc, period, gsc, ef, effectiveMode);
 						}
 					}
 
-					if (!isFinalRun) {
-						return mode;
+					if (!isFinalRun || ForceEssModes.isMode(effectiveMode)) {
+						return effectiveMode;
 					}
 
 					// Post-process to correct the displayed mode
 					final var finalEf = ef.solve();
-					var postProcessedMode = mode;
+					var postProcessedMode = effectiveMode;
 
 					for (var esh : coc.limitControllerEshsByControllerId().values()) {
 						postProcessedMode = esh.postProcess(//
@@ -177,7 +219,10 @@ public class EnergyScheduler {
 					return StandardEssModes.postProcess(postProcessedMode, period, gsc, finalEf);
 				})//
 
-				.setEvaluator((_, period, gsc, coc, _, ef, mode, fitness, _) -> {
+				.setEvaluator((_, period, gsc, coc, csc, ef, mode, fitness, _) -> {
+					for (var event : csc.userEventsSchedule().getEvents()) {
+						event.evaluatePeriod(period, gsc, ef, fitness);
+					}
 					if (coc.surplusChargeObjectiveEnabled()) {
 						coc.essContext().surplusChargeTarget().evaluate(period, gsc, ef, fitness);
 					}
@@ -216,11 +261,44 @@ public class EnergyScheduler {
 		}
 	}
 
+	private static EssUserEventRunContext evaluateUserEvent(//
+			GlobalOptimizationContext.Period period, //
+			GlobalScheduleContext gsc, //
+			OptimizationContext coc, //
+			ScheduleContext csc) {
+		final var schedule = csc.userEventsSchedule();
+		final var activeEvent = schedule.getEventByPeriod(period.indexRange());
+		if (activeEvent == null) {
+			return null;
+		}
+		final var simulatedSoc = energyToSoc(gsc.ess.getInitialEnergy(), gsc.goc.ess().totalEnergy());
+		final var runContext = new EssUserEventRunContext(simulatedSoc, coc.chargeFromGridAllowed(),
+				coc.dischargeToGridAllowed());
+		if (!activeEvent.isExecutionPossible(runContext)) {
+			return null;
+		}
+		activeEvent.run(runContext, () -> schedule.markEventAsCompleted(period.indexRange().from(), activeEvent));
+		return runContext;
+	}
+
+	private static void simulateInternalModeBeforeControllers(//
+			EnergyFlow.Model ef, //
+			EssMode mode) {
+
+		if (StandardEssModes.isMode(mode) || GridSellEssModes.isMode(mode)) {
+			ef.reserveEssSurplusCharge(0);
+			return;
+		}
+
+		throw new IllegalArgumentException("Unsupported internal ESS mode: " + mode);
+	}
+
 	private static void simulateInternalMode(//
 			GlobalOptimizationContext.Period period, //
 			GlobalScheduleContext gsc, //
 			EnergyFlow.Model ef, //
-			EssMode mode) {
+			EssMode mode, //
+			Integer eventPower) {
 
 		if (StandardEssModes.isMode(mode)) {
 			StandardEssModes.simulate(mode, period, gsc, ef);
@@ -232,7 +310,27 @@ public class EnergyScheduler {
 			return;
 		}
 
+		if (ForceEssModes.isMode(mode)) {
+			ForceEssModes.simulate(mode, eventPower, period, ef);
+			return;
+		}
+
 		throw new IllegalArgumentException("Unsupported internal ESS mode: " + mode);
+	}
+
+	private static <//
+			OPTIMIZATION_CONTEXT extends EssController.OptimizationContext, //
+			SCHEDULE_CONTEXT extends EssControllerEnergyScheduleHandler.ScheduleContext> //
+					void simulateBeforeControllers(//
+							SetPointControllerEnergyScheduleHandler<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> essControllerEsh, //
+							ScheduleContext csc, //
+							GlobalOptimizationContext.Period period, //
+							GlobalScheduleContext gsc, //
+							EnergyFlow.Model ef, //
+							EssMode mode) {
+		@SuppressWarnings("unchecked")
+		final var essControllerCsc = (SCHEDULE_CONTEXT) csc.essControllerCscs().get(essControllerEsh);
+		essControllerEsh.simulateBeforeControllers(period, gsc, essControllerCsc, ef, mode);
 	}
 
 	private static <//

@@ -49,9 +49,7 @@ export class CapacityExtensionDeterminationService {
             return;
         }
 
-        const controllers = (config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension") ?? []).filter(
-            (component) => component.isEnabled,
-        );
+        const controllers = config.getEnabledComponentsByFactory("Controller.Ess.PrepareBatteryExtension");
 
         this.trackedControllers.set(
             controllers.map((controller) => ({

@@ -256,6 +256,17 @@ export function getTourVersion(steps: TourStep[]): string | null {
 }
 
 /**
+ * Checks whether an element is completely inside the viewport.
+ *
+ * @param element Element to check.
+ * @returns Whether no part of the element lies outside the viewport.
+ */
+export function isFullyInViewport(element: HTMLElement): boolean {
+    const rect = element.getBoundingClientRect();
+    return rect.top >= 0 && rect.left >= 0 && rect.bottom <= window.innerHeight && rect.right <= window.innerWidth;
+}
+
+/**
  * Measures an element without its CSS transform, e.g. while it is scaled during an animation.
  *
  * @param element Element to measure.

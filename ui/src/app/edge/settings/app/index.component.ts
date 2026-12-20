@@ -7,6 +7,7 @@ import { NgxSpinnerComponent } from "ngx-spinner";
 import { Subject } from "rxjs";
 import { filter, switchMap, takeUntil } from "rxjs/operators";
 import { ChosenFilter, Filter, FilterComponent, FilterOption } from "src/app/index/filter/filter.component";
+import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { DomChangeDirective } from "src/app/shared/directive/oe-dom-change";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
@@ -109,6 +110,7 @@ export class IndexComponent implements OnInit, OnDestroy {
 
     private readonly cdRef: ChangeDetectorRef = inject(ChangeDetectorRef);
     private readonly tourService = inject(TourService);
+    private readonly navigationService = inject(NavigationService);
     private readonly areTranslationsLoaded = signal<boolean>(false);
     private readonly tutorialTargetId = TutorialTargetId;
 
@@ -139,6 +141,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     }
 
     public ngOnInit() {
+        this.navigationService.setHeaderTitle(this.translate.instant("EDGE.CONFIG.APP.NAME"));
         this.init();
         this.router.events
             .pipe(
@@ -156,6 +159,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
+        this.navigationService.setHeaderTitle(null);
         this.stopOnDestroy.next();
         this.stopOnDestroy.complete();
     }

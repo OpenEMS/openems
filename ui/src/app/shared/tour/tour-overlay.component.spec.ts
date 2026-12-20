@@ -1,6 +1,7 @@
 import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
+import { Service } from "../service/service";
 import { TourOverlayComponent } from "./tour-overlay.component";
 import { TourStep } from "./tour-step";
 import { TourService } from "./tour.service";
@@ -11,10 +12,14 @@ describe("TourOverlayComponent", () => {
     let activeStep: ReturnType<typeof signal<TourStep | null>>;
     let isActive: ReturnType<typeof signal<boolean>>;
     let accordionGroup: HTMLElement & { value: string | string[] | null };
+    let addedElements: HTMLElement[];
+    let isSmartphone: boolean;
 
     beforeEach(async () => {
         activeStep = signal<TourStep | null>(null);
         isActive = signal(true);
+        addedElements = [];
+        isSmartphone = false;
         const tourServiceMock = {
             activeStep,
             isActive,
@@ -29,8 +34,12 @@ describe("TourOverlayComponent", () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [TourOverlayComponent, TranslateModule.forRoot()],
-            providers: [{ provide: TourService, useValue: tourServiceMock }],
+            imports: [TourOverlayComponent],
+            providers: [
+                provideTranslateService(),
+                { provide: TourService, useValue: tourServiceMock },
+                { provide: Service, useValue: { getIsSmartphoneResolution: () => isSmartphone } },
+            ],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TourOverlayComponent);
@@ -55,6 +64,7 @@ describe("TourOverlayComponent", () => {
     afterEach(() => {
         fixture.destroy();
         accordionGroup.remove();
+        addedElements.forEach((element) => element.remove());
     });
 
     it("restores accordion values that were open before the tour", () => {
@@ -206,6 +216,83 @@ describe("TourOverlayComponent", () => {
         fixture.detectChanges();
 
         expect(accordionGroup.value).toEqual(["user-open"]);
+    });
+
+    it("shows the step counter from the second step on", () => {
+        const isFirstStep = TestBed.inject(TourService).isFirstStep as ReturnType<typeof signal<boolean>>;
+        const getCounter = (): HTMLElement | null =>
+            (fixture.nativeElement as HTMLElement).querySelector(".tour-footer ion-note");
+        activeStep.set({ id: "intro", version: "2026.11.1", text: "Intro", position: "center" });
+        fixture.detectChanges();
+        expect(getCounter()).toBeNull();
+
+        isFirstStep.set(false);
+        fixture.detectChanges();
+
+        expect(getCounter()?.textContent?.replace(/\s/g, "")).toBe("1/1");
+    });
+
+    it("shows a compact tooltip only on smartphones", () => {
+        const getTooltip = (): HTMLElement | null =>
+            (fixture.nativeElement as HTMLElement).querySelector(".tour-tooltip");
+        activeStep.set({ id: "intro", version: "2026.11.1", text: "Intro", position: "center" });
+        fixture.detectChanges();
+        expect(getTooltip()?.classList).not.toContain("compact");
+
+        fixture.destroy();
+        isSmartphone = true;
+        fixture = TestBed.createComponent(TourOverlayComponent);
+        fixture.detectChanges();
+
+        expect(getTooltip()?.classList).toContain("compact");
+    });
+
+    /**
+     * Shows the alerting step with the profile tab, which is already visible like in the bottom navigation, and a card
+     * further down the page.
+     *
+     * @param cardHeight CSS height of the card.
+     * @returns The scroll spies of the tab and the card.
+     */
+    async function showStepWithCardBelowViewport(
+        cardHeight: string,
+    ): Promise<{ tabScroll: jasmine.Spy; cardScroll: jasmine.Spy }> {
+        const createElement = (id: TutorialTargetId, top: string, height: string): HTMLElement => {
+            const element = document.createElement("div");
+            element.dataset.tutorialId = id;
+            Object.assign(element.style, { position: "absolute", top, width: "20px", height });
+            return element;
+        };
+        const tab = createElement(TutorialTargetId.PROFILE, "0", "20px");
+        const card = createElement(TutorialTargetId.PROFILE_ALERTING, "200vh", cardHeight);
+        const spies = { tabScroll: spyOn(tab, "scrollIntoView"), cardScroll: spyOn(card, "scrollIntoView") };
+        document.body.append(tab, card);
+        addedElements.push(tab, card);
+
+        fixture.detectChanges();
+        activeStep.set({
+            id: "alerting",
+            version: "2026.11.1",
+            text: "Alerting",
+            targets: [{ id: TutorialTargetId.PROFILE }, { id: TutorialTargetId.PROFILE_ALERTING }],
+            position: "auto",
+        });
+        fixture.detectChanges();
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        return spies;
+    }
+
+    it("scrolls a further target to the bottom edge if the primary target is already visible", async () => {
+        const { tabScroll, cardScroll } = await showStepWithCardBelowViewport("20px");
+
+        expect(tabScroll).not.toHaveBeenCalled();
+        expect(cardScroll).toHaveBeenCalledWith(jasmine.objectContaining({ block: "end" }));
+    });
+
+    it("scrolls a further target taller than half the viewport to the top edge, so its beginning stays visible", async () => {
+        const { cardScroll } = await showStepWithCardBelowViewport("60vh");
+
+        expect(cardScroll).toHaveBeenCalledWith(jasmine.objectContaining({ block: "start" }));
     });
 
     it("renders highlighted parts of the step texts as bold", () => {

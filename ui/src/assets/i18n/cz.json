@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Přihlášení ke službě {{ oauthName }} probíhá přes webový prohlížeč, nikoli prostřednictvím aplikace {{ edgeLongName }}.",
                     "CONNECT": "Připojit ke službě {{ oauthName }}",
+                    "CONNECT_FAILED": "Přihlášení se nezdařilo nebo bylo zrušeno: {{ error }}",
+                    "DISCONNECT_FAILED": "Odpojení se nezdařilo: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Připojení se nepodařilo zahájit: {{ error }}",
                     "LOG_IN": "Přihlášení ke službě {{ oauthName }}",
                     "LOG_OUT": "Odhlásit se",
+                    "PROVIDER_FETCH_FAILED": "Nepodařilo se získat poskytovatele OAuth: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "Stav přesměrování OAuth chybí nebo je neplatný. Zkuste to prosím znovu.",
                     "STATES_MISMATCH": "Při přihlašování došlo k problému. Zkuste to prosím znovu.",
                     "SWITCH_TO_BROWSER": "Přepnout do prohlížeče",
                     "UNABLE_TO_CONNECT_CODE": "Kód se nepodařilo připojit. Zkuste to prosím znovu. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3fázové",
                     "HYSTERESIS": "Minimální doba přepnutí nabíjecí stanice aktivní",
                     "HYSTERESIS_INFO": "Aby se zabránilo přerušení nabíjení v důsledku příliš častého spouštění/pozastavování nabíjení, bude aktuálně zvolený režim nabíjení po dalších několik minut pokračovat.",
-                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v současné době v kombinaci s KEBA P40 docházet k problémům. Doporučujeme proto tento režim dočasně nepoužívat a místo toho zvolit režim „{{ automaticMode }}“ s aktivovanou volbou „{{ minChargingOption }}“. Společnost KEBA vydala firmware verze 1.5.4, který může problém vyřešit. Tato verze je v současné době sledována. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
+                    "KEBA_WARNING": "V případě problémů s připojením mezi vaším wallboxem KEBA P40 a {{ edgeShortName }} doporučují společnosti KEBA a {{ edgeLongName }} aktualizovat firmware vašeho wallboxu na verzi 1.5.4. Příslušný firmware získáte prostřednictvím svého účtu KEBA.",
                     "MAX_ENERGY_RESTRICTION": "Omezte maximální energii na jedno nabití",
                     "MINIMUM": "Přetok PV se zaručeným nabíjením",
                     "NOT_AUTHORIZED": "Neautorizovaný",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Základní režim",
-                    "KEBA_WARNING": "Poznámka: Při používání tohoto režimu může v současné době v kombinaci s KEBA P40 docházet k problémům. Doporučujeme proto tento režim momentálně nepoužívat a místo toho dočasně využít režim „{{ minimumMode }}“ nebo „{{ forceChargeMode }}“. Společnost KEBA vydala firmware verze 1.5.4, který může problém vyřešit. Tato verze je v současné době sledována. <a class=\"ion-link\" href={{link}} target=\"_blank\">Více informací</a>",
+                    "KEBA_WARNING": "V případě problémů s připojením mezi vaším wallboxem KEBA P40 a {{ edgeShortName }} doporučují společnosti KEBA a {{ edgeLongName }} aktualizovat firmware vašeho wallboxu na verzi 1.5.4. Příslušný firmware získáte prostřednictvím svého účtu KEBA.",
                     "SCHEDULE": {
                         "ADD_TASK": "Přidat úlohu",
                         "SCHEDULE": "Časový plán"
@@ -799,6 +804,7 @@
         "SEARCH": "Hledat",
         "SELF_CONSUMPTION": "Vlastní spotřeba",
         "SOC": "Stav nabití",
+        "SO_FAR": "Dosud",
         "STATE": "Stát",
         "STATE_MACHINE": {
             "ERROR": "Chyba",
@@ -809,6 +815,7 @@
             "UNDEFINED": "Neznámý"
         },
         "STATUS": "Stav",
+        "STILL_EXPECTED": "ještě očekáváno",
         "STORAGE_SYSTEM": "Systém bateriového úložiště",
         "SUFFIX": {
             "HOUR": "hodin"
@@ -834,6 +841,8 @@
         },
         "TIME_SCHEDULE": "Časový plán",
         "TO": "Do",
+        "TODAY": "Dnes",
+        "TOMORROW": "Zítra",
         "TOTAL": "celková spotřeba",
         "TOTAL_CHARGE": "Celkové nabití",
         "TOTAL_DISCHARGE": "Celkové vybití",
@@ -1096,12 +1105,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

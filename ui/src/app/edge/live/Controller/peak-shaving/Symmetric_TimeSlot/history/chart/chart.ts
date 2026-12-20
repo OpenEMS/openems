@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { SharedPeakShavingChartComponent } from "src/app/edge/live/Controller/peak-shaving/shared/shared-chart";
@@ -19,7 +18,6 @@ import { HistoryDataErrorModule } from "src/app/shared/components/history-data-e
         ReactiveFormsModule,
         CommonModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,

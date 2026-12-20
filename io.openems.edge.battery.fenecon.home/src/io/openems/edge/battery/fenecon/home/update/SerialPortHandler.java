@@ -17,26 +17,38 @@ import com.ghgande.j2mod.modbus.net.SerialConnection;
 import com.ghgande.j2mod.modbus.util.SerialParameters;
 
 import io.openems.edge.battery.fenecon.home.update.j2mod.BatteryUpdateModbusRtuTransport;
+import io.openems.edge.battery.fenecon.home.update.j2mod.BatteryUpdateProtocol;
 
 public class SerialPortHandler implements AutoCloseable {
 
+	protected final AbstractSerialConnection connection;
+	protected final BatteryUpdateProtocol protocol;
+
 	private final Logger log;
 	private final int modbusUnitId;
-	protected final AbstractSerialConnection connection;
+
 	protected BatteryUpdateModbusRtuTransport transport;
 
-	public SerialPortHandler(String portName, int baudRate, int modbusUnitId, Logger logger) throws Exception {
+	public SerialPortHandler(String portName, int baudRate, int modbusUnitId, BatteryUpdateProtocol protocol,
+			Logger logger) throws Exception {
 		this.log = logger;
 		this.modbusUnitId = modbusUnitId;
 		this.connection = this.createConnection(portName, baudRate);
+		this.protocol = protocol;
 		this.initialize();
 	}
 
-	protected SerialPortHandler(AbstractSerialConnection connection, int modbusUnitId, Logger logger) throws Exception {
+	protected SerialPortHandler(AbstractSerialConnection connection, int modbusUnitId, BatteryUpdateProtocol protocol,
+			Logger logger) throws Exception {
 		this.log = logger;
 		this.modbusUnitId = modbusUnitId;
 		this.connection = connection;
+		this.protocol = protocol;
 		this.initialize();
+	}
+
+	public BatteryUpdateProtocol getProtocol() {
+		return this.protocol;
 	}
 
 	protected AbstractSerialConnection createConnection(String portName, int baudRate) {
@@ -55,13 +67,13 @@ public class SerialPortHandler implements AutoCloseable {
 	}
 
 	protected BatteryUpdateModbusRtuTransport createTransport() throws IOException {
-		var transport = new BatteryUpdateModbusRtuTransport();
-		transport.setCommPort(this.connection);
-		transport.setEcho(false);
+		var rtuTransport = new BatteryUpdateModbusRtuTransport(this.protocol);
+		rtuTransport.setCommPort(this.connection);
+		rtuTransport.setEcho(false);
 
 		// Sometimes read after write happens too quickly and causes read errors.
 		// Add 5ms additional waiting time between write request and read response
-		transport.addListener(new AbstractSerialTransportListener() {
+		rtuTransport.addListener(new AbstractSerialTransportListener() {
 			public void afterMessageWrite(AbstractSerialConnection port, ModbusMessage msg) {
 				try {
 					SerialPortHandler.this.log.info("Sent " + msg);
@@ -78,7 +90,7 @@ public class SerialPortHandler implements AutoCloseable {
 			}
 		});
 
-		return transport;
+		return rtuTransport;
 	}
 
 	protected SerialParameters buildParameters(String portName, int baudRate) {
@@ -100,7 +112,6 @@ public class SerialPortHandler implements AutoCloseable {
 	protected ModbusTransaction createTransaction() {
 		var transaction = this.transport.createTransaction();
 		transaction.setRetries(10);
-
 		return transaction;
 	}
 
@@ -127,7 +138,7 @@ public class SerialPortHandler implements AutoCloseable {
 	 * to process the request.
 	 *
 	 * @param request    Modbus request to send
-	 * @param waitMillis how much milliseconds to wait before reading the response
+	 * @param waitMillis how many milliseconds to wait before reading the response
 	 * @return Response from device
 	 * @throws ModbusException Thrown in case of modbus errors
 	 */

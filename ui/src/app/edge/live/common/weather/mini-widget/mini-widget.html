@@ -1,19 +1,19 @@
 @if (gotData) {
-  @if (isSmartPhone()) {
-    <ion-grid class="ion-no-margin-left ion-padding ion-no-padding-bottom" (click)="navigateToWeather()">
+  @if (compact() || isSmartPhone()) {
+    <ion-grid class="ion-no-margin-left ion-no-padding-bottom" [class.ion-padding]="!compact()" [class.ion-no-padding]="compact()" (click)="navigateToWeather()">
       <ion-row class="ion-align-items-end ion-justify-content-end ion-text-align-center">
         <ion-col style="text-align: center">
-          <ion-row class="ion-align-items-center ion-justify-content-end">
+          <ion-row class="ion-align-items-center" [class.ion-justify-content-start]="compact()" [class.ion-justify-content-end]="!compact()">
             <ion-col size="auto">
-              <ion-icon [name]="currentHourlyForecast.weatherCode | weatherCodeIcon: currentHourlyForecast.isDay" style="font-size: 3em !important" class="ion-padding-right-half"></ion-icon>
+              <ion-icon [name]="currentHourlyForecast.weatherCode | weatherCodeIcon: currentHourlyForecast.isDay" style="font-size: 3em !important; color: var(--ion-color-text-primary)" class="ion-padding-right-half"></ion-icon>
             </ion-col>
             <ion-col size="auto">
               <ion-row>
-                <ion-text style="font-size: large">{{ currentHourlyForecast.temperature | number: "1.0-0" }}°&nbsp;</ion-text>
+                <ion-text style="font-size: large; color: var(--ion-color-text-primary)">{{ currentHourlyForecast.temperature | number: "1.0-0" }}°&nbsp;</ion-text>
               </ion-row>
               <ion-row>
-                <ion-text [translate]="'SUNSHINE_DURATION_HOURS'" [translateParams]="{ duration: currentDailyForecast.sunshineDuration | numberFormat: '1.0-0' }"></ion-text>
-                <ion-icon name="oe-sunshine-duration" color="primary" class="sunshine-duration-icon"></ion-icon>
+                <ion-text style="color: var(--ion-color-text-primary)" [translate]="'SUNSHINE_DURATION_HOURS'" [translateParams]="{ duration: currentDailyForecast.sunshineDuration | numberFormat: '1.0-0' }"></ion-text>
+                <ion-icon name="oe-sunshine-duration" style="color: var(--ion-color-text-primary)" class="sunshine-duration-icon"></ion-icon>
               </ion-row>
             </ion-col>
           </ion-row>
@@ -26,14 +26,15 @@
       <div class="weather-main ion-padding-top">
         <ion-icon [name]="currentHourlyForecast.weatherCode | weatherCodeIcon: currentHourlyForecast.isDay" class="weather-icon"></ion-icon>
         <div class="weather-text">
-          <ion-text class="temperature">{{ currentHourlyForecast.temperature | number: "1.0-0" }}°</ion-text>
-          <ion-text [translate]="currentHourlyForecast.weatherCode | weatherCodeDescription: currentHourlyForecast.isDay"></ion-text>
+          <ion-text style="color: var(--ion-color-text-primary)" class="temperature">{{ currentHourlyForecast.temperature | number: "1.0-0" }}°</ion-text>
+          <ion-text style="color: var(--ion-color-text-primary)" [translate]="currentHourlyForecast.weatherCode | weatherCodeDescription: currentHourlyForecast.isDay"></ion-text>
         </div>
       </div>
 
       <div class="sunshine-row">
-        <ion-icon name="oe-sunshine-duration" color="primary" class="sunshine-duration-icon"></ion-icon>
+        <ion-icon name="oe-sunshine-duration" style="color: var(--ion-color-text-primary)" class="sunshine-duration-icon"></ion-icon>
         <ion-text
+          style="color: var(--ion-color-text-primary)"
           [translate]="(currentDailyForecast.sunshineDuration | numberFormat: '1.0-0') === 1 ? 'SUNSHINE_DURATION_LABEL_WITH_HOUR' : 'SUNSHINE_DURATION_LABEL_WITH_HOURS'"
           [translateParams]="{
             duration: currentDailyForecast.sunshineDuration | numberFormat: '1.0-0',

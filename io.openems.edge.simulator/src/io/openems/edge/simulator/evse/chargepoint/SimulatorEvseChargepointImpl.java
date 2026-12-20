@@ -51,11 +51,11 @@ public class SimulatorEvseChargepointImpl extends AbstractOpenemsComponent imple
 		OpenemsComponent, TimedataProvider, EvseChargePoint, EventHandler, ElectricityMeter {
 
 	private final CalculateEnergyFromPower calculateEnergyL1 = new CalculateEnergyFromPower(this,
-			ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY_L1);
+			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY_L1);
 	private final CalculateEnergyFromPower calculateEnergyL2 = new CalculateEnergyFromPower(this,
-			ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY_L2);
+			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY_L2);
 	private final CalculateEnergyFromPower calculateEnergyL3 = new CalculateEnergyFromPower(this,
-			ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY_L3);
+			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY_L3);
 
 	private Config config;
 
@@ -77,6 +77,7 @@ public class SimulatorEvseChargepointImpl extends AbstractOpenemsComponent imple
 				EvseChargePoint.ChannelId.values(), //
 				SimulatorEvseChargepoint.ChannelId.values() //
 		);
+
 		ElectricityMeter.calculateSumCurrentFromPhases(this);
 		ElectricityMeter.calculateSumActivePowerFromPhases(this);
 		ElectricityMeter.calculateSumActiveProductionEnergyFromPhases(this);

@@ -34,6 +34,8 @@ export class StorageModePriceChartComponent extends AbstractHistoryChart {
             EssMode.DischargeConsumption,
             EssMode.DischargeToGrid,
             EssMode.LimitCharge,
+            EssMode.ForceCharge,
+            EssMode.ForceDischarge,
         ];
         const currency = new MetaComponent(config).getCurrency();
         return {

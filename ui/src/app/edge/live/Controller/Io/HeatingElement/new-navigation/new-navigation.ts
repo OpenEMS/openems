@@ -1,9 +1,9 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
@@ -20,17 +20,40 @@ import { HeatingElementComponent } from "../util/utils";
     templateUrl: "../../../../../../shared/components/formly/formly-field-modal/template.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })
 export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
 
-    public static generateView(translate: TranslateService, component: EdgeConfig.Component, mode: Mode): OeFormlyView {
-        const lines: OeFormlyField[] = [];
-        const convertMode = HeatingElementComponent.createModeLabelConverter(translate);
+    public static async generateView(
+        injector: Injector,
+        component: EdgeConfig.Component,
+        mode: Mode,
+        config: EdgeConfig,
+    ): Promise<OeFormlyView> {
+        const translate = injector.get(TranslateService);
+        const lines = this.buildLiveLines(translate, component, mode, config);
 
-        lines.push(
+        return {
+            title: component.alias,
+            helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
+            lines,
+            component,
+        };
+    }
+
+    private static buildLiveLines(
+        translate: TranslateService,
+        component: EdgeConfig.Component,
+        mode: Mode,
+        config: EdgeConfig,
+    ): OeFormlyField[] {
+        const convertMode = HeatingElementComponent.createModeLabelConverter(translate);
+        const consumptionMeter = config?.getComponentFromOtherComponentsProperty(component.id, "meter.id") ?? null;
+        const convertRunState = Converter.CONVERT_HEATING_ELEMENT_RUNSTATE(translate);
+
+        const lines: OeFormlyField[] = [
             {
                 type: "image-line",
                 img: {
@@ -49,49 +72,44 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
                 type: "value-from-channels-line",
                 name: translate.instant("GENERAL.MODE"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "_PropertyMode")],
-                value: (currentData: CurrentData) => {
-                    const currentMode = currentData.allComponents[component.id + "/_PropertyMode"];
-                    return convertMode(currentMode);
-                },
+                value: (data: CurrentData) => convertMode(data.allComponents[`${component.id}/_PropertyMode`]),
             },
             {
                 type: "value-from-channels-line",
                 name: translate.instant("GENERAL.STATE"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "Status")],
-                value: (currentData: CurrentData) => {
-                    const runState = currentData.allComponents[component.id + "/Status"];
-                    return Converter.CONVERT_HEATING_ELEMENT_RUNSTATE(translate)(runState);
-                },
+                value: (data: CurrentData) => convertRunState(data.allComponents[`${component.id}/Status`]),
             },
-        );
+        ];
 
         if (mode !== Mode.MANUAL_OFF) {
             lines.push({
                 type: "value-from-channels-line",
                 name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.ACTIVE_LEVEL"),
                 channelsToSubscribe: [new ChannelAddress(component.id, "Level")],
-                value: (currentData: CurrentData) => {
-                    const level = currentData.allComponents[component.id + "/Level"];
-                    return "Level " + level;
-                },
+                value: (data: CurrentData) => `Level ${data.allComponents[`${component.id}/Level`]}`,
             });
         }
 
-        return {
-            title: component.alias,
-            helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
-            lines: lines,
-            component: component,
-        };
+        if (consumptionMeter) {
+            lines.push({
+                type: "channel-line",
+                name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.HEATING_POWER"),
+                channel: consumptionMeter.id + "/ActivePower",
+
+                converter: Converter.POWER_IN_KILO_WATT,
+            });
+        }
+
+        return lines;
     }
 
-    protected override generateView(): OeFormlyView {
-        const edge = this.service.currentEdge();
+    protected override async generateView(): Promise<OeFormlyView> {
         const component = this.getComponent();
+        const config = this.getConfig();
         AssertionUtils.assertIsDefined(component);
-        AssertionUtils.assertIsDefined(edge);
         const mode = component.properties.mode;
-        return ControllerIoHeatingElementHomeComponent.generateView(this.translate, component, mode);
+        return await ControllerIoHeatingElementHomeComponent.generateView(this.injector, component, mode, config);
     }
 
     protected override async getChannelAddresses(): Promise<ChannelAddress[]> {

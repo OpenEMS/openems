@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "Pabaigos laikas turi būti vėlesnis nei pradžios laikas"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energijos limitas"
+            "ENERGY_LIMIT": "Energijos limitas",
+            "STORAGE_PRIORITY": "Teikti pirmenybę kaupikliui",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV perteklius pirmiausia naudojamas kaupiklio, o ne transporto priemonės, įkrovimui. Tai taikoma pertekliaus įkrovimui baziniuose režimuose „PV perteklius“ ir „PV perteklius su garantuotu įkrovimu“. Garantuotas įkrovimas išlieka.",
+            "STORAGE_PRIORITY_SHARED": "Šis nustatymas taikomas visoms įrengtoms krovimo stotelėms."
         }
     }
 }

@@ -3,9 +3,6 @@ Bundle-Vendor: FENECON GmbH
 Bundle-License: https://opensource.org/licenses/EPL-2.0
 Bundle-Version: 1.0.0.${tstamp}
 
--includeresource.jsonlogic: \
-	@lib/json-logic-java-1.0.0.jar; lib:=true
-
 -buildpath: \
 	${buildpath},\
 	io.openems.common,\
@@ -13,7 +10,7 @@ Bundle-Version: 1.0.0.${tstamp}
 	io.openems.edge.controller.api,\
 	io.openems.edge.ess.api,\
 	io.openems.edge.io.api,\
-	lib/json-logic-java-1.0.0.jar;version=file,\
+	io.openems.wrapper.json-logic-java,\
 
 -testpath: \
 	${testpath}

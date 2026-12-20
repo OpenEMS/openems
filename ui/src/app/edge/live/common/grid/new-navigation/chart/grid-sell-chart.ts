@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
-
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { TooltipItem } from "chart.js";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
@@ -22,7 +20,6 @@ import { HistoryUtils } from "src/app/shared/utils/utils";
         BaseChartDirective,
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,

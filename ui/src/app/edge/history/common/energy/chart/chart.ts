@@ -236,7 +236,8 @@ export class ChartComponent extends AbstractHistoryChart {
                     if (chartType === "bar") {
                         if (stack === "1") {
                             return translate.instant("GENERAL.PRODUCTION");
-                        } else if (stack === "2") {
+                        }
+                        if (stack === "2") {
                             return translate.instant("GENERAL.CONSUMPTION");
                         }
                     }

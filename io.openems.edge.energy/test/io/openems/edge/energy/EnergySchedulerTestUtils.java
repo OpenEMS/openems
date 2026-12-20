@@ -16,8 +16,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.common.userevent.manager.UserEventsEsh;
+import io.openems.edge.controller.ess.single.userevent.EssUserEvent;
+import io.openems.edge.controller.ess.single.userevent.EssUserEventManager;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
 import io.openems.edge.controller.evse.cluster.LogVerbosity;
 import io.openems.edge.controller.evse.scheduler.EvseEnergyScheduler;
@@ -49,7 +54,10 @@ public class EnergySchedulerTestUtils {
 											buildEssLimitControllerEshs(config, context), //
 											buildEssSetPointControllerEshs(config, context), //
 											config.internalModesForOptimization(), //
-											config.surplusChargeObjectiveEnabled());
+											config.surplusChargeObjectiveEnabled(), //
+											buildEssUserEventsEsh(config, context), //
+											config.isEssChargeFromGridAllowed(), //
+											config.isEssDischargeToGridAllowed());
 								});
 					}
 
@@ -300,7 +308,7 @@ public class EnergySchedulerTestUtils {
 							final var essSingleEshConfig = new EssSingleEshConfig(//
 									limitControllers, //
 									setPointControllers, //
-									internalModesForOptimization, false);
+									internalModesForOptimization, false, ImmutableList.of(), true, true);
 							return new io.openems.edge.controller.ess.single.EnergyScheduler.Config(//
 									buildEssLimitControllerEshs(essSingleEshConfig, context), //
 									buildEssSetPointControllerEshs(essSingleEshConfig, context), //
@@ -359,7 +367,7 @@ public class EnergySchedulerTestUtils {
 		final var clock = createDummyClock();
 		return create(Controller.EVSE_CLUSTER, componentId, cmp -> EvseEnergyScheduler //
 				.buildEnergyScheduleHandler(cmp, () -> clock,
-						() -> new EvseEnergyScheduler.ClusterEshConfig(distributionStrategy, LogVerbosity.TRACE,
+						() -> new EvseEnergyScheduler.ClusterEshConfig(distributionStrategy, LogVerbosity.TRACE, false,
 								singleParams)));
 	}
 
@@ -385,20 +393,45 @@ public class EnergySchedulerTestUtils {
 		return result.build();
 	}
 
+	private static UserEventsEsh<EssUserEvent> buildEssUserEventsEsh(//
+			EssSingleEshConfig config, //
+			EssControllerOptimizationContext context) {
+		if (config.jsCalendar().isEmpty() || context.goc().periods().isEmpty()) {
+			return UserEventsEsh.empty();
+		}
+		final var firstPeriodTime = context.goc().periods().getFirst().time();
+		final var taskClock = Clock.fixed(firstPeriodTime.toInstant(), firstPeriodTime.getZone());
+		final var manager = new EssUserEventManager(taskClock);
+		try {
+			manager.setStoredEventsByJsCalendar(config.jsCalendar());
+			final var periodInfos = context.goc().periods().toUserEventPeriodInfos();
+			return manager.createEshSnapshot(periodInfos);
+		} finally {
+			manager.dispose();
+		}
+	}
+
 	private record EssSingleEshConfig(//
 			ImmutableList<EssControllerEshConfig> limitControllerEshs, //
 			ImmutableList<EssControllerEshConfig> setPointControllerEshs, //
 			ImmutableSet<EssMode> internalModesForOptimization, //
-			boolean surplusChargeObjectiveEnabled) {
+			boolean surplusChargeObjectiveEnabled, //
+			ImmutableList<JSCalendar.Task<StoredUserEvent.GenericPayload>> jsCalendar, //
+			boolean isEssChargeFromGridAllowed, //
+			boolean isEssDischargeToGridAllowed) {
 
 		static JsonSerializer<EssSingleEshConfig> serializer() {
 			final var serializer = EssControllerEshConfig.serializer();
+			final var taskSerializer = JSCalendar.Task.serializer(StoredUserEvent.GenericPayload.serializer());
 			return jsonObjectSerializer(json -> new EssSingleEshConfig(//
 					json.getImmutableList("limitControllers", serializer), //
 					json.getImmutableList("setPointControllers", serializer), //
 					ImmutableSet.copyOf(
 							json.getImmutableList("internalModesForOptimization", e -> e.getAsEnum(EssMode.class))), //
-					json.getOptionalBoolean("surplusChargeObjectiveEnabled").orElse(true)), //
+					json.getOptionalBoolean("surplusChargeObjectiveEnabled").orElse(true), //
+					json.getOptionalImmutableList("jsCalendar", taskSerializer).orElse(ImmutableList.of()), //
+					json.getOptionalBoolean("isEssChargeFromGridAllowed").orElse(true), //
+					json.getOptionalBoolean("isEssDischargeToGridAllowed").orElse(true)), //
 					_ -> {
 						throw new UnsupportedOperationException(
 								"Serialization is not supported for EssSingleEshConfig");

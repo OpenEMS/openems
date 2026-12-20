@@ -9,18 +9,19 @@ import { NavigationTree } from "../shared";
 @Component({
     selector: "oe-bottom-navigation-bar",
     templateUrl: "./bottom-navigation-bar.html",
+    styleUrl: "./bottom-navigation-bar.scss",
     imports: [CommonUiModule, ArrayIncludes, NavigationLabelLineComponent],
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BottomNavigationBarComponent {
-    protected readonly navigationService = inject(NavigationService);
-    protected readonly routeService = inject(RouteService);
-    protected readonly isAllowed = computed(
+    private readonly navigationService = inject(NavigationService);
+    private readonly routeService = inject(RouteService);
+    private readonly isAllowed = computed(
         () => this.navigationService.position() === "bottom" && this.tabs().length > 0,
     );
-    protected readonly tabs = signal<NavigationTree[]>([]);
+    private readonly tabs = signal<NavigationTree[]>([]);
 
-    protected readonly currentUrl = computed<string[]>(() => {
+    private readonly currentUrl = computed<string[]>(() => {
         return this.routeService.getCurrentUrlRouteSegments();
     });
 

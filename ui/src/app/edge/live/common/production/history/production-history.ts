@@ -3,6 +3,7 @@ import { BrowserModule } from "@angular/platform-browser";
 import { ChartBaseModule } from "src/app/shared/chart-base.module";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
+import { StatsComponent } from "src/app/shared/components/stats/stats";
 import { SharedModule } from "src/app/shared/shared.module";
 
 import { ProductionMeterChartComponent } from "./chart/productionMeterChart";
@@ -22,15 +23,15 @@ import { CommonProductionDetailsOverviewComponent } from "./phase-accurate/overv
         ChartBaseModule,
         CommonUiModule,
         SharedModule,
+        StatsComponent,
         ProductionMeterChartComponent,
         ChartComponentsModule,
+        CommonProductionHistoryComponent,
     ],
     declarations: [
         FlatComponent,
         TotalChartComponent,
-        CommonProductionHistoryComponent,
         CommonProductionHistoryOverviewComponent,
-        CommonProductionHistoryComponent,
         CommonProductionSingleHistoryOverviewComponent,
         CommonProductionDetailsOverviewComponent,
         ProductionMeterChartDetailsComponent,
@@ -52,4 +53,4 @@ import { CommonProductionDetailsOverviewComponent } from "./phase-accurate/overv
         // consumptionChart:componentId
     ],
 })
-export class CommonProductionHistory { }
+export class CommonProductionHistory {}

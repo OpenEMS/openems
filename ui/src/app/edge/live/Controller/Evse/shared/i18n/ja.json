@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "終了時刻は開始時刻より後でなければなりません"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "エネルギー制限"
+            "ENERGY_LIMIT": "エネルギー制限",
+            "STORAGE_PRIORITY": "蓄電池を優先",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV余剰電力は車両ではなく蓄電システムの充電に優先的に使用されます。これは基本モードのPV余剰および保証充電付きPV余剰での余剰充電に適用されます。保証充電は維持されます。",
+            "STORAGE_PRIORITY_SHARED": "この設定は設置されているすべての充電ステーションに適用されます。"
         }
     }
 }

@@ -1,7 +1,6 @@
 import { Component, LOCALE_ID, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
 import { HistoryDataErrorModule } from "src/app/shared/components/history-data-error/history-data-error.module";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
@@ -12,14 +11,7 @@ import { Language } from "src/app/shared/type/language";
     selector: "oe-fix-digital-input-history",
     templateUrl: "./new-navigation.html",
     standalone: true,
-    imports: [
-        ReactiveFormsModule,
-        IonicModule,
-        TranslateModule,
-        ChartComponentsModule,
-        PickdateComponentModule,
-        HistoryDataErrorModule,
-    ],
+    imports: [ReactiveFormsModule, IonicModule, ChartComponentsModule, PickdateComponentModule, HistoryDataErrorModule],
     changeDetection: ChangeDetectionStrategy.Eager,
     providers: [{ provide: LOCALE_ID, useFactory: () => Language.getCurrentLanguage().key }],
 })

@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "La connexion à {{ oauthName }} se fait via le navigateur web, et non via l'application {{ edgeLongName }}.",
                     "CONNECT": "Se connecter à {{ oauthName }}",
+                    "CONNECT_FAILED": "Échec ou annulation de la connexion : {{ error }}",
+                    "DISCONNECT_FAILED": "Impossible de se déconnecter : {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Impossible d'initier la connexion : {{ error }}",
                     "LOG_IN": "Connexion à {{ oauthName }}",
                     "LOG_OUT": "Se déconnecter",
+                    "PROVIDER_FETCH_FAILED": "Impossible de récupérer le fournisseur OAuth : {{ error }}",
+                    "REDIRECT_STATE_INVALID": "L'état de redirection OAuth est manquant ou invalide. Veuillez réessayer.",
                     "STATES_MISMATCH": "Un problème est survenu lors de la connexion. Veuillez réessayer.",
                     "SWITCH_TO_BROWSER": "Passer au navigateur",
                     "UNABLE_TO_CONNECT_CODE": "Impossible de connecter le code. Veuillez réessayer. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "Triphasé",
                     "HYSTERESIS": "Temps minimal de commutation de la borne de recharge actif",
                     "HYSTERESIS_INFO": "Pour éviter les interruptions de charge dues à des démarrages/pauses trop fréquents du processus de charge, le mode de charge actuellement sélectionné se poursuivra pendant les prochaines minutes.",
-                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode temporairement et de choisir plutôt le mode « {{ automaticMode }} » avec l'option « {{ minChargingOption }} » activée. KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
                     "MAX_ENERGY_RESTRICTION": "Energie maximum par recharge",
                     "MINIMUM": "Surplus photovoltaïque avec charge garantie",
                     "NOT_AUTHORIZED": "Pas Authorisé",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Mode de base",
-                    "KEBA_WARNING": "Remarque : Actuellement, des problèmes peuvent survenir lors de l'utilisation de ce mode en combinaison avec la KEBA P40. Nous recommandons donc de ne pas utiliser ce mode pour le moment et d'utiliser temporairement le mode « {{ minimumMode }} » ou « {{ forceChargeMode }} ». KEBA a publié la version 1.5.4 du micrologiciel, qui pourrait résoudre le problème. Cette version fait actuellement l'objet d'un suivi. <a class=\"ion-link\" href={{link}} target=\"_blank\">Plus d'informations</a>",
+                    "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
                     "SCHEDULE": {
                         "ADD_TASK": "Ajouter une tâche",
                         "SCHEDULE": "Planification"
@@ -799,6 +804,7 @@
         "SEARCH": "Recherche",
         "SELF_CONSUMPTION": "Auto Consommation",
         "SOC": "état de charge",
+        "SO_FAR": "Jusqu'à présent",
         "STATE": "Etat",
         "STATE_MACHINE": {
             "ERROR": "Erreur",
@@ -809,6 +815,7 @@
             "UNDEFINED": "Inconnu"
         },
         "STATUS": "État",
+        "STILL_EXPECTED": "encore attendu",
         "STORAGE_SYSTEM": "Système de stockage",
         "SUFFIX": {
             "HOUR": "h"
@@ -834,6 +841,8 @@
         },
         "TIME_SCHEDULE": "Programmation horaire",
         "TO": "Jusqu'à",
+        "TODAY": "Aujourd'hui",
+        "TOMORROW": "Demain",
         "TOTAL": "Total",
         "TOTAL_CHARGE": "Charge totale",
         "TOTAL_DISCHARGE": "Décharge totale",
@@ -1096,12 +1105,17 @@
                 "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
                 "DISCHARGE_TO_GRID": "Discharging to the grid",
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "FORCE_CHARGE": "Manual charging",
+                "FORCE_DISCHARGE": "Manual discharging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
                 "UNDEFINED": "Unknown mode",
                 "ZERO": "No charging or discharging"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "One-time charge/discharge"
         }
     }
 }

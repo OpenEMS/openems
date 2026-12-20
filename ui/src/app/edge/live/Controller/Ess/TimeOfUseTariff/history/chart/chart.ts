@@ -44,7 +44,10 @@ export class ChartComponent extends AbstractHistoryChart {
 
             edge.getFirstValidConfig(this.websocket).then((config) => {
                 const meta: EdgeConfig.Component = config?.getComponent("_meta");
-                const currency: string = config?.getPropertyFromComponent<string>(meta, "currency");
+                const currency: Currency.Code | null = config?.getPropertyFromComponent<Currency.Code>(
+                    meta,
+                    "currency",
+                );
                 this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency);
             });
         });
@@ -56,7 +59,7 @@ export class ChartComponent extends AbstractHistoryChart {
         this.component = this.config.components[componentId];
 
         const meta: EdgeConfig.Component = this.config?.getComponent("_meta");
-        const currency: string = this.config?.getPropertyFromComponent<string>(meta, "currency");
+        const currency: Currency.Code | null = this.config?.getPropertyFromComponent<Currency.Code>(meta, "currency");
         this.currencyLabel = Currency.getCurrencyLabelByCurrency(currency);
         this.chartType = "bar";
 
@@ -311,23 +314,29 @@ export class ChartComponent extends AbstractHistoryChart {
             .map((val) => {
                 if (val === null) {
                     return null;
-                } else if (val < 0.5) {
-                    return 0; // DelayDischarge
-                } else if (val > 8.5) {
-                    return 9; // DischargeConsumption
-                } else if (val > 7.5) {
-                    return 8; // AvoidGridSellLimit
-                } else if (val > 6.5) {
-                    return 7; // LimitCharge
-                } else if (val > 5.5) {
-                    return 6; // DelayCharge
-                } else if (val > 4.5) {
-                    return 5; // PeakShaving
-                } else if (val > 2.5) {
-                    return 3; // ChargeGrid
-                } else {
-                    return 1; // Balancing
                 }
+                if (val < 0.5) {
+                    return 0; // DelayDischarge
+                }
+                if (val > 8.5) {
+                    return 9; // DischargeConsumption
+                }
+                if (val > 7.5) {
+                    return 8; // AvoidGridSellLimit
+                }
+                if (val > 6.5) {
+                    return 7; // LimitCharge
+                }
+                if (val > 5.5) {
+                    return 6; // DelayCharge
+                }
+                if (val > 4.5) {
+                    return 5; // PeakShaving
+                }
+                if (val > 2.5) {
+                    return 3; // ChargeGrid
+                }
+                return 1; // Balancing
             });
         const length = prices.length;
         const dataset = Array(length).fill(null);

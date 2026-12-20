@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy, } from "@angular/core";
+import { ChangeDetectorRef, Component, Input, OnChanges, SimpleChanges, ChangeDetectionStrategy } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { TranslateService } from "@ngx-translate/core";
 import * as Chart from "chart.js";
@@ -100,7 +100,7 @@ export class ScheduleStateAndPriceChartComponent extends AbstractHistoryChart im
 
         try {
             const meta: EdgeConfig.Component = this.config.getComponent("_meta");
-            const currency = this.config.getPropertyFromComponent<string>(meta, "currency");
+            const currency = this.config.getPropertyFromComponent<Currency.Code>(meta, "currency");
             if (currency != null) {
                 this.currencyLabel = Currency.getCurrencyLabelByCurrency(currency);
                 this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency);

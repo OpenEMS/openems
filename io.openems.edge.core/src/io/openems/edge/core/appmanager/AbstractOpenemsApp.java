@@ -241,10 +241,10 @@ public abstract class AbstractOpenemsApp<PROPERTY extends Nameable> //
 	 * {@link User}.
 	 *
 	 * <p>
-	 * The default implementation delegates to {@link #getValidateBuilder()}.
-	 * Apps that need the current user for their validation (e.g. role-dependent
-	 * checks) should override this method instead of the no-arg variant — but
-	 * override only one of the two.
+	 * The default implementation delegates to {@link #getValidateBuilder()}. Apps
+	 * that need the current user for their validation (e.g. role-dependent checks)
+	 * should override this method instead of the no-arg variant — but override only
+	 * one of the two.
 	 *
 	 * @param user the current {@link User}; can be null — a null user is treated
 	 *             like a user without admin role

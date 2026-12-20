@@ -1,0 +1,21 @@
+Bundle-Name: json-logic-java
+Bundle-Description: Pure Java implementation of JsonLogic http://jsonlogic.com (with official tests)
+Bundle-DocURL: https://github.com/meiskalt7/json-logic-java
+Bundle-License: https://opensource.org/licenses/MIT
+Bundle-Version: 1.0.0
+
+Include-Resource: \
+	@json-logic-java-1.0.0.jar,\
+
+-dsannotations: *
+
+-metatypeannotations: *
+
+Export-Package: \
+    io.github.meiskalt7.jsonlogic,\
+    io.github.meiskalt7.jsonlogic.ast,\
+    io.github.meiskalt7.jsonlogic.evaluator,\
+    io.github.meiskalt7.jsonlogic.evaluator.expressions,\
+    io.github.meiskalt7.jsonlogic.utils
+
+-sources: false

@@ -14,7 +14,10 @@ import static io.openems.edge.common.event.EdgeEventConstants.TOPIC_CYCLE_BEFORE
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -69,6 +72,8 @@ import io.openems.edge.bridge.modbus.api.element.SignedWordElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedDoublewordElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedWordElement;
 import io.openems.edge.bridge.modbus.api.task.FC3ReadRegistersTask;
+import io.openems.edge.bridge.modbus.api.task.ReadTask;
+import io.openems.edge.bridge.modbus.api.task.Task;
 import io.openems.edge.bridge.modbus.api.task.hooks.TaskHook;
 import io.openems.edge.bridge.modbus.api.task.hooks.WaitBetweenUnitIdHook;
 import io.openems.edge.common.channel.BooleanWriteChannel;
@@ -136,10 +141,20 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 	private final Logger log = LoggerFactory.getLogger(BatteryFeneconHomeImpl.class);
 	private final AtomicReference<StartStop> startStopTarget = new AtomicReference<>(StartStop.UNDEFINED);
 
+	private final Map<Integer, Channel<String>> bcuSoftwareVersionChannels = new HashMap<>();
+	private final Map<Integer, BcuRegisterTask> bcuRegisterTasks = new HashMap<>();
+	private final Map<String, ChannelIdImpl> bcuRegisterChannelIds = new HashMap<>();
+	private final Map<ReadTask, Channel<?>> serialNumberReadTasks = new HashMap<>();
+
 	private Instant timeCriticalMinVoltage;
 	private Integer lastKnownMinVoltage;
-	private BatteryFeneconHomeHardwareType hardwareType;
 	private List<TaskHook> modbusTaskHooks = List.of();
+	private volatile BatteryFeneconHomeHardwareType hardwareType;
+	private volatile boolean isHardwareTypeDetected = false;
+	private volatile boolean isHardwareTypeKnown = false;
+
+	private record BcuRegisterTask(BcuRegisterLayout layout, Task task, List<ChannelIdImpl> channelIds) {
+	}
 
 	@Reference
 	private ConfigurationAdmin cm;
@@ -224,8 +239,10 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		case TOPIC_CYCLE_BEFORE_PROCESS_IMAGE //
 			-> this.batteryProtection.apply();
 		case TOPIC_CYCLE_AFTER_PROCESS_IMAGE -> {
+			this.updateBcuRegisterLayouts();
 			this.handleStateMachine();
 			this.checkCriticalMinVoltage();
+			this.updateSerialNumberTaskPriority();
 		}
 		}
 	}
@@ -245,7 +262,7 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		var batteryStartUpRelay = batteryStartUpRelayChannel != null ? batteryStartUpRelayChannel.value().get() : null;
 		var context = new Context(this, this.componentManager.getClock(), //
 				batteryStartUpRelay,
-				value -> setBatteryStartUpRelay(batteryStartUpRelayChannel, value, this::logInfo, this::logWarn), //
+				v -> setBatteryStartUpRelay(batteryStartUpRelayChannel, v, this::logInfo, this::logWarn), //
 				this.getBmsControl(), //
 				this.getModbusCommunicationFailed(), //
 				this::retryModbusCommunication);
@@ -411,39 +428,6 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 								.bit(7, BatteryFeneconHome.ChannelId.RACK_SYSTEM_LOW_CELL_VOLTAGE_PERMANENT_FAILURE) //
 								.bit(8, BatteryFeneconHome.ChannelId.RACK_SYSTEM_SHORT_CIRCUIT)), //
 						m(BatteryFeneconHome.ChannelId.UPPER_VOLTAGE, new UnsignedWordElement(528))), //
-
-				new FC3ReadRegistersTask(18000, Priority.LOW, //
-						m(new UnsignedWordElement(18000)) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MAJ, MAJ_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MIN, MIN_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION, VERSION_CONVERTER) //
-								.build() //
-				), //
-
-				new FC3ReadRegistersTask(16000, Priority.LOW, //
-						m(new UnsignedWordElement(16000)) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_3_BMS_SOFTWARE_VERSION_MAJ, MAJ_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_3_BMS_SOFTWARE_VERSION_MIN, MIN_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_3_BMS_SOFTWARE_VERSION, VERSION_CONVERTER) //
-								.build() //
-				), //
-
-				new FC3ReadRegistersTask(14000, Priority.LOW, //
-						m(new UnsignedWordElement(14000)) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_2_BMS_SOFTWARE_VERSION_MAJ, MAJ_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_2_BMS_SOFTWARE_VERSION_MIN, MIN_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_2_BMS_SOFTWARE_VERSION, VERSION_CONVERTER) //
-								.build() //
-				), //
-
-				new FC3ReadRegistersTask(12000, Priority.LOW, //
-						m(new UnsignedWordElement(12000)) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_1_BMS_SOFTWARE_VERSION_MAJ, MAJ_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_1_BMS_SOFTWARE_VERSION_MIN, MIN_VERSION_CONVERTER) //
-								.m(BatteryFeneconHome.ChannelId.TOWER_1_BMS_SOFTWARE_VERSION, VERSION_CONVERTER) //
-								.build() //
-				), //
-
 				new FC3ReadRegistersTask(10000, Priority.HIGH, //
 						m(new UnsignedWordElement(10000)) //
 								.m(BatteryFeneconHome.ChannelId.TOWER_0_BMS_SOFTWARE_VERSION_MAJ, MAJ_VERSION_CONVERTER) //
@@ -486,23 +470,28 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 	private void detectHardwareType() {
 		// Set Battery-Protection
 		readElementOnce(FC3, this.getModbusProtocol(), ModbusUtils::retryOnNull, new UnsignedWordElement(10019))
-				.thenAccept(value -> {
-					if (value == null) {
+				.thenAccept(v -> {
+					if (v == null) {
 						return;
 					}
 
-					var hardwareType = parseHardwareTypeFromRegisterValue(value);
-					if (hardwareType == null) {
-						this.logWarn(this.log, "Unable to Identify Hardware Type from Register value [" + value + "]");
-						hardwareType = BatteryFeneconHomeHardwareType.DEFAULT;
+					var hwType = parseHardwareTypeFromRegisterValue(v);
+					if (hwType == null) {
+						this.logWarn(this.log, "Unable to Identify Hardware Type from Register value [" + v + "]");
+						this.isHardwareTypeKnown = false;
+						hwType = BatteryFeneconHomeHardwareType.DEFAULT;
+					} else {
+						this.isHardwareTypeKnown = true;
 					}
-					this.updateHardwareType(hardwareType);
+					this.updateHardwareType(hwType);
+					this.isHardwareTypeDetected = true;
+					this.updateNumberOfTowersAndModules();
 				});
 	}
 
 	/**
 	 * Get GoodWe hardware version from register value.
-	 * 
+	 *
 	 * @param value Register value not formatted with SCALE_FACTOR_MINUS_1
 	 * @return type as {@link GoodweHardwareType} or null
 	 */
@@ -512,7 +501,7 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 
 	/**
 	 * Sets the BatteryHardwareTypeChannel and updates the BatteryProtection.
-	 * 
+	 *
 	 * @param hardwareType the {@link BatteryFeneconHomeHardwareType}
 	 */
 	private void updateHardwareType(BatteryFeneconHomeHardwareType hardwareType) {
@@ -614,13 +603,13 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 
 	/**
 	 * Update Number of towers and modules; called on onChange event.
-	 * 
+	 *
 	 * <p>
 	 * Recalculate the number of towers and modules. Unfortunately the battery may
 	 * report too small wrong values in the beginning, so we need to recalculate on
 	 * every change.
 	 * </p>
-	 * 
+	 *
 	 * <p>
 	 * As an alternative, these channels may also be introduced in a record, and the
 	 * associated channel value could be read with the aid of
@@ -633,7 +622,7 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 				.channel(BatteryFeneconHome.ChannelId.NUMBER_OF_MODULES_PER_TOWER);
 		var numberOfModulesPerTowerOpt = numberOfModulesPerTowerChannel.value();
 
-		if (!numberOfModulesPerTowerOpt.isDefined()) {
+		if (!numberOfModulesPerTowerOpt.isDefined() || !this.isHardwareTypeDetected) {
 			return;
 		}
 
@@ -642,9 +631,9 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		final var numberOfTowers = this.getRackNumberOfBatteryBcuChannel().getNextValue().orElse(1);
 		this._setNumberOfTowers(numberOfTowers);
 
-		final var moduleMaxVoltage = this.getBatteryHardwareType().moduleMaxVoltage;
-		final var moduleMinVoltage = this.getBatteryHardwareType().moduleMinVoltage;
-		final var capacityPerModule = this.getBatteryHardwareType().capacityPerModule;
+		final var moduleMaxVoltage = this.hardwareType.moduleMaxVoltage;
+		final var moduleMinVoltage = this.hardwareType.moduleMinVoltage;
+		final var capacityPerModule = this.hardwareType.capacityPerModule;
 		final int numberOfModulesPerTower = numberOfModulesPerTowerOpt.get();
 
 		// Set Battery Channels
@@ -674,391 +663,8 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 	private synchronized void initializeTowerModulesChannels(int numberOfTowers, int numberOfModulesPerTower)
 			throws OpenemsException {
 		try {
-			for (var tower = this.lastNumberOfTowers; tower < numberOfTowers; tower++) {
-				/*
-				 * Number Of Towers increased
-				 */
-				final var towerOffset = tower * 2000 + 10000;
-				this.getModbusProtocol().addTasks(//
-						new FC3ReadRegistersTask(towerOffset + 1, Priority.HIGH, //
-								m(this.generateTowerChannel(tower, "BMS_HARDWARE_VERSION", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 1)), //
-								m(new BitsWordElement(towerOffset + 2, this)//
-										.bit(0, this.generateTowerChannel(tower, "STATUS_ALARM", OpenemsType.BOOLEAN)) //
-										.bit(1, this.generateTowerChannel(tower, "STATUS_WARNING", OpenemsType.BOOLEAN)) //
-										.bit(2, this.generateTowerChannel(tower, "STATUS_FAULT", OpenemsType.BOOLEAN)) //
-										.bit(3, this.generateTowerChannel(tower, "STATUS_PFET", OpenemsType.BOOLEAN)) //
-										// CFET (1: Charge FET ON, 0: OFF)
-										.bit(4, this.generateTowerChannel(tower, "STATUS_CFET", OpenemsType.BOOLEAN)) //
-										// DFET (1: Discharge FET ON, 0: OFF)
-										.bit(5, this.generateTowerChannel(tower, "STATUS_DFET", OpenemsType.BOOLEAN)) //
-										// BATTERY_IDLE (1: Idle)
-										.bit(6, this.generateTowerChannel(tower, "STATUS_BATTERY_IDLE",
-												OpenemsType.BOOLEAN)) //
-										// BATTERY_CHARGING (1: charging)
-										.bit(7, this.generateTowerChannel(tower, "STATUS_BATTERY_CHARGING",
-												OpenemsType.BOOLEAN)) //
-										// BATTERY_DISCHARGING (1: discharging)
-										.bit(8, this.generateTowerChannel(tower, "STATUS_BATTERY_DISCHARGING",
-												OpenemsType.BOOLEAN)) //
-								), //
-								m(new BitsWordElement(towerOffset + 3, this)
-										.bit(0, this.generateTowerChannel(tower, "PRE_ALARM_CELL_OVER_VOLTAGE",
-												OpenemsType.BOOLEAN)) //
-										.bit(1, this.generateTowerChannel(tower, "PRE_ALARM_CELL_UNDER_VOLTAGE",
-												OpenemsType.BOOLEAN)) //
-										.bit(2, this.generateTowerChannel(tower, "PRE_ALARM_OVER_CHARGING_CURRENT",
-												OpenemsType.BOOLEAN)) //
-										.bit(3, this.generateTowerChannel(tower, "PRE_ALARM_OVER_DISCHARGING_CURRENT",
-												OpenemsType.BOOLEAN)) //
-										.bit(4, this.generateTowerChannel(tower, "PRE_ALARM_OVER_TEMPERATURE",
-												OpenemsType.BOOLEAN)) //
-										.bit(5, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_TEMPERATURE",
-												OpenemsType.BOOLEAN)) //
-										.bit(6, this.generateTowerChannel(tower, "PRE_ALARM_CELL_VOLTAGE_DIFFERENCE",
-												OpenemsType.BOOLEAN)) //
-										.bit(7, this.generateTowerChannel(tower, "PRE_ALARM_BCU_TEMP_DIFFERENCE",
-												OpenemsType.BOOLEAN)) //
-										.bit(8, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_SOC",
-												OpenemsType.BOOLEAN)) //
-										.bit(9, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_SOH",
-												OpenemsType.BOOLEAN)) //
-										.bit(10, this.generateTowerChannel(tower, "PRE_ALARM_OVER_CHARGING_POWER",
-												OpenemsType.BOOLEAN)) //
-										.bit(11, this.generateTowerChannel(tower, "PRE_ALARM_OVER_DISCHARGING_POWER",
-												OpenemsType.BOOLEAN))
-										.bit(12, this.generateTowerChannel(tower, "PRE_ALARM_BAT_OVER_VOLTAGE",
-												OpenemsType.BOOLEAN))
-										.bit(13, this.generateTowerChannel(tower, "PRE_ALARM_BAT_UNDER_VOLTAGE",
-												OpenemsType.BOOLEAN))), //
-								m(new BitsWordElement(towerOffset + 4, this)
-										.bit(0, this.generateTowerChannel(tower, "LEVEL_1_CELL_OVER_VOLTAGE",
-												OpenemsType.BOOLEAN)) //
-										.bit(1, this.generateTowerChannel(tower, "LEVEL_1_CELL_UNDER_VOLTAGE",
-												OpenemsType.BOOLEAN)) //
-										.bit(2, this.generateTowerChannel(tower, "LEVEL_1_OVER_CHARGING_CURRENT",
-												OpenemsType.BOOLEAN)) //
-										.bit(3, this.generateTowerChannel(tower, "LEVEL_1_OVER_DISCHARGING_CURRENT",
-												OpenemsType.BOOLEAN)) //
-										.bit(4, this.generateTowerChannel(tower, "LEVEL_1_OVER_TEMPERATURE",
-												OpenemsType.BOOLEAN)) //
-										.bit(5, this.generateTowerChannel(tower, "LEVEL_1_UNDER_TEMPERATURE",
-												OpenemsType.BOOLEAN)) //
-										.bit(6, this.generateTowerChannel(tower, "LEVEL_1_CELL_VOLTAGE_DIFFERENCE",
-												OpenemsType.BOOLEAN)) //
-										.bit(7, this.generateTowerChannel(tower, "LEVEL_1_BCU_TEMP_DIFFERENCE",
-												OpenemsType.BOOLEAN)) //
-										.bit(8, this.generateTowerChannel(tower, "LEVEL_1_UNDER_SOC",
-												OpenemsType.BOOLEAN)) //
-										.bit(9, this.generateTowerChannel(tower, "LEVEL_1_UNDER_SOH",
-												OpenemsType.BOOLEAN)) //
-										.bit(10, this.generateTowerChannel(tower, "LEVEL_1_OVER_CHARGING_POWER",
-												OpenemsType.BOOLEAN)) //
-										.bit(11, this.generateTowerChannel(tower, "LEVEL_1_OVER_DISCHARGING_POWER",
-												OpenemsType.BOOLEAN))
-										.bit(12, this.generateTowerChannel(tower, "LEVEL_1_BAT_OVER_VOLTAGE",
-												OpenemsType.BOOLEAN))
-										.bit(13, this.generateTowerChannel(tower, "LEVEL_1_BAT_UNDER_VOLTAGE",
-												OpenemsType.BOOLEAN))),
-								m(new BitsWordElement(towerOffset + 5, this)
-										.bit(0, this.generateTowerChannel(tower, "LEVEL_2_CELL_OVER_VOLTAGE",
-												Level.INFO)) //
-										.bit(1, this.generateTowerChannel(tower, "LEVEL_2_CELL_UNDER_VOLTAGE",
-												Level.WARNING)) //
-										.bit(2, this.generateTowerChannel(tower, "LEVEL_2_OVER_CHARGING_CURRENT",
-												Level.WARNING)) //
-										.bit(3, this.generateTowerChannel(tower, "LEVEL_2_OVER_DISCHARGING_CURRENT",
-												Level.WARNING)) //
-										.bit(4, this.generateTowerChannel(tower, "LEVEL_2_OVER_TEMPERATURE",
-												Level.WARNING)) //
-										.bit(5, this.generateTowerChannel(tower, "LEVEL_2_UNDER_TEMPERATURE",
-												Level.WARNING)) //
-										.bit(6, this.generateTowerChannel(tower, "LEVEL_2_CELL_VOLTAGE_DIFFERENCE",
-												Level.WARNING)) //
-										.bit(7, this.generateTowerChannel(tower, "LEVEL_2_BCU_TEMP_DIFFERENCE",
-												Level.WARNING)) //
-										.bit(8, this.generateTowerChannel(tower, "LEVEL_2_BAT_OVER_VOLTAGE",
-												Level.WARNING)) //
-										.bit(9, this.generateTowerChannel(tower, "LEVEL_2_INTERNAL_COMMUNICATION",
-												Level.WARNING)) //
-										.bit(10, this.generateTowerChannel(tower, "LEVEL_2_EXTERNAL_COMMUNICATION",
-												Level.WARNING)) //
-										.bit(11, this.generateTowerChannel(tower, "LEVEL_2_PRECHARGE_FAIL",
-												Level.WARNING)) //
-										.bit(12, this.generateTowerChannel(tower, "LEVEL_2_PARALLEL_FAIL",
-												Level.WARNING)) //
-										.bit(13, this.generateTowerChannel(tower, "LEVEL_2_SYSTEM_FAIL", Level.WARNING)) //
-										.bit(14, this.generateTowerChannel(tower, "LEVEL_2_HARDWARE_FAIL",
-												Level.WARNING)) //
-										.bit(14, this.generateTowerChannel(tower, "LEVEL_2_BAT_UNDER_VOLTAGE",
-												Level.WARNING))), //
-								m(new BitsWordElement(towerOffset + 6, this)
-										.bit(0, this.generateTowerChannel(tower, "HW_AFE_COMMUNICATION_FAULT",
-												Level.WARNING)) //
-										.bit(1, this.generateTowerChannel(tower, "HW_ACTOR_DRIVER_FAULT",
-												Level.WARNING)) //
-										.bit(2, this.generateTowerChannel(tower, "HW_EEPROM_COMMUNICATION_FAULT",
-												Level.WARNING)) //
-										.bit(3, this.generateTowerChannel(tower, "HW_VOLTAGE_DETECT_FAULT",
-												Level.WARNING)) //
-										.bit(4, this.generateTowerChannel(tower, "HW_TEMPERATURE_DETECT_FAULT",
-												Level.WARNING)) //
-										.bit(5, this.generateTowerChannel(tower, "HW_CURRENT_DETECT_FAULT",
-												Level.WARNING)) //
-										.bit(6, this.generateTowerChannel(tower, "HW_ACTOR_NOT_CLOSE", Level.WARNING)) //
-										.bit(7, this.generateTowerChannel(tower, "HW_ACTOR_NOT_OPEN", Level.WARNING)) //
-										.bit(8, this.generateTowerChannel(tower, "HW_FUSE_BROKEN", Level.WARNING))), //
-								m(new BitsWordElement(towerOffset + 7, this)
-										.bit(0, this.generateTowerChannel(tower, "SYSTEM_AFE_OVER_TEMPERATURE",
-												Level.WARNING)) //
-										.bit(1, this.generateTowerChannel(tower, "SYSTEM_AFE_UNDER_TEMPERATURE",
-												Level.WARNING)) //
-										.bit(2, this.generateTowerChannel(tower, "SYSTEM_AFE_OVER_VOLTAGE",
-												Level.WARNING)) //
-										.bit(3, this.generateTowerChannel(tower, "SYSTEM_AFE_UNDER_VOLTAGE",
-												Level.WARNING)) //
-										.bit(4, this.generateTowerChannel(tower,
-												"SYSTEM_HIGH_TEMPERATURE_PERMANENT_FAILURE", Level.WARNING)) //
-										.bit(5, this.generateTowerChannel(tower,
-												"SYSTEM_LOW_TEMPERATURE_PERMANENT_FAILURE", Level.WARNING)) //
-										.bit(6, this.generateTowerChannel(tower,
-												"SYSTEM_HIGH_CELL_VOLTAGE_PERMANENT_FAILURE", Level.WARNING)) //
-										.bit(7, this.generateTowerChannel(tower,
-												"SYSTEM_LOW_CELL_VOLTAGE_PERMANENT_FAILURE", Level.WARNING)) //
-										.bit(8, this.generateTowerChannel(tower, "SYSTEM_SHORT_CIRCUIT",
-												Level.WARNING))), //
-								m(this.generateTowerChannel(tower, "_SOC", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 8), // [%]
-										SCALE_FACTOR_MINUS_1), //
-								m(this.generateTowerChannel(tower, "_SOH", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 9), // [%]
-										SCALE_FACTOR_MINUS_1), //
-								m(this.generateTowerChannel(tower, VOLTAGE, OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 10), // [V]
-										SCALE_FACTOR_MINUS_1), //
-								m(this.generateTowerChannel(tower, "_CURRENT", OpenemsType.INTEGER),
-										new SignedWordElement(towerOffset + 11), // [A]
-										SCALE_FACTOR_MINUS_1), //
-								m(this.generateTowerChannel(tower, "_MIN_CELL_VOLTAGE", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 12)), // [mV]
-								m(this.generateTowerChannel(tower, "_MAX_CELL_VOLTAGE", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 13)), // [mV]
-								m(this.generateTowerChannel(tower, "_AVARAGE_CELL_VOLTAGE", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 14)), //
-								m(this.generateTowerChannel(tower, "_MAX_CHARGE_CURRENT", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 15)), //
-								m(this.generateTowerChannel(tower, "_MIN_CHARGE_CURRENT", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 16)), //
-								new DummyRegisterElement(towerOffset + 17), //
-								m(this.generateTowerChannel(tower, "_NO_OF_CYCLES", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 18)), //
-								m(this.generateTowerChannel(tower, "_DESIGN_CAPACITY", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 19), SCALE_FACTOR_MINUS_1), // [Ah]
-								m(this.generateTowerChannel(tower, "_USABLE_CAPACITY", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 20), //
-										SCALE_FACTOR_MINUS_1), // [Ah]
-								m(this.generateTowerChannel(tower, "_REMAINING_CAPACITY", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 21), //
-										SCALE_FACTOR_MINUS_1), // [Ah]
-								m(this.generateTowerChannel(tower, "_MAX_CELL_VOLTAGE_LIMIT", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 22)), //
-								m(this.generateTowerChannel(tower, "_MIN_CELL_VOLTAGE_LIMIT", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 23)),
-								m(this.generateTowerChannel(tower, "BMU_NUMBER", OpenemsType.INTEGER),
-										new UnsignedWordElement(towerOffset + 24)),
-								new DummyRegisterElement(towerOffset + 25), //
-								new DummyRegisterElement(towerOffset + 26), //
-								new DummyRegisterElement(towerOffset + 27), //
-								m(new BitsWordElement(towerOffset + 28, this) //
-										.bit(0, this.generateTowerChannel(tower,
-												"BCU_SYSTEM_FAULT_DETAIL_EXPAND_ASSIGN_FAIL", Level.INFO))),
-								new DummyRegisterElement(towerOffset + 29), //
-								new DummyRegisterElement(towerOffset + 30), //
-								new DummyRegisterElement(towerOffset + 31), //
-								new DummyRegisterElement(towerOffset + 32), //
-								new DummyRegisterElement(towerOffset + 33), //
-								m(this.generateTowerChannel(tower, "PACK_VOLTAGE", OpenemsType.INTEGER), //
-										new UnsignedWordElement(towerOffset + 34)),
-								m(this.generateTowerChannel(tower, "MAX_TEMPERATURE", OpenemsType.INTEGER), //
-										new SignedWordElement(towerOffset + 35)),
-								m(this.generateTowerChannel(tower, "MIN_TEMPERATURE", OpenemsType.INTEGER), //
-										new SignedWordElement(towerOffset + 36)),
-								new DummyRegisterElement(towerOffset + 37), //
-								new DummyRegisterElement(towerOffset + 38), //
-								new DummyRegisterElement(towerOffset + 39), //
-								new DummyRegisterElement(towerOffset + 40), //
-								new DummyRegisterElement(towerOffset + 41), //
-								new DummyRegisterElement(towerOffset + 42), //
-								m(this.generateTowerChannel(tower, "TEMPERATURE_PRE_MOS", OpenemsType.INTEGER), //
-										new SignedWordElement(towerOffset + 43)),
-								new DummyRegisterElement(towerOffset + 44), //
-								new DummyRegisterElement(towerOffset + 45), //
-								new DummyRegisterElement(towerOffset + 46), //
-								m(this.generateTowerChannel(tower, "ACC_CHARGE_ENERGY", OpenemsType.LONG,
-										doc -> doc.unit(Unit.WATT_HOURS)),
-										new UnsignedDoublewordElement(towerOffset + 47), SCALE_FACTOR_2),
-								m(this.generateTowerChannel(tower, "ACC_DISCHARGE_ENERGY", OpenemsType.LONG,
-										doc -> doc.unit(Unit.WATT_HOURS)),
-										new UnsignedDoublewordElement(towerOffset + 49), SCALE_FACTOR_2),
-								m(this.generateTowerChannel(tower, "BMS_SERIAL_NUMBER", OpenemsType.STRING,
-										doc -> doc.persistencePriority(PersistencePriority.HIGH),
-										channel -> this.serialNumberStorage.createAndAddOnChangeListener(channel)),
-										new UnsignedDoublewordElement(towerOffset + 51),
-										new ElementToChannelConverter(value -> {
-											Integer intValue = TypeUtils.getAsType(OpenemsType.INTEGER, value);
-											return buildSerialNumber(this.getBatteryHardwareType().serialNrPrefixBms,
-													intValue);
-										})),
-								/*
-								 * NOTE: According to Ampace, these two values (BATTERY_SELF_DISCHARGING_RATE
-								 * and BATTERY_CHARGE_AND_DISCHARGE_ROUND_TRIP_EFFICIENCY) are provided by only
-								 * one (global) register set. As a result, only Tower 0 reports valid data (e.g.
-								 * RoundTripEfficiency ~94%, SelfDischargingRate ~54 * 0.1‰), while other towers
-								 * read as 0. Ampace may add per-tower registers in the future, but it will take
-								 * time.
-								 */
-								m(this.generateTowerChannel(tower, "BATTERY_SELF_DISCHARGING_RATE", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.TENTHOUSANDTH)),
-										new UnsignedWordElement(towerOffset + 53)),
-								m(this.generateTowerChannel(tower, "BATTERY_CHARGE_AND_DISCHARGE_ROUND_TRIP_EFFICIENCY",
-										OpenemsType.INTEGER, doc -> doc.unit(Unit.PERCENT)),
-										new UnsignedWordElement(towerOffset + 54), SCALE_FACTOR_MINUS_1),
-								m(this.generateTowerChannel(tower, "OHMIC_RESISTANCE_OF_BATTERY", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.MICROOHM)), new UnsignedWordElement(towerOffset + 55),
-										SCALE_FACTOR_1),
-								m(this.generateTowerChannel(tower, "DEEP_DISCHARGE_EVENT_COUNTER", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.NONE)), new UnsignedWordElement(towerOffset + 56)),
-								m(this.generateTowerChannel(tower, "OVER_CHARGE_EVENT_COUNTER", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.NONE)), new UnsignedWordElement(towerOffset + 57)),
-								m(this.generateTowerChannel(tower, "ACC_DEEP_DISCHARGE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 58)),
-								m(this.generateTowerChannel(tower, "ACC_OVER_CHARGE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 60)),
-								m(this.generateTowerChannel(tower, "EXTREME_HIGH_TEMPERATURE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 62)),
-								m(this.generateTowerChannel(tower, "EXTREME_LOW_TEMPERATURE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 64)),
-								m(this.generateTowerChannel(tower, "REMAINING_ENERGY", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.WATT_HOURS)),
-										new UnsignedDoublewordElement(towerOffset + 66), DIRECT_1_TO_1),
-								m(this.generateTowerChannel(tower, "HIGH_TEMPERATURE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 68)),
-								m(this.generateTowerChannel(tower, "LOW_TEMPERATURE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 70)),
-								m(this.generateTowerChannel(tower, "OVER_CURRENT_DISCHARGE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 72)),
-								m(this.generateTowerChannel(tower, "OVER_CURRENT_CHARGE_TIME", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.SECONDS)),
-										new UnsignedDoublewordElement(towerOffset + 74)),
-								m(this.generateTowerChannel(tower, "ACC_CHARGE_CAPACITY", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.MILLIAMPERE_HOURS)),
-										new UnsignedDoublewordElement(towerOffset + 76), SCALE_FACTOR_2),
-								m(this.generateTowerChannel(tower, "ACC_DISCHARGE_CAPACITY", OpenemsType.INTEGER,
-										doc -> doc.unit(Unit.MILLIAMPERE_HOURS)),
-										new UnsignedDoublewordElement(towerOffset + 78), SCALE_FACTOR_2)));
-			}
-
-			var towerToUse = 0;
-			var moduleToUse = this.lastNumberOfModulesPerTower;
-			if (this.lastNumberOfTowers < numberOfTowers) {
-				towerToUse = this.lastNumberOfTowers;
-				moduleToUse = 0;
-			}
-
-			final var cellsPerModule = this.getBatteryHardwareType().cellsPerModule;
-			final var tempSensorsPerModule = this.getBatteryHardwareType().tempSensorsPerModule;
-
-			for (var tower = towerToUse; tower < numberOfTowers; tower++) {
-				final var towerOffset = tower * 2000 + 10000;
-				final var moduleOffset = towerOffset + 100;
-
-				for (var module = moduleToUse; module < numberOfModulesPerTower; module++) {
-					/*
-					 * Number Of Modules per Tower increased.
-					 *
-					 * Dynamically generate Channels and Modbus mappings for Cell-Voltages.
-					 * Channel-IDs are like "TOWER_0_MODULE_2_CELL_001_VOLTAGE".
-					 */
-					var ameVolt = new ModbusElement[cellsPerModule];
-					for (var cell = 0; cell < cellsPerModule; cell++) {
-
-						// Create Voltage Channel
-						var channelId = new ChannelIdImpl(//
-								generateSingleCellPrefix(tower, module, cell) + VOLTAGE,
-								Doc.of(OpenemsType.INTEGER).unit(Unit.MILLIVOLT));
-						this.addChannel(channelId);
-
-						// Create Modbus-Mapping for Voltages
-						var uwe = new UnsignedWordElement(moduleOffset + module * 100 + 2 + cell);
-						ameVolt[cell] = m(channelId, uwe);
-					}
-
-					/*
-					 * Dynamically generate Channels and Modbus mappings for temperature sensors.
-					 * Channel-IDs are like "TOWER_0_MODULE_2_TEMPERATURE_SENSOR_1".
-					 */
-					var ameTemp = new ModbusElement[tempSensorsPerModule];
-					for (var sensor = 0; sensor < tempSensorsPerModule; sensor++) {
-
-						// Create Temperature Channel
-						var channelId = new ChannelIdImpl(//
-								generateTempSensorChannelName(tower, module, sensor + 1),
-								Doc.of(OpenemsType.INTEGER).unit(Unit.DEZIDEGREE_CELSIUS));
-						this.addChannel(channelId);
-
-						// Create Modbus-Mapping for Temperatures
-						// Cell Temperatures Read Registers for Tower_1 starts from 10000, for Tower_2
-						// 12000, for Tower_3 14000
-						// (t-1)*2000+10000) calculates Tower Offset value
-						var uwe = new SignedWordElement(moduleOffset + module * 100 + 18 + sensor);
-						ameTemp[sensor] = m(channelId, uwe);
-					}
-
-					/*
-					 * Temperature balancing sensors
-					 */
-					final var defaultBalancingTemperatures = 2;
-					var ameTempBalancing = new ModbusElement[defaultBalancingTemperatures];
-					for (var j = 0; j < defaultBalancingTemperatures; j++) {
-
-						// Create Temperature Channel
-						var channelId = new ChannelIdImpl(//
-								generateTempBalancingChannelName(tower, module, j + 1),
-								Doc.of(OpenemsType.INTEGER).unit(Unit.DEZIDEGREE_CELSIUS));
-						this.addChannel(channelId);
-
-						var uwe = new SignedWordElement(moduleOffset + module * 100 + 18 + tempSensorsPerModule + j);
-						ameTempBalancing[j] = m(channelId, uwe);
-					}
-
-					var channelId = new ChannelIdImpl(//
-							TOWER + tower + MODULE + module + "_SERIAL_NUMBER", //
-							Doc.of(OpenemsType.STRING)//
-									.persistencePriority(PersistencePriority.HIGH));
-					final var channel = this.addChannel(channelId);
-					this.serialNumberStorage.createAndAddOnChangeListener(channel);
-
-					this.getModbusProtocol().addTasks(//
-							new FC3ReadRegistersTask(moduleOffset + module * 100 + 2, Priority.LOW, ameVolt),
-							new FC3ReadRegistersTask(moduleOffset + module * 100 + 18, Priority.LOW, ameTemp),
-							new FC3ReadRegistersTask(moduleOffset + module * 100 + 18 + tempSensorsPerModule,
-									Priority.LOW, ameTempBalancing),
-							new FC3ReadRegistersTask(moduleOffset + module * 100 + 83, Priority.LOW,
-									m(channelId, new UnsignedDoublewordElement(moduleOffset + module * 100 + 83),
-											new ElementToChannelConverter(value -> {
-												Integer intValue = TypeUtils.getAsType(OpenemsType.INTEGER, value);
-												return buildSerialNumber(
-														this.getBatteryHardwareType().serialNrPrefixModule, intValue);
-											}))));
-				}
-			}
+			this.initializeBcuChannels(numberOfTowers);
+			this.initializeBmuChannels(numberOfTowers, numberOfModulesPerTower);
 		} finally {
 			// Always store the last numbers
 			this.lastNumberOfTowers = numberOfTowers;
@@ -1066,25 +672,588 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		}
 	}
 
+	private void initializeBcuChannels(int numberOfTowers) {
+		for (var tower = this.lastNumberOfTowers; tower < numberOfTowers; tower++) {
+			/*
+			 * Number Of Towers increased
+			 */
+			final var towerOffset = tower * 2000 + 10000;
+
+			final io.openems.edge.common.channel.ChannelId bmsSoftwareVersionChannelId;
+			if (tower == 0) {
+				bmsSoftwareVersionChannelId = BatteryFeneconHome.ChannelId.TOWER_0_BMS_SOFTWARE_VERSION;
+			} else {
+				bmsSoftwareVersionChannelId = this.generateTowerChannel(tower, "BMS_SOFTWARE_VERSION",
+						OpenemsType.STRING);
+				this.getModbusProtocol().addTasks(//
+						new FC3ReadRegistersTask(towerOffset, Priority.LOW, //
+								m(new UnsignedWordElement(towerOffset)) //
+										.m(this.generateTowerChannel(tower, "BMS_SOFTWARE_VERSION_MAJ",
+												OpenemsType.INTEGER), MAJ_VERSION_CONVERTER) //
+										.m(this.generateTowerChannel(tower, "BMS_SOFTWARE_VERSION_MIN",
+												OpenemsType.INTEGER), MIN_VERSION_CONVERTER) //
+										.m(bmsSoftwareVersionChannelId, VERSION_CONVERTER) //
+										.build()));
+			}
+			this.bcuSoftwareVersionChannels.put(tower, this.channel(bmsSoftwareVersionChannelId));
+
+			this.getModbusProtocol().addTasks(//
+					new FC3ReadRegistersTask(towerOffset + 1, Priority.HIGH, //
+							m(this.generateTowerChannel(tower, "BMS_HARDWARE_VERSION", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 1)), //
+							m(new BitsWordElement(towerOffset + 2, this)//
+									.bit(0, this.generateTowerChannel(tower, "STATUS_ALARM", OpenemsType.BOOLEAN)) //
+									.bit(1, this.generateTowerChannel(tower, "STATUS_WARNING", OpenemsType.BOOLEAN)) //
+									.bit(2, this.generateTowerChannel(tower, "STATUS_FAULT", OpenemsType.BOOLEAN)) //
+									.bit(3, this.generateTowerChannel(tower, "STATUS_PFET", OpenemsType.BOOLEAN)) //
+									// CFET (1: Charge FET ON, 0: OFF)
+									.bit(4, this.generateTowerChannel(tower, "STATUS_CFET", OpenemsType.BOOLEAN)) //
+									// DFET (1: Discharge FET ON, 0: OFF)
+									.bit(5, this.generateTowerChannel(tower, "STATUS_DFET", OpenemsType.BOOLEAN)) //
+									// BATTERY_IDLE (1: Idle)
+									.bit(6, this.generateTowerChannel(tower, "STATUS_BATTERY_IDLE",
+											OpenemsType.BOOLEAN)) //
+									// BATTERY_CHARGING (1: charging)
+									.bit(7, this.generateTowerChannel(tower, "STATUS_BATTERY_CHARGING",
+											OpenemsType.BOOLEAN)) //
+									// BATTERY_DISCHARGING (1: discharging)
+									.bit(8, this.generateTowerChannel(tower, "STATUS_BATTERY_DISCHARGING",
+											OpenemsType.BOOLEAN)) //
+							), //
+							m(new BitsWordElement(towerOffset + 3, this)
+									.bit(0, this.generateTowerChannel(tower, "PRE_ALARM_CELL_OVER_VOLTAGE",
+											OpenemsType.BOOLEAN)) //
+									.bit(1, this.generateTowerChannel(tower, "PRE_ALARM_CELL_UNDER_VOLTAGE",
+											OpenemsType.BOOLEAN)) //
+									.bit(2, this.generateTowerChannel(tower, "PRE_ALARM_OVER_CHARGING_CURRENT",
+											OpenemsType.BOOLEAN)) //
+									.bit(3, this.generateTowerChannel(tower, "PRE_ALARM_OVER_DISCHARGING_CURRENT",
+											OpenemsType.BOOLEAN)) //
+									.bit(4, this.generateTowerChannel(tower, "PRE_ALARM_OVER_TEMPERATURE",
+											OpenemsType.BOOLEAN)) //
+									.bit(5, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_TEMPERATURE",
+											OpenemsType.BOOLEAN)) //
+									.bit(6, this.generateTowerChannel(tower, "PRE_ALARM_CELL_VOLTAGE_DIFFERENCE",
+											OpenemsType.BOOLEAN)) //
+									.bit(7, this.generateTowerChannel(tower, "PRE_ALARM_BCU_TEMP_DIFFERENCE",
+											OpenemsType.BOOLEAN)) //
+									.bit(8, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_SOC",
+											OpenemsType.BOOLEAN)) //
+									.bit(9, this.generateTowerChannel(tower, "PRE_ALARM_UNDER_SOH",
+											OpenemsType.BOOLEAN)) //
+									.bit(10, this.generateTowerChannel(tower, "PRE_ALARM_OVER_CHARGING_POWER",
+											OpenemsType.BOOLEAN)) //
+									.bit(11, this.generateTowerChannel(tower, "PRE_ALARM_OVER_DISCHARGING_POWER",
+											OpenemsType.BOOLEAN))
+									.bit(12, this.generateTowerChannel(tower, "PRE_ALARM_BAT_OVER_VOLTAGE",
+											OpenemsType.BOOLEAN))
+									.bit(13, this.generateTowerChannel(tower, "PRE_ALARM_BAT_UNDER_VOLTAGE",
+											OpenemsType.BOOLEAN))), //
+							m(new BitsWordElement(towerOffset + 4, this)
+									.bit(0, this.generateTowerChannel(tower, "LEVEL_1_CELL_OVER_VOLTAGE",
+											OpenemsType.BOOLEAN)) //
+									.bit(1, this.generateTowerChannel(tower, "LEVEL_1_CELL_UNDER_VOLTAGE",
+											OpenemsType.BOOLEAN)) //
+									.bit(2, this.generateTowerChannel(tower, "LEVEL_1_OVER_CHARGING_CURRENT",
+											OpenemsType.BOOLEAN)) //
+									.bit(3, this.generateTowerChannel(tower, "LEVEL_1_OVER_DISCHARGING_CURRENT",
+											OpenemsType.BOOLEAN)) //
+									.bit(4, this.generateTowerChannel(tower, "LEVEL_1_OVER_TEMPERATURE",
+											OpenemsType.BOOLEAN)) //
+									.bit(5, this.generateTowerChannel(tower, "LEVEL_1_UNDER_TEMPERATURE",
+											OpenemsType.BOOLEAN)) //
+									.bit(6, this.generateTowerChannel(tower, "LEVEL_1_CELL_VOLTAGE_DIFFERENCE",
+											OpenemsType.BOOLEAN)) //
+									.bit(7, this.generateTowerChannel(tower, "LEVEL_1_BCU_TEMP_DIFFERENCE",
+											OpenemsType.BOOLEAN)) //
+									.bit(8, this.generateTowerChannel(tower, "LEVEL_1_UNDER_SOC", OpenemsType.BOOLEAN)) //
+									.bit(9, this.generateTowerChannel(tower, "LEVEL_1_UNDER_SOH", OpenemsType.BOOLEAN)) //
+									.bit(10, this.generateTowerChannel(tower, "LEVEL_1_OVER_CHARGING_POWER",
+											OpenemsType.BOOLEAN)) //
+									.bit(11, this.generateTowerChannel(tower, "LEVEL_1_OVER_DISCHARGING_POWER",
+											OpenemsType.BOOLEAN))
+									.bit(12, this.generateTowerChannel(tower, "LEVEL_1_BAT_OVER_VOLTAGE",
+											OpenemsType.BOOLEAN))
+									.bit(13, this.generateTowerChannel(tower, "LEVEL_1_BAT_UNDER_VOLTAGE",
+											OpenemsType.BOOLEAN))),
+							m(new BitsWordElement(towerOffset + 5, this)
+									.bit(0, this.generateTowerChannel(tower, "LEVEL_2_CELL_OVER_VOLTAGE", Level.INFO)) //
+									.bit(1, this.generateTowerChannel(tower, "LEVEL_2_CELL_UNDER_VOLTAGE",
+											Level.WARNING)) //
+									.bit(2, this.generateTowerChannel(tower, "LEVEL_2_OVER_CHARGING_CURRENT",
+											Level.WARNING)) //
+									.bit(3, this.generateTowerChannel(tower, "LEVEL_2_OVER_DISCHARGING_CURRENT",
+											Level.WARNING)) //
+									.bit(4, this.generateTowerChannel(tower, "LEVEL_2_OVER_TEMPERATURE", Level.WARNING)) //
+									.bit(5, this.generateTowerChannel(tower, "LEVEL_2_UNDER_TEMPERATURE",
+											Level.WARNING)) //
+									.bit(6, this.generateTowerChannel(tower, "LEVEL_2_CELL_VOLTAGE_DIFFERENCE",
+											Level.WARNING)) //
+									.bit(7, this.generateTowerChannel(tower, "LEVEL_2_BCU_TEMP_DIFFERENCE",
+											Level.WARNING)) //
+									.bit(8, this.generateTowerChannel(tower, "LEVEL_2_BAT_OVER_VOLTAGE", Level.WARNING)) //
+									.bit(9, this.generateTowerChannel(tower, "LEVEL_2_INTERNAL_COMMUNICATION",
+											Level.WARNING)) //
+									.bit(10, this.generateTowerChannel(tower, "LEVEL_2_EXTERNAL_COMMUNICATION",
+											Level.WARNING)) //
+									.bit(11, this.generateTowerChannel(tower, "LEVEL_2_PRECHARGE_FAIL", Level.WARNING)) //
+									.bit(12, this.generateTowerChannel(tower, "LEVEL_2_PARALLEL_FAIL", Level.WARNING)) //
+									.bit(13, this.generateTowerChannel(tower, "LEVEL_2_SYSTEM_FAIL", Level.WARNING)) //
+									.bit(14, this.generateTowerChannel(tower, "LEVEL_2_HARDWARE_FAIL", Level.WARNING)) //
+									.bit(15, this.generateTowerChannel(tower, "LEVEL_2_BAT_UNDER_VOLTAGE",
+											Level.WARNING))), //
+							m(new BitsWordElement(towerOffset + 6, this)
+									.bit(0, this.generateTowerChannel(tower, "HW_AFE_COMMUNICATION_FAULT",
+											Level.WARNING)) //
+									.bit(1, this.generateTowerChannel(tower, "HW_ACTOR_DRIVER_FAULT", Level.WARNING)) //
+									.bit(2, this.generateTowerChannel(tower, "HW_EEPROM_COMMUNICATION_FAULT",
+											Level.WARNING)) //
+									.bit(3, this.generateTowerChannel(tower, "HW_VOLTAGE_DETECT_FAULT", Level.WARNING)) //
+									.bit(4, this.generateTowerChannel(tower, "HW_TEMPERATURE_DETECT_FAULT",
+											Level.WARNING)) //
+									.bit(5, this.generateTowerChannel(tower, "HW_CURRENT_DETECT_FAULT", Level.WARNING)) //
+									.bit(6, this.generateTowerChannel(tower, "HW_ACTOR_NOT_CLOSE", Level.WARNING)) //
+									.bit(7, this.generateTowerChannel(tower, "HW_ACTOR_NOT_OPEN", Level.WARNING)) //
+									.bit(8, this.generateTowerChannel(tower, "HW_FUSE_BROKEN", Level.WARNING))), //
+							m(new BitsWordElement(towerOffset + 7, this)
+									.bit(0, this.generateTowerChannel(tower, "SYSTEM_AFE_OVER_TEMPERATURE",
+											Level.WARNING)) //
+									.bit(1, this.generateTowerChannel(tower, "SYSTEM_AFE_UNDER_TEMPERATURE",
+											Level.WARNING)) //
+									.bit(2, this.generateTowerChannel(tower, "SYSTEM_AFE_OVER_VOLTAGE", Level.WARNING)) //
+									.bit(3, this.generateTowerChannel(tower, "SYSTEM_AFE_UNDER_VOLTAGE", Level.WARNING)) //
+									.bit(4, this.generateTowerChannel(tower,
+											"SYSTEM_HIGH_TEMPERATURE_PERMANENT_FAILURE", Level.WARNING)) //
+									.bit(5, this.generateTowerChannel(tower, "SYSTEM_LOW_TEMPERATURE_PERMANENT_FAILURE",
+											Level.WARNING)) //
+									.bit(6, this.generateTowerChannel(tower,
+											"SYSTEM_HIGH_CELL_VOLTAGE_PERMANENT_FAILURE", Level.WARNING)) //
+									.bit(7, this.generateTowerChannel(tower,
+											"SYSTEM_LOW_CELL_VOLTAGE_PERMANENT_FAILURE", Level.WARNING)) //
+									.bit(8, this.generateTowerChannel(tower, "SYSTEM_SHORT_CIRCUIT", Level.WARNING))), //
+							m(this.generateTowerChannel(tower, "_SOC", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 8), // [%]
+									SCALE_FACTOR_MINUS_1), //
+							m(this.generateTowerChannel(tower, "_SOH", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 9), // [%]
+									SCALE_FACTOR_MINUS_1), //
+							m(this.generateTowerChannel(tower, VOLTAGE, OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 10), // [V]
+									SCALE_FACTOR_MINUS_1), //
+							m(this.generateTowerChannel(tower, "_CURRENT", OpenemsType.INTEGER),
+									new SignedWordElement(towerOffset + 11), // [A]
+									SCALE_FACTOR_MINUS_1), //
+							m(this.generateTowerChannel(tower, "_MIN_CELL_VOLTAGE", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 12)), // [mV]
+							m(this.generateTowerChannel(tower, "_MAX_CELL_VOLTAGE", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 13)), // [mV]
+							m(this.generateTowerChannel(tower, "_AVARAGE_CELL_VOLTAGE", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 14)), //
+							m(this.generateTowerChannel(tower, "_MAX_CHARGE_CURRENT", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 15)), //
+							m(this.generateTowerChannel(tower, "_MIN_CHARGE_CURRENT", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 16)), //
+							new DummyRegisterElement(towerOffset + 17), //
+							m(this.generateTowerChannel(tower, "_NO_OF_CYCLES", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 18)), //
+							m(this.generateTowerChannel(tower, "_DESIGN_CAPACITY", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 19), SCALE_FACTOR_MINUS_1), // [Ah]
+							m(this.generateTowerChannel(tower, "_USABLE_CAPACITY", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 20), //
+									SCALE_FACTOR_MINUS_1), // [Ah]
+							m(this.generateTowerChannel(tower, "_REMAINING_CAPACITY", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 21), //
+									SCALE_FACTOR_MINUS_1), // [Ah]
+							m(this.generateTowerChannel(tower, "_MAX_CELL_VOLTAGE_LIMIT", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 22)), //
+							m(this.generateTowerChannel(tower, "_MIN_CELL_VOLTAGE_LIMIT", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 23)),
+							m(this.generateTowerChannel(tower, "BMU_NUMBER", OpenemsType.INTEGER),
+									new UnsignedWordElement(towerOffset + 24)),
+							new DummyRegisterElement(towerOffset + 25), //
+							new DummyRegisterElement(towerOffset + 26), //
+							new DummyRegisterElement(towerOffset + 27), //
+							m(new BitsWordElement(towerOffset + 28, this) //
+									.bit(0, this.generateTowerChannel(tower,
+											"BCU_SYSTEM_FAULT_DETAIL_EXPAND_ASSIGN_FAIL", Level.INFO))),
+							new DummyRegisterElement(towerOffset + 29), //
+							new DummyRegisterElement(towerOffset + 30), //
+							new DummyRegisterElement(towerOffset + 31), //
+							new DummyRegisterElement(towerOffset + 32), //
+							new DummyRegisterElement(towerOffset + 33), //
+							m(this.generateTowerChannel(tower, "PACK_VOLTAGE", OpenemsType.INTEGER), //
+									new UnsignedWordElement(towerOffset + 34)),
+							m(this.generateTowerChannel(tower, "MAX_TEMPERATURE", OpenemsType.INTEGER), //
+									new SignedWordElement(towerOffset + 35)),
+							m(this.generateTowerChannel(tower, "MIN_TEMPERATURE", OpenemsType.INTEGER), //
+									new SignedWordElement(towerOffset + 36)),
+							new DummyRegisterElement(towerOffset + 37), //
+							new DummyRegisterElement(towerOffset + 38), //
+							new DummyRegisterElement(towerOffset + 39), //
+							new DummyRegisterElement(towerOffset + 40), //
+							new DummyRegisterElement(towerOffset + 41), //
+							new DummyRegisterElement(towerOffset + 42), //
+							m(this.generateTowerChannel(tower, "TEMPERATURE_PRE_MOS", OpenemsType.INTEGER), //
+									new SignedWordElement(towerOffset + 43)),
+							new DummyRegisterElement(towerOffset + 44), //
+							new DummyRegisterElement(towerOffset + 45), //
+							new DummyRegisterElement(towerOffset + 46), //
+							m(this.generateTowerChannel(tower, "ACC_CHARGE_ENERGY", OpenemsType.LONG,
+									doc -> doc.unit(Unit.WATT_HOURS)), new UnsignedDoublewordElement(towerOffset + 47),
+									SCALE_FACTOR_2),
+							m(this.generateTowerChannel(tower, "ACC_DISCHARGE_ENERGY", OpenemsType.LONG,
+									doc -> doc.unit(Unit.WATT_HOURS)), new UnsignedDoublewordElement(towerOffset + 49),
+									SCALE_FACTOR_2)));
+
+			final var serialNumberChannelId = this.generateTowerChannel(tower, "BMS_SERIAL_NUMBER", OpenemsType.STRING,
+					doc -> doc.persistencePriority(PersistencePriority.HIGH),
+					channel -> this.serialNumberStorage.createAndAddOnChangeListener(channel));
+			final var serialNumberReadTask = new FC3ReadRegistersTask(towerOffset + 51, Priority.HIGH, //
+					m(serialNumberChannelId, new UnsignedDoublewordElement(towerOffset + 51),
+							new ElementToChannelConverter(v -> {
+								Long longValue = TypeUtils.getAsType(OpenemsType.LONG, v);
+								return buildSerialNumberForBms(this.hardwareType, longValue);
+							})));
+
+			this.serialNumberReadTasks.put(serialNumberReadTask, this.channel(serialNumberChannelId));
+			this.getModbusProtocol().addTask(serialNumberReadTask);
+			this.updateBcuRegisterLayout(tower);
+		}
+	}
+
+	/**
+	 * Selects the {@link BcuRegisterLayout} for all initialized towers.
+	 *
+	 * <p>
+	 * Called every Cycle. This way the layout follows automatically a changed BMS
+	 * software version (e.g. after a firmware update) or a late detected hardware
+	 * type, without additional Modbus requests.
+	 */
+	private synchronized void updateBcuRegisterLayouts() {
+		for (var tower : this.bcuSoftwareVersionChannels.keySet()) {
+			this.updateBcuRegisterLayout(tower);
+		}
+	}
+
+	/**
+	 * Selects the {@link BcuRegisterLayout} for the given tower and applies it if
+	 * it changed.
+	 *
+	 * @param tower the number of the tower
+	 */
+	private synchronized void updateBcuRegisterLayout(int tower) {
+		final var channel = this.bcuSoftwareVersionChannels.get(tower);
+		if (channel == null || !this.isHardwareTypeDetected) {
+			return;
+		}
+		final var softwareVersion = channel.getNextValue();
+		if (!softwareVersion.isDefined()) {
+			return;
+		}
+		final var layout = BcuRegisterLayout.from(this.hardwareType,
+				TwoPartVersion.fromStringOrZero(softwareVersion.get()));
+		this.applyBcuRegisterLayout(tower, layout);
+	}
+
+	/**
+	 * Applies the given {@link BcuRegisterLayout} for the given tower: replaces the
+	 * Read-Task for the registers {@code towerOffset + 53} to
+	 * {@code towerOffset + 79}.
+	 *
+	 * @param tower  the number of the tower
+	 * @param layout the {@link BcuRegisterLayout}
+	 */
+	private synchronized void applyBcuRegisterLayout(int tower, BcuRegisterLayout layout) {
+		final var current = this.bcuRegisterTasks.get(tower);
+		if (current != null) {
+			if (current.layout() == layout) {
+				return;
+			}
+			this.getModbusProtocol().removeTask(current.task());
+			for (var channelId : current.channelIds()) {
+				final Channel<?> channel = this.channel(channelId);
+				channel.setNextValue(null);
+				channel.setMetaInfo(null);
+			}
+		}
+
+		final var channelIds = new ArrayList<ChannelIdImpl>();
+		final var task = switch (layout) {
+		case V1 -> this.createBcuRegisterTaskV1(tower, channelIds);
+		case V2 -> this.createBcuRegisterTaskV2(tower, channelIds);
+		};
+		this.getModbusProtocol().addTasks(task);
+		this.bcuRegisterTasks.put(tower, new BcuRegisterTask(layout, task, List.copyOf(channelIds)));
+	}
+
+	/**
+	 * Creates the Read-Task for the EU registers with layout
+	 * {@link BcuRegisterLayout#V1}.
+	 *
+	 * @param tower      the number of the tower
+	 * @param channelIds collects the mapped Channel-IDs
+	 * @return the {@link Task}
+	 */
+	private Task createBcuRegisterTaskV1(int tower, List<ChannelIdImpl> channelIds) {
+		final var offset = tower * 2000 + 10000;
+		/*
+		 * NOTE: According to Ampace, BATTERY_SELF_DISCHARGING_RATE and
+		 * BATTERY_CHARGE_AND_DISCHARGE_ROUND_TRIP_EFFICIENCY are provided by only one
+		 * (global) register set. As a result, only Tower 0 reports valid data (e.g.
+		 * RoundTripEfficiency ~94%, SelfDischargingRate ~54 * 0.1‰), while other towers
+		 * read as 0.
+		 */
+		return new FC3ReadRegistersTask(offset + 53, Priority.HIGH, //
+				m(this.bcuIntChannel(tower, "BATTERY_SELF_DISCHARGING_RATE", Unit.TENTHOUSANDTH, channelIds),
+						new UnsignedWordElement(offset + 53)), //
+				m(this.bcuIntChannel(tower, "BATTERY_CHARGE_AND_DISCHARGE_ROUND_TRIP_EFFICIENCY", Unit.PERCENT,
+						channelIds), new UnsignedWordElement(offset + 54), SCALE_FACTOR_MINUS_1), //
+				m(this.bcuIntChannel(tower, "OHMIC_RESISTANCE_OF_BATTERY", Unit.MICROOHM, channelIds),
+						new UnsignedWordElement(offset + 55), SCALE_FACTOR_1), //
+				m(this.bcuIntChannel(tower, "DEEP_DISCHARGE_EVENT_COUNTER", Unit.NONE, channelIds),
+						new UnsignedWordElement(offset + 56)), //
+				m(this.bcuIntChannel(tower, "OVER_CHARGE_EVENT_COUNTER", Unit.NONE, channelIds),
+						new UnsignedWordElement(offset + 57)), //
+				m(this.bcuLongChannel(tower, "ACC_DEEP_DISCHARGE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 58)), //
+				m(this.bcuLongChannel(tower, "ACC_OVER_CHARGE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 60)), //
+				m(this.bcuLongChannel(tower, "EXTREME_HIGH_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 62)), //
+				m(this.bcuLongChannel(tower, "EXTREME_LOW_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 64)), //
+				m(this.bcuLongChannel(tower, "REMAINING_ENERGY", Unit.WATT_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 66), DIRECT_1_TO_1), //
+				m(this.bcuLongChannel(tower, "HIGH_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 68)), //
+				m(this.bcuLongChannel(tower, "LOW_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 70)), //
+				m(this.bcuLongChannel(tower, "OVER_CURRENT_DISCHARGE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 72)), //
+				m(this.bcuLongChannel(tower, "OVER_CURRENT_CHARGE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 74)), //
+				m(this.bcuLongChannel(tower, "ACC_CHARGE_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 76), SCALE_FACTOR_2), //
+				m(this.bcuLongChannel(tower, "ACC_DISCHARGE_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 78), SCALE_FACTOR_2));
+	}
+
+	/**
+	 * Creates the Read-Task for the EU registers with layout
+	 * {@link BcuRegisterLayout#V2}.
+	 *
+	 * <p>
+	 * Compared to V1: ACC_DEEP_DISCHARGE_TIME, ACC_OVER_CHARGE_TIME,
+	 * REMAINING_ENERGY and OVER_CURRENT_(DIS)CHARGE_TIME were removed; all other
+	 * registers moved. Channels with the same meaning keep their Channel-ID.
+	 *
+	 * @param tower      the number of the tower
+	 * @param channelIds collects the mapped Channel-IDs
+	 * @return the {@link Task}
+	 */
+	private Task createBcuRegisterTaskV2(int tower, List<ChannelIdImpl> channelIds) {
+		final var offset = tower * 2000 + 10000;
+		return new FC3ReadRegistersTask(offset + 53, Priority.HIGH, //
+				m(this.bcuIntChannel(tower, "BATTERY_SELF_DISCHARGING_RATE", Unit.TENTHOUSANDTH, channelIds),
+						new UnsignedWordElement(offset + 53)), //
+				m(this.bcuIntChannel(tower, "BATTERY_SELF_DISCHARGING_RATE_EVOLUTION", Unit.TENTHOUSANDTH, channelIds),
+						new UnsignedWordElement(offset + 54)), //
+				m(this.bcuIntChannel(tower, "BATTERY_CHARGE_AND_DISCHARGE_ROUND_TRIP_EFFICIENCY", Unit.PERCENT,
+						channelIds), new UnsignedWordElement(offset + 55), SCALE_FACTOR_MINUS_1), //
+				m(this.bcuIntChannel(tower, "CELL_OHMIC_RESISTANCE", Unit.MICROOHM, channelIds),
+						new UnsignedWordElement(offset + 56), SCALE_FACTOR_1), //
+				m(this.bcuIntChannel(tower, "MODULE_OHMIC_RESISTANCE", Unit.MILLIOHM, channelIds),
+						new UnsignedWordElement(offset + 57)), //
+				m(this.bcuIntChannel(tower, "PACK_OHMIC_RESISTANCE", Unit.MILLIOHM, channelIds),
+						new UnsignedWordElement(offset + 58)), //
+				m(this.bcuIntChannel(tower, "DEEP_DISCHARGE_EVENT_COUNTER", Unit.NONE, channelIds),
+						new UnsignedWordElement(offset + 59)), //
+				m(this.bcuIntChannel(tower, "OVER_CHARGE_EVENT_COUNTER", Unit.NONE, channelIds),
+						new UnsignedWordElement(offset + 60)), //
+				m(this.bcuLongChannel(tower, "EXTREME_HIGH_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 61)), //
+				m(this.bcuLongChannel(tower, "EXTREME_LOW_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 63)), //
+				m(this.bcuLongChannel(tower, "HIGH_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 65)), //
+				m(this.bcuLongChannel(tower, "LOW_TEMPERATURE_TIME", Unit.SECONDS, channelIds),
+						new UnsignedDoublewordElement(offset + 67)), //
+				m(this.bcuLongChannel(tower, "ACC_CHARGE_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 69), SCALE_FACTOR_2), //
+				m(this.bcuLongChannel(tower, "ACC_DISCHARGE_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 71), SCALE_FACTOR_2), //
+				m(this.bcuLongChannel(tower, "ACC_ENERGY", Unit.WATT_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 73), SCALE_FACTOR_2), //
+				m(this.bcuLongChannel(tower, "ACC_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedDoublewordElement(offset + 75), SCALE_FACTOR_2), //
+				m(this.bcuIntChannel(tower, "EU_REMAINING_CAPACITY", Unit.MILLIAMPERE_HOURS, channelIds),
+						new UnsignedWordElement(offset + 77), SCALE_FACTOR_2), //
+				m(this.bcuIntChannel(tower, "REMAINING_POWER_CAPABILITY_AT_20_SOC", Unit.WATT, channelIds),
+						new UnsignedWordElement(offset + 78), SCALE_FACTOR_2), //
+				m(this.bcuIntChannel(tower, "REMAINING_POWER_CAPABILITY_AT_80_SOC", Unit.WATT, channelIds),
+						new UnsignedWordElement(offset + 79), SCALE_FACTOR_2));
+	}
+
+	private ChannelIdImpl bcuIntChannel(int tower, String channelIdSuffix, Unit unit, List<ChannelIdImpl> channelIds) {
+		return this.bcuChannel(tower, channelIdSuffix, OpenemsType.INTEGER, unit, channelIds);
+	}
+
+	private ChannelIdImpl bcuLongChannel(int tower, String channelIdSuffix, Unit unit, List<ChannelIdImpl> channelIds) {
+		return this.bcuChannel(tower, channelIdSuffix, OpenemsType.LONG, unit, channelIds);
+	}
+
+	/**
+	 * Gets or creates a Tower-Channel for the Bcu registers. Every Channel is
+	 * created only once, so it can be reused if the layout changes.
+	 *
+	 * @param tower           the number of the tower
+	 * @param channelIdSuffix e.g. "ACC_ENERGY"
+	 * @param openemsType     the {@link OpenemsType}
+	 * @param unit            the {@link Unit}
+	 * @param channelIds      collects the used Channel-IDs
+	 * @return the {@link ChannelIdImpl}
+	 */
+	private ChannelIdImpl bcuChannel(int tower, String channelIdSuffix, OpenemsType openemsType, Unit unit,
+			List<ChannelIdImpl> channelIds) {
+		final var channelId = this.bcuRegisterChannelIds.computeIfAbsent(TOWER + tower + "_" + channelIdSuffix,
+				_ -> this.generateTowerChannel(tower, channelIdSuffix, openemsType, doc -> doc.unit(unit)));
+		channelIds.add(channelId);
+		return channelId;
+	}
+
+	private void initializeBmuChannels(int numberOfTowers, int numberOfModulesPerTower) {
+		var towerToUse = 0;
+		var moduleToUse = this.lastNumberOfModulesPerTower;
+		if (this.lastNumberOfTowers < numberOfTowers) {
+			towerToUse = this.lastNumberOfTowers;
+			moduleToUse = 0;
+		}
+
+		final var hwType = this.hardwareType;
+		final var cellsPerModule = hwType.cellsPerModule;
+		final var tempSensorsPerModule = hwType.tempSensorsPerModule;
+
+		for (var tower = towerToUse; tower < numberOfTowers; tower++) {
+			final var towerOffset = tower * 2000 + 10000;
+			final var moduleOffset = towerOffset + 100;
+
+			for (var module = moduleToUse; module < numberOfModulesPerTower; module++) {
+				/*
+				 * Number Of Modules per Tower increased.
+				 *
+				 * Dynamically generate Channels and Modbus mappings for Cell-Voltages.
+				 * Channel-IDs are like "TOWER_0_MODULE_2_CELL_001_VOLTAGE".
+				 */
+				var ameVolt = new ModbusElement[cellsPerModule];
+				for (var cell = 0; cell < cellsPerModule; cell++) {
+
+					// Create Voltage Channel
+					var channelId = new ChannelIdImpl(//
+							generateSingleCellPrefix(tower, module, cell) + VOLTAGE,
+							Doc.of(OpenemsType.INTEGER).unit(Unit.MILLIVOLT));
+					this.addChannel(channelId);
+
+					// Create Modbus-Mapping for Voltages
+					var uwe = new UnsignedWordElement(moduleOffset + module * 100 + 2 + cell);
+					ameVolt[cell] = m(channelId, uwe);
+				}
+
+				/*
+				 * Dynamically generate Channels and Modbus mappings for temperature sensors.
+				 * Channel-IDs are like "TOWER_0_MODULE_2_TEMPERATURE_SENSOR_1".
+				 */
+				var ameTemp = new ModbusElement[tempSensorsPerModule];
+				for (var sensor = 0; sensor < tempSensorsPerModule; sensor++) {
+
+					// Create Temperature Channel
+					var channelId = new ChannelIdImpl(//
+							generateTempSensorChannelName(tower, module, sensor + 1),
+							Doc.of(OpenemsType.INTEGER).unit(Unit.DEZIDEGREE_CELSIUS));
+					this.addChannel(channelId);
+
+					// Create Modbus-Mapping for Temperatures
+					// Cell Temperatures Read Registers for Tower_1 starts from 10000, for Tower_2
+					// 12000, for Tower_3 14000
+					// (t-1)*2000+10000) calculates Tower Offset value
+					var uwe = new SignedWordElement(moduleOffset + module * 100 + 18 + sensor);
+					ameTemp[sensor] = m(channelId, uwe);
+				}
+
+				/*
+				 * Temperature balancing sensors
+				 */
+				final var defaultBalancingTemperatures = 2;
+				var ameTempBalancing = new ModbusElement[defaultBalancingTemperatures];
+				for (var j = 0; j < defaultBalancingTemperatures; j++) {
+
+					// Create Temperature Channel
+					var channelId = new ChannelIdImpl(//
+							generateTempBalancingChannelName(tower, module, j + 1),
+							Doc.of(OpenemsType.INTEGER).unit(Unit.DEZIDEGREE_CELSIUS));
+					this.addChannel(channelId);
+
+					var uwe = new SignedWordElement(moduleOffset + module * 100 + 18 + tempSensorsPerModule + j);
+					ameTempBalancing[j] = m(channelId, uwe);
+				}
+
+				var channelId = new ChannelIdImpl(//
+						TOWER + tower + MODULE + module + "_SERIAL_NUMBER", //
+						Doc.of(OpenemsType.STRING)//
+								.persistencePriority(PersistencePriority.HIGH));
+				final var channel = this.addChannel(channelId);
+				this.serialNumberStorage.createAndAddOnChangeListener(channel);
+
+				final var serialNumberTask = new FC3ReadRegistersTask(moduleOffset + module * 100 + 83, Priority.HIGH,
+						m(channelId, new UnsignedDoublewordElement(moduleOffset + module * 100 + 83),
+								new ElementToChannelConverter(v -> {
+									Long longValue = TypeUtils.getAsType(OpenemsType.LONG, v);
+									return buildSerialNumberForModule(this.hardwareType, longValue);
+								})));
+				this.serialNumberReadTasks.put(serialNumberTask, channel);
+
+				this.getModbusProtocol().addTasks(//
+						new FC3ReadRegistersTask(moduleOffset + module * 100 + 2, Priority.LOW, ameVolt),
+						new FC3ReadRegistersTask(moduleOffset + module * 100 + 18, Priority.LOW, ameTemp),
+						new FC3ReadRegistersTask(moduleOffset + module * 100 + 18 + tempSensorsPerModule, Priority.LOW,
+								ameTempBalancing),
+						serialNumberTask //
+				);
+			}
+		}
+	}
+
+	protected static String buildSerialNumberForBms(BatteryFeneconHomeHardwareType hardwareType, Long value) {
+		return buildSerialNumber(hardwareType.serialNrPrefixBms, hardwareType, value);
+	}
+
+	protected static String buildSerialNumberForModule(BatteryFeneconHomeHardwareType hardwareType, Long value) {
+		return buildSerialNumber(hardwareType.serialNrPrefixModule, hardwareType, value);
+	}
+
 	/**
 	 * Build the serial number with prefix.
 	 *
 	 * @param hardwareTypePrefix the serial number prefix
+	 * @param hardwareType       the hardware type
 	 * @param value              the serial number
 	 * @return The serial number
 	 */
-	protected static String buildSerialNumber(Function<LocalDate, String> hardwareTypePrefix, Integer value) {
+	protected static String buildSerialNumber(Function<LocalDate, String> hardwareTypePrefix,
+			BatteryFeneconHomeHardwareType hardwareType, Long value) {
 		if (value == null || value == 0) {
 			// Old BMS firmware versions do not provide serial number
 			return null;
 		}
 
-		var year = extractNumber(value, 7, 26);
-		var month = extractNumber(value, 4, 22);
-		var day = extractNumber(value, 5, 17);
-		var number = extractNumber(value, 16, 1);
+		final var date = switch (hardwareType) {
+		case BATTERY_52, BATTERY_64 -> extractDateFromSerialNumberDefault(value);
+		case BATTERY_71 -> extractDateFromSerialNumberFor71(value);
+		};
 
-		final var date = LocalDate.of(year + 2000, month, day);
+		final var year = date.getYear() - 2000;
+		final var month = date.getMonthValue();
+		final var day = date.getDayOfMonth();
+		final var number = extractNumber(value, 16, 1);
 
 		var serialNumber = new StringBuilder();
 		serialNumber.append(hardwareTypePrefix.apply(date));
@@ -1104,6 +1273,22 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		return serialNumber.toString();
 	}
 
+	private static LocalDate extractDateFromSerialNumberDefault(long value) {
+		final var year = (int) extractNumber(value, 7, 26);
+		final var month = (int) extractNumber(value, 4, 22);
+		final var day = (int) extractNumber(value, 5, 17);
+
+		return LocalDate.of(year + 2000, month, day);
+	}
+
+	private static LocalDate extractDateFromSerialNumberFor71(long value) {
+		final var day = (int) extractNumber(value, 5, 28);
+		final var month = (int) extractNumber(value, 4, 24);
+		final var year = (int) extractNumber(value, 7, 17);
+
+		return LocalDate.of(year + 2000, month, day);
+	}
+
 	/**
 	 * Gets number from given value via bit shifting.
 	 *
@@ -1112,8 +1297,9 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 	 * @param position to start extracting
 	 * @return Number
 	 */
-	private static int extractNumber(int value, int length, int position) {
-		return (1 << length) - 1 & value >> position - 1;
+	private static long extractNumber(long value, int length, int position) {
+		long mask = (length == 64) ? -1L : (1L << length) - 1;
+		return (value >> (position - 1)) & mask;
 	}
 
 	private void logInfo(String message) {
@@ -1314,6 +1500,11 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		return this.config.inverterPort();
 	}
 
+	@Override
+	public boolean isHardwareTypeUnknown() {
+		return !this.isHardwareTypeKnown;
+	}
+
 	protected static final ElementToChannelConverter MAJ_VERSION_CONVERTER = new ElementToChannelConverter(v -> {
 		Integer value = TypeUtils.getAsType(OpenemsType.INTEGER, v);
 		return TwoPartVersion.fromRegisterValue(value).major();
@@ -1345,5 +1536,18 @@ public class BatteryFeneconHomeImpl extends AbstractOpenemsModbusComponent imple
 		}
 		// Bit 15 -> off-grid = true
 		return ((value >> 15) & 1) == 1;
+	}
+
+	private synchronized void updateSerialNumberTaskPriority() {
+		if (this.serialNumberReadTasks.isEmpty()) {
+			return;
+		}
+		this.serialNumberReadTasks.entrySet().removeIf(entry -> {
+			if (!entry.getValue().value().isDefined()) {
+				return false;
+			}
+			entry.getKey().setPriority(Priority.LOW);
+			return true;
+		});
 	}
 }

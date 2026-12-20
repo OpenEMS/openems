@@ -67,14 +67,13 @@ export class FlatComponent extends AbstractFlatWidget {
         if (this.readOnly) {
             this.state = this.unableToSend ? State.DISCONNECTED : State.CONNECTED;
             return;
-        } else {
-            if (this.controlMode === null) {
-                return;
-            }
-
-            this.state = this.mapControlMode(this.controlMode);
-            this.overwriteLabel = this.getOverwriteLabel(this.controlMode);
         }
+        if (this.controlMode === null) {
+            return;
+        }
+
+        this.state = this.mapControlMode(this.controlMode);
+        this.overwriteLabel = this.getOverwriteLabel(this.controlMode);
     }
 
     private mapControlMode(mode: ControlMode): State {

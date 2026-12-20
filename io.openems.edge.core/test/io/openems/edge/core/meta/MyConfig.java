@@ -19,6 +19,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean isEssChargeFromGridAllowed;
 		private boolean isEssDischargeToGridAllowed;
 		private int maximumGridFeedInLimit = 0;
+		private int installedPvPeakPower = 0;
 		private int gridConnectionPointFuseLimit;
 		private SubdivisionCode subdivisionCode = SubdivisionCode.UNDEFINED;
 		private String placeName = "";
@@ -87,6 +88,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setTimezone(String timezone) {
 			this.timezone = timezone;
+			return this;
+		}
+
+		public Builder setInstalledPvPeakPower(int installedPvPeakPower) {
+			this.installedPvPeakPower = installedPvPeakPower;
 			return this;
 		}
 
@@ -174,6 +180,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public int maximumGridFeedInLimit() {
 		return this.builder.maximumGridFeedInLimit;
+	}
+
+	@Override
+	public int installedPvPeakPower() {
+		return this.builder.installedPvPeakPower;
 	}
 
 	@Override

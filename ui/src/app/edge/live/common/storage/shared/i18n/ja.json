@@ -1,4 +1,24 @@
 {
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "One-time manual charging active: target {{targetSoc}}% at {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "One-time manual discharging active: target {{targetSoc}}% at {{power}}",
+        "ACTIVE_SMART_SUMMARY": "One-time smart charging active: target {{targetSoc}}% by {{endTime}}",
+        "CONTROL_MODE": "Control type",
+        "CONTROL_TYPE": "Control",
+        "CURRENT_POWER": "Current power",
+        "END_TIME": "Target time",
+        "MANUAL_INFO": "Immediately charges or discharges the storage at fixed power until the target state of charge is reached.",
+        "POWER_LIMIT_INFO": "The actual charging or discharging power may be lower than configured, e.g. due to limits of the inverter, battery, grid settings, or protection functions such as the emergency capacity reserve.",
+        "SMART_CHARGE": "Smart charging",
+        "SMART_INFO": "The schedule charges the storage to the target state of charge by the selected target time as cost-effectively as possible.",
+        "SMART_TARIFF_REQUIRED": "Smart charging requires active charging from the grid to be enabled in the storage settings.",
+        "START": "Start",
+        "STOP": "Stop",
+        "STORAGE_SETTINGS_LINK": "Go to storage settings",
+        "TARGET_POWER": "Target power",
+        "TYPE_MANUAL": "Manual",
+        "TYPE_SMART": "Smart"
+    },
     "STORAGE_SETTINGS": {
         "CHARGE_FROM_GRID": "Charging from the grid",
         "CHARGE_FROM_GRID_DESCRIPTION": "When electricity prices are low, the battery charges from the grid. The energy is available later when electricity is more expensive.",

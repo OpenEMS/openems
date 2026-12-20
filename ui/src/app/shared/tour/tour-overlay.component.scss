@@ -35,6 +35,8 @@
     z-index: 10000;
     width: 100vw;
     height: 100vh;
+    // Excludes the dynamic browser toolbars on mobile browsers
+    height: 100dvh;
     pointer-events: none;
 }
 
@@ -42,8 +44,10 @@
     position: fixed;
     z-index: 10002;
     box-sizing: border-box;
-    width: min(88vw, 60vh);
+    // Grows with the viewport height on desktops, but stays at least 28rem wide on landscape smartphones
+    width: min(88vw, max(60vh, 28rem));
     max-height: 88vh;
+    max-height: 88dvh;
     overflow-y: auto;
     padding: min(7.5vw, 3vh);
     margin: 0;
@@ -70,6 +74,11 @@
     --background: transparent;
     --color: var(--ion-text-color);
     box-shadow: none;
+}
+
+// Aligns the title with the text below
+.tour-header {
+    --ion-grid-column-padding: 0;
 }
 
 .tour-tooltip.visible {
@@ -187,4 +196,35 @@
     background: rgb(0 0 0 / 55%);
     backdrop-filter: blur(min(0.5vw, 0.5vh));
     pointer-events: none;
+}
+
+// Smaller spacing, title and avatar on smartphones, so the tooltip leaves room for the targets
+.tour-tooltip.compact {
+    padding: 0.75rem 1rem 0.5rem;
+
+    .tour-header {
+        padding-bottom: calc(var(--ion-padding, 1rem) / 2);
+    }
+
+    ion-card-title {
+        font-size: 1.25rem;
+    }
+
+    .tour-footer {
+        --ion-grid-column-padding: 0.125rem;
+        padding: calc(var(--ion-padding, 1rem) / 2) 0 0;
+    }
+
+    .tour-text-layout {
+        gap: 0.5rem;
+    }
+
+    .tour-avatar {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    .tour-bubble {
+        padding: 0.5rem 0.75rem;
+    }
 }
