@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 
@@ -25,7 +24,6 @@ import { ChartAxis, HistoryUtils, YAxisType } from "src/app/shared/utils/utils";
         ReactiveFormsModule,
         CommonModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,

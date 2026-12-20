@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute } from "@angular/router";
 import { AngularDelegate, ModalController } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { Subject } from "rxjs";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -38,8 +38,9 @@ describe("ControllerHeatAddTaskComponent", () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             teardown: { destroyAfterEach: false },
-            imports: [HeatEditTaskComponent, TranslateModule.forRoot()],
+            imports: [HeatEditTaskComponent],
             providers: [
+                provideTranslateService(),
                 { provide: Websocket, useValue: {} },
                 { provide: ActivatedRoute, useValue: {} },
                 { provide: Service, useValue: serviceMock },

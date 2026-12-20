@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyFieldConfig, FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { environment } from "src/environments";
 import { ComponentJsonApiRequest } from "../../jsonrpc/request/componentJsonApiRequest";
 import { Service, Websocket } from "../../shared";
@@ -74,7 +74,7 @@ export type SaveResult =
     templateUrl: "./system-location-validator.component.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [IonicModule, ReactiveFormsModule, FormlyModule, TranslatePipe],
 })
 export class SystemLocationValidatorComponent implements OnInit {
     @Input() public systemLocation!: SystemLocationSource;

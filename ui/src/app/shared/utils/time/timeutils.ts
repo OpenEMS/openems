@@ -60,7 +60,7 @@ export class TimeUtils {
      * @returns (minutes: number) ⇒ formatted time string
      */
     public static CONVERT_MINUTE_TO_TIME_OF_DAY = (translate: TranslateService, locale: string) => {
-        const effectiveLocale = locale ?? translate.currentLang ?? Language.DEFAULT.key;
+        const effectiveLocale = locale ?? translate.currentLang() ?? Language.DEFAULT.key;
         const dtf = new Intl.DateTimeFormat(effectiveLocale, { hour: "2-digit", minute: "2-digit" });
 
         // Helper to get a translated suffix

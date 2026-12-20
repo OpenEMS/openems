@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked }
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
 import { TaskService } from "src/app/shared/components/schedule/task-service";
@@ -23,7 +22,7 @@ import { EssOneShotFormModel, EssOneShotPayload, OneShotDirection, OneShotType, 
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })
 export class CommonStorageManualControlComponent extends AbstractFormlyComponent<EssOneShotFormModel> {

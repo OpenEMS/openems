@@ -3,7 +3,7 @@ import { Component, inject } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, Edge, EdgeConfig, Websocket } from "src/app/shared/shared";
@@ -14,7 +14,7 @@ import { SharedIoChannelSingleThreshold } from "../shared/shared";
 @Component({
     templateUrl: "../../../../../../shared/components/formly/formly-field-modal/template.html",
     standalone: true,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })
 export class ControllerIoChannelSingleThresholdHomeComponent extends AbstractFormlyComponent {

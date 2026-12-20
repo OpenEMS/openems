@@ -1,7 +1,7 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, Input, OnDestroy, OnInit } from "@angular/core";
 import { IonicModule, ModalController } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { Subject } from "rxjs";
 import { JsonrpcResponseSuccess } from "src/app/shared/jsonrpc/base";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
@@ -17,7 +17,7 @@ import { CategorizedComponents, EdgeConfig } from "../../edge/edgeconfig";
     templateUrl: "./status.component.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, TranslateModule, IonicModule],
+    imports: [CommonModule, TranslatePipe, IonicModule],
 })
 export class StatusSingleComponent implements OnInit, OnDestroy {
     private static readonly SELECTOR = "oe-status-single";

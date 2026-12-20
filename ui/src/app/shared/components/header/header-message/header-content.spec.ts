@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { provideRouter, Router } from "@angular/router";
 import { ModalController } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { BehaviorSubject } from "rxjs";
 import { Theme } from "src/app/edge/history/shared";
 import { PlatFormService } from "src/app/platform.service";
@@ -81,8 +81,9 @@ describe("AppHeaderContentComponent mobile identity", () => {
             },
         });
         await TestBed.configureTestingModule({
-            imports: [AppHeaderContentComponent, TranslateModule.forRoot()],
+            imports: [AppHeaderContentComponent],
             providers: [
+                provideTranslateService(),
                 provideRouter([]),
                 {
                     provide: Service,

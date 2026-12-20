@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormControl, FormGroup } from "@angular/forms";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 
 import { TimeLineComponent } from "./picktime.component";
 
@@ -11,7 +11,8 @@ describe("Picktime", () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TimeLineComponent, TranslateModule.forRoot()],
+            imports: [TimeLineComponent],
+            providers: [provideTranslateService()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TimeLineComponent);

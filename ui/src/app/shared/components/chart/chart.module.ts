@@ -3,7 +3,7 @@ import { NgModule } from "@angular/core";
 import { BrowserModule } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerComponent, NgxSpinnerModule } from "ngx-spinner";
 
@@ -18,7 +18,7 @@ import { ChartLegendComponent } from "./legend/legend";
     imports: [
         IonicModule,
         PipeComponentsModule,
-        TranslateModule,
+        TranslatePipe,
         BaseChartDirective,
         CommonModule,
         NgxSpinnerModule.forRoot({

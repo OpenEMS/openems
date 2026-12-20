@@ -1,7 +1,6 @@
 import { Component, inject, Input } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { Chart, ChartDataset, ChartOptions, ChartType } from "chart.js";
 import { isEqual, startOfDay } from "date-fns";
 import { BaseChartDirective } from "ng2-charts";
@@ -26,7 +25,6 @@ Chart.register(ChartConstants.Plugins.SYNC_CHARTS());
         BaseChartDirective,
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,

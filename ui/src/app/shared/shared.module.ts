@@ -7,7 +7,7 @@ import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
 import { FORMLY_CONFIG, FormlyFieldConfig, FormlyModule } from "@ngx-formly/core";
 import { FormlyIonicModule } from "@ngx-formly/ionic";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateDirective, TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { FormlyCurrentUserAlertingComponent } from "../edge/settings/alerting/formly/formly-current-user-alerting";
@@ -345,7 +345,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         HelpPopoverButtonComponent,
         FlatWidgetButtonComponent,
         HelpButtonComponent,
@@ -411,7 +412,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         PickDateTimeRangeComponent,
         TimeLineComponent,
     ],

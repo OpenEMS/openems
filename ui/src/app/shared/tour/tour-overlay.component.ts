@@ -1,7 +1,7 @@
 import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, viewChild, } from "@angular/core";
 
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { addIcons } from "ionicons";
 import { Service } from "../service/service";
 import { NAVIGATION_TOUR } from "./navigation-tour";
@@ -25,7 +25,7 @@ type AccordionGroupValue = IonicAccordionGroupElement["value"];
 @Component({
     selector: "app-tour-overlay",
     standalone: true,
-    imports: [IonicModule, TranslateModule],
+    imports: [IonicModule, TranslatePipe],
     templateUrl: "./tour-overlay.component.html",
     styleUrl: "./tour-overlay.component.scss",
 })

@@ -5,7 +5,7 @@ import { ReactiveFormsModule } from "@angular/forms";
 import { BrowserModule } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { LabelToLinesPipe } from "src/app/shared/pipe/label-to-lines/label-to-lines.pipe";
 import { PipeComponentsModule, PipeModule } from "src/app/shared/pipe/pipe.module";
 import { CommonUiModule } from "../common-ui.module";
@@ -45,7 +45,7 @@ import { NotificationComponent } from "./shared/notification/notification";
         ChartComponentsModule,
         HelpButtonComponent,
         FlatWidgetPercentagebarComponent,
-        TranslateModule,
+        TranslatePipe,
         FooterContentComponent,
         LabelToLinesPipe,
         NavigationBackButtonComponent,

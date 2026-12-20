@@ -4,7 +4,7 @@ import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
 
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { PipeComponentsModule } from "../../pipe/pipe.module";
 import { OeImageComponent } from "../oe-img/oe-img";
 import { OeLinkComponent } from "../oe-link/oe-link";
@@ -27,7 +27,7 @@ import { ModalHorizontalLineComponent } from "./model-horizontal-line/modal-hori
         IonicModule,
         CommonModule,
         PipeComponentsModule,
-        TranslateModule,
+        TranslatePipe,
         HelpButtonComponent,
         OeImageComponent,
         ModalCardLineComponent,
@@ -68,7 +68,7 @@ export class ModalComponentsModule {}
         ReactiveFormsModule,
         RouterModule,
         FormsModule,
-        TranslateModule,
+        TranslatePipe,
         PipeComponentsModule,
         ModalComponentsModule,
     ],

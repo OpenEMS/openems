@@ -1,7 +1,6 @@
 import { Component, computed, effect, Type, untracked } from "@angular/core";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ScheduleChartComponent } from "src/app/shared/components/chart/schedule-chart/schedule-chart";
 import { TimeLineChartComponent } from "src/app/shared/components/chart/timeline-chart/timeline-chart";
@@ -31,7 +30,7 @@ import { ScheduleChartOrder, ScheduleViewModel } from "./schedule-chart-order";
 @Component({
     selector: "oe-schedule",
     templateUrl: "../../shared/components/formly/formly-field-modal/template.html",
-    imports: [CommonUiModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonUiModule, ReactiveFormsModule, FormlyModule],
 })
 export class ScheduleComponent extends AbstractFormlyComponent<ScheduleViewModel> {
     protected override formlyWrapper:

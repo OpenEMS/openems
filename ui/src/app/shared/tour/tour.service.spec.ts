@@ -1,7 +1,7 @@
 import { Injector, computed, runInInjectionContext, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { DefaultUrlSerializer, Router } from "@angular/router";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { DeviceDetectorService } from "ngx-device-detector";
 import { DefaultTypes } from "src/app/shared/type/defaulttypes";
 import { environment } from "src/environments";
@@ -113,8 +113,8 @@ describe("TourService", () => {
             load: jasmine.createSpy("load").and.resolveTo(ThemeNavigationTour),
         };
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
             providers: [
+                provideTranslateService(),
                 TourService,
                 { provide: Router, useValue: router },
                 { provide: Service, useValue: { currentEdge: () => currentEdge } },

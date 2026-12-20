@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, OnDestroy } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { v4 as uuidv4 } from "uuid";
 import { CommonUiModule } from "../../common-ui.module";
@@ -33,7 +33,7 @@ import { OAuthService } from "./oauth.service";
         </ion-grid>
     </ion-content>`,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgxSpinnerModule, CommonUiModule, TranslateModule],
+    imports: [NgxSpinnerModule, CommonUiModule],
 })
 export class OAuthCallBackComponent implements OnDestroy {
     public static readonly ID: string = "oauthcallback";

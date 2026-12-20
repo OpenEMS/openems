@@ -1,6 +1,6 @@
 import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 
 import { PlatFormService } from "src/app/platform.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -30,8 +30,9 @@ describe("CapacityExtensionStatusBannerComponent", () => {
         );
 
         await TestBed.configureTestingModule({
-            imports: [CapacityExtensionStatusBannerComponent, TranslateModule.forRoot()],
+            imports: [CapacityExtensionStatusBannerComponent],
             providers: [
+                provideTranslateService(),
                 PlatFormService,
                 RouteService,
                 Service,

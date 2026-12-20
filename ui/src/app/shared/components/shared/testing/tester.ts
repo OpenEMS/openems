@@ -364,7 +364,7 @@ export class OeChartTester {
             chartType,
             testContext,
             channels,
-            testContext.translate.currentLang,
+            testContext.translate.currentLang(),
             config,
             configuration.datasets,
             xAxisScalingType,

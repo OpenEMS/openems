@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { AngularDelegate, ModalController } from "@ionic/angular";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { routes } from "src/app/app-routing.module";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { PlatFormService } from "src/app/platform.service";
@@ -26,8 +26,9 @@ describe("InstallAppComponent: install -> update navigation (NG04002 regression)
             },
         );
         await TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot(), PipeComponentsModule],
+            imports: [PipeComponentsModule],
             providers: [
+                provideTranslateService(),
                 { provide: Service, useValue: serviceSpyObject },
                 { provide: AngularDelegate, useValue: {} },
                 { provide: Websocket, useValue: DummyWebsocket },

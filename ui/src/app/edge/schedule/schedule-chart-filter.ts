@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, Signal } from "@angular/core";
 import { IonicModule, ItemReorderCustomEvent } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
 export type ScheduleChartFilterOption = {
     id: string;
@@ -11,7 +11,7 @@ export type ScheduleChartFilterOption = {
     selector: "oe-schedule-chart-filter",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [IonicModule, TranslateModule],
+    imports: [IonicModule, TranslatePipe],
     template: `
         <ion-card>
             <ion-note>
