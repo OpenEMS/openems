@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, Injector } from "@angular/core";
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
@@ -19,7 +19,7 @@ import { CommonChpPercentagebarComponent } from "./percentagebar/percentagebar";
     selector: "oe-controller-chp-home",
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })
 export class ControllerChpHomeComponent extends AbstractFormlyComponent<ChpViewModel> {

@@ -3,7 +3,7 @@ import { TestBed } from "@angular/core/testing";
 import { Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { AngularDelegate, GestureController, ModalController } from "@ionic/angular";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { routes } from "src/app/app-routing.module";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { PlatFormService } from "src/app/platform.service";
@@ -114,9 +114,9 @@ describe("NavigationService", () => {
     beforeEach(async () => {
         service = jasmine.createSpyObj<Service>("Service", ["getCurrentEdge"], {});
         await TestBed.configureTestingModule({
-            declarations: [],
-            imports: [TranslateModule.forRoot(), PipeComponentsModule],
+            imports: [PipeComponentsModule],
             providers: [
+                provideTranslateService(),
                 { provide: Service, useValue: serviceSpyObject },
                 { provide: AngularDelegate, useValue: {} },
                 { provide: Websocket, useValue: DummyWebsocket },

@@ -3,7 +3,7 @@ import { ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { skip, takeUntil } from "rxjs";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { PickDateStandaloneComponent } from "src/app/shared/components/pickdate/pickdate-standalone";
@@ -20,7 +20,7 @@ import { ControllerIoHeatingElementChartComponent } from "../chart/chart";
     templateUrl: "../../../../../../../shared/components/formly/formly-field-modal/template.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule, ComponentsBaseModule],
+    imports: [IonicModule, ReactiveFormsModule, FormlyModule, ComponentsBaseModule],
 })
 export class ControllerHeatingElementHistoryComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";

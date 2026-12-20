@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { TZDate } from "@date-fns/tz";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { addDays } from "date-fns";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { Converter } from "src/app/shared/components/shared/converter";
@@ -22,7 +22,7 @@ import { SharedControllerIoHeatingRoom } from "../shared/shared";
     standalone: true,
     providers: [{ provide: DataService, useClass: LiveDataService }],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class ControllerIoHeatingRoomHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";

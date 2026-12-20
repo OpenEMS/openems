@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { TaskFormTimePickerComponent } from "./timepicker";
 
 describe("TaskFormTimePickerComponent", () => {
@@ -8,7 +8,8 @@ describe("TaskFormTimePickerComponent", () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TaskFormTimePickerComponent, TranslateModule.forRoot()],
+            imports: [TaskFormTimePickerComponent],
+            providers: [provideTranslateService()],
         }).compileComponents();
 
         fixture = TestBed.createComponent(TaskFormTimePickerComponent);

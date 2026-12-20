@@ -1,7 +1,7 @@
 import { NgModule } from "@angular/core";
 import { BrowserModule } from "@angular/platform-browser";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
@@ -20,7 +20,7 @@ import { CurrentAndVoltageOverviewComponent } from "./overview/currentVoltage.ov
         BrowserModule,
         IonicModule,
         FooterNavigationModule,
-        TranslateModule,
+        TranslatePipe,
         BaseChartDirective,
         BaseChartDirective,
         HistoryDataErrorModule,
@@ -35,9 +35,7 @@ import { CurrentAndVoltageOverviewComponent } from "./overview/currentVoltage.ov
         CurrentVoltageAsymmetricChartComponent,
         CurrentVoltageSymmetricChartComponent,
     ],
-    declarations: [
-        CurrentAndVoltageOverviewComponent,
-    ],
+    declarations: [CurrentAndVoltageOverviewComponent],
     exports: [
         CurrentAndVoltageOverviewComponent,
         CurrentVoltageOverviewComponent,
@@ -45,4 +43,4 @@ import { CurrentAndVoltageOverviewComponent } from "./overview/currentVoltage.ov
         CurrentVoltageSymmetricChartComponent,
     ],
 })
-export class CurrentVoltageModule { }
+export class CurrentVoltageModule {}

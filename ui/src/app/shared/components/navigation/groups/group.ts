@@ -2,7 +2,7 @@ import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -19,7 +19,7 @@ import { NavigationTree } from "../shared";
     standalone: true,
     imports: [
         CommonUiModule,
-        TranslateModule,
+        TranslatePipe,
         PipeComponentsModule,
         NavigationLabelLineComponent,
         ForwardNavigationOptions,

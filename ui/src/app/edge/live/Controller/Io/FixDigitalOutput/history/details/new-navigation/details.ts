@@ -1,7 +1,6 @@
 import { Component, LOCALE_ID, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { AbstractHistoryChartOverview } from "src/app/shared/components/chart/abstractHistoryChartOverview";
 import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
@@ -17,7 +16,6 @@ import { ChartComponent } from "../chart/chart";
     imports: [
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         PickdateComponentModule,
         HistoryDataErrorModule,

@@ -1,7 +1,7 @@
 import { Injector, ModelSignal, signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RangeChangeEventDetail } from "@ionic/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { EdgeConfig } from "src/app/shared/components/edge/edgeconfig";
 import { DummyConfig } from "src/app/shared/components/edge/edgeconfig.spec";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -29,8 +29,9 @@ describe("EvseSmartPayloadComponent", () => {
         spyOn(edge, "getConfigSignal").and.returnValue(signal(config));
 
         await TestBed.configureTestingModule({
-            imports: [EvseSmartPayloadComponent, TranslateModule.forRoot()],
+            imports: [EvseSmartPayloadComponent],
             providers: [
+                provideTranslateService(),
                 {
                     provide: Service,
                     useValue: {

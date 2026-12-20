@@ -3,9 +3,8 @@ import { Component } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { ComponentsModule } from "src/app/shared/components/components.module";
-
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { ChannelAddress, EdgeConfig } from "src/app/shared/shared";
@@ -15,7 +14,7 @@ import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils
     selector: "channelsingleThresholdWidget",
     templateUrl: "./flat.html",
     standalone: true,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule, ComponentsModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslatePipe, ComponentsModule],
 })
 export class FlatComponent extends AbstractFlatWidget {
     protected controllerLines: { name: string; channelAddress: string }[] = [];

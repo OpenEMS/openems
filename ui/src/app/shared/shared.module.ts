@@ -7,7 +7,7 @@ import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
 import { FORMLY_CONFIG, FormlyFieldConfig, FormlyModule } from "@ngx-formly/core";
 import { FormlyIonicModule } from "@ngx-formly/ionic";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateDirective, TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { FormlyCurrentUserAlertingComponent } from "../edge/settings/alerting/formly/formly-current-user-alerting";
@@ -32,7 +32,6 @@ import { FormlyRadioTypeComponent } from "./components/formly/formly-radio/forml
 import { FormlyReorderGroupComponent } from "./components/formly/formly-reorder-group/formly-reorder-group";
 import { FormlySelectComponent } from "./components/formly/formly-select/formly-select";
 import { FormlySelectOptionsWithImageModalComponent } from "./components/formly/formly-select/formly-select-with-image-modal/select-with-image-modal.component";
-
 import { FormlySelectFieldModalComponent } from "./components/formly/formly-select-field-modal.component";
 import { FormlySelectFieldExtendedWrapperComponent } from "./components/formly/formly-select-field.extended";
 import { FormlyFieldWithLoadingAnimationComponent } from "./components/formly/formly-skeleton-wrapper";
@@ -345,7 +344,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         HelpPopoverButtonComponent,
         FlatWidgetButtonComponent,
         HelpButtonComponent,
@@ -411,7 +411,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         PickDateTimeRangeComponent,
         TimeLineComponent,
     ],

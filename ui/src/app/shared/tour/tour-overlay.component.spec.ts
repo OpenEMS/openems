@@ -1,6 +1,6 @@
 import { signal } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { Service } from "../service/service";
 import { TourOverlayComponent } from "./tour-overlay.component";
 import { TourStep } from "./tour-step";
@@ -34,8 +34,9 @@ describe("TourOverlayComponent", () => {
         };
 
         await TestBed.configureTestingModule({
-            imports: [TourOverlayComponent, TranslateModule.forRoot()],
+            imports: [TourOverlayComponent],
             providers: [
+                provideTranslateService(),
                 { provide: TourService, useValue: tourServiceMock },
                 { provide: Service, useValue: { getIsSmartphoneResolution: () => isSmartphone } },
             ],

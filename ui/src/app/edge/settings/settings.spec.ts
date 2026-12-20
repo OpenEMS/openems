@@ -5,7 +5,7 @@ import { LOCALE_ID, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { provideRouter } from "@angular/router";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { TranslateLoader, TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { BehaviorSubject } from "rxjs";
 import { DummyConfig } from "src/app/shared/components/edge/edgeconfig.spec";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
@@ -38,17 +38,12 @@ describe("Edge", () => {
     });
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [
-                SettingsComponent,
-                TranslateModule.forRoot({
-                    loader: {
-                        provide: TranslateLoader,
-                        useClass: MyTranslateLoader,
-                    },
+            imports: [SettingsComponent],
+            providers: [
+                provideTranslateService({
+                    loader: MyTranslateLoader,
                     fallbackLang: Language.DEFAULT.key,
                 }),
-            ],
-            providers: [
                 provideRouter([]),
                 { provide: NavigationService, useValue: navigationServiceStub },
                 { provide: UserService, useValue: userServiceSpyObj },

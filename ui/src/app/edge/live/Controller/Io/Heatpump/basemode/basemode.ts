@@ -3,7 +3,6 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
 import { takeUntil } from "rxjs";
 import { AbstractFormlyComponent, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, EdgeConfig } from "src/app/shared/shared";
@@ -16,7 +15,7 @@ import { BaseMode, HeatpumpMode, ManualState, SharedControllerIoHeatpump } from 
     templateUrl: "../../../../../../shared/components/formly/formly-field-modal/template.html",
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: true,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class ControllerIoHeatpumpBaseModeComponent extends AbstractFormlyComponent<{ mode: HeatpumpMode }> {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
