@@ -1,5 +1,4 @@
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
-
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { TooltipItem } from "chart.js";

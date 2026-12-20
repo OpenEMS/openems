@@ -1,5 +1,4 @@
 import { DecimalPipe } from "@angular/common";
-
 import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "../../components/shared/converter";
 import { Utils } from "../../shared";

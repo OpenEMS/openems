@@ -1,5 +1,4 @@
 import { Component, DestroyRef, ElementRef, HostListener, computed, effect, inject, signal, viewChild, } from "@angular/core";
-
 import { IonicModule } from "@ionic/angular";
 import { TranslatePipe } from "@ngx-translate/core";
 import { addIcons } from "ionicons";
