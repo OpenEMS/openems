@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ExecutionException;
 
+import org.eclipse.paho.mqttv5.client.MqttConnectionOptions;
+import org.eclipse.paho.mqttv5.common.MqttException;
 import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
@@ -18,35 +20,64 @@ import io.openems.edge.bridge.mqtt.api.QoS;
  */
 public class Mqtt5ConnectionHandlerTest {
 
+	private static class RecordingCallback implements MqttConnectionHandler.ConnectionCallback {
+		private int connections;
+		private int failures;
+
+		@Override
+		public void onConnected() {
+			this.connections++;
+		}
+
+		@Override
+		public void onConnectionFailed(String error) {
+			this.failures++;
+		}
+
+		@Override
+		public void onDisconnected(String reason) {
+			throw new AssertionError(reason);
+		}
+	}
+
 	@Test
-	public void testConnectCompleteDoesNotRepeatConnectionNotification() throws Exception {
-		var handler = new Mqtt5ConnectionHandler(MyConfig.create().build(), "tcp://localhost:1883", "client");
-		var callback = new MqttConnectionHandler.ConnectionCallback() {
-			private int connections;
-
+	public void testConnectNotifiesOnce() {
+		var handler = new Mqtt5ConnectionHandler(MyConfig.create().build(), "tcp://localhost:1883", "client") {
 			@Override
-			public void onConnected() {
-				this.connections++;
-			}
-
-			@Override
-			public void onConnectionFailed(String error) {
-				throw new AssertionError(error);
-			}
-
-			@Override
-			public void onDisconnected(String reason) {
-				throw new AssertionError(reason);
+			void connectAndWait(MqttConnectionOptions options) {
+				this.connectComplete(false, "tcp://localhost:1883");
 			}
 		};
-		var field = Mqtt5ConnectionHandler.class.getDeclaredField("connectionCallback");
-		field.setAccessible(true);
-		field.set(handler, callback);
+		var callback = new RecordingCallback();
+		try {
+			handler.connect(callback);
+			assertEquals(1, callback.connections);
+			assertEquals(0, callback.failures);
+		} finally {
+			handler.disconnect();
+		}
+	}
 
-		// connect() notifies the bridge after waitForCompletion(). Paho also calls connectComplete().
-		callback.onConnected();
-		handler.connectComplete(false, "tcp://localhost:1883");
-		assertEquals(1, callback.connections);
+	@Test
+	public void testConnectCompleteAfterTimeoutNotifiesBridge() {
+		var config = MyConfig.create().setReconnectDelayMs(60000).build();
+		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client") {
+			@Override
+			void connectAndWait(MqttConnectionOptions options) throws MqttException {
+				throw new MqttException(32000); // Paho client timeout
+			}
+		};
+		var callback = new RecordingCallback();
+		try {
+			handler.connect(callback);
+			assertEquals(1, callback.failures);
+			assertEquals(0, callback.connections);
+
+			handler.connectComplete(false, "tcp://localhost:1883");
+			assertEquals(1, callback.connections);
+		} finally {
+			handler.disconnect();
+		}
 	}
 
 	@Test

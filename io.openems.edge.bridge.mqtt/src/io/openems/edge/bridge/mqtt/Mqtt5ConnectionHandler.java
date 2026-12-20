@@ -58,9 +58,6 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 		this.shouldReconnect = true;
 
 		try {
-			this.client = new MqttAsyncClient(this.serverUri, this.clientId);
-			this.client.setCallback(this);
-
 			var options = new MqttConnectionOptions();
 			options.setCleanStart(this.config.cleanSession());
 			options.setKeepAliveInterval(this.config.keepAliveInterval());
@@ -81,15 +78,19 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 				options.setWill(this.config.lwtTopic(), willMessage);
 			}
 
-			this.client.connect(options).waitForCompletion(30000);
-			this.log.info("Connected to MQTT broker using MQTT 5.0: {}", this.serverUri);
-			callback.onConnected();
+			this.connectAndWait(options);
 
 		} catch (MqttException e) {
 			this.log.error("MQTT 5.0 connection failed: {}", e.getMessage());
 			callback.onConnectionFailed(e.getMessage());
 			this.scheduleReconnect();
 		}
+	}
+
+	void connectAndWait(MqttConnectionOptions options) throws MqttException {
+		this.client = new MqttAsyncClient(this.serverUri, this.clientId);
+		this.client.setCallback(this);
+		this.client.connect(options).waitForCompletion(30000);
 	}
 
 	private void scheduleReconnect() {
@@ -248,8 +249,12 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 
 	@Override
 	public void connectComplete(boolean reconnect, String serverUri) {
-		// Automatic reconnect is disabled. connect() notifies the bridge after waitForCompletion()
-		// on every connection, including retries. The bridge restores its subscriptions there.
+		// Paho can complete a connection after waitForCompletion() has timed out.
+		// Notify the bridge only here so it restores its subscriptions once.
+		this.log.info("{}connected to MQTT broker: {}", reconnect ? "Re" : "", serverUri);
+		if (this.connectionCallback != null) {
+			this.connectionCallback.onConnected();
+		}
 	}
 
 	@Override
