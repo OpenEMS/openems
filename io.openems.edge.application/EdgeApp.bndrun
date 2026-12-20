@@ -496,6 +496,7 @@
 	io.openems.wrapper.javaluator;version=snapshot,\
 	io.openems.wrapper.javax.activation;version=snapshot,\
 	io.openems.wrapper.jenetics;version=snapshot,\
+	io.openems.wrapper.json-logic-java;version=snapshot,\
 	io.openems.wrapper.kotlinx-coroutines-core-jvm;version=snapshot,\
 	io.openems.wrapper.olcut;version=snapshot,\
 	io.openems.wrapper.opczip;version=snapshot,\
