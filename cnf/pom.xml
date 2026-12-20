@@ -459,7 +459,7 @@
 			-->
 			<groupId>org.apache.felix</groupId>
 			<artifactId>org.apache.felix.fileinstall</artifactId>
-			<version>3.7.4</version>
+			<version>3.7.6</version>
 		</dependency>
 		<dependency>
 			<!--
