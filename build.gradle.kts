@@ -34,7 +34,7 @@ dependencyLocking {
 dependencies {
 	subprojects
 		.filter { it.plugins.hasPlugin("biz.aQute.bnd") }
-		.forEach { jacocoAggregation(it) }
+		.forEach { jacocoAggregation(project(it.path)) }
 }
 
 fun Project.isEdgeBundle(): Boolean =
