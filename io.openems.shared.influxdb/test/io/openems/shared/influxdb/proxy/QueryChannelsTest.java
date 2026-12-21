@@ -30,8 +30,8 @@ class QueryChannelsTest {
 	@Test
 	void testDropsQuoteInjection() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
-		var result = QueryChannels.of(Set.of(safe,
-				new ChannelAddress("_sum", "EssActivePower\") AS x FROM data WHERE edge='2';--")));
+		var result = QueryChannels
+				.of(Set.of(safe, new ChannelAddress("_sum", "EssActivePower\") AS x FROM data WHERE edge='2';--")));
 		assertTrue(result.stream().toList().contains(safe));
 		assertEquals(1, result.stream().count());
 	}
@@ -71,9 +71,8 @@ class QueryChannelsTest {
 	@Test
 	void testDropsWildcards() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
-		var result = QueryChannels.of(Set.of(safe,
-				new ChannelAddress("meter*", "ActivePower"),
-				new ChannelAddress("*", "*Power")));
+		var result = QueryChannels
+				.of(Set.of(safe, new ChannelAddress("meter*", "ActivePower"), new ChannelAddress("*", "*Power")));
 		assertTrue(result.stream().toList().contains(safe));
 		assertEquals(1, result.stream().count());
 	}
@@ -97,8 +96,9 @@ class QueryChannelsTest {
 
 	@Test
 	void testAcceptsFromStringBuiltAddresses() throws OpenemsNamedException {
-		// Exercise the accept path of clause 3 (toString == componentId + "/" + channelId)
-		// with fromString-built addresses, which is the construction path every real
+		// Exercise the accept path of clause 3 (toString == componentId + "/" +
+		// channelId) with fromString-built addresses, which is the construction path
+		// every real
 		// JSON-RPC request uses.
 		var fromString = ChannelAddress.fromString("_sum/EssActivePower");
 		var result = QueryChannels.of(Set.of(fromString));

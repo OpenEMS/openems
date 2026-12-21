@@ -7,11 +7,11 @@ import org.junit.jupiter.api.Test;
 import com.google.common.collect.ImmutableList;
 
 import io.openems.common.channel.Level;
+import io.openems.edge.controller.cleverpv.Types.SendData;
 import io.openems.edge.controller.cleverpv.Types.SendData.ActiveControlModes;
 import io.openems.edge.controller.cleverpv.Types.SendData.AvailableControlModes;
 import io.openems.edge.controller.cleverpv.Types.SendData.CurrentData;
 import io.openems.edge.controller.cleverpv.Types.SendData.Ess;
-import io.openems.edge.controller.cleverpv.Types.SendData;
 
 class TypesTest {
 

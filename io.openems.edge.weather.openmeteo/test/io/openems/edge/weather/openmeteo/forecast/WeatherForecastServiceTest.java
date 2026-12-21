@@ -152,7 +152,7 @@ class WeatherForecastServiceTest {
 
 		// Assert last update
 		assertEquals(clock.instant(), this.weatherForecastService.getLastUpdate());
-		
+
 		// Assert callback
 		verify(callback).run();
 	}

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
+import org.opentest4j.AssertionFailedError;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -33,7 +34,6 @@ import io.openems.edge.common.test.DummyUserService;
 import io.openems.edge.controller.api.rest.DummyJsonRpcRestHandlerFactory;
 import io.openems.edge.controller.api.rest.JsonRpcRestHandler;
 import io.openems.edge.controller.test.ControllerTest;
-import org.opentest4j.AssertionFailedError;
 
 class ControllerApiRestReadOnlyImplTest {
 

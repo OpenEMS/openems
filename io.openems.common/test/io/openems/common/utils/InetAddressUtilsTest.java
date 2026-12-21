@@ -1,7 +1,7 @@
 package io.openems.common.utils;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.Inet4Address;
 import java.net.UnknownHostException;
@@ -34,14 +34,14 @@ class InetAddressUtilsTest {
 	@Test
 	void testParseOrError1() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		InetAddressUtils.parseOrError(null);
+			InetAddressUtils.parseOrError(null);
 		});
 	}
 
 	@Test
 	void testParseOrError2() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		InetAddressUtils.parseOrError("");
+			InetAddressUtils.parseOrError("");
 		});
 	}
 

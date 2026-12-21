@@ -51,13 +51,12 @@ class ProfileTest {
 	@Test
 	void testChargePointAbilitiesSerializerWithPhaseSwitch() {
 		var original = ChargePointAbilities.create()
-				.setApplySetPoint(new ApplySetPoint.Ability.Ampere(THREE_PHASE, 6, 32))
-				.setIsEvConnected(true)
-				.setIsReadyForCharging(true)
-				.setPhaseSwitchManual(PhaseSwitchDirection.TO_SINGLE_PHASE)
+				.setApplySetPoint(new ApplySetPoint.Ability.Ampere(THREE_PHASE, 6, 32)) //
+				.setIsEvConnected(true) //
+				.setIsReadyForCharging(true) //
+				.setPhaseSwitchManual(PhaseSwitchDirection.TO_SINGLE_PHASE) //
 				.build();
 		var serializer = ChargePointAbilities.serializer();
-
 		var deserialized = serializer.deserialize(serializer.serialize(original).getAsJsonObject());
 
 		assertEquals(original.isEvConnected(), deserialized.isEvConnected());
@@ -69,9 +68,9 @@ class ProfileTest {
 	@Test
 	void testChargePointAbilitiesSerializerWithoutPhaseSwitch() {
 		var original = ChargePointAbilities.create()
-				.setApplySetPoint(new ApplySetPoint.Ability.Watt(SINGLE_PHASE, 1380, 3680))
-				.setIsEvConnected(false)
-				.setIsReadyForCharging(false)
+				.setApplySetPoint(new ApplySetPoint.Ability.Watt(SINGLE_PHASE, 1380, 3680)) //
+				.setIsEvConnected(false) //
+				.setIsReadyForCharging(false) //
 				.build();
 		var serializer = ChargePointAbilities.serializer();
 		var serialized = serializer.serialize(original).getAsJsonObject();
@@ -85,10 +84,9 @@ class ProfileTest {
 	void testChargePointAbilitiesSerializerWithPhaseSwitchWithoutZeroSetPoint() {
 		var original = ChargePointAbilities.create()
 				.setApplySetPoint(new ApplySetPoint.Ability.Ampere(THREE_PHASE, 6, 32))
-				.setPhaseSwitchManualWithoutZeroSetPoint(PhaseSwitchDirection.TO_SINGLE_PHASE)
+				.setPhaseSwitchManualWithoutZeroSetPoint(PhaseSwitchDirection.TO_SINGLE_PHASE) //
 				.build();
 		var serializer = ChargePointAbilities.serializer();
-
 		var deserialized = serializer.deserialize(serializer.serialize(original).getAsJsonObject());
 
 		assertEquals(original, deserialized);

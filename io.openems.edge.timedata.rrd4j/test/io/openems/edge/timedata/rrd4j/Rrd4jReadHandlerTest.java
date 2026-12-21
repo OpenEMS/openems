@@ -91,7 +91,8 @@ class Rrd4jReadHandlerTest {
 		final var sorted = Rrd4jReadHandler.getArchivesSortedByArcStep(this.db);
 		long lastStepSize = 0L;
 		for (var archive : sorted) {
-			assertTrue(lastStepSize < archive.getArcStep(), "The last step size should be lower than the next step size.");
+			assertTrue(lastStepSize < archive.getArcStep(),
+					"The last step size should be lower than the next step size.");
 			lastStepSize = archive.getArcStep();
 		}
 

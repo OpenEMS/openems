@@ -1,6 +1,5 @@
 package io.openems.edge.controller.ess.sohcycle;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;

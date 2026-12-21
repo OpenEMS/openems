@@ -75,8 +75,8 @@ class QueryHistoricDataTest {
 	void testNoneAreAvailable() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 1, 0, 5, 0, 0, ZoneId.of("UTC"));
-		assertThrows(OpenemsNamedException.class,
-				() -> this.timedataManager.queryHistoricData("edge0", from, to, Set.of(CHANNEL_UNDEFINED), new Resolution(5, ChronoUnit.MINUTES)));
+		assertThrows(OpenemsNamedException.class, () -> this.timedataManager.queryHistoricData("edge0", from, to,
+				Set.of(CHANNEL_UNDEFINED), new Resolution(5, ChronoUnit.MINUTES)));
 	}
 
 	@Test

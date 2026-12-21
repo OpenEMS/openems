@@ -43,7 +43,8 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 	 * Creates a new MQTT 5 connection handler.
 	 *
 	 * @param config    the configuration
-	 * @param serverUri the broker URI (e.g. tcp://localhost:1883 or ssl://localhost:8883)
+	 * @param serverUri the broker URI (e.g. tcp://localhost:1883 or
+	 *                  ssl://localhost:8883)
 	 * @param clientId  the client ID
 	 */
 	public Mqtt5ConnectionHandler(Config config, String serverUri, String clientId) {

@@ -94,7 +94,7 @@ class PlcNextEssImplTest {
 			@Override
 			public CompletableFuture<HttpResponse<String>> request(Endpoint endpoint) {
 				if (endpoint.url().contains(PlcNextTokenManager.PATH_AUTH_TOKEN)) {
-					return CompletableFuture.completedFuture(new HttpResponse<>(HttpStatus.OK, Map.of(),
+					return CompletableFuture.completedFuture(new HttpResponse<>(HttpStatus.OK, Map.of(), //
 							"{'code': 'dummy_auth', 'expires_in': 600 }"));
 				} else if (endpoint.url().contains(PlcNextTokenManager.PATH_ACCESS_TOKEN)) {
 					return CompletableFuture.completedFuture(new HttpResponse<>(HttpStatus.OK, Map.of(),

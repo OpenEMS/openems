@@ -91,7 +91,8 @@ class SmaBatteryImplTest {
 
 	private static DummyModbusBridge newModbusBridge() {
 		var bridge = new DummyModbusBridge("modbus0");
-		// zero all registers of all FC03 read tasks (unset registers would fail the read)
+		// zero all registers of all FC03 read tasks (unset registers would fail the
+		// read)
 		zeroRegisters(bridge, 30843, 30956);
 		zeroRegisters(bridge, 31391, 31404);
 		zeroRegisters(bridge, 32251, 32258);

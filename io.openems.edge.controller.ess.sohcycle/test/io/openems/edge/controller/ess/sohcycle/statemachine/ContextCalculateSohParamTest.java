@@ -58,8 +58,7 @@ class ContextCalculateSohParamTest {
 
 	@ParameterizedTest(name = "[{index}] measuredCapacityWh={0}, essCapacity={1}, expectedSoh={2}")
 	@MethodSource("data")
-	void testCalculateSoh(Long measuredCapacityWh, Integer essCapacity, Integer expectedSoh,
-			Float expectedSohRaw) {
+	void testCalculateSoh(Long measuredCapacityWh, Integer essCapacity, Integer expectedSoh, Float expectedSohRaw) {
 		// Arrange
 		this.ess = new DummyManagedSymmetricEss(ESS_ID) //
 				.withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //

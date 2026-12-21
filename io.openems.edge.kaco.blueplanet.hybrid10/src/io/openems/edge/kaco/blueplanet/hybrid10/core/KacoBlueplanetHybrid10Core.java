@@ -47,7 +47,7 @@ public interface KacoBlueplanetHybrid10Core extends OpenemsComponent {
 		MULTIPLE_ACCESS(Doc.of(Level.FAULT) //
 				.text("KACO is read by multiple devices. Authentication might fail because KACO is not able to handle multiple requests")), //
 		VERSION_COM(Doc.of(OpenemsType.FLOAT) //
-				.text("Version of COM")), ///
+				.text("Version of COM")),
 		STABLE_VERSION(Doc.of(StableVersion.values()) //
 				.text("Stable Version")),
 		SERIALNUMBER(Doc.of(OpenemsType.STRING) //

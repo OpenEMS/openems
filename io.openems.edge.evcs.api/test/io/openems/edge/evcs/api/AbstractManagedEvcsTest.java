@@ -74,7 +74,8 @@ class AbstractManagedEvcsTest {
 		// validator checks the write value
 		// (.output(ManagedEvcs.ChannelId.SET_CHARGE_POWER_LIMIT, 15000))
 		assertEquals(15000, //
-				(EVCS0.<IntegerReadChannel>channel(SET_CHARGE_POWER_LIMIT)).getNextValue().orElse(0).intValue(), "Check next value of setChargePowerLimit");
+				(EVCS0.<IntegerReadChannel>channel(SET_CHARGE_POWER_LIMIT)).getNextValue().orElse(0).intValue(),
+				"Check next value of setChargePowerLimit");
 
 		test //
 				.next(new TestCase("Check ChargeState after 'getMinimumTimeTillCharingLimitTaken'") //
@@ -206,7 +207,8 @@ class AbstractManagedEvcsTest {
 		// (.output(ManagedEvcs.ChannelId.SET_CHARGE_POWER_LIMIT,
 		// initialResult))
 		assertEquals(initialResult, //
-				(EVCS2.<IntegerReadChannel>channel(SET_CHARGE_POWER_LIMIT)).getNextValue().orElse(0).intValue(), "Check next value of setChargePowerLimit");
+				(EVCS2.<IntegerReadChannel>channel(SET_CHARGE_POWER_LIMIT)).getNextValue().orElse(0).intValue(),
+				"Check next value of setChargePowerLimit");
 
 		int increasingValue = (int) (MAXIMUM * EVCS2.getEvcsPower().getIncreaseRate());
 		test //

@@ -1,10 +1,10 @@
 package io.openems.common.jscalendar;
 
+import static io.openems.common.jscalendar.JSCalendar.VOID_SERIALIZER;
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.DAILY;
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.MONTHLY;
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.WEEKLY;
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.YEARLY;
-import static io.openems.common.jscalendar.JSCalendar.VOID_SERIALIZER;
 import static io.openems.common.jsonrpc.serialization.JsonSerializerUtil.jsonObjectSerializer;
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
@@ -42,8 +42,8 @@ import com.google.gson.JsonObject;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar.OneTasks;
 import io.openems.common.jscalendar.JSCalendar.RecurrenceRule;
-import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.jscalendar.JSCalendar.Tasks;
+import io.openems.common.jscalendar.JSCalendar.Tasks.OneTask;
 import io.openems.common.jsonrpc.serialization.JsonElementPathActual;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.test.TimeLeapClock;

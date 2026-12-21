@@ -75,8 +75,8 @@ class QueryHistoricEnergyPerPeriodTest {
 	void testNoneAreAvailable() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
-		assertThrows(OpenemsNamedException.class, () -> this.timedataManager.queryHistoricEnergyPerPeriod("edge0",
-				from, to, Set.of(CHANNEL_UNDEFINED), new Resolution(1, ChronoUnit.DAYS)));
+		assertThrows(OpenemsNamedException.class, () -> this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from,
+				to, Set.of(CHANNEL_UNDEFINED), new Resolution(1, ChronoUnit.DAYS)));
 	}
 
 	@Test

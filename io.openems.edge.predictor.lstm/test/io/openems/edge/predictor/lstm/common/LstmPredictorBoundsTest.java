@@ -140,7 +140,8 @@ class LstmPredictorBoundsTest {
 			assertTrue(result != null, "Result should not be null");
 		} catch (Exception e) {
 			// If model files don't exist, this is expected in test environment
-			assertTrue(e.getMessage() == null || e.getMessage().contains("model") || e.getMessage().contains("file"), "Exception should be related to missing model files");
+			assertTrue(e.getMessage() == null || e.getMessage().contains("model") || e.getMessage().contains("file"),
+					"Exception should be related to missing model files");
 		}
 	}
 

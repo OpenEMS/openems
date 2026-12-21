@@ -1,7 +1,7 @@
 package io.openems.edge.controller.timeslotpeakshaving;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.LocalTime;
 
@@ -38,14 +38,14 @@ class TimeParserTest {
 	@Test
 	void testWrongFormat() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		ControllerEssTimeslotPeakshavingImpl.convertTime(".9:00");
+			ControllerEssTimeslotPeakshavingImpl.convertTime(".9:00");
 		});
 	}
 
 	@Test
 	void testWrongFormat1() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		ControllerEssTimeslotPeakshavingImpl.convertTime("55:00");
+			ControllerEssTimeslotPeakshavingImpl.convertTime("55:00");
 		});
 	}
 

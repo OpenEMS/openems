@@ -3,6 +3,7 @@ package io.openems.edge.controller.ortsnetzauslastung;
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyBridgeHttpExecutor;
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyEndpointFetcher;
 import static io.openems.common.test.TestUtils.createDummyClock;
+import static io.openems.edge.common.test.TestUtils.withValue;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.GRID_STATUS;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.GRID_STATUS_L1;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.LOCATION_BLOCKED;
@@ -19,6 +20,7 @@ import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.time.temporal.ChronoUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -45,7 +47,6 @@ import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
-import io.openems.edge.common.test.TestUtils;
 import io.openems.edge.controller.ortsnetzauslastung.Types.GridStatus;
 import io.openems.edge.controller.ortsnetzauslastung.Types.StorageRecommendation;
 import io.openems.edge.controller.test.ControllerTest;
@@ -80,7 +81,7 @@ class ControllerOrtsnetzAuslastungImplTest {
 				.withCurrentL2(0) //
 				.withCurrentL3(2500) //
 				.withActivePower(-1500);
-		TestUtils.withValue(meter, FREQUENCY, 50010);
+		withValue(meter, FREQUENCY, 50010);
 		final var meta = new DummyMeta() //
 				.withCoordinates(Coordinates.of(52.520008, 13.404954)) //
 				.withThirdPartyUsageAcceptance(ThirdPartyUsageAcceptance.ACCEPTED);
@@ -261,7 +262,7 @@ class ControllerOrtsnetzAuslastungImplTest {
 				.deactivate();
 	}
 
-	@ParameterizedTest
+	@ParameterizedTest(name = "{0}")
 	@EnumSource(value = ThirdPartyUsageAcceptance.class, names = { "UNDECIDED", "DECLINED" })
 	void testThirdPartyUsageNotAccepted(ThirdPartyUsageAcceptance acceptance) throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
@@ -334,7 +335,7 @@ class ControllerOrtsnetzAuslastungImplTest {
 	@Test
 	void testIntervalStatistics() {
 		final var statistics = new IntervalStatistics();
-		assertEquals(null, statistics.get(1000));
+		assertNull(statistics.get(1000));
 		statistics.add(229000);
 		statistics.add(null);
 		statistics.add(231001);
@@ -343,20 +344,20 @@ class ControllerOrtsnetzAuslastungImplTest {
 		assertEquals(231.001, result.max(), 0.000001);
 		assertEquals(230.001, result.avg(), 0.000001);
 		statistics.reset();
-		assertEquals(null, statistics.get(1000));
+		assertNull(statistics.get(1000));
 	}
 
 	@Test
 	void testValidation() {
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validVoltage(0));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validVoltage(500_001));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validVoltage(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validVoltage(500_001));
 		assertEquals(230000, ControllerOrtsnetzAuslastungImpl.validVoltage(230000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validFrequency(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validFrequency(0));
 		assertEquals(50000, ControllerOrtsnetzAuslastungImpl.validFrequency(50000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(null));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(null));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(0));
 		assertEquals(10.2, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(10_200));
 		assertEquals(150., ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_001));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_001));
 	}
 }

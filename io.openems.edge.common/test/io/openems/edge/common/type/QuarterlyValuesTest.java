@@ -4,11 +4,11 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.type.QuarterlyValues.streamQuartersExclusive;
 import static io.openems.edge.common.type.QuarterlyValues.streamQuartersInclusive;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -37,9 +37,9 @@ class QuarterlyValuesTest {
 	@Test
 	void testExpectError() {
 		assertThrows(IllegalArgumentException.class, () -> {
-		var time = Instant.now(createDummyClock());
-		new MyQuarterlyValues(ImmutableSortedMap.of(//
-				time.plus(1, MINUTES), 0.1));
+			var time = Instant.now(createDummyClock());
+			new MyQuarterlyValues(ImmutableSortedMap.of(//
+					time.plus(1, MINUTES), 0.1));
 		});
 	}
 

@@ -117,8 +117,8 @@ import com.google.gson.JsonPrimitive;
 
 import io.openems.common.channel.Unit;
 import io.openems.common.exceptions.NotImplementedException;
-import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsError;
+import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.types.OpenemsType;
 
 class JsonUtilsTest {
@@ -130,8 +130,7 @@ class JsonUtilsTest {
 		}
 	}
 
-	private static final <T extends Throwable> void assertAllThrow(Class<T> expectedThrowable,
-			Executable... runnable) {
+	private static final <T extends Throwable> void assertAllThrow(Class<T> expectedThrowable, Executable... runnable) {
 		for (var run : runnable) {
 			assertThrows(expectedThrowable, run);
 		}

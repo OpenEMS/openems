@@ -115,8 +115,7 @@ class PredictionDataServiceTest {
 	}
 
 	@Test
-	void testPrepareFeatureMatrix_ShouldThrowException_WhenWeatherDataHasGapsOrMissingIntervals()
-			throws Exception {
+	void testPrepareFeatureMatrix_ShouldThrowException_WhenWeatherDataHasGapsOrMissingIntervals() throws Exception {
 		// Case 1
 		when(this.weather.getQuarterlyWeatherForecast(anyInt()))//
 				.thenReturn(List.of(//

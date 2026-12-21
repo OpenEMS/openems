@@ -1,8 +1,8 @@
 package io.openems.edge.bosch.bpts5hybrid.core;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -41,7 +41,7 @@ class BoschBpts5HybridApiClientTest {
 	@Test
 	void testProcessConnectResponseMissingWuiSid() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		this.sut.processConnectResponse("some html without the session id");
+			this.sut.processConnectResponse("some html without the session id");
 		});
 	}
 

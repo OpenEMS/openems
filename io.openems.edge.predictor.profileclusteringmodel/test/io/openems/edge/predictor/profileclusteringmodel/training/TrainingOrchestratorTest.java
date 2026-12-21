@@ -31,13 +31,13 @@ import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 import io.openems.edge.predictor.api.mlcore.transformer.OneHotEncoder;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClassifierFitter;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClustererFitter;
-import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback.ModelBundle;
 import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback;
+import io.openems.edge.predictor.profileclusteringmodel.TrainingCallback.ModelBundle;
 import io.openems.edge.predictor.profileclusteringmodel.services.ClassifierTrainingService;
-import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService.FeatureEngineeringTrainingResult;
 import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService;
-import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService.ClusteringResult;
+import io.openems.edge.predictor.profileclusteringmodel.services.FeatureEngineeringService.FeatureEngineeringTrainingResult;
 import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService;
+import io.openems.edge.predictor.profileclusteringmodel.services.ProfileClusteringTrainingService.ClusteringResult;
 import io.openems.edge.predictor.profileclusteringmodel.services.TimeSeriesPreprocessingService;
 import io.openems.edge.predictor.profileclusteringmodel.services.TrainingDataService;
 import io.openems.edge.timedata.api.Timedata;
@@ -128,7 +128,7 @@ class TrainingOrchestratorTest {
 		inOrder.verify(classifierTrainingService).trainClassifier(eq(featureMatrix));
 
 		inOrder.verifyNoMoreInteractions();
-		
+
 		assertEquals(new ModelBundle(clusterer, classifier, oneHotEncoder, clock.instant()), result);
 	}
 

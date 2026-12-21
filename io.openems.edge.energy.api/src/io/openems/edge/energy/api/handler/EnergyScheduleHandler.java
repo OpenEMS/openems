@@ -191,11 +191,11 @@ public sealed interface EnergyScheduleHandler permits WithDifferentModes, WithOn
 		 * Simulates a Period of a Schedule; at
 		 * {@link EdgeEventConstants#TOPIC_CYCLE_BEFORE_CONTROLLERS}.
 		 *
-		 * @param period    the {@link GlobalOptimizationContext.Period}
-		 * @param gsc       the {@link GlobalScheduleContext}
-		 * @param csc       the ControllerScheduleContext
-		 * @param ef        the {@link EnergyFlow.Model}
-		 * @param fitness   the {@link Fitness.Builder} result
+		 * @param period  the {@link GlobalOptimizationContext.Period}
+		 * @param gsc     the {@link GlobalScheduleContext}
+		 * @param csc     the ControllerScheduleContext
+		 * @param ef      the {@link EnergyFlow.Model}
+		 * @param fitness the {@link Fitness.Builder} result
 		 */
 		public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
 				Object csc, EnergyFlow.Model ef, Fitness.Builder fitness);

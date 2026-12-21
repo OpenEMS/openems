@@ -224,7 +224,8 @@ class SolverBySocOptimizationTest {
 
 		// 2. Individual ESS should not exceed their charge limits
 		for (int i = 0; i < solution.length; i++) {
-			assertTrue(solution[i] <= Math.abs(lowerBound[i]) + 1e-6, "ESS" + (i + 1) + " should not exceed charge limit");
+			assertTrue(solution[i] <= Math.abs(lowerBound[i]) + 1e-6,
+					"ESS" + (i + 1) + " should not exceed charge limit");
 		}
 
 		// 3. Power should be distributed roughly proportional to remaining capacity

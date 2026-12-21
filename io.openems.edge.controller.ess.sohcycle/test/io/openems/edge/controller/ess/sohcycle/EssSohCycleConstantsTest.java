@@ -13,4 +13,3 @@ class EssSohCycleConstantsTest {
 		assertEquals(100, EssSohCycleConstants.MAX_CELL_VOLTAGE_DIFFERENCE_MV);
 	}
 }
-

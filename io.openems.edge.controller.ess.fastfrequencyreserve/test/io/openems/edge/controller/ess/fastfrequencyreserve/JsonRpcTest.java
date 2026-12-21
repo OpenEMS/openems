@@ -9,8 +9,8 @@ import java.util.Map;
 
 import io.openems.edge.controller.ess.fastfrequencyreserve.enums.ActivationTime;
 import io.openems.edge.controller.ess.fastfrequencyreserve.enums.SupportDuration;
-import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest.ActivateFastFreqReserveSchedule;
 import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest;
+import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFastFreqReserveRequest.ActivateFastFreqReserveSchedule;
 
 /**
  * This Test demonstrates the usage of the OpenEMS Backend-to-Backend API

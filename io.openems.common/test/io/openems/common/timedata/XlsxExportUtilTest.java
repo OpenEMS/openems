@@ -11,11 +11,11 @@ import com.google.common.collect.ImmutableSortedMap;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.timedata.XlsxExportDetailData.XlsxExportCategory;
 import io.openems.common.timedata.XlsxExportDetailData.XlsxExportDataEntry.HistoricTimedataSaveType;
+import io.openems.common.types.EdgeConfig;
 import io.openems.common.types.EdgeConfig.ActualEdgeConfig;
 import io.openems.common.types.EdgeConfig.Component;
-import io.openems.common.types.EdgeConfig.Factory.Property;
 import io.openems.common.types.EdgeConfig.Factory;
-import io.openems.common.types.EdgeConfig;
+import io.openems.common.types.EdgeConfig.Factory.Property;
 
 class XlsxExportUtilTest {
 

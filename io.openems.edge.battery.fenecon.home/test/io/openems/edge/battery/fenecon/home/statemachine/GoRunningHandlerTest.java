@@ -1,8 +1,8 @@
 package io.openems.edge.battery.fenecon.home.statemachine;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -210,22 +210,22 @@ class GoRunningHandlerTest {
 	@Test
 	void testGlobalTimeout() throws OpenemsNamedException {
 		assertThrows(OpenemsException.class, () -> {
-		var sut = new GoRunningHandler();
-		sut.onEntry(generateContext(null, false, true));
+			var sut = new GoRunningHandler();
+			sut.onEntry(generateContext(null, false, true));
 
-		// UNDEFINED
-		assertEquals(SubState.UNDEFINED, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// UNDEFINED
+			assertEquals(SubState.UNDEFINED, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
 
-		// START_UP_RELAY_OFF (1)
-		assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// START_UP_RELAY_OFF (1)
+			assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
 
-		CLOCK.leap(121, ChronoUnit.SECONDS);
+			CLOCK.leap(121, ChronoUnit.SECONDS);
 
-		// START_UP_RELAY_OFF (2) -> Timeout
-		assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// START_UP_RELAY_OFF (2) -> Timeout
+			assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
 		});
 	}
 

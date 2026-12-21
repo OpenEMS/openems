@@ -85,7 +85,8 @@ class QueryBuilderTest {
 
 	@Test
 	void testInfluxqlBuildFetchFirstValueBefore() throws OpenemsNamedException {
-		INFLUX_QL.buildFetchFirstValueBefore(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, QueryChannels.of(ENERGY_CHANNELS));
+		INFLUX_QL.buildFetchFirstValueBefore(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE,
+				QueryChannels.of(ENERGY_CHANNELS));
 	}
 
 }

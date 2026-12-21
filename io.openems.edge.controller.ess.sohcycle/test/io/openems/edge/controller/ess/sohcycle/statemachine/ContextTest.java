@@ -78,7 +78,8 @@ class ContextTest {
 	@Test
 	void testCalculateCellVoltageDelta_AfterRefresh() {
 		// Test scenario: after at least one refresh call with defined minCellVoltage,
-		// calculateCellVoltageDelta() returns non-null non-negative delta when maxCellVoltage is defined
+		// calculateCellVoltageDelta() returns non-null non-negative delta when
+		// maxCellVoltage is defined
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// Initially, delta should be null (baseline not captured)
@@ -127,7 +128,8 @@ class ContextTest {
 
 		// Verify: delta should be null with MAX_VOLTAGE_UNDEFINED error
 		assertNull(result.delta(), "Delta should be null when max voltage is missing");
-		assertEquals(BatteryBalanceError.MAX_VOLTAGE_UNDEFINED, result.error(), "Error should be MAX_VOLTAGE_UNDEFINED");
+		assertEquals(BatteryBalanceError.MAX_VOLTAGE_UNDEFINED, result.error(),
+				"Error should be MAX_VOLTAGE_UNDEFINED");
 	}
 
 	@Test
@@ -166,7 +168,8 @@ class ContextTest {
 
 	@Test
 	void testRefreshMeasurementChargingVoltageRange_TracksMaxOfMaxVoltage() {
-		// Test: verify that refreshMeasurementChargingVoltageRange tracks the maximum MAX_CELL_VOLTAGE
+		// Test: verify that refreshMeasurementChargingVoltageRange tracks the maximum
+		// MAX_CELL_VOLTAGE
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// First refresh with max voltage 3300
@@ -182,16 +185,20 @@ class ContextTest {
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3310);
 		context.refreshMeasurementChargingVoltageRange();
 
-		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(), "Stored min should be updated to 3210");
-		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(), "Stored max should be updated to 3310");
+		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(),
+				"Stored min should be updated to 3210");
+		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(),
+				"Stored max should be updated to 3310");
 
 		// Third refresh with lower max voltage (should not update)
 		TestUtils.withValue(this.ess, MIN_CELL_VOLTAGE, 3190);
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3290);
 		context.refreshMeasurementChargingVoltageRange();
 
-		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(), "Stored min should remain 3210");
-		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(), "Stored max should remain 3310");
+		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(),
+				"Stored min should remain 3210");
+		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(),
+				"Stored max should remain 3310");
 	}
 
 	@Test

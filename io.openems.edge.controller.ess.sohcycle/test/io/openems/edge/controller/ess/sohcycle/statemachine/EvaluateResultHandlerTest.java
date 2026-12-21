@@ -85,13 +85,15 @@ class EvaluateResultHandlerTest {
 		var sohRawDebug = (Float) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_RAW_DEBUG).value().get();
 		assertNotNull(sohRawDebug, "SOH_RAW_DEBUG should be set");
 		var expectedSohRaw = Utils.round2(sohResult.get().sohRaw());
-		assertEquals(expectedSohRaw, (float) sohRawDebug, 0.001f, "SOH_RAW_DEBUG should match rounded calculated value");
+		assertEquals(expectedSohRaw, (float) sohRawDebug, 0.001f,
+				"SOH_RAW_DEBUG should match rounded calculated value");
 
 		// Verify MEASURED_CAPACITY is set
 		var measuredCapacity = (Long) this.controller.channel(ControllerEssSohCycle.ChannelId.MEASURED_CAPACITY).value()
 				.get();
 		assertNotNull(measuredCapacity, "MEASURED_CAPACITY should be set");
-		assertEquals(expectedMeasuredCapacity, (long) measuredCapacity, "MEASURED_CAPACITY should match delta between end and start");
+		assertEquals(expectedMeasuredCapacity, (long) measuredCapacity,
+				"MEASURED_CAPACITY should match delta between end and start");
 
 		// Verify IS_MEASURED is set
 		var isMeasured = (Boolean) this.controller.channel(ControllerEssSohCycle.ChannelId.IS_MEASURED).value().get();

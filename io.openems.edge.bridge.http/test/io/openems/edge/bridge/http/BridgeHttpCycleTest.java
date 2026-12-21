@@ -1,9 +1,9 @@
 package io.openems.edge.bridge.http;
 
 import static java.util.Collections.emptyMap;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
@@ -15,16 +15,16 @@ import org.junit.jupiter.api.Test;
 import org.osgi.service.event.Event;
 
 import io.openems.common.bridge.http.BridgeHttpImpl;
-import io.openems.common.bridge.http.api.BridgeHttp.Endpoint;
 import io.openems.common.bridge.http.api.BridgeHttp;
+import io.openems.common.bridge.http.api.BridgeHttp.Endpoint;
 import io.openems.common.bridge.http.api.HttpMethod;
 import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpExecutor;
 import io.openems.common.bridge.http.dummy.DummyEndpointFetcher;
 import io.openems.common.utils.FunctionUtils;
 import io.openems.edge.bridge.http.cycle.CycleSubscriber;
-import io.openems.edge.bridge.http.cycle.HttpBridgeCycleService.CycleEndpoint;
 import io.openems.edge.bridge.http.cycle.HttpBridgeCycleService;
+import io.openems.edge.bridge.http.cycle.HttpBridgeCycleService.CycleEndpoint;
 import io.openems.edge.bridge.http.cycle.HttpBridgeCycleServiceDefinition;
 import io.openems.edge.common.event.EdgeEventConstants;
 
@@ -125,13 +125,13 @@ class BridgeHttpCycleTest {
 	@Test
 	void testCreateCycleEndpointWithZeroCycle() throws Exception {
 		assertThrows(IllegalArgumentException.class, () -> {
-		new CycleEndpoint(//
-				0, //
-				() -> new Endpoint("url", HttpMethod.GET, BridgeHttp.DEFAULT_CONNECT_TIMEOUT,
-						BridgeHttp.DEFAULT_READ_TIMEOUT, null, emptyMap()), //
-				FunctionUtils::doNothing, //
-				FunctionUtils::doNothing //
-		);
+			new CycleEndpoint(//
+					0, //
+					() -> new Endpoint("url", HttpMethod.GET, BridgeHttp.DEFAULT_CONNECT_TIMEOUT,
+							BridgeHttp.DEFAULT_READ_TIMEOUT, null, emptyMap()), //
+					FunctionUtils::doNothing, //
+					FunctionUtils::doNothing //
+			);
 		});
 	}
 

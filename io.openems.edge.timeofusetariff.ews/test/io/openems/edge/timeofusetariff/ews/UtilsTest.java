@@ -3,10 +3,10 @@ package io.openems.edge.timeofusetariff.ews;
 import static io.openems.edge.timeofusetariff.ews.Data.JSON_DATA;
 import static io.openems.edge.timeofusetariff.ews.Utils.parsePrices;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneId;
 import java.time.ZoneOffset;
@@ -41,8 +41,8 @@ class UtilsTest {
 	@Test
 	void emptyStringTest() throws OpenemsNamedException {
 		assertThrows(OpenemsNamedException.class, () -> {
-		// Parsing with empty string
-		parsePrices("");
+			// Parsing with empty string
+			parsePrices("");
 		});
 	}
 

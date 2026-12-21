@@ -31,7 +31,8 @@ public abstract class AbstractDummyWeather<SELF extends AbstractDummyWeather<?>>
 	}
 
 	@Override
-	public CompletableFuture<List<QuarterlyWeatherSnapshot>> getHistoricalWeather(LocalDate dateFrom, LocalDate dateTo, ZoneId zone) {
+	public CompletableFuture<List<QuarterlyWeatherSnapshot>> getHistoricalWeather(LocalDate dateFrom, LocalDate dateTo,
+			ZoneId zone) {
 		return CompletableFuture.completedFuture(this.historicalQuarterlyWeatherData);
 	}
 
@@ -39,7 +40,7 @@ public abstract class AbstractDummyWeather<SELF extends AbstractDummyWeather<?>>
 	public List<QuarterlyWeatherSnapshot> getQuarterlyWeatherForecast(int forecastQuarters) {
 		return this.quarterlyWeatherForecast;
 	}
-	
+
 	@Override
 	public List<HourlyWeatherSnapshot> getHourlyWeatherForecast(int forecastHours) {
 		return this.hourlyWeatherForecast;
@@ -82,7 +83,7 @@ public abstract class AbstractDummyWeather<SELF extends AbstractDummyWeather<?>>
 		this.quarterlyWeatherForecast = value;
 		return this.self();
 	}
-	
+
 	/**
 	 * Set the hourly weather forecast.
 	 *

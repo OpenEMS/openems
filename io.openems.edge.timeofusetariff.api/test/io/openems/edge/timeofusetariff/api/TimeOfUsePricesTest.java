@@ -4,10 +4,10 @@ import static io.openems.common.utils.DateUtils.roundDownToQuarter;
 import static io.openems.edge.timeofusetariff.api.TimeOfUsePrices.EMPTY_PRICES;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
@@ -41,14 +41,14 @@ class TimeOfUsePricesTest {
 	@Test
 	void testValidateQuarterKeys() {
 		assertThrows(NullPointerException.class, () -> {
-		var base = roundDownToQuarter(TIME);
-		TimeOfUsePrices.from(ImmutableSortedMap.of(//
-				base, 0.1, //
-				base.plus(1, MINUTES), null, //
-				base.plus(15, MINUTES), 0.2, //
-				base.plus(30, MINUTES), 0.3, //
-				base.plus(60, MINUTES), 0.5, //
-				base.plus(75, MINUTES), null));
+			var base = roundDownToQuarter(TIME);
+			TimeOfUsePrices.from(ImmutableSortedMap.of(//
+					base, 0.1, //
+					base.plus(1, MINUTES), null, //
+					base.plus(15, MINUTES), 0.2, //
+					base.plus(30, MINUTES), 0.3, //
+					base.plus(60, MINUTES), 0.5, //
+					base.plus(75, MINUTES), null));
 		});
 	}
 

@@ -1,13 +1,12 @@
 package io.openems.edge.ess.core.power.v1.data;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-
 import static io.openems.edge.common.type.Phase.SingleOrAllPhase.ALL;
 import static io.openems.edge.ess.core.power.v1.data.ConstraintUtil.createSimpleConstraint;
 import static io.openems.edge.ess.power.api.Pwr.ACTIVE;
 import static io.openems.edge.ess.power.api.Relationship.EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.GREATER_OR_EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.LESS_OR_EQUALS;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Set;
@@ -23,8 +22,8 @@ class LinearSolverUtilTest {
 	@Test
 	void testCoefficientOfThrowsException() throws OpenemsException {
 		assertThrows(OpenemsException.class, () -> {
-		createSimpleConstraint(new Coefficients(), //
-				"Dummy#1", "ess0", ALL, ACTIVE, EQUALS, 0);
+			createSimpleConstraint(new Coefficients(), //
+					"Dummy#1", "ess0", ALL, ACTIVE, EQUALS, 0);
 		});
 	}
 

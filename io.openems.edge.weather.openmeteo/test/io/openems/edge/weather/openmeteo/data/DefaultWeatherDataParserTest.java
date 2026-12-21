@@ -224,7 +224,7 @@ class DefaultWeatherDataParserTest {
 			    ],
 			    "direct_radiation": [
 			      200.0,
-			      220.0	
+			      220.0
 			    ],
 			    "diffuse_radiation": [
 			      300.0,
@@ -301,7 +301,7 @@ class DefaultWeatherDataParserTest {
 			   "shortwave_radiation": [
 			      0.0,
 			      2.0,
-			      4.0, 
+			      4.0,
 			      6.0,
 			      8.0			    ],
 			    "direct_normal_irradiance": [

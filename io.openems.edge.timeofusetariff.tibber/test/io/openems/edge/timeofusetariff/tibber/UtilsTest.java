@@ -7,10 +7,10 @@ import static io.openems.edge.timeofusetariff.tibber.Utils.calculateDelay;
 import static io.openems.edge.timeofusetariff.tibber.Utils.generateGraphQl;
 import static io.openems.edge.timeofusetariff.tibber.Utils.parsePrices;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -41,8 +41,8 @@ class UtilsTest {
 	@Test
 	void emptyStringTest() throws OpenemsNamedException {
 		assertThrows(OpenemsNamedException.class, () -> {
-		// Parsing with empty string
-		parsePrices("", null);
+			// Parsing with empty string
+			parsePrices("", null);
 		});
 	}
 

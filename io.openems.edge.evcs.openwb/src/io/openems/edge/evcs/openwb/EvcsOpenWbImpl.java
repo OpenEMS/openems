@@ -229,7 +229,7 @@ public class EvcsOpenWbImpl extends AbstractOpenemsComponent
 		if (this.energyStartSession == null && this.lastChargeState != null && this.lastChargeState) {
 			this.energyStartSession = (int) energyTotal;
 		}
-		
+
 		// Calculate session energy
 		if (this.energyStartSession != null) {
 			var energySession = (int) Math.max(0, energyTotal - this.energyStartSession);

@@ -321,8 +321,7 @@ class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	void testDependencyUpdatePolicyAllowAll()
-			throws OpenemsNamedException, InterruptedException, ExecutionException {
+	void testDependencyUpdatePolicyAllowAll() throws OpenemsNamedException, InterruptedException, ExecutionException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -350,8 +349,7 @@ class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	void testDependencyUpdatePolicyAllowNone()
-			throws OpenemsNamedException, InterruptedException, ExecutionException {
+	void testDependencyUpdatePolicyAllowNone() throws OpenemsNamedException, InterruptedException, ExecutionException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,

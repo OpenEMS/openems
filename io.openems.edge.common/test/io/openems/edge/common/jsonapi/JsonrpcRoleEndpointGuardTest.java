@@ -2,8 +2,8 @@ package io.openems.edge.common.jsonapi;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
 import static io.openems.edge.common.test.DummyUser.DUMMY_INSTALLER;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,13 +30,13 @@ class JsonrpcRoleEndpointGuardTest {
 	@Test
 	void testTestException() throws Exception {
 		assertThrows(Exception.class, () -> {
-		final var guard = new JsonrpcRoleEndpointGuard(Role.ADMIN);
+			final var guard = new JsonrpcRoleEndpointGuard(Role.ADMIN);
 
-		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
-				new GenericJsonrpcRequest("method", new JsonObject()));
+			final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
+					new GenericJsonrpcRequest("method", new JsonObject()));
 
-		call.put(EdgeKeys.USER_KEY, DUMMY_INSTALLER);
-		guard.test(call);
+			call.put(EdgeKeys.USER_KEY, DUMMY_INSTALLER);
+			guard.test(call);
 		});
 	}
 
