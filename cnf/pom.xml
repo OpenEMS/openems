@@ -803,7 +803,7 @@
 		</dependency>
 		<dependency>
 			<!--
-			Mockito JUnit 5 support
+			Mockito JUnit Jupiter support
 			Changelog: https://github.com/mockito/mockito/releases
 			Keep in sync with testpath "org.mockito.junit-jupiter" in cnf/build.bnd
 			-->

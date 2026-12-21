@@ -1,6 +1,6 @@
 ---
 name: oe-junit
-description: Use when writing or fixing Java tests in the OpenEMS OSGi/bnd workspace, including JUnit 4 and JUnit Jupiter tests.
+description: Use when writing or fixing Java tests in the OpenEMS OSGi/bnd workspace, based on JUnit 6 (Jupiter).
 ---
 
 # OpenEMS Java Test Skill
@@ -23,7 +23,6 @@ Ask the developer only when:
 
 - the expected behavior or scope is unclear
 - additional edge cases would broaden the requested scope
-- a JUnit 4 test class could be migrated to JUnit Jupiter
 
 For small and clear changes, continue without waiting for confirmation.
 
@@ -37,11 +36,8 @@ For small and clear changes, continue without waiting for confirmation.
 
 ## Framework Choice
 
-- Use JUnit 5 (Jupiter) for all Java tests. Do not use JUnit 4.
-- Never mix JUnit 4 and Jupiter within one test class.
-- When modifying a small JUnit 4 class, ask whether the complete class should be migrated to Jupiter.
-- Recommend migration when it is low-risk and mainly requires changing imports, annotations, assertions, or straightforward parameterized tests.
-- Keep JUnit 4 only when custom runners, complex rules, runtime constraints, or a large migration make it risky or out of scope — and only with explicit developer approval.
+- Use JUnit 6 (Jupiter) for all Java tests.
+- Test classes and methods are package-private; use static imports for assertions.
 - Do not add unnecessary test dependencies.
 
 ## OpenEMS Test Patterns

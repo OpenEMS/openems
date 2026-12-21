@@ -8,7 +8,7 @@ OpenEMS (FEMS) is a modular energy management system:
 - **Backend** (`io.openems.backend.*`) aggregates, monitors, and supports remote control.
 - **UI** (`ui/`) is the Angular/Ionic frontend for real-time monitoring.
 
-Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ionic.
+Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 6 (Jupiter), Angular/Ionic.
 
 ## Working Style
 
@@ -49,7 +49,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 5 (Jupiter), Angular/Ion
 
 ## Tests
 
-Use JUnit 5 (Jupiter) for all Java tests; do not use JUnit 4. Use dedicated skills for detailed test-writing patterns:
+Use JUnit 6 (Jupiter) for all Java tests. Use dedicated skills for detailed test-writing patterns:
 
 - `.github/skills/oe-junit/SKILL.md` for Java Edge/Backend tests.
 - `.github/skills/oe-ui-test/SKILL.md` for Angular/Ionic UI tests.
