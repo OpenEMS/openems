@@ -1,8 +1,8 @@
 package io.openems.edge.battery.fenecon.home.update;
 
-import java.time.Duration;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.Assertions;
+import java.time.Duration;
 
 import com.ghgande.j2mod.modbus.msg.ModbusRequest;
 import com.ghgande.j2mod.modbus.msg.ModbusResponse;
@@ -64,7 +64,7 @@ class BatterySerialListenerMock extends ModbusSerialListenerMock {
 	private FC40Response handle(FC40Request request) throws Exception {
 		this.ensureUpdateState(BatteryUpdateState.NormalOperation.class);
 
-		Assertions.assertTrue(request.getFileSize() > 100, "File size is too small");
+		assertTrue(request.getFileSize() > 100, "File size is too small");
 		this.fileSize = request.getFileSize();
 
 		this.setUpdateState(new BatteryUpdateState.UpdateInitiated());

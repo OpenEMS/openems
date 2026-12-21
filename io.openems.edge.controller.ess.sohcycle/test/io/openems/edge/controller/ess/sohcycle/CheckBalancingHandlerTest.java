@@ -24,8 +24,7 @@ class CheckBalancingHandlerTest {
 	void testBalancingSuccessWhenVoltageDeltaBelowThreshold() throws Exception {
 		createControllerTest(ControllerEssSohCycleImpl.startIn(StateMachine.State.CHECK_BALANCING))//
 				.next(new TestCase("Battery balanced: delta 30mV < threshold 50mV")
-						.input("ess0", MIN_CELL_VOLTAGE, 3200) // 3200
-																// mV
+						.input("ess0", MIN_CELL_VOLTAGE, 3200) // 3200 mV
 						.input("ess0", MAX_CELL_VOLTAGE, 3230)) // 3230 mV -> delta = 30 mV
 				.next(new TestCase().output(STATE_MACHINE, StateMachine.State.MEASUREMENT_CYCLE_DISCHARGING)
 						.output(IS_BATTERY_BALANCED, BatteryBalanceStatus.BALANCED)

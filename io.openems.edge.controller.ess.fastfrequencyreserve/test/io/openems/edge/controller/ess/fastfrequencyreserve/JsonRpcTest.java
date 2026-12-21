@@ -42,7 +42,7 @@ class JsonRpcTest {
 	 * @throws InterruptedException interrupted exception.
 	 */
 	// @Test
-	public void testActivateFastFreqReserveSchedule() throws URISyntaxException, InterruptedException {
+	void testActivateFastFreqReserveSchedule() throws URISyntaxException, InterruptedException {
 		var client = JsonRpcTest.prepareTestClient();
 
 		var request = new SetActivateFastFreqReserveRequest("edge0");

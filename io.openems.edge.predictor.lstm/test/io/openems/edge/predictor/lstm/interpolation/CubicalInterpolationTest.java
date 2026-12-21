@@ -36,8 +36,7 @@ class CubicalInterpolationTest {
 	}
 
 	@Test
-
-	public void testInterpolate() {
+	void testInterpolate() {
 
 		ArrayList<Double> validData = new ArrayList<>(Arrays.asList(2.0, 4.0, Double.NaN, 8.0));
 		ArrayList<Double> expectedResult = new ArrayList<>(Arrays.asList(2.0, 4.0, 6.0, 8.0));

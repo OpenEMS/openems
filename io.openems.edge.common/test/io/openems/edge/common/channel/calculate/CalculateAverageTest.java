@@ -1,6 +1,8 @@
 package io.openems.edge.common.channel.calculate;
 
-import org.junit.jupiter.api.Assertions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.OpenemsType;
@@ -43,8 +45,8 @@ class CalculateAverageTest {
 
 		Integer average = calculateAverage.calculateRounded();
 
-		Assertions.assertNotNull(average);
-		Assertions.assertEquals(4, (int) average);
+		assertNotNull(average);
+		assertEquals(4, (int) average);
 	}
 
 	@Test
@@ -58,12 +60,12 @@ class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assertions.assertNotNull(averageRounded);
-		Assertions.assertEquals(3, (int) averageRounded);
+		assertNotNull(averageRounded);
+		assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assertions.assertNotNull(average);
-		Assertions.assertEquals(2.5d, average, 0.01);
+		assertNotNull(average);
+		assertEquals(2.5d, average, 0.01);
 	}
 
 	@Test
@@ -77,12 +79,12 @@ class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assertions.assertNotNull(averageRounded);
-		Assertions.assertEquals(3, (int) averageRounded);
+		assertNotNull(averageRounded);
+		assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assertions.assertNotNull(average);
-		Assertions.assertEquals(2.5d, average, 0.01);
+		assertNotNull(average);
+		assertEquals(2.5d, average, 0.01);
 	}
 
 	@Test
@@ -96,12 +98,12 @@ class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assertions.assertNotNull(averageRounded);
-		Assertions.assertEquals(3, (int) averageRounded);
+		assertNotNull(averageRounded);
+		assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assertions.assertNotNull(average);
-		Assertions.assertEquals(3d, average, 0.01);
+		assertNotNull(average);
+		assertEquals(3d, average, 0.01);
 	}
 
 	@Test
@@ -115,12 +117,12 @@ class CalculateAverageTest {
 		calculateAverage.addValue(channel);
 
 		Integer averageRounded = calculateAverage.calculateRounded();
-		Assertions.assertNotNull(averageRounded);
-		Assertions.assertEquals(3, (int) averageRounded);
+		assertNotNull(averageRounded);
+		assertEquals(3, (int) averageRounded);
 
 		Double average = calculateAverage.calculate();
-		Assertions.assertNotNull(average);
-		Assertions.assertEquals(2.5d, average, 0.01);
+		assertNotNull(average);
+		assertEquals(2.5d, average, 0.01);
 	}
 
 	private static <T extends Number> void setNextAndProcessChannelValue(Channel<T> channel, T value) {

@@ -24,7 +24,7 @@ class CellTest {
 	 * forwardPropagationTest.
 	 */
 	// @Test
-	public void forwardPropagationTest() {
+	void forwardPropagationTest() {
 		this.obj.setCtMinusOne(this.ctMinusOne);
 		this.obj.setYtMinusOne(this.ytMinusOne);
 		this.obj.forwardPropogation();
@@ -63,8 +63,7 @@ class CellTest {
 	 * Backpropagation.
 	 */
 	// @Test
-	public void backwardPropogationTest() {
-
+	void backwardPropogationTest() {
 		this.obj.setCtMinusOne(this.ctMinusOne);
 		this.obj.setYtMinusOne(this.ytMinusOne);
 		this.obj.setDlByDc(0.0);

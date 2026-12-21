@@ -1,6 +1,7 @@
 package io.openems.common.utils;
 
-import org.junit.jupiter.api.Assertions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.Test;
 
 class ConfigUtilsTest {
@@ -12,25 +13,25 @@ class ConfigUtilsTest {
 
 	@Test
 	void testGenerateReferenceTargetFilter() {
-		Assertions.assertEquals(//
+		assertEquals(//
 				"(&(enabled=true)(!(service.pid=" + ConfigUtilsTest.PID + "))(|(id=" + ConfigUtilsTest.CTRL0_ID + ")))", //
 				ConfigUtils.generateReferenceTargetFilter(ConfigUtilsTest.PID, ConfigUtilsTest.CTRL0_ID));
 
-		Assertions.assertEquals(//
+		assertEquals(//
 				"(&(enabled=true)(!(service.pid=" + ConfigUtilsTest.PID + "))(|(id=" + ConfigUtilsTest.CTRL0_ID
 						+ ")(id=" + ConfigUtilsTest.CTRL1_ID + ")))", //
 				ConfigUtils.generateReferenceTargetFilter(ConfigUtilsTest.PID, ConfigUtilsTest.CTRL0_ID,
 						ConfigUtilsTest.CTRL1_ID));
 
-		Assertions.assertEquals(//
+		assertEquals(//
 				"(&(enabled=true))", //
 				ConfigUtils.generateReferenceTargetFilter(null));
 
-		Assertions.assertEquals(//
+		assertEquals(//
 				"(&(enabled=true)(!(service.pid=" + ConfigUtilsTest.PID + ")))", //
 				ConfigUtils.generateReferenceTargetFilter(ConfigUtilsTest.PID));
 
-		Assertions.assertEquals(//
+		assertEquals(//
 				"(&(enabled=true)(|(id=" + ConfigUtilsTest.CTRL0_ID + ")))", //
 				ConfigUtils.generateReferenceTargetFilter(null, ConfigUtilsTest.CTRL0_ID));
 	}

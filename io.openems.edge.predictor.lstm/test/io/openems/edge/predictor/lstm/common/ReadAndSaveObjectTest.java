@@ -23,7 +23,7 @@ class ReadAndSaveObjectTest {
 	 * Uncomment the @Test annotation to run the test locally.
 	 */
 	// @Test
-	public void saveObjectGsonTest() {
+	void saveObjectGsonTest() {
 		HyperParameters hyperParameters = new HyperParameters();
 		hyperParameters.setModelName("testGson");
 		hyperParameters.setCount(30);

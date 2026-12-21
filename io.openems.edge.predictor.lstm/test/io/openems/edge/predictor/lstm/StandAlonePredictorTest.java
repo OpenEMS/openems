@@ -37,7 +37,7 @@ class StandAlonePredictorTest {
 	 * Prediction testing.
 	 */
 	// @Test
-	public void predictionTest() {
+	void predictionTest() {
 
 		ArrayList<ArrayList<Double>> predictedSeasonality = new ArrayList<ArrayList<Double>>();
 		ArrayList<Double> predictedTrend = new ArrayList<Double>();

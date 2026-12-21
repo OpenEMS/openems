@@ -27,8 +27,7 @@ class AdaptiveLearningRateTest {
 	}
 
 	@Test
-
-	public void adagradOptimizerTest() {
+	void adagradOptimizerTest() {
 		AdaptiveLearningRate obj = new AdaptiveLearningRate();
 		double globalLearningRate = 0.001;
 		double localLearningRate = 0.1;

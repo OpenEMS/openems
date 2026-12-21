@@ -20,7 +20,7 @@ import io.openems.edge.bridge.modbus.api.worker.DummyReadTask;
 import io.openems.edge.bridge.modbus.api.worker.DummyWriteTask;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class CycleTasksManagerTest {
+class CycleTasksManagerTest {
 
 	public static final Consumer<Boolean> CYCLE_TIME_IS_TOO_SHORT = _ -> doNothing();
 	public static final Consumer<Long> CYCLE_DELAY = _ -> doNothing();

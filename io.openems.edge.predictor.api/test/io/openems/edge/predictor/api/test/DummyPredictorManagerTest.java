@@ -14,7 +14,7 @@ import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.Prediction;
 
-public class DummyPredictorManagerTest {
+class DummyPredictorManagerTest {
 
 	protected static final ChannelAddress SUM_PRODUCTION_ACTIVE_POWER = new ChannelAddress("_sum",
 			"ProductionActivePower");

@@ -1,6 +1,7 @@
 package io.openems.edge.phoenixcontact.plcnext.common.utils;
 
-import org.junit.jupiter.api.Assertions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import org.junit.jupiter.api.Test;
 
 class PlcNextUrlStringHelperTest {
@@ -14,7 +15,7 @@ class PlcNextUrlStringHelperTest {
 
 		String result = PlcNextUrlStringHelper.buildUrlString(baseUrl, resourcePath);
 
-		Assertions.assertEquals(EXPECTED_RESULT, result);
+		assertEquals(EXPECTED_RESULT, result);
 	}
 
 	@Test
@@ -24,7 +25,7 @@ class PlcNextUrlStringHelperTest {
 
 		String result = PlcNextUrlStringHelper.buildUrlString(baseUrl, resourcePath);
 
-		Assertions.assertEquals(EXPECTED_RESULT, result);
+		assertEquals(EXPECTED_RESULT, result);
 	}
 
 	@Test
@@ -34,7 +35,7 @@ class PlcNextUrlStringHelperTest {
 
 		String result = PlcNextUrlStringHelper.buildUrlString(baseUrl, resourcePath);
 
-		Assertions.assertEquals(EXPECTED_RESULT, result);
+		assertEquals(EXPECTED_RESULT, result);
 	}
 
 	@Test
@@ -44,6 +45,6 @@ class PlcNextUrlStringHelperTest {
 
 		String result = PlcNextUrlStringHelper.buildUrlString(baseUrl, resourcePath);
 
-		Assertions.assertEquals(EXPECTED_RESULT, result);
+		assertEquals(EXPECTED_RESULT, result);
 	}
 }
