@@ -65,7 +65,7 @@ class OpenemsComponentTest {
 	}
 
 	@Test
-	void testUpdateConfigurationProperty() throws Exception {
+	void testUpdateConfigurationProperty() {
 		final var cm = new DummyConfigurationAdmin();
 		final var config = cm.getOrCreateEmptyConfiguration("pid0").addProperty("existing", "value");
 

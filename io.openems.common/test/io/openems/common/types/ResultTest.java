@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class ResultTest {
 
 	@Test
-	void testOk() throws Exception {
+	void testOk() {
 		var result = Result.ok("Okay");
 		assertEquals("Okay", result.getOrThrow());
 		assertTrue(result.isOk());

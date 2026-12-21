@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 class AverageCalculatorTest {
 
 	@Test
-	void test() throws Exception {
+	void test() {
 		var pvProductionAverageCalculator = new AverageCalculator(120); // use 120 average values
 
 		for (int i = 0; i < 60; i++) {

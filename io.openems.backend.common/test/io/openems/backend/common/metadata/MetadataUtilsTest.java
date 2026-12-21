@@ -47,7 +47,7 @@ class MetadataUtilsTest {
 	);
 
 	@Test
-	void testGetPageDeviceOrderIdAsc() throws Exception {
+	void testGetPageDeviceOrderIdAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));
 
@@ -58,7 +58,7 @@ class MetadataUtilsTest {
 	}
 
 	@Test
-	void testGetPageDeviceOrderIdDesc() throws Exception {
+	void testGetPageDeviceOrderIdDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", DESC)));
 
@@ -69,7 +69,7 @@ class MetadataUtilsTest {
 	}
 
 	@Test
-	void testGetPageDeviceOrderCommentAsc() throws Exception {
+	void testGetPageDeviceOrderCommentAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("comment", ASC)));
 
@@ -80,7 +80,7 @@ class MetadataUtilsTest {
 	}
 
 	@Test
-	void testGetPageDeviceOrderCommentDesc() throws Exception {
+	void testGetPageDeviceOrderCommentDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("comment", DESC)));
 
@@ -91,7 +91,7 @@ class MetadataUtilsTest {
 	}
 
 	@Test
-	void testGetPageDeviceOrderSumStateAsc() throws Exception {
+	void testGetPageDeviceOrderSumStateAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("sumState", ASC), //
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));
@@ -103,7 +103,7 @@ class MetadataUtilsTest {
 	}
 
 	@Test
-	void testGetPageDeviceOrderSumStateDesc() throws Exception {
+	void testGetPageDeviceOrderSumStateDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("sumState", DESC), //
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));

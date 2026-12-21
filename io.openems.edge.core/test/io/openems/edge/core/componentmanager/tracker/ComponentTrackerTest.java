@@ -22,7 +22,7 @@ class ComponentTrackerTest {
 	}
 
 	@Test
-	void testBind() throws Exception {
+	void testBind() {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 
@@ -42,7 +42,7 @@ class ComponentTrackerTest {
 	}
 
 	@Test
-	void testUnbind() throws Exception {
+	void testUnbind() {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 
@@ -65,7 +65,7 @@ class ComponentTrackerTest {
 	}
 
 	@Test
-	void testDuplicates() throws Exception {
+	void testDuplicates() {
 		final var components = newTrackedComponents();
 		final var tracker = newComponentTracker(components);
 

@@ -23,7 +23,7 @@ class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	void testGetAsFieldTypeString() throws Exception {
+	void testGetAsFieldTypeString() {
 		assertEquals("123", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive(123)));
 		assertEquals("123", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive("123")));
 		assertEquals("123.5", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive(123.5)));
@@ -38,7 +38,7 @@ class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	void testGetAsFieldTypeLong() throws Exception {
+	void testGetAsFieldTypeLong() {
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive(123)));
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive("123")));
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive(123.5)));
@@ -53,7 +53,7 @@ class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	void testGetAsFieldTypeDouble() throws Exception {
+	void testGetAsFieldTypeDouble() {
 		assertEquals((Double) 123D, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive(123)));
 		assertEquals((Double) 123D, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive("123")));
 		assertEquals((Double) 123.5, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive(123.5)));

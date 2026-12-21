@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class StatusAndVersionNumberTest {
 
 	@Test
-	void testVersionNumber() throws Exception {
+	void testVersionNumber() {
 		var battery = new PylontechPowercubeM2BatteryImpl();
 
 		// Tests for calculating Version Number
@@ -23,7 +23,7 @@ class StatusAndVersionNumberTest {
 	}
 
 	@Test
-	void testStatus() throws Exception {
+	void testStatus() {
 		var battery = new PylontechPowercubeM2BatteryImpl();
 
 		// Tests for calculating status from register

@@ -109,7 +109,7 @@ class JsonApiBuilderTest {
 	}
 
 	@Test
-	void testDelegate() throws Exception {
+	void testDelegate() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -138,7 +138,7 @@ class JsonApiBuilderTest {
 	}
 
 	@Test
-	void testDelegateRunsGuards() throws Exception {
+	void testDelegateRunsGuards() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -186,7 +186,7 @@ class JsonApiBuilderTest {
 	}
 
 	@Test
-	void testRemoveEndpoint() throws Exception {
+	void testRemoveEndpoint() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -199,7 +199,7 @@ class JsonApiBuilderTest {
 	}
 
 	@Test
-	void testAddBuilder() throws Exception {
+	void testAddBuilder() {
 		final var builder = new JsonApiBuilder();
 		final var subBuilder = new JsonApiBuilder();
 

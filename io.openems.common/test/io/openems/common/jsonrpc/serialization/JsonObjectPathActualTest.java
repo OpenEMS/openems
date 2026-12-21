@@ -11,7 +11,7 @@ import io.openems.common.utils.JsonUtils;
 class JsonObjectPathActualTest {
 
 	@Test
-	void testJsonObjectPathActualNonNull() throws Exception {
+	void testJsonObjectPathActualNonNull() {
 		assertThrows(RuntimeException.class, () -> {
 			new JsonObjectPathActual.JsonObjectPathActualNonNull(null);
 		});
@@ -28,7 +28,7 @@ class JsonObjectPathActualTest {
 	}
 
 	@Test
-	void testJsonObjectPathActualNullableNonNull() throws Exception {
+	void testJsonObjectPathActualNullableNonNull() {
 		final var jsonPath = new JsonObjectPathActual.JsonObjectPathActualNullable(JsonUtils.buildJsonObject() //
 				.addProperty("value", false) //
 				.build());
@@ -37,7 +37,7 @@ class JsonObjectPathActualTest {
 	}
 
 	@Test
-	void testJsonObjectPathActualNullableNull() throws Exception {
+	void testJsonObjectPathActualNullableNull() {
 		final var jsonPath = new JsonObjectPathActual.JsonObjectPathActualNullable(null);
 
 		assertNull(jsonPath.getOrNull());

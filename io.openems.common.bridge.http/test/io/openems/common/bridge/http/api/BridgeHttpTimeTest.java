@@ -46,7 +46,7 @@ class BridgeHttpTimeTest {
 	}
 
 	@Test
-	void testSubscribeTime() throws Exception {
+	void testSubscribeTime() {
 		final var counter = new AtomicInteger(0);
 		final var httpTimeBridge = this.bridgeHttp.createService(HttpBridgeTimeServiceDefinition.INSTANCE);
 		httpTimeBridge.subscribeTime(fixedDelay(Duration.ofMinutes(1)), "dummy", _ -> {

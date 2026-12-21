@@ -21,7 +21,7 @@ import io.openems.common.utils.JsonUtils;
 class BmwTokenTest {
 
 	@Test
-	void testTokenInitialization() throws Exception {
+	void testTokenInitialization() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -34,7 +34,7 @@ class BmwTokenTest {
 	}
 
 	@Test
-	void testTokenFetchingWithLifetimeHours() throws Exception {
+	void testTokenFetchingWithLifetimeHours() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -75,7 +75,7 @@ class BmwTokenTest {
 	}
 
 	@Test
-	void testTokenFetchingWithExpiresIn() throws Exception {
+	void testTokenFetchingWithExpiresIn() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -113,7 +113,7 @@ class BmwTokenTest {
 	}
 
 	@Test
-	void testTokenFetchingWithDefaultLifetime() throws Exception {
+	void testTokenFetchingWithDefaultLifetime() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -150,7 +150,7 @@ class BmwTokenTest {
 	}
 
 	@Test
-	void testTokenWithInvalidResponse() throws Exception {
+	void testTokenWithInvalidResponse() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);

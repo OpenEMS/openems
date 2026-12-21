@@ -32,14 +32,14 @@ class InetAddressUtilsTest {
 	}
 
 	@Test
-	void testParseOrError1() throws OpenemsException {
+	void testParseOrError1() {
 		assertThrows(OpenemsException.class, () -> {
 			InetAddressUtils.parseOrError(null);
 		});
 	}
 
 	@Test
-	void testParseOrError2() throws OpenemsException {
+	void testParseOrError2() {
 		assertThrows(OpenemsException.class, () -> {
 			InetAddressUtils.parseOrError("");
 		});

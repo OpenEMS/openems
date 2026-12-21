@@ -11,7 +11,7 @@ import io.openems.common.utils.JsonUtils;
 class JsonArrayPathActualTest {
 
 	@Test
-	void testPredefinedCollectors() throws Exception {
+	void testPredefinedCollectors() {
 		final JsonArrayPath jsonPath = new JsonArrayPathActual.JsonArrayPathActualNonNull(JsonUtils.buildJsonArray() //
 				.add("someValue") //
 				.build());

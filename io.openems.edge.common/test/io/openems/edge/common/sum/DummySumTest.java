@@ -9,7 +9,7 @@ import io.openems.common.exceptions.OpenemsException;
 class DummySumTest {
 
 	@Test
-	void test() throws OpenemsException {
+	void test() {
 		final var sut = new DummySum();
 
 		testWithValue(sut, DummySum::withProductionAcActivePower, Sum::getProductionAcActivePower);

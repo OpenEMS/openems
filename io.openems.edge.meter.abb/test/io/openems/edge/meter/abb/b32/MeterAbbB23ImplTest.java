@@ -12,7 +12,7 @@ import io.openems.edge.common.test.ComponentTest;
 class MeterAbbB23ImplTest {
 
 	@Test
-	void test() throws Exception {
+	void test() {
 		assertThrows(ReflectionException.class, () -> {
 			new ComponentTest(new MeterAbbB23Impl()) //
 					.addReference("mbus", null) // TODO create DummyMbusBridge

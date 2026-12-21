@@ -12,7 +12,7 @@ class TestStatic {
 	private static final int MAX_DC_CURRENT = 25;
 
 	@Test
-	void testCalculateSurplusPower() throws Exception {
+	void testCalculateSurplusPower() {
 		// Invalid values for Battery Charge Max Current, Voltage or Production Power
 		assertNull(GoodWeBatteryInverterImpl.calculateSurplusPower(new BatteryData(null, 400), 5000, MAX_DC_CURRENT));
 		assertNull(GoodWeBatteryInverterImpl.calculateSurplusPower(new BatteryData(10, null), 5000, MAX_DC_CURRENT));
