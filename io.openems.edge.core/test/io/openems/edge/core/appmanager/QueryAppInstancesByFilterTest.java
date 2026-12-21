@@ -20,14 +20,14 @@ import io.openems.edge.core.appmanager.jsonrpc.QueryAppInstancesByFilter.Filter;
 import io.openems.edge.core.appmanager.jsonrpc.QueryAppInstancesByFilter.Filter.ComponentFilter;
 import io.openems.edge.core.appmanager.jsonrpc.QueryAppInstancesByFilter.Pagination;
 
-public class QueryAppInstancesByFilterTest {
+class QueryAppInstancesByFilterTest {
 
 	private AppManagerTestBundle appManagerTestBundle;
 
 	private TestFilter testFilter;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					this.testFilter = Apps.testFilter(t) //
@@ -48,7 +48,7 @@ public class QueryAppInstancesByFilterTest {
 	}
 
 	@Test
-	public void testSerializer() {
+	void testSerializer() {
 		var json = this.requestJson(null, null);
 		var obj = this.requestObject(json);
 		assertEquals(obj, this.request(null, null));
@@ -74,7 +74,7 @@ public class QueryAppInstancesByFilterTest {
 	}
 
 	@Test
-	public void testFilterByCategory() throws OpenemsNamedException {
+	void testFilterByCategory() throws OpenemsNamedException {
 		var req = this.request(null, Set.of(OpenemsAppCategory.TEST));
 		var resp = this.appManagerTestBundle.sut.handleQueryAppInstancesByFilterRequest(req);
 		assertEquals(resp.apps().size(), 2);
@@ -90,7 +90,7 @@ public class QueryAppInstancesByFilterTest {
 	}
 
 	@Test
-	public void testFilterByFactoryId() throws OpenemsNamedException {
+	void testFilterByFactoryId() throws OpenemsNamedException {
 		var req = this.request(null, null);
 		var resp = this.appManagerTestBundle.sut.handleQueryAppInstancesByFilterRequest(req);
 		assertEquals(resp.apps().size(), 2);
@@ -105,7 +105,7 @@ public class QueryAppInstancesByFilterTest {
 	}
 
 	@Test
-	public void testFilterByComponentId() throws OpenemsNamedException {
+	void testFilterByComponentId() throws OpenemsNamedException {
 		var req = this.request(null, null);
 		var resp = this.appManagerTestBundle.sut.handleQueryAppInstancesByFilterRequest(req);
 		assertEquals(resp.apps().size(), 2);
@@ -120,7 +120,7 @@ public class QueryAppInstancesByFilterTest {
 	}
 
 	@Test
-	public void testLimit() throws OpenemsNamedException {
+	void testLimit() throws OpenemsNamedException {
 		var req = this.request(null, null, new Pagination(1));
 		var resp = this.appManagerTestBundle.sut.handleQueryAppInstancesByFilterRequest(req);
 		assertEquals(resp.apps().size(), 1);

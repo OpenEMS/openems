@@ -14,7 +14,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class SimulatorDatasourceSingleChannelImplTest {
+class SimulatorDatasourceSingleChannelImplTest {
 
 	private static final String COMPONENT_ID = "datasource0";
 	private static final ChannelAddress DATA = new ChannelAddress(COMPONENT_ID, "Data");

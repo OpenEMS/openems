@@ -15,8 +15,8 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.DummySum;
@@ -27,14 +27,14 @@ import io.openems.edge.controller.ess.standby.statemachine.StateMachine.State;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ControllerEssStandbyImplTest {
+class ControllerEssStandbyImplTest {
 
 	private static final int MAX_APPARENT_POWER = 50_000; // [W]
 
 	private static TimeLeapClock clock;
 
-	@Before
-	public void initialize() {
+	@BeforeEach
+	void initialize() {
 		clock = new TimeLeapClock(ZonedDateTime.parse("2020-01-31T23:49:59Z").toInstant(), ZoneId.of("UTC"));
 	}
 
@@ -185,12 +185,12 @@ public class ControllerEssStandbyImplTest {
 	}
 
 	@Test
-	public void test1() throws Exception {
+	void test1() throws Exception {
 		tillSlowCharge2_1();
 	}
 
 	@Test
-	public void test2() throws Exception {
+	void test2() throws Exception {
 		tillSlowCharge1_1();
 	}
 

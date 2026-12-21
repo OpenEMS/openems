@@ -13,10 +13,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class VirtualSubtractMeterImplTest {
+class VirtualSubtractMeterImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new VirtualSubtractMeterImpl()) //
 				.addReference("minuend", new DummyElectricityMeter("meter1")) //
 				.addReference("subtrahends", List.of(//

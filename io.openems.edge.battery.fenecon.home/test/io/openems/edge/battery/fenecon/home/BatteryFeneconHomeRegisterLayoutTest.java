@@ -23,7 +23,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummySerialNumberStorage;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class BatteryFeneconHomeRegisterLayoutTest {
+class BatteryFeneconHomeRegisterLayoutTest {
 
 	private static final int VERSION_0_1 = 0x0001;
 	private static final int VERSION_0_2 = 0x0002;

@@ -13,14 +13,14 @@ import io.openems.edge.battery.test.DummyBattery;
 import io.openems.edge.batteryinverter.test.DummyManagedSymmetricBatteryInverter;
 import io.openems.edge.common.startstop.StartStop;
 
-public class EpRampHandlerTest {
+class EpRampHandlerTest {
 
 	private EpRampHandler handler;
 	private DummyBattery battery;
 	private DummyManagedSymmetricBatteryInverter inverter;
 
 	@BeforeEach
-	public void setup() {
+	void setup() {
 		this.handler = new EpRampHandler();
 
 		this.battery = new DummyBattery("battery0") //
@@ -47,7 +47,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testChargeAtOptimalVoltage() {
+	void testChargeAtOptimalVoltage() {
 		this.battery //
 				.withVoltage(957) //
 				.withDischargeMaxCurrent(40) // [A]
@@ -64,7 +64,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testChargeCriticalZone() {
+	void testChargeCriticalZone() {
 		this.battery //
 				.withVoltage(1310) // Inverter max voltage: 1315V
 				.withChargeMaxCurrent(40);
@@ -75,7 +75,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testChargeAtMaximumVoltage() {
+	void testChargeAtMaximumVoltage() {
 		this.battery //
 				.withVoltage(1315) //
 				.withChargeMaxCurrent(40);
@@ -86,7 +86,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testChargeHysteresisStaysLimited() {
+	void testChargeHysteresisStaysLimited() {
 		// Enter ACTIVE_LIMIT — distance 5V → factor 50%
 		this.battery.withVoltage(1310).withChargeMaxCurrent(40); // distance = 1315 - 1310 = 5V
 		var result = this.handler.calculateEssProtectionLimits(this.battery, this.inverter);
@@ -106,7 +106,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testChargeHysteresisRatchetsDown() {
+	void testChargeHysteresisRatchetsDown() {
 		// Enter ACTIVE_LIMIT — distance 8V → factor 80%
 		this.battery.withVoltage(1307).withChargeMaxCurrent(40); // distance = 8V
 		var result = this.handler.calculateEssProtectionLimits(this.battery, this.inverter);
@@ -125,7 +125,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testDischargeHysteresisStaysLimited() {
+	void testDischargeHysteresisStaysLimited() {
 		// Enter ACTIVE_LIMIT — distance 5V → factor 50%
 		this.battery.withVoltage(655).withDischargeMaxCurrent(40); // distance = 655 - 650 = 5V
 		var result = this.handler.calculateEssProtectionLimits(this.battery, this.inverter);
@@ -147,7 +147,7 @@ public class EpRampHandlerTest {
 	}
 
 	@Test
-	public void testDischargeLowerLimitParameterized() {
+	void testDischargeLowerLimitParameterized() {
 		var cases = List.of(new DischargeCase(660, 40), // 10V distance -> 100%
 				new DischargeCase(655, 20), // 5V distance -> 50%
 				new DischargeCase(650, 0) // 0V distance -> 0%

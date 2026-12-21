@@ -1,16 +1,16 @@
 package io.openems.edge.battery.fenecon.home;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.battery.fenecon.home.BatteryFeneconHomeImpl.MinVoltageSubState;
 
-public class TestStatic {
+class TestStatic {
 
 	@Test
-	public void testGetMinVoltageSubState() {
+	void testGetMinVoltageSubState() {
 
 		assertEquals(MinVoltageSubState.BELOW_LIMIT_CHARGING,
 				BatteryFeneconHomeImpl.getMinVoltageSubState(2800, 2700, -2000));
@@ -29,7 +29,7 @@ public class TestStatic {
 	}
 
 	@Test
-	public void testParseEmsPowerConsumption() {
+	void testParseEmsPowerConsumption() {
 		// 0x01F4 -> 500 mA, on-grid
 		assertEquals(Integer.valueOf(500), BatteryFeneconHomeImpl.parseEmsPowerConsumption(0x01F4));
 
@@ -46,7 +46,7 @@ public class TestStatic {
 	}
 
 	@Test
-	public void testParseEmsOffGrid() {
+	void testParseEmsOffGrid() {
 		// 0x81F4 -> off-grid = true
 		assertEquals(Boolean.TRUE, BatteryFeneconHomeImpl.parseEmsOffGrid(0x81F4));
 

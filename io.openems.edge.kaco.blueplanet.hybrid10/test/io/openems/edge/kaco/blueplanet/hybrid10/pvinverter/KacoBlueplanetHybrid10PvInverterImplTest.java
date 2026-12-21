@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class KacoBlueplanetHybrid10PvInverterImplTest {
+class KacoBlueplanetHybrid10PvInverterImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new KacoBlueplanetHybrid10PvInverterImpl()) //
 				.activate(MyConfig.create() //
 						.setId("pvInverter0") //

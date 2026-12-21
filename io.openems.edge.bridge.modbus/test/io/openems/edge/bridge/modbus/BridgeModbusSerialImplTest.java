@@ -1,7 +1,7 @@
 package io.openems.edge.bridge.modbus;
 
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -14,10 +14,10 @@ import io.openems.edge.common.startstop.StartStoppable;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class BridgeModbusSerialImplTest {
+class BridgeModbusSerialImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new BridgeModbusSerialImpl();
 		new ComponentTest(sut) //
 				.activate(MyConfigSerial.create() //

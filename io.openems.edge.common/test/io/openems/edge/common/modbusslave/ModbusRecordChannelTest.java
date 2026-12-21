@@ -3,7 +3,7 @@ package io.openems.edge.common.modbusslave;
 import static io.openems.common.channel.AccessMode.READ_WRITE;
 import static io.openems.common.channel.AccessMode.WRITE_ONLY;
 import static io.openems.edge.common.modbusslave.ModbusType.UINT16;
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.test.TestUtils;
 
-public class ModbusRecordChannelTest {
+class ModbusRecordChannelTest {
 
 	private static class DummyComponent extends AbstractOpenemsComponent implements OpenemsComponent {
 
@@ -59,7 +59,7 @@ public class ModbusRecordChannelTest {
 	}
 
 	@Test
-	public void testGetValue() {
+	void testGetValue() {
 		var component = new DummyComponent("foo0") //
 				.withReadOnlyChannel(100) //
 				.withReadWriteChannel(200);
@@ -74,7 +74,7 @@ public class ModbusRecordChannelTest {
 	}
 
 	@Test
-	public void testGetValueWithMapper() {
+	void testGetValueWithMapper() {
 		var component = new DummyComponent("foo0") //
 				.withReadOnlyChannel(100);
 

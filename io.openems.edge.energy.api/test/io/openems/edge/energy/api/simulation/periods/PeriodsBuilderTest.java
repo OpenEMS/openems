@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.energy.api.Environment;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 
-public class PeriodsBuilderTest {
+class PeriodsBuilderTest {
 
 	private static final ZonedDateTime BASE_TIME = ZonedDateTime.parse("2026-01-01T00:00:00Z");
 

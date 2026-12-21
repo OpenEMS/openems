@@ -1,15 +1,16 @@
 package io.openems.edge.battery.fenecon.home.statemachine;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -17,21 +18,21 @@ import io.openems.common.function.BooleanConsumer;
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.battery.fenecon.home.statemachine.GoRunningHandler.SubState;
 
-public class GoRunningHandlerTest {
+class GoRunningHandlerTest {
 
 	private static TimeLeapClock CLOCK;
 	private static DummyRunnable RETRY_MODBUS_COMMUNICATION;
 	private static DummyBooleanConsumer SET_BATTERY_START_UP_RELAY;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		CLOCK = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		RETRY_MODBUS_COMMUNICATION = new DummyRunnable();
 		SET_BATTERY_START_UP_RELAY = new DummyBooleanConsumer();
 	}
 
 	@Test
-	public void testFromNull() throws OpenemsNamedException {
+	void testFromNull() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		var context = generateContext(null, null, true);
 		sut.onEntry(context);
@@ -101,7 +102,7 @@ public class GoRunningHandlerTest {
 	}
 
 	@Test
-	public void testFromBmsControlOff() throws OpenemsNamedException {
+	void testFromBmsControlOff() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		sut.onEntry(generateContext(false, null, true));
 
@@ -115,7 +116,7 @@ public class GoRunningHandlerTest {
 	}
 
 	@Test
-	public void testFromBmsControlOn() throws OpenemsNamedException {
+	void testFromBmsControlOn() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		sut.onEntry(generateContext(false, null, true));
 
@@ -129,7 +130,7 @@ public class GoRunningHandlerTest {
 	}
 
 	@Test
-	public void testFromNullRelayIsOn() throws OpenemsNamedException {
+	void testFromNullRelayIsOn() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		sut.onEntry(generateContext(null, null, true));
 
@@ -153,7 +154,7 @@ public class GoRunningHandlerTest {
 	}
 
 	@Test
-	public void testBmsControlTimeout() throws OpenemsNamedException {
+	void testBmsControlTimeout() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		sut.onEntry(generateContext(null, null, true));
 
@@ -183,7 +184,7 @@ public class GoRunningHandlerTest {
 	}
 
 	@Test
-	public void testRelayTimeout() throws OpenemsNamedException {
+	void testRelayTimeout() throws OpenemsNamedException {
 		var sut = new GoRunningHandler();
 		sut.onEntry(generateContext(null, false, true));
 
@@ -206,24 +207,26 @@ public class GoRunningHandlerTest {
 		sut.runAndGetNextState(generateContext(null, false, true));
 	}
 
-	@Test(expected = OpenemsException.class)
-	public void testGlobalTimeout() throws OpenemsNamedException {
-		var sut = new GoRunningHandler();
-		sut.onEntry(generateContext(null, false, true));
+	@Test
+	void testGlobalTimeout() throws OpenemsNamedException {
+		assertThrows(OpenemsException.class, () -> {
+			var sut = new GoRunningHandler();
+			sut.onEntry(generateContext(null, false, true));
 
-		// UNDEFINED
-		assertEquals(SubState.UNDEFINED, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// UNDEFINED
+			assertEquals(SubState.UNDEFINED, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
 
-		// START_UP_RELAY_OFF (1)
-		assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// START_UP_RELAY_OFF (1)
+			assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
 
-		CLOCK.leap(121, ChronoUnit.SECONDS);
+			CLOCK.leap(121, ChronoUnit.SECONDS);
 
-		// START_UP_RELAY_OFF (2) -> Timeout
-		assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
-		sut.runAndGetNextState(generateContext(true, true, true));
+			// START_UP_RELAY_OFF (2) -> Timeout
+			assertEquals(SubState.START_UP_RELAY_OFF, sut.grs.subState());
+			sut.runAndGetNextState(generateContext(true, true, true));
+		});
 	}
 
 	private static Context generateContext(Boolean batteryStartUpRelay, Boolean bmsControl,

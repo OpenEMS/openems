@@ -1,14 +1,15 @@
 package io.openems.backend.core.timedatamanager;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
@@ -18,7 +19,7 @@ import io.openems.backend.common.timedata.TimedataManager;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.types.ChannelAddress;
 
-public class QueryFirstValueBeforeTest {
+class QueryFirstValueBeforeTest {
 
 	private TimedataManager timedataManager;
 
@@ -26,8 +27,8 @@ public class QueryFirstValueBeforeTest {
 	private static final ChannelAddress CHANNEL_2 = new ChannelAddress("comp1", "Channel2");
 	private static final ChannelAddress CHANNEL_UNDEFINED = new ChannelAddress("some0", "RandomChannel");
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 
 		final var timedata0 = DummyTimedata.create() //
 				.setId("timedata0") //
@@ -57,7 +58,7 @@ public class QueryFirstValueBeforeTest {
 	}
 
 	@Test
-	public void testFirstResult() throws Exception {
+	void testFirstResult() throws Exception {
 		final var date = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryFirstValueBefore("edge0", date, Set.of(CHANNEL_1));
 
@@ -65,14 +66,15 @@ public class QueryFirstValueBeforeTest {
 		assertEquals(new JsonPrimitive(50), result.get(CHANNEL_1));
 	}
 
-	@Test(expected = OpenemsNamedException.class)
-	public void testNoneAreAvailable() throws Exception {
+	@Test
+	void testNoneAreAvailable() throws Exception {
 		final var date = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
-		this.timedataManager.queryFirstValueBefore("edge0", date, Set.of(CHANNEL_UNDEFINED));
+		assertThrows(OpenemsNamedException.class,
+				() -> this.timedataManager.queryFirstValueBefore("edge0", date, Set.of(CHANNEL_UNDEFINED)));
 	}
 
 	@Test
-	public void testFirstPossibleResult() throws Exception {
+	void testFirstPossibleResult() throws Exception {
 		final var date = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryFirstValueBefore("edge0", date, Set.of(CHANNEL_1, CHANNEL_2));
 
@@ -82,7 +84,7 @@ public class QueryFirstValueBeforeTest {
 	}
 
 	@Test
-	public void testOnlySecondAvailable() throws Exception {
+	void testOnlySecondAvailable() throws Exception {
 		final var date = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryFirstValueBefore("edge0", date, Set.of(CHANNEL_2));
 
@@ -91,7 +93,7 @@ public class QueryFirstValueBeforeTest {
 	}
 
 	@Test
-	public void testSomeChannelsAreAvailable() throws Exception {
+	void testSomeChannelsAreAvailable() throws Exception {
 		final var date = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryFirstValueBefore("edge0", date,
 				Set.of(CHANNEL_1, CHANNEL_UNDEFINED));

@@ -16,10 +16,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.sma.ess.enums.BatteryState;
 import io.openems.edge.sma.ess.enums.SetControlMode;
 
-public class SmaBatteryImplTest {
+class SmaBatteryImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new SmaBatteryImpl()) //
 				.addReference("setModbus", newModbusBridge() //
 						.withRegisters(30843, 0, 12000, 0, 43, 0x1234, 0x5678, 0, 30, 0, 52000) //
@@ -72,7 +72,7 @@ public class SmaBatteryImplTest {
 
 	@ParameterizedTest
 	@CsvSource({ "30, 3", "-30, -3", "0, 0", "-2147483648, " })
-	public void testBatteryTemperature(int raw, Integer expected) throws Exception {
+	void testBatteryTemperature(int raw, Integer expected) throws Exception {
 		new ComponentTest(new SmaBatteryImpl()) //
 				.addReference("setModbus", newModbusBridge() //
 						.withRegisters(30843, 0, 12000, 0, 43, 0x1234, 0x5678, raw >>> 16, raw & 0xFFFF, 0, 52000)) //
@@ -91,7 +91,8 @@ public class SmaBatteryImplTest {
 
 	private static DummyModbusBridge newModbusBridge() {
 		var bridge = new DummyModbusBridge("modbus0");
-		// zero all registers of all FC03 read tasks (unset registers would fail the read)
+		// zero all registers of all FC03 read tasks (unset registers would fail the
+		// read)
 		zeroRegisters(bridge, 30843, 30956);
 		zeroRegisters(bridge, 31391, 31404);
 		zeroRegisters(bridge, 32251, 32258);

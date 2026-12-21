@@ -4,14 +4,14 @@ import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyBr
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyEndpointFetcher;
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.ofBridgeImpl;
 import static io.openems.common.test.TestUtils.createDummyClock;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.NetworkEndpointFetcher;
 import io.openems.common.bridge.http.api.HttpError;
@@ -20,11 +20,11 @@ import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.types.HttpStatus;
 import io.openems.common.utils.FunctionUtils;
 
-public class BraiinsApiTest {
+class BraiinsApiTest {
 
-	@Ignore
+	@Disabled
 	@Test
-	public void testGetTokenActually() throws InterruptedException, ExecutionException {
+	void testGetTokenActually() throws InterruptedException, ExecutionException {
 		final var factory = ofBridgeImpl(//
 				() -> new NetworkEndpointFetcher(), //
 				() -> dummyBridgeHttpExecutor(createDummyClock(), true));
@@ -34,7 +34,7 @@ public class BraiinsApiTest {
 	}
 
 	@Test
-	public void testUpdateToken() throws InterruptedException, ExecutionException {
+	void testUpdateToken() throws InterruptedException, ExecutionException {
 		final var endpointFetcher = dummyEndpointFetcher();
 		endpointFetcher.addEndpointHandler(endpoint -> {
 			return switch (endpoint.url().substring("http://localhost/api/v1".length())) {
@@ -83,7 +83,7 @@ public class BraiinsApiTest {
 	}
 
 	@Test
-	public void testPollingHandlesStoppedMiner() {
+	void testPollingHandlesStoppedMiner() {
 		final var endpointFetcher = dummyEndpointFetcher();
 		endpointFetcher.addEndpointHandler(endpoint -> {
 			return switch (endpoint.url().substring("http://localhost/api/v1".length())) {

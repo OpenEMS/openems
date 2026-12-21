@@ -12,10 +12,10 @@ import io.openems.edge.bridge.http.cycle.dummy.DummyCycleSubscriber;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class IoShelly1ImplTest {
+class IoShelly1ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new IoShelly1Impl();
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();

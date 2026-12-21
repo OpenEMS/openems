@@ -1,16 +1,16 @@
 package io.openems.edge.common.modbusslave;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.ByteBuffer;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ModbusRecordFloat64Test {
+class ModbusRecordFloat64Test {
 
 	@Test
-	public void testUndefined() {
+	void testUndefined() {
 		assertEquals(//
 				ModbusRecordFloat64.UNDEFINED_VALUE, //
 				ByteBuffer.wrap(ModbusRecordFloat64.UNDEFINED_BYTE_ARRAY).getDouble(), //
@@ -29,21 +29,21 @@ public class ModbusRecordFloat64Test {
 	}
 
 	@Test
-	public void testValue() {
+	void testValue() {
 		var sut = new ModbusRecordFloat64(0, "foo", 1234567.89);
 		assertEquals("ModbusRecordFloat64 [value=1234567.89, type=float64]", sut.toString());
 		assertEquals("\"1234567.89\"", sut.getValueDescription());
 	}
 
 	@Test
-	public void testNull() {
+	void testNull() {
 		var sut = new ModbusRecordFloat64(0, "bar", null);
 		assertEquals("ModbusRecordFloat64 [value=UNDEFINED, type=float64]", sut.toString());
 		assertEquals("", sut.getValueDescription());
 	}
 
 	@Test
-	public void testReserved() {
+	void testReserved() {
 		var sut = new ModbusRecordFloat64Reserved(0);
 		assertEquals("ModbusRecordFloat64Reserved [type=float64]", sut.toString());
 		assertEquals("", sut.getValueDescription());

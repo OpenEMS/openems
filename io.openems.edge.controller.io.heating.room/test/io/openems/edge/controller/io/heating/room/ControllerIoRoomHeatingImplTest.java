@@ -6,11 +6,11 @@ import static io.openems.edge.controller.io.heating.room.Mode.MANUAL_LOW;
 import static io.openems.edge.controller.io.heating.room.Mode.OFF;
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.function.ThrowingRunnable;
 import io.openems.common.test.DummyConfigurationAdmin;
@@ -22,10 +22,10 @@ import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.thermometer.api.Thermometer;
 import io.openems.edge.thermometer.test.DummyThermometer;
 
-public class ControllerIoRoomHeatingImplTest {
+class ControllerIoRoomHeatingImplTest {
 
 	@Test
-	public void testLow() throws Exception {
+	void testLow() throws Exception {
 		final var clock = createDummyClock();
 		final var io = new DummyInputOutput("io0");
 		final var sut = new ControllerIoRoomHeatingImpl();
@@ -128,7 +128,7 @@ public class ControllerIoRoomHeatingImplTest {
 	}
 
 	@Test
-	public void testAuto() throws Exception {
+	void testAuto() throws Exception {
 		final var clock = createDummyClock();
 		final var io = new DummyInputOutput("io0");
 		final var sut = new ControllerIoRoomHeatingImpl();
@@ -183,7 +183,7 @@ public class ControllerIoRoomHeatingImplTest {
 	}
 
 	@Test
-	public void testAutoWrong() throws Exception {
+	void testAutoWrong() throws Exception {
 		final var clock = createDummyClock();
 		final var io = new DummyInputOutput("io0");
 		final var sut = new ControllerIoRoomHeatingImpl();
@@ -209,7 +209,7 @@ public class ControllerIoRoomHeatingImplTest {
 	}
 
 	@Test
-	public void testOff() throws Exception {
+	void testOff() throws Exception {
 		final var clock = createDummyClock();
 		final var io = new DummyInputOutput("io0");
 		final var sut = new ControllerIoRoomHeatingImpl();

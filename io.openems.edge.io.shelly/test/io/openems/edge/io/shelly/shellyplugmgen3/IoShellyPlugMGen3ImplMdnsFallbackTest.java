@@ -27,7 +27,7 @@ import io.openems.edge.io.shelly.common.gen2.IoGen2ShellyBase;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class IoShellyPlugMGen3ImplMdnsFallbackTest {
+class IoShellyPlugMGen3ImplMdnsFallbackTest {
 
 	private static final String MDNS_NAME = "shellyplugmg3-XYZ";
 	private static final String STATUS_URL_10 = "http://192.168.1.10/rpc/Shelly.GetStatus";

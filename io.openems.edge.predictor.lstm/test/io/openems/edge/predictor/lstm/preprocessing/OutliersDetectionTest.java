@@ -1,14 +1,14 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 import io.openems.edge.predictor.lstm.utilities.UtilityConversion;
 
-public class OutliersDetectionTest {
+class OutliersDetectionTest {
 
 	@Test
-	public void test() {
+	void test() {
 		HyperParameters hyperParameters = new HyperParameters();
 		double[] data = { 1, 2, 4, 8, 1000, 4000, 9, 8, 7, 2, 3, 8, 7, 7, 9, 7 };
 		var dataScaled = DataModification.scale(data, hyperParameters.getScalingMin(), hyperParameters.getScalingMax());

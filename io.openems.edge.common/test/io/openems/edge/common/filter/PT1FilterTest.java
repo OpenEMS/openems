@@ -1,6 +1,6 @@
 package io.openems.edge.common.filter;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.temporal.ChronoUnit;
 
@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TestUtils;
 
-public class PT1FilterTest {
+class PT1FilterTest {
 
 	@Test
-	public void testDisabled() {
+	void testDisabled() {
 		final var clock = TestUtils.createDummyClock();
 		final var sut = new PT1Filter(clock, 0);
 
@@ -23,7 +23,7 @@ public class PT1FilterTest {
 	}
 
 	@Test
-	public void test() {
+	void test() {
 		final var clock = TestUtils.createDummyClock();
 		final var sut = new PT1Filter(clock, 1000);
 
@@ -56,7 +56,7 @@ public class PT1FilterTest {
 	}
 
 	@Test
-	public void testUsesFloatingPointDivisionForFactor() {
+	void testUsesFloatingPointDivisionForFactor() {
 		final var clock = TestUtils.createDummyClock();
 		final var sut = new PT1Filter(clock, 1000);
 

@@ -153,8 +153,8 @@ public class SmardApi implements HttpBridgeService {
 	}
 
 	/**
-	 * Builds a generic metrics identifier for the given endpoint: the URL path
-	 * with the volatile timestamp segment of chart-data file names removed.
+	 * Builds a generic metrics identifier for the given endpoint: the URL path with
+	 * the volatile timestamp segment of chart-data file names removed.
 	 *
 	 * @param endpoint Endpoint that is called
 	 * @return Identifier as string

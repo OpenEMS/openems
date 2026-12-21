@@ -1,18 +1,18 @@
 package io.openems.edge.battery.pylontech.powercubem2;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 /**
  * Test to check that the battery component is correctly calculating the battery
  * version number from registers and correctly reading the status bit.
  */
-public class StatusAndVersionNumberTest {
+class StatusAndVersionNumberTest {
 
 	@Test
-	public void testVersionNumber() throws Exception {
+	void testVersionNumber() {
 		var battery = new PylontechPowercubeM2BatteryImpl();
 
 		// Tests for calculating Version Number
@@ -23,7 +23,7 @@ public class StatusAndVersionNumberTest {
 	}
 
 	@Test
-	public void testStatus() throws Exception {
+	void testStatus() {
 		var battery = new PylontechPowercubeM2BatteryImpl();
 
 		// Tests for calculating status from register

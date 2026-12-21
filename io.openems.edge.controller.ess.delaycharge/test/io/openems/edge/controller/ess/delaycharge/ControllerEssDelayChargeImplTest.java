@@ -6,7 +6,7 @@ import static java.time.temporal.ChronoUnit.HOURS;
 import java.time.Instant;
 import java.time.ZoneId;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -14,10 +14,10 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ControllerEssDelayChargeImplTest {
+class ControllerEssDelayChargeImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		// Initialize mocked Clock
 		final var clock = new TimeLeapClock(
 				Instant.ofEpochMilli(1546300800000L /* Tuesday, 1. January 2019 00:00:00 */), ZoneId.of("UTC"));

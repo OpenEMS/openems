@@ -1,10 +1,9 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-//import static org.junit.Assert.assertEquals;
+//import static org.junit.jupiter.api.Assertions.assertEquals;
 //
 //import java.util.ArrayList;
 //
-//import org.junit.Test;
 //
 //import io.openems.edge.predictor.lstm.common.HyperParameters;
 //import io.openems.edge.predictor.lstm.preprocessingpipeline.PreprocessingPipeImpl;

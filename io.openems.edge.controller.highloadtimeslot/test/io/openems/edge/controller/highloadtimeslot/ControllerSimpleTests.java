@@ -1,18 +1,18 @@
 package io.openems.edge.controller.highloadtimeslot;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ControllerSimpleTests {
+class ControllerSimpleTests {
 
 	@Test
-	public void testIsActiveDay() {
+	void testIsActiveDay() {
 		var startDate = LocalDate.of(2018, 11, 10);
 		var endDate = LocalDate.of(2018, 11, 12);
 
@@ -33,7 +33,7 @@ public class ControllerSimpleTests {
 	}
 
 	@Test
-	public void testIsActiveTime() {
+	void testIsActiveTime() {
 		var startTime = LocalTime.of(8, 0);
 		var endTime = LocalTime.of(8, 10);
 
@@ -57,7 +57,7 @@ public class ControllerSimpleTests {
 	}
 
 	@Test
-	public void testIsActiveWeekday() {
+	void testIsActiveWeekday() {
 		var currentDate = LocalDateTime.of(2018, 11, 5, 12, 0);
 		var weekdayFilter = WeekdayFilter.ONLY_WEEKDAYS;
 		assertTrue(ControllerHighLoadTimeslotImpl.isActiveWeekday(weekdayFilter, currentDate)); // Monday

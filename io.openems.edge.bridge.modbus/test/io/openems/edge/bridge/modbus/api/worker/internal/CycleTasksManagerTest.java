@@ -20,7 +20,7 @@ import io.openems.edge.bridge.modbus.api.worker.DummyReadTask;
 import io.openems.edge.bridge.modbus.api.worker.DummyWriteTask;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class CycleTasksManagerTest {
+class CycleTasksManagerTest {
 
 	public static final Consumer<Boolean> CYCLE_TIME_IS_TOO_SHORT = _ -> doNothing();
 	public static final Consumer<Long> CYCLE_DELAY = _ -> doNothing();
@@ -34,7 +34,7 @@ public class CycleTasksManagerTest {
 	private static final DummyWriteTask WT_1 = new DummyWriteTask("WT_1", 90);
 
 	@Test
-	public void testIdealConditions() throws OpenemsException, InterruptedException {
+	void testIdealConditions() throws OpenemsException, InterruptedException {
 		var cycle1 = CycleTasks.create() //
 				.reads(RT_L_1, RT_H_1, RT_H_2) //
 				.writes(WT_1) //
@@ -113,7 +113,7 @@ public class CycleTasksManagerTest {
 	}
 
 	@Test
-	public void testExecuteWriteBeforeNextProcessImage() throws OpenemsException, InterruptedException {
+	void testExecuteWriteBeforeNextProcessImage() throws OpenemsException, InterruptedException {
 		var cycle1 = CycleTasks.create() //
 				.reads(RT_L_1, RT_H_1, RT_H_2) //
 				.writes(WT_1) //
@@ -139,7 +139,7 @@ public class CycleTasksManagerTest {
 	}
 
 	@Test
-	public void testDefective() throws OpenemsException, InterruptedException {
+	void testDefective() throws OpenemsException, InterruptedException {
 		var component = new DummyModbusComponent();
 		RT_L_1.setParent(component);
 
@@ -178,7 +178,7 @@ public class CycleTasksManagerTest {
 	}
 
 	@Test
-	public void testNoTasks() throws OpenemsException, InterruptedException {
+	void testNoTasks() throws OpenemsException, InterruptedException {
 		var cycle1 = CycleTasks.create() //
 				.build();
 		var tasksSupplier = new DummyTasksSupplier(cycle1);
@@ -202,7 +202,7 @@ public class CycleTasksManagerTest {
 	}
 
 	@Test
-	public void testWriteTaskExecutesImmediatelyAfterExecuteWrite() throws OpenemsException, InterruptedException {
+	void testWriteTaskExecutesImmediatelyAfterExecuteWrite() throws OpenemsException, InterruptedException {
 		// This test verifies that write tasks execute immediately after
 		// onExecuteWrite()
 		// even when a WaitDelayTask is running.

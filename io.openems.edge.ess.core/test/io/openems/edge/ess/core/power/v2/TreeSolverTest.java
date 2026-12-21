@@ -1,15 +1,15 @@
 package io.openems.edge.ess.core.power.v2;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class TreeSolverTest {
+class TreeSolverTest {
 
 	private static DummyManagedSymmetricEss ess(String id) {
 		return new DummyManagedSymmetricEss(id) //
@@ -27,7 +27,7 @@ public class TreeSolverTest {
 	 * Flat cluster, equal capacity. target = -10000W → each gets -2500W.
 	 */
 	@Test
-	public void testProportionalDistribution() {
+	void testProportionalDistribution() {
 		var ess1 = ess("ess1");
 		var ess2 = ess("ess2");
 		var ess3 = ess("ess3");
@@ -50,7 +50,7 @@ public class TreeSolverTest {
 	 * remaining = -10000 - 5000 = -15000W distributed to ess2/3/4.
 	 */
 	@Test
-	public void testPinnedEntryTwoPass() {
+	void testPinnedEntryTwoPass() {
 		var ess1 = ess("ess1");
 		var ess2 = ess("ess2");
 		var ess3 = ess("ess3");
@@ -75,7 +75,7 @@ public class TreeSolverTest {
 	 * ownActiveMin = 2000+2000+2000-10000 = -4000 → target clamped to -4000W.
 	 */
 	@Test
-	public void testInfeasibleTargetClamped() {
+	void testInfeasibleTargetClamped() {
 		var ess1 = ess("ess1");
 		var ess2 = ess("ess2");
 		var ess3 = ess("ess3");
@@ -102,7 +102,7 @@ public class TreeSolverTest {
 	 * pinned at +8000W, remaining = -10000-8000 = -18000W to sub2.
 	 */
 	@Test
-	public void testNestedClusterWithPinnedSubCluster() {
+	void testNestedClusterWithPinnedSubCluster() {
 		var ess1 = ess("ess1");
 		var ess2 = ess("ess2");
 		var ess3 = ess("ess3");
@@ -138,7 +138,7 @@ public class TreeSolverTest {
 	 * No constraint → all setpoints = 0W.
 	 */
 	@Test
-	public void testNoConstraint() {
+	void testNoConstraint() {
 		var ess1 = ess("ess1");
 		var ess2 = ess("ess2");
 		var ess0 = new DummyMetaEss("ess0", ess1, ess2);

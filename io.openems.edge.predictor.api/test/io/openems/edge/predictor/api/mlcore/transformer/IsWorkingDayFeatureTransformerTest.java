@@ -1,21 +1,21 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.meta.types.SubdivisionCode;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class IsWorkingDayFeatureTransformerTest {
+class IsWorkingDayFeatureTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldDetectWorkingAndNonWorkingDays() {
+	void testTransformDataFrame_ShouldDetectWorkingAndNonWorkingDays() {
 		var index = List.of(//
 				LocalDate.of(2024, 1, 2), //
 				LocalDate.of(2024, 1, 6), //

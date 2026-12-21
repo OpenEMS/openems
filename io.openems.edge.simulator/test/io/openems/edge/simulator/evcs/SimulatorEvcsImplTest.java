@@ -8,7 +8,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evcs.test.DummyEvcsPower;
 
-public class SimulatorEvcsImplTest {
+class SimulatorEvcsImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

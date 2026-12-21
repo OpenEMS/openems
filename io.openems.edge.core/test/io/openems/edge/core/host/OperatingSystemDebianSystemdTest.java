@@ -19,10 +19,10 @@ import com.google.common.collect.Lists;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.core.host.NetworkInterface.IpMasqueradeSetting;
 
-public class OperatingSystemDebianSystemdTest {
+class OperatingSystemDebianSystemdTest {
 
 	@Test
-	public void test() throws OpenemsNamedException {
+	void test() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth0
@@ -61,7 +61,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testMultipleAddresses() throws OpenemsNamedException {
+	void testMultipleAddresses() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth0
@@ -100,7 +100,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testLabelBefore() throws OpenemsNamedException {
+	void testLabelBefore() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth0
@@ -135,7 +135,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void test2() throws OpenemsNamedException {
+	void test2() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=enx*
@@ -154,7 +154,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testStaticIpWithRouteGateway() throws OpenemsNamedException {
+	void testStaticIpWithRouteGateway() throws OpenemsNamedException {
 		var lines = """
 				[Match]
 				Name=eth0
@@ -185,7 +185,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testOnlyStaticIp() throws OpenemsNamedException {
+	void testOnlyStaticIp() throws OpenemsNamedException {
 		var lines = """
 				[Match]
 				Name=eth0
@@ -212,7 +212,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testDhcpRouteMetric() throws OpenemsNamedException {
+	void testDhcpRouteMetric() throws OpenemsNamedException {
 		var lines = """
 				[Match]
 				Name=eth0
@@ -232,7 +232,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testRouteOnlyWithGatewayAndMetric() throws OpenemsNamedException {
+	void testRouteOnlyWithGatewayAndMetric() throws OpenemsNamedException {
 		final var lines = """
 				[Network]
 				DHCP=no
@@ -259,7 +259,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testMultipleRouteSections() throws OpenemsNamedException {
+	void testMultipleRouteSections() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth1
@@ -304,7 +304,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testGatewayDestinationAndGatewayOnLink() throws OpenemsNamedException {
+	void testGatewayDestinationAndGatewayOnLink() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth0
@@ -335,7 +335,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testDhcpRouteMetricforEth2() throws OpenemsNamedException {
+	void testDhcpRouteMetricforEth2() throws OpenemsNamedException {
 		final var lines = """
 				[Match]
 				Name=eth2
@@ -359,7 +359,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testParseIpV4Forwarding() throws OpenemsNamedException {
+	void testParseIpV4Forwarding() throws OpenemsNamedException {
 		final var lines = List.of(//
 				"[Match]", //
 				"Name=eth0", //
@@ -375,7 +375,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testParseIpMasquerade() throws OpenemsNamedException {
+	void testParseIpMasquerade() throws OpenemsNamedException {
 		final var lines = List.of(//
 				"[Match]", //
 				"Name=eth0", //
@@ -391,7 +391,7 @@ public class OperatingSystemDebianSystemdTest {
 	}
 
 	@Test
-	public void testUpdate() throws OpenemsNamedException {
+	void testUpdate() throws OpenemsNamedException {
 		var n1 = parseSystemdNetworkdConfigurationFile(Lists.newArrayList(//
 				"[Match]", //
 				"Name=eth0", //

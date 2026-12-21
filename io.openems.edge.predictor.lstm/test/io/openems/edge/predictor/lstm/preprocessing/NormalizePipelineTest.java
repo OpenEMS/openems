@@ -1,14 +1,14 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 import io.openems.edge.predictor.lstm.preprocessingpipeline.NormalizePipe;
 
-public class NormalizePipelineTest {
+class NormalizePipelineTest {
 
 	@Test
-	public void test() {
+	void test() {
 		double[] data = { 1.0, 2.0 };
 		double[][] data2D = { { 1.0, 2.0 }, { 3.0, 4.0 } };
 

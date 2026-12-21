@@ -1,16 +1,16 @@
 package io.openems.edge.predictor.lstm.interpolation;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class LinearInterpolationTest {
+class LinearInterpolationTest {
 
 	@Test
-	public void determineInterpolatingPointsTest() {
+	void determineInterpolatingPointsTest() {
 
 		ArrayList<Double> data = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, Double.NaN, 6.0, 7.0, 8.0,
 				Double.NaN, Double.NaN, 11.0, 12.0, 13.0, Double.NaN, Double.NaN, Double.NaN, 17.0, Double.NaN, 19.0));
@@ -24,7 +24,7 @@ public class LinearInterpolationTest {
 	}
 
 	@Test
-	public void computeInterpolationTest() {
+	void computeInterpolationTest() {
 
 		ArrayList<Double> data = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, Double.NaN, 6.0, 7.0, 8.0,
 				Double.NaN, Double.NaN, 11.0, 12.0, 13.0, Double.NaN, Double.NaN, Double.NaN, 17.0, Double.NaN, 19.0));
@@ -35,7 +35,7 @@ public class LinearInterpolationTest {
 	}
 
 	@Test
-	public void combineTest() {
+	void combineTest() {
 
 		ArrayList<Double> data = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0,
 				12.0, 13.0, Double.NaN, Double.NaN, Double.NaN, 17.0, 18.0, 19.0));
@@ -47,7 +47,7 @@ public class LinearInterpolationTest {
 	}
 
 	@Test
-	public void computeInterPolation() {
+	void computeInterPolation() {
 		int xval1 = 12;
 		int xValue2 = 16;
 		double yvalue1 = 13;

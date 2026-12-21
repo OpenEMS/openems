@@ -9,12 +9,12 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 
-public class MeterSocomecSinglephaseImplTest {
+class MeterSocomecSinglephaseImplTest {
 
 	private static MeterSocomecSinglephaseImpl meter;
 
 	@BeforeEach
-	public void setup() throws Exception {
+	void setup() throws Exception {
 		meter = new MeterSocomecSinglephaseImpl();
 		new ComponentTest(meter) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -28,32 +28,32 @@ public class MeterSocomecSinglephaseImplTest {
 	}
 
 	@Test
-	public void testCountisE14() throws Exception {
+	void testCountisE14() throws Exception {
 		meter.identifiedCountisE14();
 	}
 
 	@Test
-	public void testCountisE23_E24_E27_E28() throws Exception {
+	void testCountisE23_E24_E27_E28() throws Exception {
 		meter.identifiedCountisE23_E24_E27_E28();
 	}
 
 	@Test
-	public void testCountisE34_E44() throws Exception {
+	void testCountisE34_E44() throws Exception {
 		meter.identifiedCountisE34_E44();
 	}
 
 	@Test
-	public void testDirisA10() throws Exception {
+	void testDirisA10() throws Exception {
 		meter.identifiedDirisA10();
 	}
 
 	@Test
-	public void testDirisA14() throws Exception {
+	void testDirisA14() throws Exception {
 		meter.identifiedDirisA14();
 	}
 
 	@Test
-	public void testDirisB30() throws Exception {
+	void testDirisB30() throws Exception {
 		meter.identifiedDirisB30();
 	}
 

@@ -370,7 +370,7 @@ class MetaImplTest {
 	}
 
 	@Test
-	public void testGetEssDischargeToGridLimitBlockedByConfig() throws Exception {
+	void testGetEssDischargeToGridLimitBlockedByConfig() throws Exception {
 		final var cm = new DummyConfigurationAdmin();
 		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
 

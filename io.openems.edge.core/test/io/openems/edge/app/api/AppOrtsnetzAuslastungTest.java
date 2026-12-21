@@ -8,7 +8,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 
 import io.openems.common.types.EdgeConfig;
 import io.openems.common.types.MeterType;
@@ -82,30 +82,37 @@ class AppOrtsnetzAuslastungTest {
 		componentManager.addComponent(new DummyElectricityMeter("meter1").withMeterType(MeterType.PRODUCTION));
 		componentManager.addComponent(new DummyElectricityMeter("meter0").withMeterType(MeterType.GRID));
 
-		final var options = this.getMeterField().getAsJsonObject("templateOptions").getAsJsonArray("options");
+		final var options = this.getMeterOptions();
 		assertEquals(3, options.size());
-		assertEquals("", options.get(0).getAsJsonObject().get("value").getAsString());
-		assertEquals("Standard-Netzzähler (meter0: meter0)", options.get(0).getAsJsonObject().get("label").getAsString());
-		assertEquals("meter0", options.get(1).getAsJsonObject().get("value").getAsString());
-		assertEquals("meter1", options.get(2).getAsJsonObject().get("value").getAsString());
+		assertEquals("", optionValue(options, 0));
+		assertEquals("Standard-Netzzähler (meter0: meter0)", optionLabel(options, 0));
+		assertEquals("meter0", optionValue(options, 1));
+		assertEquals("meter1", optionValue(options, 2));
 	}
 
 	@Test
 	void testMeterOptionsWithoutGridMeter() {
-		final var options = this.getMeterField().getAsJsonObject("templateOptions").getAsJsonArray("options");
+		final var options = this.getMeterOptions();
 		assertEquals(1, options.size());
-		assertEquals("Standard-Netzzähler (kein Netzzähler vorhanden)",
-				options.get(0).getAsJsonObject().get("label").getAsString());
+		assertEquals("Standard-Netzzähler (kein Netzzähler vorhanden)", optionLabel(options, 0));
 	}
 
-	private JsonObject getMeterField() {
+	private JsonArray getMeterOptions() {
 		for (var field : this.ortsnetzAuslastung.getAppAssistant(DUMMY_ADMIN).fields) {
 			final var fieldObject = field.getAsJsonObject();
 			if ("METER_ID".equals(fieldObject.get("key").getAsString())) {
-				return fieldObject;
+				return fieldObject.getAsJsonObject("templateOptions").getAsJsonArray("options");
 			}
 		}
 		throw new AssertionError("METER_ID field not found");
+	}
+
+	private static String optionValue(JsonArray options, int index) {
+		return options.get(index).getAsJsonObject().get("value").getAsString();
+	}
+
+	private static String optionLabel(JsonArray options, int index) {
+		return options.get(index).getAsJsonObject().get("label").getAsString();
 	}
 
 	private void assertController(String meterId) throws Exception {

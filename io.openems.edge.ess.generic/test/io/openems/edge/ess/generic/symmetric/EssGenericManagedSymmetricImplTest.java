@@ -39,10 +39,10 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class EssGenericManagedSymmetricImplTest {
+class EssGenericManagedSymmetricImplTest {
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		new ComponentTest(new EssGenericManagedSymmetricImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -73,7 +73,7 @@ public class EssGenericManagedSymmetricImplTest {
 	}
 
 	@Test
-	public void testForceCharge() throws Exception {
+	void testForceCharge() throws Exception {
 		new ManagedSymmetricEssTest(new EssGenericManagedSymmetricImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -106,7 +106,7 @@ public class EssGenericManagedSymmetricImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		var sut = new EssGenericManagedSymmetricImpl();
 		new ManagedSymmetricEssTest(sut) //
@@ -134,7 +134,7 @@ public class EssGenericManagedSymmetricImplTest {
 	}
 
 	@Test
-	public void testTimeout() throws Exception {
+	void testTimeout() throws Exception {
 		var sut = new EssGenericManagedSymmetricImpl(); //
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		new ComponentTest(sut) //
@@ -169,7 +169,7 @@ public class EssGenericManagedSymmetricImplTest {
 	}
 
 	@Test
-	public void testStateRuntimeChannels() throws Exception {
+	void testStateRuntimeChannels() throws Exception {
 		var sut = new EssGenericManagedSymmetricImpl(); //
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var timedata = new DummyTimedata("timedata");

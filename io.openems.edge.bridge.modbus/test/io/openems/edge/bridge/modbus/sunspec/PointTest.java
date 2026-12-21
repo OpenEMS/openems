@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.modbus.sunspec.Point.ChannelIdPoint;
 
-public class PointTest {
+class PointTest {
 
 	@Test
-	public void testChannelIdPoint() {
+	void testChannelIdPoint() {
 		var point = (ChannelIdPoint) DefaultSunSpecModel.S111.A.get();
 		var channelId = point.channelId;
 		var doc = channelId.doc();

@@ -1,14 +1,14 @@
 package io.openems.edge.timedata.rrd4j;
 
 import static io.openems.common.channel.PersistencePriority.MEDIUM;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.rrd4j.ConsolFun;
 import org.rrd4j.DsType;
 import org.rrd4j.core.DsDef;
@@ -20,10 +20,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class TimedataRrd4jImplTest {
+class TimedataRrd4jImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var componentManager = new DummyComponentManager();
 		new ComponentTest(new TimedataRrd4jImpl()) //
 				.addReference("workerFactory", new DummyRecordWorkerFactory(componentManager)) //
@@ -73,7 +73,7 @@ public class TimedataRrd4jImplTest {
 	 * @throws URISyntaxException on error
 	 */
 	@Test
-	public void testMerge() throws IOException, URISyntaxException {
+	void testMerge() throws IOException, URISyntaxException {
 		var resolution = 900; // 15 minutes
 
 		var database = createRrdDb(300, 100, 100);
@@ -97,7 +97,7 @@ public class TimedataRrd4jImplTest {
 	 * @throws URISyntaxException on error
 	 */
 	@Test
-	public void testExact() throws IOException, URISyntaxException {
+	void testExact() throws IOException, URISyntaxException {
 		var resolution = 300; // 5 minutes
 
 		var database = createRrdDb(300, 100, 100);
@@ -122,7 +122,7 @@ public class TimedataRrd4jImplTest {
 	 * @throws URISyntaxException on error
 	 */
 	@Test
-	public void testSplit() throws IOException, URISyntaxException {
+	void testSplit() throws IOException, URISyntaxException {
 		var resolution = 60; // 1 minute
 
 		var database = createRrdDb(300, 100, 100);
@@ -152,7 +152,7 @@ public class TimedataRrd4jImplTest {
 	 * @throws URISyntaxException on error
 	 */
 	@Test
-	public void testSplitUneven() throws IOException, URISyntaxException {
+	void testSplitUneven() throws IOException, URISyntaxException {
 		var resolution = 300; // 1 minute
 
 		var database = createRrdDb(720, 100, 100);

@@ -4,10 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class KacoBlueplanetHybrid10ChargerImplTest {
+class KacoBlueplanetHybrid10ChargerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new KacoBlueplanetHybrid10ChargerImpl()) //
 				.activate(MyConfig.create() //
 						.setId("charger0") //

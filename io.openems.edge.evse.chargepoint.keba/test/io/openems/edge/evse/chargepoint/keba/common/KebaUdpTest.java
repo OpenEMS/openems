@@ -2,9 +2,9 @@ package io.openems.edge.evse.chargepoint.keba.common;
 
 import static io.openems.common.utils.ReflectionUtils.getValueViaReflection;
 import static io.openems.edge.evse.chargepoint.keba.common.KebaUdp.preprocessDisplayTest;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
@@ -14,7 +14,7 @@ import io.openems.edge.evse.chargepoint.keba.udp.core.EvseChargePointKebaUdpCore
 public class KebaUdpTest {
 
 	@Test
-	public void test() {
+	void test() {
 		assertEquals("display 0 0 0 0 ", preprocessDisplayTest(""));
 		assertEquals("display 0 0 0 0 123456789$123456789$123", preprocessDisplayTest("123456789 123456789 123456789"));
 	}

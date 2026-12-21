@@ -3,22 +3,23 @@ package io.openems.edge.timeofusetariff.ews;
 import static io.openems.edge.timeofusetariff.ews.Data.JSON_DATA;
 import static io.openems.edge.timeofusetariff.ews.Utils.parsePrices;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 
-public class UtilsTest {
+class UtilsTest {
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = parsePrices(JSON_DATA); //
 
@@ -37,14 +38,16 @@ public class UtilsTest {
 		assertNotNull(prices.getAt(firstHour.plus(15, MINUTES)));
 	}
 
-	@Test(expected = OpenemsNamedException.class)
-	public void emptyStringTest() throws OpenemsNamedException {
-		// Parsing with empty string
-		parsePrices("");
+	@Test
+	void emptyStringTest() throws OpenemsNamedException {
+		assertThrows(OpenemsNamedException.class, () -> {
+			// Parsing with empty string
+			parsePrices("");
+		});
 	}
 
 	@Test
-	public void singleHomeParseTest() throws OpenemsNamedException {
+	void singleHomeParseTest() throws OpenemsNamedException {
 		// Parsing with custom filter. Since the test is single home, the filter should
 		// be ignored
 		var prices = parsePrices(JSON_DATA); //

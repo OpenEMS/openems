@@ -1,13 +1,13 @@
 package io.openems.edge.common.channel;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.Level;
 import io.openems.common.session.Language;
 
-public class ChannelTranslationTest {
+class ChannelTranslationTest {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 		TEST_CHANNEL(Doc.of(Level.WARNING)//
@@ -30,22 +30,22 @@ public class ChannelTranslationTest {
 	}
 
 	@Test
-	public void testTranslatedGermanChannelText() {
+	void testTranslatedGermanChannelText() {
 		assertEquals("German Test", ChannelTranslationTest.ChannelId.TEST_CHANNEL.doc().getText(Language.DE));
 	}
 
 	@Test
-	public void testTranslatedEnglishChannelText() {
+	void testTranslatedEnglishChannelText() {
 		assertEquals("English Test", ChannelTranslationTest.ChannelId.TEST_CHANNEL.doc().getText(Language.EN));
 	}
 
 	@Test
-	public void testOnlyEnglishTranslationTest() {
+	void testOnlyEnglishTranslationTest() {
 		assertEquals("Only English", ChannelTranslationTest.ChannelId.ONLY_ENGLISH.doc().getText(Language.DE));
 	}
 
 	@Test
-	public void testNoTranslation() {
+	void testNoTranslation() {
 		assertEquals("No Translation", ChannelTranslationTest.ChannelId.NO_TRANSLATION.doc().getText(Language.DE));
 	}
 }

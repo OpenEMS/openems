@@ -22,10 +22,10 @@ import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.test.DummyEnergySchedulable;
 import io.openems.edge.scheduler.api.test.DummyScheduler;
 
-public class UtilsTest {
+class UtilsTest {
 
 	@Test
-	public void testCalculateSleepMillis() {
+	void testCalculateSleepMillis() {
 		final var clock = createDummyClock();
 		assertEquals(Duration.ofMinutes(15).toMillis() + 100, calculateSleepMillis(clock));
 
@@ -34,7 +34,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testCalculateExecutionLimitSeconds() {
+	void testCalculateExecutionLimitSeconds() {
 		final var clock = createDummyClock();
 		assertEquals(Duration.ofMinutes(14).plusSeconds(55).toSeconds(), calculateExecutionLimitSeconds(clock));
 
@@ -49,7 +49,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testCalculateAdjustedDelay_ShouldReturnRequestedDelay_WhenSmallerThanMaxAllowed() {
+	void testCalculateAdjustedDelay_ShouldReturnRequestedDelay_WhenSmallerThanMaxAllowed() {
 		var clock = Clock.fixed(Instant.parse("2026-01-13T10:15:30Z"), ZoneId.of("UTC"));
 		var requestedDelay = Duration.ofSeconds(5);
 
@@ -59,7 +59,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testCalculateAdjustedDelay_shouldReturnRequestedDelay_whenBelowMaxAllowedDelay() {
+	void testCalculateAdjustedDelay_shouldReturnRequestedDelay_whenBelowMaxAllowedDelay() {
 		var clock = Clock.fixed(//
 				Instant.parse("2026-01-13T10:28:30Z"), //
 				ZoneId.of("UTC"));
@@ -74,7 +74,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testCalculateAdjustedDelay_shouldReturnAdjustedDelay_whenMaxAllowedDelayIsReached() {
+	void testCalculateAdjustedDelay_shouldReturnAdjustedDelay_whenMaxAllowedDelayIsReached() {
 		var clock = Clock.fixed(//
 				Instant.parse("2026-01-13T10:28:30Z"), //
 				ZoneId.of("UTC"));
@@ -90,7 +90,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testSortByScheduler() {
+	void testSortByScheduler() {
 		final var scheduler = new DummyScheduler("scheduler0") //
 				.setControllers("d", "f", null, "b");
 		final var list = Stream.of("a", "b", "c", "d", "e") //

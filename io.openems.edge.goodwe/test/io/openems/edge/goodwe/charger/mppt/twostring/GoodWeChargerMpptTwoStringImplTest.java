@@ -22,12 +22,12 @@ import io.openems.edge.goodwe.common.enums.EnableDisable;
 import io.openems.edge.goodwe.common.enums.FeedInPowerSettings;
 import io.openems.edge.goodwe.common.enums.SafetyCountry;
 
-public class GoodWeChargerMpptTwoStringImplTest {
+class GoodWeChargerMpptTwoStringImplTest {
 
 	private static final DummyMeta META = new DummyMeta();
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var inverter = new GoodWeBatteryInverterImpl();
 		var charger1 = new GoodWeChargerMpptTwoStringImpl();
 		var charger2 = new GoodWeChargerMpptTwoStringImpl();

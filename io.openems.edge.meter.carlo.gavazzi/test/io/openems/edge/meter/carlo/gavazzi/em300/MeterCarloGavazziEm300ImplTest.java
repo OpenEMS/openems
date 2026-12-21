@@ -2,8 +2,8 @@ package io.openems.edge.meter.carlo.gavazzi.em300;
 
 import static io.openems.common.types.MeterType.GRID;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -11,13 +11,13 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterCarloGavazziEm300ImplTest {
+class MeterCarloGavazziEm300ImplTest {
 
 	final int offset = 300000 + 1;
 	private ComponentTest test;
 
-	@Before
-	public void setup() throws Exception {
+	@BeforeEach
+	void setup() throws Exception {
 		this.test = new ComponentTest(new MeterCarloGavazziEm300Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")//
@@ -75,7 +75,7 @@ public class MeterCarloGavazziEm300ImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //
@@ -88,7 +88,7 @@ public class MeterCarloGavazziEm300ImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //

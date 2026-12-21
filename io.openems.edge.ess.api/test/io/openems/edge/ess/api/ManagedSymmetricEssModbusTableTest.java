@@ -1,8 +1,8 @@
 package io.openems.edge.ess.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 
@@ -13,10 +13,10 @@ import io.openems.edge.common.modbusslave.ModbusRecord;
 import io.openems.edge.common.modbusslave.ModbusRecordChannel;
 import io.openems.edge.common.modbusslave.ModbusType;
 
-public class ManagedSymmetricEssModbusTableTest {
+class ManagedSymmetricEssModbusTableTest {
 
 	@Test
-	public void testReadWriteTableContainsExpectedRecords() {
+	void testReadWriteTableContainsExpectedRecords() {
 		var table = ManagedSymmetricEss.getModbusSlaveNatureTable(AccessMode.READ_WRITE);
 
 		assertNotNull(table);

@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.test.DummyConfigurationAdmin;
@@ -29,7 +29,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class BatteryInverterSinexcelImplTest {
+class BatteryInverterSinexcelImplTest {
 
 	private static class MyComponentTest extends ComponentTest {
 
@@ -50,7 +50,7 @@ public class BatteryInverterSinexcelImplTest {
 	}
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800L) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 		new MyComponentTest(new BatteryInverterSinexcelImpl()) //
@@ -85,7 +85,7 @@ public class BatteryInverterSinexcelImplTest {
 	}
 
 	@Test
-	public void testOffGrid() throws Exception {
+	void testOffGrid() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800L) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 		var sut = new BatteryInverterSinexcelImpl();

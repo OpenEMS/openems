@@ -1,11 +1,11 @@
 package io.openems.shared.influxdb.proxy;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.types.ChannelAddress;
@@ -15,10 +15,10 @@ import io.openems.common.types.ChannelAddress;
  * validation gate. A channel that could break out of an InfluxQL identifier
  * must never appear in the resulting {@link QueryChannels} instance.
  */
-public class QueryChannelsTest {
+class QueryChannelsTest {
 
 	@Test
-	public void testAcceptsValidChannels() {
+	void testAcceptsValidChannels() {
 		var result = QueryChannels.of(Set.of(//
 				new ChannelAddress("_sum", "EssSoc"), //
 				new ChannelAddress("ess0", "ActivePowerL1"), //
@@ -28,16 +28,16 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testDropsQuoteInjection() {
+	void testDropsQuoteInjection() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
-		var result = QueryChannels.of(Set.of(safe,
-				new ChannelAddress("_sum", "EssActivePower\") AS x FROM data WHERE edge='2';--")));
+		var result = QueryChannels
+				.of(Set.of(safe, new ChannelAddress("_sum", "EssActivePower\") AS x FROM data WHERE edge='2';--")));
 		assertTrue(result.stream().toList().contains(safe));
 		assertEquals(1, result.stream().count());
 	}
 
 	@Test
-	public void testDropsSemicolon() {
+	void testDropsSemicolon() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
 		var result = QueryChannels.of(Set.of(safe, new ChannelAddress("_sum", "Ess;DELETE")));
 		assertTrue(result.stream().toList().contains(safe));
@@ -45,7 +45,7 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testDropsParenthesis() {
+	void testDropsParenthesis() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
 		var result = QueryChannels.of(Set.of(safe, new ChannelAddress("_sum", "Ess)Power")));
 		assertTrue(result.stream().toList().contains(safe));
@@ -53,7 +53,7 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testDropsSpace() {
+	void testDropsSpace() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
 		var result = QueryChannels.of(Set.of(safe, new ChannelAddress("_sum", "Ess Power")));
 		assertTrue(result.stream().toList().contains(safe));
@@ -61,7 +61,7 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testDropsNul() {
+	void testDropsNul() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
 		var result = QueryChannels.of(Set.of(safe, new ChannelAddress("_sum", "Ess" + ((char) 0) + "Power")));
 		assertTrue(result.stream().toList().contains(safe));
@@ -69,17 +69,16 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testDropsWildcards() {
+	void testDropsWildcards() {
 		var safe = new ChannelAddress("_sum", "EssSoc");
-		var result = QueryChannels.of(Set.of(safe,
-				new ChannelAddress("meter*", "ActivePower"),
-				new ChannelAddress("*", "*Power")));
+		var result = QueryChannels
+				.of(Set.of(safe, new ChannelAddress("meter*", "ActivePower"), new ChannelAddress("*", "*Power")));
 		assertTrue(result.stream().toList().contains(safe));
 		assertEquals(1, result.stream().count());
 	}
 
 	@Test
-	public void testDropsToStringDivergence() throws OpenemsNamedException {
+	void testDropsToStringDivergence() throws OpenemsNamedException {
 		// fromString keeps the raw input as toString(); the extra segment must be
 		// rejected even though the parsed component-/channel-id look clean
 		var safe = new ChannelAddress("_sum", "EssSoc");
@@ -90,15 +89,16 @@ public class QueryChannelsTest {
 	}
 
 	@Test
-	public void testAllUnsafeReturnsEmpty() {
+	void testAllUnsafeReturnsEmpty() {
 		var result = QueryChannels.of(Set.of(new ChannelAddress("_sum", "Bad;Name")));
 		assertTrue(result.isEmpty());
 	}
 
 	@Test
-	public void testAcceptsFromStringBuiltAddresses() throws OpenemsNamedException {
-		// Exercise the accept path of clause 3 (toString == componentId + "/" + channelId)
-		// with fromString-built addresses, which is the construction path every real
+	void testAcceptsFromStringBuiltAddresses() throws OpenemsNamedException {
+		// Exercise the accept path of clause 3 (toString == componentId + "/" +
+		// channelId) with fromString-built addresses, which is the construction path
+		// every real
 		// JSON-RPC request uses.
 		var fromString = ChannelAddress.fromString("_sum/EssActivePower");
 		var result = QueryChannels.of(Set.of(fromString));

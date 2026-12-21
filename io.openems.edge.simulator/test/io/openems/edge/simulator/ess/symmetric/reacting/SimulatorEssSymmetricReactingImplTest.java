@@ -12,7 +12,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 
-public class SimulatorEssSymmetricReactingImplTest {
+class SimulatorEssSymmetricReactingImplTest {
 
 	private static final ChannelAddress ESS_SOC = new ChannelAddress("ess0", "Soc");
 	private static final ChannelAddress ESS_SET_ACTIVE_POWER_EQUALS = new ChannelAddress("ess0",

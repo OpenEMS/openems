@@ -2,8 +2,8 @@ package io.openems.edge.meter.kdk.puct2;
 
 import static io.openems.common.types.MeterType.GRID;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -11,12 +11,12 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterKdk2puctImplTest {
+class MeterKdk2puctImplTest {
 
 	private ComponentTest test;
 
-	@Before
-	public void setup() throws Exception {
+	@BeforeEach
+	void setup() throws Exception {
 		this.test = new ComponentTest(new MeterKdk2puctImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")//
@@ -74,7 +74,7 @@ public class MeterKdk2puctImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("component0") //
@@ -89,7 +89,7 @@ public class MeterKdk2puctImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("component0") //

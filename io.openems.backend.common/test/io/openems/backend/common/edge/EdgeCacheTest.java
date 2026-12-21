@@ -12,7 +12,7 @@ import io.openems.common.jsonrpc.notification.TimestampedDataNotification;
 import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.DataTable;
 
-public class EdgeCacheTest {
+class EdgeCacheTest {
 
 	private static final String CHANNEL1 = new ChannelAddress("foo", "bar1").toString();
 	private static final String CHANNEL2 = new ChannelAddress("foo", "bar2").toString();

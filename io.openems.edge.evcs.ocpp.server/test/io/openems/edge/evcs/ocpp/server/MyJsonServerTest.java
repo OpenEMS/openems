@@ -20,7 +20,7 @@ import io.openems.common.test.TestUtils;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class MyJsonServerTest {
+class MyJsonServerTest {
 
 	private static class ChargePoint extends WebSocketClient {
 
@@ -66,7 +66,7 @@ public class MyJsonServerTest {
 	}
 
 	@Test
-	public void testReconnectBeforeOldConnectionIsClosed() throws Exception {
+	void testReconnectBeforeOldConnectionIsClosed() throws Exception {
 		final var port = TestUtils.findRandomOpenPortOnAllLocalInterfaces();
 		final var sut = new EvcsOcppServer();
 		final var test = new ComponentTest(sut) //

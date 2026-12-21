@@ -1,8 +1,8 @@
 package io.openems.edge.common.jsonapi;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
@@ -11,10 +11,10 @@ import io.openems.common.jsonrpc.base.GenericJsonrpcResponseSuccess;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponse;
 
-public class CallTest {
+class CallTest {
 
 	@Test
-	public void testGetSetResponse() {
+	void testGetSetResponse() {
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
 				new GenericJsonrpcRequest("method", new JsonObject()));
 
@@ -25,7 +25,7 @@ public class CallTest {
 	}
 
 	@Test
-	public void testGetPutProperties() {
+	void testGetPutProperties() {
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
 				new GenericJsonrpcRequest("method", new JsonObject()));
 
@@ -37,7 +37,7 @@ public class CallTest {
 	}
 
 	@Test
-	public void testMapRequest() {
+	void testMapRequest() {
 		final var originalRequest = new GenericJsonrpcRequest("method", new JsonObject());
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(originalRequest);
 		class DummyRequestClass {
@@ -52,7 +52,7 @@ public class CallTest {
 	}
 
 	@Test
-	public void testMapResponse() {
+	void testMapResponse() {
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
 				new GenericJsonrpcRequest("method", new JsonObject()));
 		class DummyResponseClass {
@@ -71,7 +71,7 @@ public class CallTest {
 	}
 
 	@Test
-	public void testGetRequest() {
+	void testGetRequest() {
 		final var exampleRequest = new GenericJsonrpcRequest("method", new JsonObject());
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(exampleRequest);
 

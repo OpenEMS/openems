@@ -6,13 +6,13 @@ import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.timedata.Resolution;
 import io.openems.common.types.ChannelAddress;
 
-public class QueryBuilderTest {
+class QueryBuilderTest {
 
 	private static final String BUCKET = "db/default";
 	private static final String MEASUREMENT = "data";
@@ -31,61 +31,62 @@ public class QueryBuilderTest {
 	private static final QueryProxy INFLUX_QL = QueryProxy.influxQl("tag");
 
 	@Test
-	public void testFluxBuildHistoricDataQuery() throws OpenemsNamedException {
+	void testFluxBuildHistoricDataQuery() throws OpenemsNamedException {
 		FLUX.buildHistoricDataQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE, QueryChannels.of(POWER_CHANNELS),
 				RESOLUTION);
 	}
 
 	@Test
-	public void testInfluxqlBuildHistoricDataQuery() throws OpenemsNamedException {
+	void testInfluxqlBuildHistoricDataQuery() throws OpenemsNamedException {
 		INFLUX_QL.buildHistoricDataQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE,
 				QueryChannels.of(POWER_CHANNELS), RESOLUTION);
 	}
 
 	@Test
-	public void testFluxBuildHistoricEnergyQuery() throws OpenemsNamedException {
+	void testFluxBuildHistoricEnergyQuery() throws OpenemsNamedException {
 		FLUX.buildHistoricEnergyQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE,
 				QueryChannels.of(ENERGY_CHANNELS));
 	}
 
 	@Test
-	public void testInfluxqlBuildHistoricEnergyQuery() throws OpenemsNamedException {
+	void testInfluxqlBuildHistoricEnergyQuery() throws OpenemsNamedException {
 		INFLUX_QL.buildHistoricEnergyQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE,
 				QueryChannels.of(ENERGY_CHANNELS));
 	}
 
 	@Test
-	public void testFluxBuildHistoricEnergyQueryPerPeriod() throws OpenemsNamedException {
+	void testFluxBuildHistoricEnergyQueryPerPeriod() throws OpenemsNamedException {
 		FLUX.buildHistoricEnergyPerPeriodQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE,
 				QueryChannels.of(ENERGY_CHANNELS), RESOLUTION);
 	}
 
 	@Test
-	public void testInfluxqlBuildHistoricEnergyPerPeriodQuery() throws OpenemsNamedException {
+	void testInfluxqlBuildHistoricEnergyPerPeriodQuery() throws OpenemsNamedException {
 		INFLUX_QL.buildHistoricEnergyPerPeriodQuery(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, TO_DATE,
 				QueryChannels.of(ENERGY_CHANNELS), RESOLUTION);
 	}
 
 	@Test
-	public void testFluxBuildHistoricEnergyPerPeriodQuerySingleValueInDay() throws OpenemsNamedException {
+	void testFluxBuildHistoricEnergyPerPeriodQuerySingleValueInDay() throws OpenemsNamedException {
 		FLUX.buildHistoricEnergyPerPeriodQuerySingleValueInDay(BUCKET, MEASUREMENT, EDGE_ID, TO_DATE, FROM_DATE,
 				QueryChannels.of(ENERGY_CHANNELS), RESOLUTION);
 	}
 
 	@Test
-	public void testInfluxqlBuildHistoricEnergyPerPeriodQuerySingleValueInDay() throws OpenemsNamedException {
+	void testInfluxqlBuildHistoricEnergyPerPeriodQuerySingleValueInDay() throws OpenemsNamedException {
 		INFLUX_QL.buildHistoricEnergyPerPeriodQuerySingleValueInDay(BUCKET, MEASUREMENT, EDGE_ID, TO_DATE, FROM_DATE,
 				QueryChannels.of(ENERGY_CHANNELS), RESOLUTION);
 	}
 
 	@Test
-	public void testFluxBuildFetchFirstValueBefore() throws OpenemsNamedException {
+	void testFluxBuildFetchFirstValueBefore() throws OpenemsNamedException {
 		FLUX.buildFetchFirstValueBefore(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, QueryChannels.of(ENERGY_CHANNELS));
 	}
 
 	@Test
-	public void testInfluxqlBuildFetchFirstValueBefore() throws OpenemsNamedException {
-		INFLUX_QL.buildFetchFirstValueBefore(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE, QueryChannels.of(ENERGY_CHANNELS));
+	void testInfluxqlBuildFetchFirstValueBefore() throws OpenemsNamedException {
+		INFLUX_QL.buildFetchFirstValueBefore(BUCKET, MEASUREMENT, EDGE_ID, FROM_DATE,
+				QueryChannels.of(ENERGY_CHANNELS));
 	}
 
 }

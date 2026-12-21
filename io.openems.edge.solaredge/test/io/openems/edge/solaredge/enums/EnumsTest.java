@@ -1,13 +1,13 @@
 package io.openems.edge.solaredge.enums;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class EnumsTest {
+class EnumsTest {
 
 	@Test
-	public void test() {
+	void test() {
 		assertEquals("Undefined", AcChargePolicy.UNDEFINED.getName());
 		assertEquals("Undefined", BatteryStatus.UNDEFINED.getName());
 		assertEquals("Undefined", CommandMode.UNDEFINED.getName());

@@ -1,16 +1,16 @@
 package io.openems.edge.controller.asymmetric.fixreactivepower;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedAsymmetricEss;
 
-public class ControllerAsymmetricFixReactivePowerImplTest {
+class ControllerAsymmetricFixReactivePowerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerAsymmetricFixReactivePowerImpl()) //
 				.addComponent(new DummyManagedAsymmetricEss("ess0")) //
 				.addReference("componentManager", new DummyComponentManager()) //

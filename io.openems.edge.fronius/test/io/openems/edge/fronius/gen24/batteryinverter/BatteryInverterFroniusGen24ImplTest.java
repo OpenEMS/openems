@@ -11,7 +11,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.fronius.enums.PvString;
 import io.openems.edge.fronius.gen24.dccharger.FroniusGen24DcChargerImpl;
 
-public class BatteryInverterFroniusGen24ImplTest {
+class BatteryInverterFroniusGen24ImplTest {
 
 	@Test
 	void test() throws Exception {

@@ -10,10 +10,10 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
-public class FieldTypeConflictHandlerTest {
+class FieldTypeConflictHandlerTest {
 
 	@Test
-	public void testHandleExceptionMessage() {
+	void testHandleExceptionMessage() {
 		var influx = new TimedataInfluxDb();
 		var sut = new FieldTypeConflictHandler(influx);
 		assertTrue(sut.handleExceptionMessage("""
@@ -23,7 +23,7 @@ public class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	public void testGetAsFieldTypeString() throws Exception {
+	void testGetAsFieldTypeString() {
 		assertEquals("123", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive(123)));
 		assertEquals("123", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive("123")));
 		assertEquals("123.5", FieldTypeConflictHandler.getAsFieldTypeString(new JsonPrimitive(123.5)));
@@ -38,7 +38,7 @@ public class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	public void testGetAsFieldTypeLong() throws Exception {
+	void testGetAsFieldTypeLong() {
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive(123)));
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive("123")));
 		assertEquals((Long) 123L, FieldTypeConflictHandler.getAsFieldTypeLong(new JsonPrimitive(123.5)));
@@ -53,7 +53,7 @@ public class FieldTypeConflictHandlerTest {
 	}
 
 	@Test
-	public void testGetAsFieldTypeDouble() throws Exception {
+	void testGetAsFieldTypeDouble() {
 		assertEquals((Double) 123D, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive(123)));
 		assertEquals((Double) 123D, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive("123")));
 		assertEquals((Double) 123.5, FieldTypeConflictHandler.getAsFieldTypeDouble(new JsonPrimitive(123.5)));

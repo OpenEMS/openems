@@ -1,10 +1,10 @@
 package io.openems.edge.common.taskmanager;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TasksManagerTest {
+class TasksManagerTest {
 
 	private static class Task implements ManagedTask {
 
@@ -22,7 +22,7 @@ public class TasksManagerTest {
 	}
 
 	@Test
-	public void testGetOneTask() {
+	void testGetOneTask() {
 		ManagedTask l1 = new Task(Priority.LOW);
 		ManagedTask h1 = new Task(Priority.HIGH);
 

@@ -6,7 +6,7 @@ import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SimulatorThermometerImplTest {
+class SimulatorThermometerImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

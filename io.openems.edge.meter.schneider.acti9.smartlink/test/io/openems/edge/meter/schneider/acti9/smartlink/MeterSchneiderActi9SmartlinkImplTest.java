@@ -2,16 +2,16 @@ package io.openems.edge.meter.schneider.acti9.smartlink;
 
 import static io.openems.common.types.MeterType.GRID;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 
-public class MeterSchneiderActi9SmartlinkImplTest {
+class MeterSchneiderActi9SmartlinkImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MeterSchneiderActi9SmartlinkImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

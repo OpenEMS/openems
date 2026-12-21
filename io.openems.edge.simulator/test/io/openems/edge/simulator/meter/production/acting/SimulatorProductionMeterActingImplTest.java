@@ -6,7 +6,7 @@ import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.simulator.datasource.csv.direct.SimulatorDatasourceCsvDirectImpl;
 
-public class SimulatorProductionMeterActingImplTest {
+class SimulatorProductionMeterActingImplTest {
 
 	private static final String COMPONENT_ID = "meter0";
 	private static final String DATASOURCE_ID = "datasource0";

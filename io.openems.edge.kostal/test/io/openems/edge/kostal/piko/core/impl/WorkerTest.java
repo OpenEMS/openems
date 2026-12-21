@@ -1,14 +1,14 @@
 package io.openems.edge.kostal.piko.core.impl;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.taskmanager.Priority;
 import io.openems.edge.common.taskmanager.TasksManager;
 
-public class WorkerTest {
+class WorkerTest {
 
 	private static class Task extends ReadTask {
 
@@ -19,7 +19,7 @@ public class WorkerTest {
 	}
 
 	@Test
-	public void testNextReadTasks() {
+	void testNextReadTasks() {
 		Task l1 = new Task(Priority.LOW);
 		Task l2 = new Task(Priority.LOW);
 		Task l3 = new Task(Priority.LOW);

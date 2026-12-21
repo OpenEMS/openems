@@ -8,10 +8,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ElectricityMeterTest {
+class ElectricityMeterTest {
 
 	@Test
-	public void testCalculateSumActivePowerFromPhases() {
+	void testCalculateSumActivePowerFromPhases() {
 		// Without calculateSumActivePowerFromPhases
 		var sut = new DummyElectricityMeter("meter0") //
 				.withActivePowerL1(1000) //
@@ -34,7 +34,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateSumReactivePowerFromPhases() {
+	void testCalculateSumReactivePowerFromPhases() {
 		// Without calculateSumReactivePowerFromPhases
 		var sut = new DummyElectricityMeter("meter0") //
 				.withReactivePowerL1(1000) //
@@ -57,7 +57,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateSumCurrentFromPhases() {
+	void testCalculateSumCurrentFromPhases() {
 		// Without calculateSumCurrentFromPhasess
 		var sut = new DummyElectricityMeter("meter0") //
 				.withCurrentL1(1000) //
@@ -80,7 +80,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateAverageVoltageFromPhases() {
+	void testCalculateAverageVoltageFromPhases() {
 		// Without calculateAverageVoltageFromPhases
 		var sut = new DummyElectricityMeter("meter0") //
 				.withVoltageL1(1000) //
@@ -103,7 +103,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateSumActiveProductionEnergyFromPhases() {
+	void testCalculateSumActiveProductionEnergyFromPhases() {
 		// Without calculateSumActiveProductionEnergyFromPhases
 		var sut = new DummyElectricityMeter("meter0") //
 				.withActiveProductionEnergyL1(1000) //
@@ -126,7 +126,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculatePhasesFromActivePower() {
+	void testCalculatePhasesFromActivePower() {
 		// Without calculatePhasesFromActivePower
 		var sut = new DummyElectricityMeter("meter0") //
 				.withActivePower(3000);
@@ -146,7 +146,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculatePhasesFromReactivePower() {
+	void testCalculatePhasesFromReactivePower() {
 		// Without calculatePhasesFromReactivePower
 		var sut = new DummyElectricityMeter("meter0") //
 				.withReactivePower(3000);
@@ -166,7 +166,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculatePhasesFromVoltage() {
+	void testCalculatePhasesFromVoltage() {
 		var sut = new DummyElectricityMeter("meter0") //
 				.withVoltage(231_000);
 		assertEquals(null, sut.getVoltageL1().get());
@@ -184,7 +184,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateCurrentsFromActivePowerAndVoltage() {
+	void testCalculateCurrentsFromActivePowerAndVoltage() {
 		var sut = prepareTestCalculateCurrentsStep1(233_000);
 		prepareTestCalculateCurrentsStep2(sut, 233_000);
 
@@ -194,7 +194,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateCurrentsFromActivePowerAndNullVoltage() {
+	void testCalculateCurrentsFromActivePowerAndNullVoltage() {
 		var sut = prepareTestCalculateCurrentsStep1(null);
 		prepareTestCalculateCurrentsStep2(sut, null);
 
@@ -204,7 +204,7 @@ public class ElectricityMeterTest {
 	}
 
 	@Test
-	public void testCalculateCurrentsFromActivePowerVoltageZero() {
+	void testCalculateCurrentsFromActivePowerVoltageZero() {
 		var sut = prepareTestCalculateCurrentsStep1(0);
 		prepareTestCalculateCurrentsStep2(sut, 0);
 

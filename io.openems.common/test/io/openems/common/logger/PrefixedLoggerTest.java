@@ -4,10 +4,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
-public class PrefixedLoggerTest {
+class PrefixedLoggerTest {
 
 	private static final Exception exception = new Exception("Test");
 
@@ -23,7 +23,7 @@ public class PrefixedLoggerTest {
 	}
 
 	@Test
-	public void testInfo() {
+	void testInfo() {
 		final var mockLogger = mock(Logger.class);
 		when(mockLogger.isInfoEnabled()).thenReturn(true);
 
@@ -46,7 +46,7 @@ public class PrefixedLoggerTest {
 	}
 
 	@Test
-	public void testTrace() {
+	void testTrace() {
 		final var mockLogger = mock(Logger.class);
 		when(mockLogger.isTraceEnabled()).thenReturn(true);
 
@@ -69,7 +69,7 @@ public class PrefixedLoggerTest {
 	}
 
 	@Test
-	public void testDebug() {
+	void testDebug() {
 		final var mockLogger = mock(Logger.class);
 		when(mockLogger.isDebugEnabled()).thenReturn(true);
 
@@ -92,7 +92,7 @@ public class PrefixedLoggerTest {
 	}
 
 	@Test
-	public void testWarn() {
+	void testWarn() {
 		final var mockLogger = mock(Logger.class);
 		when(mockLogger.isWarnEnabled()).thenReturn(true);
 
@@ -115,7 +115,7 @@ public class PrefixedLoggerTest {
 	}
 
 	@Test
-	public void testError() {
+	void testError() {
 		final var mockLogger = mock(Logger.class);
 		when(mockLogger.isErrorEnabled()).thenReturn(true);
 

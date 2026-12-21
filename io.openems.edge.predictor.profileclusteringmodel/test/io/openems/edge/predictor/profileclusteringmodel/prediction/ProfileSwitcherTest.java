@@ -1,20 +1,20 @@
 package io.openems.edge.predictor.profileclusteringmodel.prediction;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 import io.openems.edge.predictor.profileclusteringmodel.Profile;
 
-public class ProfileSwitcherTest {
+class ProfileSwitcherTest {
 
 	@Test
-	public void testFindBetterProfile_ShouldReturnEmpty_WhenTodaysValuesEmpty() {
+	void testFindBetterProfile_ShouldReturnEmpty_WhenTodaysValuesEmpty() {
 		var profiles = List.of(//
 				createConstantProfile(0, 10, 0), //
 				createConstantProfile(1, 20, 0));
@@ -28,7 +28,7 @@ public class ProfileSwitcherTest {
 	}
 
 	@Test
-	public void testFindBetterProfile_ShouldReturnEmpty_WhenNoProfileIsBetter() {
+	void testFindBetterProfile_ShouldReturnEmpty_WhenNoProfileIsBetter() {
 		var profiles = List.of(//
 				createConstantProfile(0, 10, 0), //
 				createConstantProfile(1, 20, 0));
@@ -42,7 +42,7 @@ public class ProfileSwitcherTest {
 	}
 
 	@Test
-	public void testFindBetterProfile_ShouldReturnBetterProfile_WhenBetterExists() {
+	void testFindBetterProfile_ShouldReturnBetterProfile_WhenBetterExists() {
 		var profiles = List.of(//
 				createConstantProfile(0, 10, 0), //
 				createConstantProfile(1, 50, 0));
@@ -57,7 +57,7 @@ public class ProfileSwitcherTest {
 	}
 
 	@Test
-	public void testFindBetterProfile_ShouldNotSwitchTooEarly_WithPartialObservations() {
+	void testFindBetterProfile_ShouldNotSwitchTooEarly_WithPartialObservations() {
 		var profiles = List.of(//
 				createConstantProfile(0, 10, 0), //
 				createConstantProfile(1, 50, 0));

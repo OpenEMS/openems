@@ -3,15 +3,15 @@ package io.openems.edge.meter.eastron.sdm120;
 import static io.openems.common.types.MeterType.GRID;
 import static io.openems.edge.common.type.Phase.SinglePhase.L1;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 
-public class MeterEastronSdm120ImplTest {
+class MeterEastronSdm120ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MeterEastronSdm120Impl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //

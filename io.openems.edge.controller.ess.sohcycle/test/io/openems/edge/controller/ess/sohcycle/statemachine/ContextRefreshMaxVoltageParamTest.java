@@ -20,17 +20,17 @@ import io.openems.edge.controller.ess.sohcycle.ControllerEssSohCycleImpl;
 import io.openems.edge.controller.ess.sohcycle.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ContextRefreshMaxVoltageParamTest {
+class ContextRefreshMaxVoltageParamTest {
 
-    private static final String ESS_ID = "ess0";
-    private static final String CONTROLLER_ID = "ctrl0";
-    private static final int DEFAULT_MAX_APPARENT_POWER = 10_000;
-    private static final int DEFAULT_CAPACITY = 10_000;
+	private static final String ESS_ID = "ess0";
+	private static final String CONTROLLER_ID = "ctrl0";
+	private static final int DEFAULT_MAX_APPARENT_POWER = 10_000;
+	private static final int DEFAULT_CAPACITY = 10_000;
 
-    private ControllerEssSohCycleImpl controller;
-    private DummyManagedSymmetricEss ess;
-    private Config config;
-    private Clock clock;
+	private ControllerEssSohCycleImpl controller;
+	private DummyManagedSymmetricEss ess;
+	private Config config;
+	private Clock clock;
 
 	static Stream<Arguments> data() {
 		return Stream.of(
@@ -40,21 +40,21 @@ public class ContextRefreshMaxVoltageParamTest {
 				Arguments.of(3300, 3300, 3300), // same -> keep
 				Arguments.of(null, 3280, 3280) // start undefined -> set
 		);
-    }
+	}
 
 	@BeforeEach
-    public void setup() {
-        this.controller = new ControllerEssSohCycleImpl();
-        this.ess = new DummyManagedSymmetricEss(ESS_ID) //
-                .withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
-                .withCapacity(DEFAULT_CAPACITY);
-        this.clock = Clock.fixed(Instant.parse("2000-01-01T00:00:00.00Z"), ZoneOffset.UTC);
-        this.config = MyConfig.create() //
-                .setId(CONTROLLER_ID) //
-                .setEssId(ESS_ID) //
-                .setRunning(true) //
-                .build();
-    }
+	void setup() {
+		this.controller = new ControllerEssSohCycleImpl();
+		this.ess = new DummyManagedSymmetricEss(ESS_ID) //
+				.withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
+				.withCapacity(DEFAULT_CAPACITY);
+		this.clock = Clock.fixed(Instant.parse("2000-01-01T00:00:00.00Z"), ZoneOffset.UTC);
+		this.config = MyConfig.create() //
+				.setId(CONTROLLER_ID) //
+				.setEssId(ESS_ID) //
+				.setRunning(true) //
+				.build();
+	}
 
 	/**
 	 * Tests refreshMeasurementChargingVoltageRange with different initial and
@@ -67,20 +67,20 @@ public class ContextRefreshMaxVoltageParamTest {
 	 */
 	@ParameterizedTest(name = "{index}: initial={0}, update={1}, expected={2}")
 	@MethodSource("data")
-	public void testRefreshMaxVoltageSequence(Integer initial, Integer update, Integer expected) {
-        var context = new Context(this.controller, this.config, this.clock, this.ess);
+	void testRefreshMaxVoltageSequence(Integer initial, Integer update, Integer expected) {
+		var context = new Context(this.controller, this.config, this.clock, this.ess);
 		// Initial
 		if (initial != null) {
 			TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, initial);
-            context.refreshMeasurementChargingVoltageRange();
+			context.refreshMeasurementChargingVoltageRange();
 			assertEquals(initial, context.getMeasurementChargingMaxVoltage());
-        } else {
-            // explicitly ensure it's null
-            assertNull(context.getMeasurementChargingMaxVoltage());
-        }
+		} else {
+			// explicitly ensure it's null
+			assertNull(context.getMeasurementChargingMaxVoltage());
+		}
 		// Update
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, update);
-        context.refreshMeasurementChargingVoltageRange();
+		context.refreshMeasurementChargingVoltageRange();
 		assertEquals(expected, context.getMeasurementChargingMaxVoltage());
-    }
+	}
 }

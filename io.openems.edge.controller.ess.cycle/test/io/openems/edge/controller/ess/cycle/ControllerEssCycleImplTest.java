@@ -25,10 +25,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class ControllerEssCycleImplTest {
+class ControllerEssCycleImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2000-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var power = new DummyPower(10_000);
 		final var ess = new DummyManagedSymmetricEss("ess0") //
@@ -136,7 +136,7 @@ public class ControllerEssCycleImplTest {
 	}
 
 	@Test
-	public void testModifiedAppliesNewConfig() throws Exception {
+	void testModifiedAppliesNewConfig() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2000-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var power = new DummyPower(10_000);
 		final var ess = new DummyManagedSymmetricEss("ess0") //

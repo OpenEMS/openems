@@ -18,7 +18,7 @@ import io.openems.edge.controller.ess.fixstateofcharge.api.ConfigProperties;
 import io.openems.edge.controller.ess.fixstateofcharge.api.EndCondition;
 import io.openems.edge.controller.ess.fixstateofcharge.statemachine.StateMachine.State;
 
-public class NotStartedHandlerTest {
+class NotStartedHandlerTest {
 
 	private static TimeLeapClock clock;
 	private NotStartedHandler sut;
@@ -46,7 +46,7 @@ public class NotStartedHandlerTest {
 	 * referenceCycleEnabled == true -> REFERENCE_CYCLE.
 	 */
 	@Test
-	public void testImmediateStartNoTargetTimeWithReferenceCycleEnabled() throws Exception {
+	void testImmediateStartNoTargetTimeWithReferenceCycleEnabled() throws Exception {
 		this.controller.withReferenceCycle();
 		var configNoTargetTime = new ConfigProperties(true, SOC_TARGET, false, null, TARGET_TIME_BUFFER_MIN, false, 0,
 				false, EndCondition.CAPACITY_CHANGED);
@@ -62,7 +62,7 @@ public class NotStartedHandlerTest {
 	 * referenceCycleEnabled == false -> getSocState(soc, targetSoc).
 	 */
 	@Test
-	public void testImmediateStartNoTargetTimeWithoutReferenceCycle() throws Exception {
+	void testImmediateStartNoTargetTimeWithoutReferenceCycle() throws Exception {
 		var configNoTargetTime = new ConfigProperties(true, SOC_TARGET, false, null, TARGET_TIME_BUFFER_MIN, false, 0,
 				false, EndCondition.CAPACITY_CHANGED);
 		var context = new Context(this.controller, configNoTargetTime, MAX_APPARENT_POWER, SOC_START, SOC_TARGET, null,
@@ -78,7 +78,7 @@ public class NotStartedHandlerTest {
 	 * referenceCycleEnabled == true -> REFERENCE_CYCLE.
 	 */
 	@Test
-	public void testImmediateStartPassedTargetTimeWithReferenceCycleEnabled() throws Exception {
+	void testImmediateStartPassedTargetTimeWithReferenceCycleEnabled() throws Exception {
 		this.controller.withReferenceCycle();
 		// Target time is in the past (1 hour ago from clock now)
 		var targetTime = ZonedDateTime.now(clock).minusHours(1);
@@ -94,7 +94,7 @@ public class NotStartedHandlerTest {
 	 * referenceCycleEnabled == false -> getSocState(soc, targetSoc).
 	 */
 	@Test
-	public void testImmediateStartPassedTargetTimeWithoutReferenceCycle() throws Exception {
+	void testImmediateStartPassedTargetTimeWithoutReferenceCycle() throws Exception {
 		// Target time is in the past (1 hour ago from clock now)
 		var targetTime = ZonedDateTime.now(clock).minusHours(1);
 		var context = new Context(this.controller, this.config, MAX_APPARENT_POWER, SOC_START, SOC_TARGET, targetTime,
@@ -111,7 +111,7 @@ public class NotStartedHandlerTest {
 	 * depends on internal calculation).
 	 */
 	@Test
-	public void testPlannedStartNotReachedYet() throws Exception {
+	void testPlannedStartNotReachedYet() throws Exception {
 		// Target time is 2 hours in the future
 		var targetTime = ZonedDateTime.now(clock).plusHours(2);
 		var context = new Context(this.controller, this.config, MAX_APPARENT_POWER, SOC_START, SOC_TARGET, targetTime,
@@ -130,7 +130,7 @@ public class NotStartedHandlerTest {
 	 * true -> REFERENCE_CYCLE and clear expectedStartEpochSeconds.
 	 */
 	@Test
-	public void testPlannedStartReachedWithReferenceCycleEnabled() throws Exception {
+	void testPlannedStartReachedWithReferenceCycleEnabled() throws Exception {
 		this.controller.withReferenceCycle();
 		// Target time is 2 hours in the future to ensure start time is in the future
 		var targetTime = ZonedDateTime.now(clock).plusHours(2);
@@ -159,7 +159,7 @@ public class NotStartedHandlerTest {
 	 * false -> getSocState(soc, targetSoc) and clear expectedStartEpochSeconds.
 	 */
 	@Test
-	public void testPlannedStartReachedWithoutReferenceCycle() throws Exception {
+	void testPlannedStartReachedWithoutReferenceCycle() throws Exception {
 		// Target time is 1 day in the future to ensure start time is in the future
 		var targetTime = ZonedDateTime.now(clock).plusDays(1);
 		var context = new Context(this.controller, this.config, MAX_APPARENT_POWER, SOC_START, SOC_TARGET, targetTime,
@@ -200,7 +200,7 @@ public class NotStartedHandlerTest {
 	 * manipulation.
 	 */
 	@Test
-	public void testReferenceCycleEnabledIncludesCycleDuration() throws Exception {
+	void testReferenceCycleEnabledIncludesCycleDuration() throws Exception {
 		// Setup: Use deterministic values
 		var fixedCapacityWh = 8_800; // ESS capacity
 		var fixedMaxApparentPower = 10_000; // High enough so ref power isn't clamped

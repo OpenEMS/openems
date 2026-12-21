@@ -1,15 +1,16 @@
 package io.openems.common.utils;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.net.Inet4Address;
 import java.net.UnknownHostException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 
-public class InetAddressUtilsTest {
+class InetAddressUtilsTest {
 
 	private static final Inet4Address IP;
 
@@ -24,24 +25,28 @@ public class InetAddressUtilsTest {
 	}
 
 	@Test
-	public void testParse() throws UnknownHostException {
+	void testParse() throws UnknownHostException {
 		assertEquals(null, InetAddressUtils.parseOrNull(null));
 		assertEquals(null, InetAddressUtils.parseOrNull(""));
 		assertEquals(IP, InetAddressUtils.parseOrNull("192.168.1.2"));
 	}
 
-	@Test(expected = OpenemsException.class)
-	public void testParseOrError1() throws OpenemsException {
-		InetAddressUtils.parseOrError(null);
-	}
-
-	@Test(expected = OpenemsException.class)
-	public void testParseOrError2() throws OpenemsException {
-		InetAddressUtils.parseOrError("");
+	@Test
+	void testParseOrError1() {
+		assertThrows(OpenemsException.class, () -> {
+			InetAddressUtils.parseOrError(null);
+		});
 	}
 
 	@Test
-	public void testParseOrError4() throws OpenemsException {
+	void testParseOrError2() {
+		assertThrows(OpenemsException.class, () -> {
+			InetAddressUtils.parseOrError("");
+		});
+	}
+
+	@Test
+	void testParseOrError4() throws OpenemsException {
 		assertEquals(IP, InetAddressUtils.parseOrError("192.168.1.2"));
 	}
 

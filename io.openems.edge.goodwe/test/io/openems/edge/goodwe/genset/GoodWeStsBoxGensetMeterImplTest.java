@@ -1,16 +1,16 @@
 package io.openems.edge.goodwe.genset;
 
 import static io.openems.edge.goodwe.genset.GoodWeStsBoxGensetMeterImpl.calculatePower;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 
-public class GoodWeStsBoxGensetMeterImplTest {
+class GoodWeStsBoxGensetMeterImplTest {
 
 	@Test
-	public void testCalculatePower() {
+	void testCalculatePower() {
 		assertEquals(0, calculatePower(//
 				new DummySum(), //
 				null));

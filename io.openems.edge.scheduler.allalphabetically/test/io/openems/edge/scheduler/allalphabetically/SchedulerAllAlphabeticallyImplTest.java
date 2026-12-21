@@ -1,13 +1,13 @@
 package io.openems.edge.scheduler.allalphabetically;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -16,10 +16,10 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.scheduler.api.Scheduler;
 
-public class SchedulerAllAlphabeticallyImplTest {
+class SchedulerAllAlphabeticallyImplTest {
 
 	@Test
-	public void testWithFixedPriorities() throws Exception {
+	void testWithFixedPriorities() throws Exception {
 		final SchedulerAllAlphabetically sut = new SchedulerAllAlphabeticallyImpl();
 		new ComponentTest(sut) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -41,7 +41,7 @@ public class SchedulerAllAlphabeticallyImplTest {
 	}
 
 	@Test
-	public void testOnlyAlphabeticalOrdering() throws Exception {
+	void testOnlyAlphabeticalOrdering() throws Exception {
 		final var controllerIds = new ArrayList<>(List.of(//
 				"ctrlController1", //
 				"a", //

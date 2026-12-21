@@ -3,17 +3,17 @@ package io.openems.edge.meter.api;
 import static io.openems.edge.common.type.Phase.SinglePhase.L1;
 import static io.openems.edge.common.type.Phase.SinglePhase.L2;
 import static io.openems.edge.common.type.Phase.SinglePhase.L3;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.TestUtils;
 import io.openems.edge.meter.test.DummySinglePhaseElectricityMeter;
 
-public class SinglePhaseMeterTest {
+class SinglePhaseMeterTest {
 
 	@Test
-	public void testCalculateSinglePhaseFromActivePower() {
+	void testCalculateSinglePhaseFromActivePower() {
 		var sut = new DummySinglePhaseElectricityMeter("meter0") //
 				.withPhase(L1);
 

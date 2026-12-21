@@ -1,13 +1,13 @@
 package io.openems.edge.evse.chargepoint.keba.common;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ProductTypeAndFeaturesTest {
+class ProductTypeAndFeaturesTest {
 
 	@Test
-	public void testFrom() {
+	void testFrom() {
 		{
 			var ptaf = ProductTypeAndFeatures.from(4212311L);
 			assertEquals(ProductTypeAndFeatures.ProductFamily.KC_P40, ptaf.productFamily());

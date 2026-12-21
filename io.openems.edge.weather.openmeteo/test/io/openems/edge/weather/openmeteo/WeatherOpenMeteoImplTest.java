@@ -1,8 +1,8 @@
 package io.openems.edge.weather.openmeteo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -19,9 +19,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.meta.Meta;
@@ -35,11 +35,11 @@ import io.openems.edge.weather.api.QuarterlyWeatherSnapshot;
 import io.openems.edge.weather.openmeteo.forecast.WeatherForecastService;
 import io.openems.edge.weather.openmeteo.historical.HistoricalWeatherService;
 
-@RunWith(MockitoJUnitRunner.class)
-public class WeatherOpenMeteoImplTest {
+@ExtendWith(MockitoExtension.class)
+class WeatherOpenMeteoImplTest {
 
 	@Test
-	public void testGetCurrentWeather_ShouldReturnCurrentSnapshot() throws Exception {
+	void testGetCurrentWeather_ShouldReturnCurrentSnapshot() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -58,7 +58,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testGetHistoricalWeather_ShouldFetchHistoricalSnapshots_WhenServiceAvailable() throws Exception {
+	void testGetHistoricalWeather_ShouldFetchHistoricalSnapshots_WhenServiceAvailable() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var historicalWeatherService = mock(HistoricalWeatherService.class);
 		sut.setHistoricalWeatherService(historicalWeatherService);
@@ -83,7 +83,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testGetHistoricalWeather_ShouldReturnFailedFuture_WhenNoServiceAvailable() throws Exception {
+	void testGetHistoricalWeather_ShouldReturnFailedFuture_WhenNoServiceAvailable() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 
 		var clock = Clock.fixed(Instant.parse("2025-01-01T10:00:00Z"), ZoneId.of("UTC"));
@@ -100,7 +100,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testGetQuarterlyWeatherForecast_ShouldReturnQuarterlySnapshots() throws Exception {
+	void testGetQuarterlyWeatherForecast_ShouldReturnQuarterlySnapshots() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -123,7 +123,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testGetHourlyWeatherForecast_ShouldReturnHourlySnapshots() throws Exception {
+	void testGetHourlyWeatherForecast_ShouldReturnHourlySnapshots() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -146,7 +146,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testGetDailyWeatherForecast_ShouldReturnDailySnapshots() throws Exception {
+	void testGetDailyWeatherForecast_ShouldReturnDailySnapshots() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -169,7 +169,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testAssertWeatherForecastServiceAvailable_ShouldThrowException_WhenNoServiceAvailable() {
+	void testAssertWeatherForecastServiceAvailable_ShouldThrowException_WhenNoServiceAvailable() {
 		var sut = new WeatherOpenMeteoImpl();
 		var exception = assertThrows(IllegalStateException.class, () -> {
 			sut.getQuarterlyWeatherForecast(2);
@@ -180,7 +180,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testAssertWeatherForecastValid_ShouldThrowException_WhenForecastNull() throws Exception {
+	void testAssertWeatherForecastValid_ShouldThrowException_WhenForecastNull() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -200,7 +200,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testAssertWeatherForecastValid_ShouldThrowException_WhenLastUpdateNull() throws Exception {
+	void testAssertWeatherForecastValid_ShouldThrowException_WhenLastUpdateNull() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -220,7 +220,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testAssertWeatherForecastValid_ShouldThrowException_WhenForecastTooOld() throws Exception {
+	void testAssertWeatherForecastValid_ShouldThrowException_WhenForecastTooOld() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -241,7 +241,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testUpdatedMeta_ShouldSubscribeToWeatherForecast_WhenCoordinatesChange() throws Exception {
+	void testUpdatedMeta_ShouldSubscribeToWeatherForecast_WhenCoordinatesChange() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);
@@ -263,7 +263,7 @@ public class WeatherOpenMeteoImplTest {
 	}
 
 	@Test
-	public void testUpdatedMeta_ShouldNotSubscribe_WhenCoordinatesSame() throws Exception {
+	void testUpdatedMeta_ShouldNotSubscribe_WhenCoordinatesSame() throws Exception {
 		var sut = new WeatherOpenMeteoImpl();
 		var weatherForecastService = mock(WeatherForecastService.class);
 		sut.setWeatherForecastService(weatherForecastService);

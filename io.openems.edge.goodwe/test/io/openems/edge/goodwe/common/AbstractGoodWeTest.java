@@ -12,10 +12,10 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.common.sum.GridMode;
 import io.openems.edge.goodwe.common.enums.GoodWeType;
 
-public class AbstractGoodWeTest {
+class AbstractGoodWeTest {
 
 	@Test
-	public void testMapGridModeNull() {
+	void testMapGridModeNull() {
 		assertEquals(GridMode.UNDEFINED, mapGridMode(null, 0, false));
 		assertEquals(GridMode.ON_GRID, mapGridMode(null, 1, false));
 		assertEquals(GridMode.OFF_GRID, mapGridMode(null, 2, false));
@@ -23,7 +23,7 @@ public class AbstractGoodWeTest {
 	}
 
 	@Test
-	public void testMapGridModeDefault() {
+	void testMapGridModeDefault() {
 		for (var goodWeType : Stream.of(GoodWeType.values()) //
 				.filter(t -> !Set.of(GoodWeType.FENECON_50K, GoodWeType.FENECON_100K).contains(t)) //
 				.toList()) {
@@ -35,7 +35,7 @@ public class AbstractGoodWeTest {
 	}
 
 	@Test
-	public void testMapGridModeFenecon50k() {
+	void testMapGridModeFenecon50k() {
 		for (var goodWeType : List.of(GoodWeType.FENECON_50K, GoodWeType.FENECON_100K)) {
 			assertEquals(GridMode.OFF_GRID, mapGridMode(goodWeType, 0, false));
 			assertEquals(GridMode.ON_GRID, mapGridMode(goodWeType, 1, false));
@@ -45,7 +45,7 @@ public class AbstractGoodWeTest {
 	}
 
 	@Test
-	public void testMapGridModeFenecon100kGenset() {
+	void testMapGridModeFenecon100kGenset() {
 		for (var goodWeType : List.of(GoodWeType.FENECON_50K, GoodWeType.FENECON_100K)) {
 			assertEquals(GridMode.OFF_GRID_GENSET, mapGridMode(goodWeType, 0, true));
 			assertEquals(GridMode.OFF_GRID_GENSET, mapGridMode(goodWeType, 1, true));

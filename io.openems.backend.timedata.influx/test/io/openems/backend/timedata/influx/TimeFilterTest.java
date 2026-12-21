@@ -8,7 +8,7 @@ import java.time.ZonedDateTime;
 
 import org.junit.jupiter.api.Test;
 
-public class TimeFilterTest {
+class TimeFilterTest {
 
 	// Sunday, 1. January 2023 00:00:00
 	private static final long T_01_01_2023 = 1672531200000L;
@@ -17,7 +17,7 @@ public class TimeFilterTest {
 	private static final ZonedDateTime Z_01_01_2023 = ZonedDateTime.of(2023, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 
 	@Test
-	public void testTimestamp() {
+	void testTimestamp() {
 		assertTrue(TimeFilter.from(null, null).isValid(0));
 
 		assertFalse(TimeFilter.from("2000-01-30", null).isValid(0));
@@ -28,7 +28,7 @@ public class TimeFilterTest {
 	}
 
 	@Test
-	public void testZonedDateTime() {
+	void testZonedDateTime() {
 		assertTrue(TimeFilter.from(null, null).isValid(Z_01_01_1970, Z_01_01_2023));
 
 		assertFalse(TimeFilter.from("2000-01-30", null).isValid(Z_01_01_1970));

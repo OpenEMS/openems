@@ -1,23 +1,23 @@
 package io.openems.common.jsonrpc.serialization;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.function.Function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
 import io.openems.common.utils.JsonUtils;
 
-public class StringPathActualTest {
+class StringPathActualTest {
 
 	@Test
-	public void testFromJsonObjectPathActual() {
+	void testFromJsonObjectPathActual() {
 		final JsonObjectPath json = new JsonObjectPathActual.JsonObjectPathActualNonNull(JsonUtils.buildJsonObject() //
 				.addProperty("value", "someString") //
 				.addProperty("nonStringValuePrimitve", 99) //
@@ -38,7 +38,7 @@ public class StringPathActualTest {
 	}
 
 	@Test
-	public void testStringPathActualNonNull() {
+	void testStringPathActualNonNull() {
 		assertThrows(RuntimeException.class, () -> {
 			new StringPathActual.StringPathActualNonNull<String>(null, Function.identity());
 		});
@@ -53,7 +53,7 @@ public class StringPathActualTest {
 	}
 
 	@Test
-	public void testStringPathActualNullableNonNull() {
+	void testStringPathActualNullableNonNull() {
 		assertThrows(RuntimeException.class, () -> {
 			new StringPathActual.StringPathActualNullable<String>("", null);
 		});
@@ -66,7 +66,7 @@ public class StringPathActualTest {
 	}
 
 	@Test
-	public void testStringPathActualNullableNull() {
+	void testStringPathActualNullableNull() {
 		assertThrows(RuntimeException.class, () -> {
 			new StringPathActual.StringPathActualNullable<String>(null, null);
 		});

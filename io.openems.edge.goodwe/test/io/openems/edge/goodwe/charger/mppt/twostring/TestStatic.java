@@ -1,15 +1,15 @@
 package io.openems.edge.goodwe.charger.mppt.twostring;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TestStatic {
+class TestStatic {
 
 	@Test
-	public void testCaculateEnergyFromTwoStrings() {
+	void testCaculateEnergyFromTwoStrings() {
 		Optional<Object> string1 = Optional.of(40_000L);
 		Optional<Object> string2 = Optional.of(90_000L);
 		Optional<Object> string3 = Optional.empty();

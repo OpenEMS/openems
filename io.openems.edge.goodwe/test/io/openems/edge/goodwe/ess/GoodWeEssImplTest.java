@@ -21,7 +21,6 @@ import io.openems.edge.goodwe.common.enums.ControlMode;
 
 class GoodWeEssImplTest {
 
-
 	@Test
 	void testEt() throws Exception {
 		var charger = new GoodWeChargerPv1();

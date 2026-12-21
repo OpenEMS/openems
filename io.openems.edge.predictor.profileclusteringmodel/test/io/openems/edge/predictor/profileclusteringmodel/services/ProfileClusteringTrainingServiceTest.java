@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.profileclusteringmodel.services;
 
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.LABEL;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,19 +11,19 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.predictor.api.mlcore.clustering.Clusterer;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClustererFitter;
 
-@RunWith(MockitoJUnitRunner.class)
-public class ProfileClusteringTrainingServiceTest {
+@ExtendWith(MockitoExtension.class)
+class ProfileClusteringTrainingServiceTest {
 
 	@Test
-	public void testClusterTimeSeries_ShouldReturnDataFrameWithClusterLabels() {
+	void testClusterTimeSeries_ShouldReturnDataFrameWithClusterLabels() {
 		var dates = List.of(//
 				LocalDate.of(2025, 7, 10), //
 				LocalDate.of(2025, 7, 11), //

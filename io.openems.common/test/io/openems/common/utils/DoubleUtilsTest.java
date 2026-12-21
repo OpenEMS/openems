@@ -40,98 +40,98 @@ class DoubleUtilsTest {
 	class NormalizeTest {
 
 		@Test
-		public void shouldReturnMinNormalized_whenValueBelowMin() {
+		void shouldReturnMinNormalized_whenValueBelowMin() {
 			final double result = normalize(50, 100, 1000, 0, 1, false);
 
 			assertEquals(0, result);
 		}
 
 		@Test
-		public void shouldReturnMaxNormalized_whenValueAboveMax() {
+		void shouldReturnMaxNormalized_whenValueAboveMax() {
 			final double result = normalize(1500, 100, 1000, 0, 1, false);
 
 			assertEquals(1, result);
 		}
 
 		@Test
-		public void shouldNormalizeCorrectly_whenValueWithinRange() {
+		void shouldNormalizeCorrectly_whenValueWithinRange() {
 			final double result = normalize(550, 100, 1000, 0, 1, false);
 
 			assertEquals(0.5, result, 1e-9);
 		}
 
 		@Test
-		public void shouldReturnMinNormalized_whenValueEqualsMin() {
+		void shouldReturnMinNormalized_whenValueEqualsMin() {
 			final double result = normalize(100, 100, 1000, 0, 1, false);
 
 			assertEquals(0, result);
 		}
 
 		@Test
-		public void shouldReturnMaxNormalized_whenValueEqualsMax() {
+		void shouldReturnMaxNormalized_whenValueEqualsMax() {
 			final double result = normalize(1000, 100, 1000, 0, 1, false);
 
 			assertEquals(1, result);
 		}
 
 		@Test
-		public void shouldInvertResult_whenInvertIsTrue() {
+		void shouldInvertResult_whenInvertIsTrue() {
 			final double result = normalize(100, 100, 1000, 0, 1, true);
 
 			assertEquals(1, result);
 		}
 
 		@Test
-		public void shouldInvertMiddleValueCorrectly() {
+		void shouldInvertMiddleValueCorrectly() {
 			final double result = normalize(550, 100, 1000, 0, 1, true);
 
 			assertEquals(0.5, result, 1e-9);
 		}
 
 		@Test
-		public void shouldReturnMinNormalized_whenMinEqualsMax_andNotInverted() {
+		void shouldReturnMinNormalized_whenMinEqualsMax_andNotInverted() {
 			final double result = normalize(500, 100, 100, 0, 1, false);
 
 			assertEquals(0, result);
 		}
 
 		@Test
-		public void shouldReturnMaxNormalized_whenMinEqualsMax_andInverted() {
+		void shouldReturnMaxNormalized_whenMinEqualsMax_andInverted() {
 			final double result = normalize(500, 100, 100, 0, 1, true);
 
 			assertEquals(1, result);
 		}
 
 		@Test
-		public void shouldReturnMinNormalized_whenMinNotFinite() {
+		void shouldReturnMinNormalized_whenMinNotFinite() {
 			final double result = normalize(500, Double.NaN, 1000, 0, 1, false);
 
 			assertEquals(0, result);
 		}
 
 		@Test
-		public void shouldReturnMinNormalized_whenMaxNotFinite() {
+		void shouldReturnMinNormalized_whenMaxNotFinite() {
 			final double result = normalize(500, 100, Double.POSITIVE_INFINITY, 0, 1, false);
 
 			assertEquals(0, result);
 		}
 
 		@Test
-		public void shouldReturnMaxNormalized_whenNotFinite_andInverted() {
+		void shouldReturnMaxNormalized_whenNotFinite_andInverted() {
 			final double result = normalize(500, Double.NaN, 1000, 0, 1, true);
 
 			assertEquals(1, result);
 		}
 
 		@Test
-		public void shouldWorkWithCustomNormalizedRange() {
+		void shouldWorkWithCustomNormalizedRange() {
 			final double result = normalize(550, 100, 1000, 10, 20, false);
 
 			assertEquals(15, result, 1e-9);
 		}
 
 		@Test
-		public void shouldInvertWithCustomNormalizedRange() {
+		void shouldInvertWithCustomNormalizedRange() {
 			final double result = normalize(550, 100, 1000, 10, 20, true);
 
 			assertEquals(15, result, 1e-9);

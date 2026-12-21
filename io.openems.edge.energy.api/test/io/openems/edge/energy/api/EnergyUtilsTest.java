@@ -4,15 +4,15 @@ import static io.openems.edge.energy.api.EnergyUtils.energyToSoc;
 import static io.openems.edge.energy.api.EnergyUtils.findFirstPeakIndex;
 import static io.openems.edge.energy.api.EnergyUtils.findFirstValleyIndex;
 import static io.openems.edge.energy.api.EnergyUtils.findValleyIndexes;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class EnergyUtilsTest {
+class EnergyUtilsTest {
 
 	@Test
-	public void testEnergyToSoc() {
+	void testEnergyToSoc() {
 		assertEquals(0, energyToSoc(0, 1000));
 		assertEquals(100, energyToSoc(1000, 1000));
 		assertEquals(50, energyToSoc(500, 1000));
@@ -23,7 +23,7 @@ public class EnergyUtilsTest {
 	}
 
 	@Test
-	public void testFindFirstPeakIndex() {
+	void testFindFirstPeakIndex() {
 		assertEquals(0, findFirstPeakIndex(0, new double[0]));
 		assertEquals(0, findFirstPeakIndex(0, new double[] { 1 }));
 		assertEquals(0, findFirstPeakIndex(0, new double[] { 1, 0 }));
@@ -33,7 +33,7 @@ public class EnergyUtilsTest {
 	}
 
 	@Test
-	public void testFindFirstValleyIndex() {
+	void testFindFirstValleyIndex() {
 		assertEquals(0, findFirstValleyIndex(0, new double[0]));
 		assertEquals(0, findFirstValleyIndex(0, new double[] { 1 }));
 		assertEquals(1, findFirstValleyIndex(0, new double[] { 1, 0 }));
@@ -43,7 +43,7 @@ public class EnergyUtilsTest {
 	}
 
 	@Test
-	public void testFindValleyIndexes() {
+	void testFindValleyIndexes() {
 		assertArrayEquals(new int[] { 1, 6 }, findValleyIndexes(new double[] { 0, 0, 1, 2, 1, 0, 0, 2, 0 }));
 	}
 }

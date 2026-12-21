@@ -22,7 +22,7 @@ import io.openems.common.OpenemsConstants;
  * API Controller component via Apache Felix. Afterwards uncomment the "@Test"
  * annotations below and execute the Tests.
  */
-public class ModbusTcpApiTest {
+class ModbusTcpApiTest {
 
 	private static ModbusTCPMaster getMaster() throws Exception {
 		var master = new ModbusTCPMaster("127.0.0.1");
@@ -33,7 +33,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testOpenemsHashCode() throws Exception {
+	void testOpenemsHashCode() throws Exception {
 		var master = getMaster();
 		var registers = master.readInputRegisters(0, 1);
 		assertEquals((short) "OpenEMS".hashCode(), registers[0].getValue());
@@ -42,7 +42,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testVersion() throws Exception {
+	void testVersion() throws Exception {
 		var master = getMaster();
 		var registers = master.readInputRegisters(2, 3);
 
@@ -60,7 +60,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testSumEssSocFC4() throws Exception {
+	void testSumEssSocFC4() throws Exception {
 		var master = getMaster();
 		var registers = master.readInputRegisters(302, 1);
 		var soc = registers[0].getValue();
@@ -70,7 +70,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testSumStateOfChargeFC3() throws Exception {
+	void testSumStateOfChargeFC3() throws Exception {
 		var master = getMaster();
 		InputRegister[] registers = master.readMultipleRegisters(302, 1);
 		var soc = registers[0].getValue();
@@ -80,7 +80,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testWrite() throws Exception {
+	void testWrite() throws Exception {
 		var bytes = ByteBuffer.allocate(4).putFloat(2500).array();
 		var master = getMaster();
 		master.writeMultipleRegisters(902, new Register[] { //
@@ -92,7 +92,7 @@ public class ModbusTcpApiTest {
 
 	@Disabled
 	@Test
-	public void testFloat32() throws Exception {
+	void testFloat32() throws Exception {
 		var master = getMaster();
 		var registers = master.readInputRegisters(884, 2);
 		var buff = ByteBuffer.allocate(4).order(ByteOrder.BIG_ENDIAN);

@@ -1,17 +1,17 @@
 package io.openems.edge.braiinsos;
 
 import static io.openems.common.utils.JsonUtils.prettyToString;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.braiinsos.api.MinerStats;
 
-public class MinerStatsTest {
+class MinerStatsTest {
 
 	@Test
-	public void testDeserialize() throws OpenemsNamedException {
+	void testDeserialize() throws OpenemsNamedException {
 		var ms = MinerStats.serializer().deserialize("""
 				{
 				   "pool_stats":{
@@ -82,7 +82,7 @@ public class MinerStatsTest {
 	}
 
 	@Test
-	public void testSerialize() throws OpenemsNamedException {
+	void testSerialize() throws OpenemsNamedException {
 		var j = MinerStats.serializer().serialize(new MinerStats(6789., 1234, 56.));
 
 		assertEquals("""

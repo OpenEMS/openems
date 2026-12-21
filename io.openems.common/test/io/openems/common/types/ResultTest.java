@@ -1,16 +1,16 @@
 package io.openems.common.types;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ResultTest {
+class ResultTest {
 
 	@Test
-	public void testOk() throws Exception {
+	void testOk() {
 		var result = Result.ok("Okay");
 		assertEquals("Okay", result.getOrThrow());
 		assertTrue(result.isOk());
@@ -28,7 +28,7 @@ public class ResultTest {
 	}
 
 	@Test
-	public void testFailure() {
+	void testFailure() {
 		var result = Result.<String>error(new RuntimeException("Test"));
 		assertThrows(RuntimeException.class, () -> result.throwError());
 		assertThrows(RuntimeException.class, () -> result.getOrThrow());

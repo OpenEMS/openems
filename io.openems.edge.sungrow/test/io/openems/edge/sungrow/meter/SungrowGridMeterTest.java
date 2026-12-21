@@ -6,13 +6,13 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.sungrow.ess.EssSungrowImpl;
 
-public class SungrowGridMeterTest {
+class SungrowGridMeterTest {
 
 	private static final String METER_ID = "meter0";
 	private static final String ESS_ID = "ess0";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new SungrowGridMeterImpl()) //
 				.addReference("ess", new EssSungrowImpl()) //
 				.activate(MyConfig.create() //

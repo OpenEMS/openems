@@ -14,10 +14,10 @@ import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 
-public class SignedDoublewordElementTest {
+class SignedDoublewordElementTest {
 
 	@Test
-	public void testReadBigEndianMswLsw() throws OpenemsException {
+	void testReadBigEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedDoublewordElement(0), //
 				LONG);
@@ -29,7 +29,7 @@ public class SignedDoublewordElementTest {
 	}
 
 	@Test
-	public void testReadBigEndianLswMsw() throws OpenemsException {
+	void testReadBigEndianLswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedDoublewordElement(0).wordOrder(LSWMSW), //
 				LONG);
@@ -41,7 +41,7 @@ public class SignedDoublewordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianMswLsw() throws OpenemsException {
+	void testReadLittleEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedDoublewordElement(0).byteOrder(LITTLE_ENDIAN), //
 				LONG);
@@ -53,7 +53,7 @@ public class SignedDoublewordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianlswMsw() throws OpenemsException {
+	void testReadLittleEndianlswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedDoublewordElement(0).byteOrder(LITTLE_ENDIAN).wordOrder(LSWMSW), //
 				LONG);
@@ -65,7 +65,7 @@ public class SignedDoublewordElementTest {
 	}
 
 	@Test
-	public void testWrite() throws IllegalArgumentException, OpenemsNamedException {
+	void testWrite() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC16WriteRegisters<>(//
 				new SignedDoublewordElement(0), //
 				LONG);

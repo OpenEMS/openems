@@ -1,22 +1,22 @@
 package io.openems.backend.metadata.odoo.odoo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.Map;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.backend.metadata.odoo.Field;
 import io.openems.backend.metadata.odoo.Field.EdgeDevice;
 import io.openems.backend.metadata.odoo.odoo.Domain.Operator;
 
-public class OdooUtilsTest {
+class OdooUtilsTest {
 
 	private static class Utility {
 		private static enum Enum {
@@ -44,14 +44,14 @@ public class OdooUtilsTest {
 	}
 
 	@Test
-	public void testGetAsStringArray() {
+	void testGetAsStringArray() {
 		var arr = OdooUtils.getAsStringArray(EdgeDevice.APIKEY, EdgeDevice.COMMENT);
 		assertEquals(EdgeDevice.APIKEY.id(), arr[0]);
 		assertEquals(EdgeDevice.COMMENT.id(), arr[1]);
 	}
 
 	@Test
-	public void testDateTimeConvertion() {
+	void testDateTimeConvertion() {
 		var time = ZonedDateTime.of(2000, 7, 26, 23, 54, 20, 4, ZoneId.of("Europe/Berlin"));
 		var timeStr = OdooUtils.DateTime.dateTimeToString(time);
 
@@ -70,7 +70,7 @@ public class OdooUtilsTest {
 	}
 
 	@Test
-	public void testGetAsObjectArray() {
+	void testGetAsObjectArray() {
 		var arr = OdooUtils.getAsObjectArray(new Domain(EdgeDevice.APIKEY, Operator.EQ, "foo"),
 				new Domain(EdgeDevice.COMMENT, Operator.EQ, "bar"));
 		{
@@ -88,7 +88,7 @@ public class OdooUtilsTest {
 	}
 
 	@Test
-	public void testGetOdooReferenceId() {
+	void testGetOdooReferenceId() {
 		var reference = new Object[] { 1, "id" };
 		var wrongObject = new Object[] { "foo", "bar" };
 
@@ -98,7 +98,7 @@ public class OdooUtilsTest {
 	}
 
 	@Test
-	public void testValueConverter() {
+	void testValueConverter() {
 		assertThrows(UnsupportedOperationException.class, Utility.Fields.INTEGER::isQuery);
 		assertThrows(UnsupportedOperationException.class, Utility.Fields.INTEGER::index);
 

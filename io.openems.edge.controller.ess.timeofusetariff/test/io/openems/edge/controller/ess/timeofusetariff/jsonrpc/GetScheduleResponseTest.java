@@ -12,7 +12,7 @@ import static io.openems.edge.controller.ess.timeofusetariff.jsonrpc.TestData.PA
 import static io.openems.edge.controller.ess.timeofusetariff.jsonrpc.TestData.PRODUCTION_888_20231106;
 import static io.openems.edge.controller.ess.timeofusetariff.jsonrpc.TestData.PRODUCTION_PREDICTION_QUARTERLY;
 import static io.openems.edge.energy.api.simulation.periods.PeriodDuration.QUARTER;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -37,12 +37,12 @@ import io.openems.edge.energy.api.simulation.periods.Periods;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class GetScheduleResponseTest {
+class GetScheduleResponseTest {
 
 	private static final TimeLeapClock CLOCK = new TimeLeapClock(Instant.ofEpochSecond(946684800), ZoneId.of("UTC"));
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var now = roundDownToQuarter(ZonedDateTime.now(CLOCK));
 		final var ess = new DummyManagedSymmetricEss("ess0") //
 				.withCapacity(10000);
@@ -258,7 +258,7 @@ public class GetScheduleResponseTest {
 	}
 
 	@Test
-	public void testEmpty() throws OpenemsNamedException {
+	void testEmpty() throws OpenemsNamedException {
 		var response = GetScheduleResponse.empty(CLOCK, StateMachine.BALANCING).toList().get(0);
 		assertEquals(StateMachine.BALANCING.getValue(), JsonUtils.getAsInt(response, "state"));
 	}

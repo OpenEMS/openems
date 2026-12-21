@@ -3,10 +3,10 @@ package io.openems.edge.timeofusetariff.swisspower;
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.currency.Currency.EUR;
 import static io.openems.edge.timeofusetariff.swisspower.TimeOfUseTariffSwisspowerImpl.parsePrices;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.UrlBuilder;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
@@ -16,7 +16,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 
-public class TimeOfUseTariffSwisspowerImplTest {
+class TimeOfUseTariffSwisspowerImplTest {
 
 	private static final String PRICE_RESULT_STRING = """
 							{
@@ -193,7 +193,7 @@ public class TimeOfUseTariffSwisspowerImplTest {
 			""";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		var swissPower = new TimeOfUseTariffSwisspowerImpl();
 		var dummyMeta = new DummyMeta() //
@@ -215,7 +215,7 @@ public class TimeOfUseTariffSwisspowerImplTest {
 	}
 
 	@Test
-	public void testUrlEncode() {
+	void testUrlEncode() {
 		final var url = UrlBuilder.parse(
 				"https://portal.dynamische-stromtarife.ch/api/v2/metering_code?start_timestamp=2026-02-19T00:00:00+01:00");
 		assertEquals(
@@ -224,7 +224,7 @@ public class TimeOfUseTariffSwisspowerImplTest {
 	}
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = parsePrices(PRICE_RESULT_STRING, 1. /* currency exchange rate */); //
 

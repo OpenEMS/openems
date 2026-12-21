@@ -9,10 +9,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.ess.test.DummyOffGridSwitch;
 
-public class EssGenericOffGridImplTest {
+class EssGenericOffGridImplTest {
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		new ComponentTest(new EssGenericOffGridImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("batteryInverter", new DummyOffGridBatteryInverter("batteryInverter0")) //

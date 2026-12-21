@@ -19,10 +19,10 @@ import io.openems.edge.goodwe.common.enums.ControlMode;
 import io.openems.edge.goodwe.common.enums.EmsPowerMode;
 import io.openems.edge.goodwe.common.enums.MeterCommunicateStatus;
 
-public class ApplyPowerHandlerTest {
+class ApplyPowerHandlerTest {
 
 	@Test
-	public void testApply() throws OpenemsNamedException {
+	void testApply() throws OpenemsNamedException {
 		final var applyPowerHandler = new ApplyPowerHandler(null);
 		final var smartModeNotWorkingWithPidFilter = new AtomicBoolean();
 		final var noSmartMeterDetected = new AtomicBoolean();
@@ -55,7 +55,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCalculate() throws OpenemsNamedException {
+	void testCalculate() throws OpenemsNamedException {
 		// INTERNAL
 		assertResult(EmsPowerMode.AUTO, 0, ApplyPowerHandler.calculate(//
 				/* activePowerSetPoint */ 1000, //
@@ -146,14 +146,14 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testCheckControlModeWithActiveFilter() throws OpenemsNamedException {
+	void testCheckControlModeWithActiveFilter() throws OpenemsNamedException {
 		assertFalse(checkControlModeWithActiveFilter(ControlMode.SMART, false));
 		assertFalse(checkControlModeWithActiveFilter(ControlMode.REMOTE, true));
 		assertTrue(checkControlModeWithActiveFilter(ControlMode.SMART, true));
 	}
 
 	@Test
-	public void testCheckControlModeRequiresSmartMeter() throws OpenemsNamedException {
+	void testCheckControlModeRequiresSmartMeter() throws OpenemsNamedException {
 		checkControlModeRequiresSmartMeter(ControlMode.INTERNAL, MeterCommunicateStatus.UNDEFINED);
 		checkControlModeRequiresSmartMeter(ControlMode.INTERNAL, MeterCommunicateStatus.OK);
 		checkControlModeRequiresSmartMeter(ControlMode.INTERNAL, MeterCommunicateStatus.NG);
@@ -167,7 +167,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testApplyWithEmsPowerSet() throws OpenemsNamedException {
+	void testApplyWithEmsPowerSet() throws OpenemsNamedException {
 		final var applyPowerHandler = new ApplyPowerHandler(null);
 		final var smartModeNotWorkingWithPidFilter = new AtomicBoolean();
 		final var noSmartMeterDetected = new AtomicBoolean();
@@ -227,7 +227,7 @@ public class ApplyPowerHandlerTest {
 	}
 
 	@Test
-	public void testApplyInternalFilter_NullLimits() {
+	void testApplyInternalFilter_NullLimits() {
 		// Test DISCHARGE_BAT with null maxBatDischargeP → no upper clamp, passes
 		// through
 		var resultNullImport = new ApplyPowerHandler.Result(EmsPowerMode.DISCHARGE_BAT, 3000L);
@@ -259,7 +259,7 @@ public class ApplyPowerHandlerTest {
 
 	@Disabled
 	@Test
-	public void testApplyInternalFilter_WithValidLimits() {
+	void testApplyInternalFilter_WithValidLimits() {
 		final var applyPowerHandler = new ApplyPowerHandler(null);
 
 		// Test DISCHARGE_BAT mode with valid limits - PT1 filter should be applied
@@ -287,7 +287,7 @@ public class ApplyPowerHandlerTest {
 
 	@Disabled
 	@Test
-	public void testApplyInternalFilter_PidConvergence() {
+	void testApplyInternalFilter_PidConvergence() {
 		final var applyPowerHandler = new ApplyPowerHandler(null);
 
 		// Test that PT1 filter converges over multiple iterations
@@ -307,7 +307,7 @@ public class ApplyPowerHandlerTest {
 
 	@Disabled
 	@Test
-	public void testApplyInternalFilter_RespectLimits() {
+	void testApplyInternalFilter_RespectLimits() {
 		final var applyPowerHandler = new ApplyPowerHandler(null);
 
 		// Test that PT1 filter respects discharge limit
@@ -333,7 +333,7 @@ public class ApplyPowerHandlerTest {
 
 	@Disabled
 	@Test
-	public void testApplyInternalFilter_AllEmsPowerModes() {
+	void testApplyInternalFilter_AllEmsPowerModes() {
 		// Test various EmsPowerMode values to ensure they all work with PID filter
 		EmsPowerMode[] nonAutoModes = { //
 				EmsPowerMode.BATTERY_STANDBY, //

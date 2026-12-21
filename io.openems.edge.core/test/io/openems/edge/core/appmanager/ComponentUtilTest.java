@@ -25,16 +25,16 @@ import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentPropert
 import io.openems.edge.core.host.Inet4AddressWithSubnetmask;
 import io.openems.edge.core.host.NetworkInterface;
 
-public class ComponentUtilTest {
+class ComponentUtilTest {
 
 	@Test
-	public void testEqualsRecursion() {
+	void testEqualsRecursion() {
 		assertFalse(ComponentUtilImpl.equals(new JsonPrimitive("abc"), new JsonObject()));
 		assertFalse(ComponentUtilImpl.equals(new JsonObject(), new JsonPrimitive("abc")));
 	}
 
 	@Test
-	public void testEqualsJsonElementJsonElement() {
+	void testEqualsJsonElementJsonElement() {
 		// Equal complex JSON objects
 		var expected = JsonUtils.buildJsonObject() //
 				.addProperty("text", "text") //
@@ -124,7 +124,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testEqualsListOfNetworkInterface() throws Exception {
+	void testEqualsListOfNetworkInterface() throws Exception {
 		var expectedInet4Addresses = new HashSet<Inet4AddressWithSubnetmask>();
 		expectedInet4Addresses.add(Inet4AddressWithSubnetmask.fromString("foo", "192.168.178.2/24"));
 		List<NetworkInterface<?>> expected = Lists.newArrayList(new NetworkInterface<Void>("eth0",
@@ -148,7 +148,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testIsSameConfiguration() {
+	void testIsSameConfiguration() {
 		var expected = new ComponentDef("id", "alias", "factorieId", ComponentProperties.emptyProperties(),
 				Configuration.defaultConfig());
 		var actual = new EdgeConfig.Component("id", "alias", "factorieId", JsonUtils.buildJsonObject().build());
@@ -156,7 +156,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testIsSameConfigurationWithoutAlias() {
+	void testIsSameConfigurationWithoutAlias() {
 		var expected = new ComponentDef("id", "alias1", "factorieId", ComponentProperties.emptyProperties(),
 				Configuration.defaultConfig());
 		var actual = new EdgeConfig.Component("id", "alias2", "factorieId", JsonUtils.buildJsonObject().build());
@@ -164,7 +164,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testIsSameConfigurationWithoutId() {
+	void testIsSameConfigurationWithoutId() {
 		var expected = new ComponentDef("id1", "alias", "factorieId", ComponentProperties.emptyProperties(),
 				Configuration.defaultConfig());
 		var actual = new EdgeConfig.Component("id2", "alias", "factorieId", JsonUtils.buildJsonObject().build());
@@ -172,7 +172,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testIsSameConfigurationWithoutIdAndAlias() {
+	void testIsSameConfigurationWithoutIdAndAlias() {
 		var expected = new ComponentDef("id1", "alias1", "factorieId", ComponentProperties.emptyProperties(),
 				Configuration.defaultConfig());
 		var actual = new EdgeConfig.Component("id2", "alias2", "factorieId", JsonUtils.buildJsonObject().build());
@@ -180,7 +180,7 @@ public class ComponentUtilTest {
 	}
 
 	@Test
-	public void testOrder() {
+	void testOrder() {
 		var components = Lists.newArrayList(//
 				new ComponentDef("id0", "alias", "factorieId", //
 						ComponentProperties.fromJson(JsonUtils.buildJsonObject() //

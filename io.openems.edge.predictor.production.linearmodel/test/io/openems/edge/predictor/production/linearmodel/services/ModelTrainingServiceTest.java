@@ -1,22 +1,22 @@
 package io.openems.edge.predictor.production.linearmodel.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.predictor.api.common.TrainingException;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
@@ -26,8 +26,8 @@ import io.openems.edge.predictor.production.linearmodel.ColumnNames;
 import io.openems.edge.predictor.production.linearmodel.PredictorConfig.RegressorFitter;
 import io.openems.edge.predictor.production.linearmodel.training.TrainingError;
 
-@RunWith(MockitoJUnitRunner.class)
-public class ModelTrainingServiceTest {
+@ExtendWith(MockitoExtension.class)
+class ModelTrainingServiceTest {
 
 	@Mock
 	private RegressorFitter regressorFitter;
@@ -41,9 +41,9 @@ public class ModelTrainingServiceTest {
 	private Series<ZonedDateTime> targetSeries;
 	private DataFrame<ZonedDateTime> featureTargetMatrix;
 
-	@Before
-	public void setUp() {
-		when(this.regressorFitter.fit(any(), any())).thenReturn(this.regressor);
+	@BeforeEach
+	void setUp() {
+		lenient().when(this.regressorFitter.fit(any(), any())).thenReturn(this.regressor);
 
 		var index = List.of(//
 				this.now.minusMinutes(30), //
@@ -59,7 +59,7 @@ public class ModelTrainingServiceTest {
 	}
 
 	@Test
-	public void testTrainRegressor_ShouldReturnFittedModel() throws Exception {
+	void testTrainRegressor_ShouldReturnFittedModel() throws Exception {
 		var sut = new ModelTrainingService(this.regressorFitter, 2, 2);
 		var result = sut.trainRegressor(this.featureTargetMatrix);
 
@@ -68,7 +68,7 @@ public class ModelTrainingServiceTest {
 	}
 
 	@Test
-	public void testTrainRegressor_ShouldThrowException_WhenNotEnoughData() {
+	void testTrainRegressor_ShouldThrowException_WhenNotEnoughData() {
 		var sut = new ModelTrainingService(this.regressorFitter, 3, 3);
 		var exception = assertThrows(TrainingException.class, () -> {
 			sut.trainRegressor(this.featureTargetMatrix);
@@ -79,7 +79,7 @@ public class ModelTrainingServiceTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testTrainRegressor_ShouldOnlyUseMaxTrainingSamples() throws Exception {
+	void testTrainRegressor_ShouldOnlyUseMaxTrainingSamples() throws Exception {
 		var sut = new ModelTrainingService(this.regressorFitter, 1, 1);
 		sut.trainRegressor(this.featureTargetMatrix);
 

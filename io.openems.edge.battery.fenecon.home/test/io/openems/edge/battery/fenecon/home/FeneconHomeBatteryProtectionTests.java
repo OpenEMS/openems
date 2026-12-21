@@ -21,9 +21,9 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummySerialNumberStorage;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class FeneconHomeBatteryProtectionTests {
+class FeneconHomeBatteryProtectionTests {
 	@Test
-	public void testRunningAndFirmwareUpdate() throws Exception {
+	void testRunningAndFirmwareUpdate() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //

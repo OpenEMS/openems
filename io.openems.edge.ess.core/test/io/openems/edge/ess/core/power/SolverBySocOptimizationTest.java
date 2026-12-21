@@ -1,18 +1,17 @@
 package io.openems.edge.ess.core.power;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.StringJoiner;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.ess.core.power.v1.data.TargetDirection;
 import io.openems.edge.ess.core.power.v1.solver.nearequal.SolverBySocOptimization;
 
-public class SolverBySocOptimizationTest {
+class SolverBySocOptimizationTest {
 
 	private static TargetDirection getDirection(double num) {
 		if (num == 0) {
@@ -22,7 +21,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test0() {
+	void test0() {
 
 		double[] upperBound = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
 		double[] lowerBound = { -24999.0, -24999.0, -24999.0, -24999.0, -24999.0, -24999.0, -24999.0, -24999.0 };
@@ -39,7 +38,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test1() {
+	void test1() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -500.0, -500.0 };
@@ -56,7 +55,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test2() {
+	void test2() {
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -500.0, -500.0 };
 		double[] socDistribution = { 10.0, 20.0, 30.0, 40.0 };
@@ -72,7 +71,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test3() {
+	void test3() {
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -10000.0, -10000.0 };
 		double[] socDistribution = { 10.0, 20.0, 30.0, 40.0 };
@@ -88,7 +87,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test4() {
+	void test4() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -10000.0, -10000.0 };
@@ -104,7 +103,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test5() {
+	void test5() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -2000.0, -2000.0, -2000.0, 0.0 };
@@ -120,7 +119,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test6() {
+	void test6() {
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 2000.0 };
 		double[] lowerBound = { -2000.0, -2000.0, -2000.0, 0.0 };
 		double[] socDistribution = { 10, 20, 30, 40 };
@@ -136,7 +135,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test7() {
+	void test7() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 10000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -10000.0, -10000.0 };
@@ -152,7 +151,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test8() {
+	void test8() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 0.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -10000.0, -10000.0 };
@@ -168,7 +167,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void test9() {
+	void test9() {
 
 		double[] upperBound = { 10000.0, 10000.0, 10000.0, 10000.0 };
 		double[] lowerBound = { -10000.0, -10000.0, -10000.0, 0.0 };
@@ -184,7 +183,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void solverTest1() {
+	void solverTest1() {
 		double[] upperBound = { 67260, 92000 };
 		double[] lowerBound = { -70800, -10590 };
 		double[] socDistribution = { 76, 64 };
@@ -199,7 +198,7 @@ public class SolverBySocOptimizationTest {
 	}
 
 	@Test
-	public void testHardwareScenarioBugReplication() {
+	void testHardwareScenarioBugReplication() {
 		// Replicating the hardware scenario from logs:
 		// ess1[SoC:98%|Allowed:-28920;68685] ess2[SoC:99%|Allowed:-21180;92000]
 		// powerSetValue = 50000 (charge) but hardware shows exceeding limits
@@ -225,8 +224,8 @@ public class SolverBySocOptimizationTest {
 
 		// 2. Individual ESS should not exceed their charge limits
 		for (int i = 0; i < solution.length; i++) {
-			assertTrue("ESS" + (i + 1) + " should not exceed charge limit",
-					solution[i] <= Math.abs(lowerBound[i]) + 1e-6);
+			assertTrue(solution[i] <= Math.abs(lowerBound[i]) + 1e-6,
+					"ESS" + (i + 1) + " should not exceed charge limit");
 		}
 
 		// 3. Power should be distributed roughly proportional to remaining capacity
@@ -234,8 +233,8 @@ public class SolverBySocOptimizationTest {
 		// At 98-99% SOC, both should get similar but limited charge power
 
 		// Expected: ess1 gets remaining power after ess2 maxed out
-		assertEquals("ESS1 should get remaining power", -28920.0, solution[0], 1e-6);
-		assertEquals("ESS2 should be at its charge limit", -21080.0, solution[1], 1e-6);
+		assertEquals(-28920.0, solution[0], 1e-6, "ESS1 should get remaining power");
+		assertEquals(-21080.0, solution[1], 1e-6, "ESS2 should be at its charge limit");
 	}
 
 	private static String formatArray(double[] array) {

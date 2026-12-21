@@ -1,15 +1,15 @@
 package io.openems.backend.metadata.odoo.odoo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.backend.metadata.odoo.Field;
 import io.openems.backend.metadata.odoo.odoo.Domain.Operator;
 
-public class DomainTest {
+class DomainTest {
 
 	private static final String TEST_FIELD_ID = "test_field";
 	private static final Field TEST_FIELD = new Field() {
@@ -35,14 +35,14 @@ public class DomainTest {
 	};
 
 	@Test
-	public void testDummy() {
+	void testDummy() {
 		assertThrows(UnsupportedOperationException.class, TEST_FIELD::name);
 		assertThrows(UnsupportedOperationException.class, TEST_FIELD::index);
 		assertThrows(UnsupportedOperationException.class, TEST_FIELD::isQuery);
 	}
 
 	@Test
-	public void testConstructor() {
+	void testConstructor() {
 		final var domain1 = new Domain(TEST_FIELD, Operator.LIKE, "Lorem ipsum");
 
 		assertEquals("like", domain1.operator);

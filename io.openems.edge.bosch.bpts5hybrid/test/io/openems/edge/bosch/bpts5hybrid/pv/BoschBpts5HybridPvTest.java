@@ -7,10 +7,10 @@ import io.openems.edge.bosch.bpts5hybrid.core.BoschBpts5HybridCoreImpl;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class BoschBpts5HybridPvTest {
+class BoschBpts5HybridPvTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var core = new BoschBpts5HybridCoreImpl();
 		new ComponentTest(core) //
 				.addReference("httpBridgeFactory", DummyBridgeHttpFactory.ofDummyBridge()) //

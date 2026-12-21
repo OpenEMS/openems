@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class SimulationResultTest {
+class SimulationResultTest {
 
 	@Test
-	public void test() {
+	void test() {
 		final var simulator = SimulatorTest.DUMMY_SIMULATOR;
 
 		// ESH1 (BALANCING, DELAY_DISCHARGE, CHARGE_FROM_GRID_25)

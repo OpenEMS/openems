@@ -14,7 +14,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.type.Phase.SingleOrAllPhase;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class PvInverterFroniusImplTest {
+class PvInverterFroniusImplTest {
 
 	private static final String PV_INVERTER_ID = "pvInverter0";
 	private static final String MODBUS_ID = "modbus0";

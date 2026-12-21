@@ -18,10 +18,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.io.test.DummyInputOutput;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class ControllerEssLimiter14aTest {
+class ControllerEssLimiter14aTest {
 
 	@Test
-	public void testController() throws OpenemsException, Exception {
+	void testController() throws OpenemsException, Exception {
 		var sut = new ControllerEssLimiter14aImpl();
 		new ControllerTest(sut) //
 				.addReference("componentManager", new DummyComponentManager()) //

@@ -28,7 +28,7 @@ import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentr
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration.SchedulerComponent;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 
-public class SchedulerByCentralOrderAggregateTaskImplTest {
+class SchedulerByCentralOrderAggregateTaskImplTest {
 
 	private SchedulerByCentralOrderAggregateTask task;
 
@@ -37,7 +37,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	private ComponentAggregateTask componentTask;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		final var componentManagerFactory = new PseudoComponentManagerFactory();
 		this.testBundle = new AppManagerTestBundle(null, null, _ -> {
 			return ImmutableList.of(DummyApp.create() //
@@ -78,7 +78,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreatedByAppIdNull() throws Exception {
+	void testCreatedByAppIdNull() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -99,7 +99,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testAggregate() {
+	void testAggregate() {
 		final var config = new SchedulerByCentralOrderConfiguration();
 
 		this.task.aggregate(null, null);
@@ -109,7 +109,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreate() throws Exception {
+	void testCreate() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -130,7 +130,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateInsertIntoExistingTop() throws Exception {
+	void testCreateInsertIntoExistingTop() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -151,7 +151,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateInsertIntoExistingCenter() throws Exception {
+	void testCreateInsertIntoExistingCenter() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -172,7 +172,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateInsertIntoExistingBottom() throws Exception {
+	void testCreateInsertIntoExistingBottom() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -193,7 +193,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateInsertIntoExistingWithUndefinedIds() throws Exception {
+	void testCreateInsertIntoExistingWithUndefinedIds() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -217,7 +217,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateInsertIntoExistingWithNotExistingComponent() throws Exception {
+	void testCreateInsertIntoExistingWithNotExistingComponent() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -239,7 +239,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateRescheduleWronlyConfigured() throws Exception {
+	void testCreateRescheduleWronlyConfigured() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -260,7 +260,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateMoveExistingIdMoreThanOnePositionToTheFront() throws Exception {
+	void testCreateMoveExistingIdMoreThanOnePositionToTheFront() throws Exception {
 		this.componentManager.addComponent(
 				new EdgeConfig.Component("id0", "alias", "factoryId", JsonUtils.buildJsonObject().build()));
 		this.componentManager.addComponent(
@@ -282,7 +282,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDelete() throws Exception {
+	void testDelete() throws Exception {
 		final var config = new SchedulerByCentralOrderConfiguration(//
 				new SchedulerComponent("id0", "factoryId1", "appId") //
 		);
@@ -293,7 +293,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDeleteOfStillUsedId() throws Exception {
+	void testDeleteOfStillUsedId() throws Exception {
 		final var config = new SchedulerByCentralOrderConfiguration(//
 				new SchedulerComponent("id0", "factoryId1", "appId") //
 		);
@@ -306,7 +306,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetGeneralFailMessage() {
+	void testGetGeneralFailMessage() {
 		final var dt = TranslationUtil.enableDebugMode();
 
 		for (var l : Language.values()) {
@@ -316,7 +316,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidate() throws Exception {
+	void testValidate() throws Exception {
 		this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("appId", "key", "alias", JsonUtils.buildJsonObject().build()));
 
@@ -334,7 +334,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidateMissingIds() throws Exception {
+	void testValidateMissingIds() throws Exception {
 		this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("appId", "key", "alias", JsonUtils.buildJsonObject().build()));
 
@@ -355,7 +355,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidateWronglyConfiguredIds() throws Exception {
+	void testValidateWronglyConfiguredIds() throws Exception {
 		this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("appId", "key", "alias", JsonUtils.buildJsonObject().build()));
 		this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,

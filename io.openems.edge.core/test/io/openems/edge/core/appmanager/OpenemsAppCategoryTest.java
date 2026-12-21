@@ -6,15 +6,15 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.common.session.Language;
 
-public class OpenemsAppCategoryTest {
+class OpenemsAppCategoryTest {
 
 	@Test
-	public void testEnglishTranslations() {
+	void testEnglishTranslations() {
 		this.testTranslations(Language.EN);
 	}
 
 	@Test
-	public void testGermanTranslations() {
+	void testGermanTranslations() {
 		this.testTranslations(Language.DE);
 	}
 

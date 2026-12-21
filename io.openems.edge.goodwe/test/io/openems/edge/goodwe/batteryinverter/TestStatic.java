@@ -1,18 +1,18 @@
 package io.openems.edge.goodwe.batteryinverter;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.goodwe.batteryinverter.GoodWeBatteryInverterImpl.BatteryData;
 
-public class TestStatic {
+class TestStatic {
 
 	private static final int MAX_DC_CURRENT = 25;
 
 	@Test
-	public void testCalculateSurplusPower() throws Exception {
+	void testCalculateSurplusPower() {
 		// Invalid values for Battery Charge Max Current, Voltage or Production Power
 		assertNull(GoodWeBatteryInverterImpl.calculateSurplusPower(new BatteryData(null, 400), 5000, MAX_DC_CURRENT));
 		assertNull(GoodWeBatteryInverterImpl.calculateSurplusPower(new BatteryData(10, null), 5000, MAX_DC_CURRENT));
@@ -44,7 +44,7 @@ public class TestStatic {
 	}
 
 	@Test
-	public void testPreprocessAmpereValue47900() {
+	void testPreprocessAmpereValue47900() {
 
 		assertEquals(MAX_DC_CURRENT, GoodWeBatteryInverterImpl.preprocessAmpereValue47900(1234, MAX_DC_CURRENT));
 

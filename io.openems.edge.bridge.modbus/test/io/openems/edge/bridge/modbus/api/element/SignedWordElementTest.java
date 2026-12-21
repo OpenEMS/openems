@@ -13,24 +13,24 @@ import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 
-public class SignedWordElementTest {
+class SignedWordElementTest {
 
 	@Test
-	public void testReadBigEndian() throws OpenemsException {
+	void testReadBigEndian() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(new SignedWordElement(0), SHORT);
 		sut.element.setInputValue(new Register[] { new SimpleRegister((byte) 0xAB, (byte) 0xCD) });
 		assertEquals((short) 0xABCD, sut.channel.getNextValue().get());
 	}
 
 	@Test
-	public void testReadLittleEndian() throws OpenemsException {
+	void testReadLittleEndian() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(new SignedWordElement(0).byteOrder(LITTLE_ENDIAN), SHORT);
 		sut.element.setInputValue(new Register[] { new SimpleRegister((byte) 0xAB, (byte) 0xCD) });
 		assertEquals((short) 0xCDAB, sut.channel.getNextValue().get());
 	}
 
 	@Test
-	public void testWriteBigEndian() throws IllegalArgumentException, OpenemsNamedException {
+	void testWriteBigEndian() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC6WriteRegister<>(new SignedWordElement(0), SHORT);
 		sut.channel.setNextWriteValueFromObject(0x1234);
 		var registers = sut.element.getNextWriteValueAndReset();
@@ -38,7 +38,7 @@ public class SignedWordElementTest {
 	}
 
 	@Test
-	public void testWriteLittleEndian() throws IllegalArgumentException, OpenemsNamedException {
+	void testWriteLittleEndian() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC6WriteRegister<>(new SignedWordElement(0).byteOrder(LITTLE_ENDIAN), SHORT);
 		sut.channel.setNextWriteValueFromObject(0x1234);
 		var registers = sut.element.getNextWriteValueAndReset();

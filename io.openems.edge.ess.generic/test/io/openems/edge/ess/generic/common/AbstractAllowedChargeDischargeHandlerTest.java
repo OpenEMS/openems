@@ -15,10 +15,10 @@ import io.openems.edge.common.startstop.StartStop;
 import io.openems.edge.ess.generic.common.essprotection.EpVoltageRegulationHandler;
 import io.openems.edge.ess.generic.common.essprotection.EssProtectionHandler.EssProtectionLimits;
 
-public class AbstractAllowedChargeDischargeHandlerTest {
+class AbstractAllowedChargeDischargeHandlerTest {
 
 	@Test
-	public void testCalculateMaxCurrent() {
+	void testCalculateMaxCurrent() {
 		final var clock = TestUtils.createDummyClock();
 		final var battery = new DummyBattery("batter0");
 		final var batteryInverter = new DummyManagedSymmetricBatteryInverter("batteryInverter0");

@@ -7,11 +7,11 @@ import static io.openems.edge.ess.power.api.Relationship.EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.GREATER_OR_EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.LESS_OR_EQUALS;
 import static io.openems.edge.ess.power.api.SolverStrategy.BALANCE;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -23,10 +23,10 @@ import io.openems.edge.ess.core.power.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class EssPowerImplTest {
+class EssPowerImplTest {
 
 	@Test
-	public void v2Check() throws Exception {
+	void v2Check() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -86,7 +86,7 @@ public class EssPowerImplTest {
 	}
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var power = new EssPowerImpl();
 		var ess0 = new DummyManagedSymmetricEss("ess0") //
 				.setPower(power) //
@@ -131,7 +131,7 @@ public class EssPowerImplTest {
 	 * -5000W.
 	 */
 	@Test
-	public void testStandaloneEssAndCluster() throws Exception {
+	void testStandaloneEssAndCluster() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -200,7 +200,7 @@ public class EssPowerImplTest {
 	 * -50000W — exceeds total capacity of -40000W, capped, each gets -10000W.
 	 */
 	@Test
-	public void testClusterOverCapacityCharge() throws Exception {
+	void testClusterOverCapacityCharge() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -270,7 +270,7 @@ public class EssPowerImplTest {
 	 * proportionally by charge capacity.
 	 */
 	@Test
-	public void testClusterWithPerEssChargeLimits() throws Exception {
+	void testClusterWithPerEssChargeLimits() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();
@@ -344,7 +344,7 @@ public class EssPowerImplTest {
 	 * Infeasible: solver does best it can, net = -4000W.
 	 */
 	@Test
-	public void testClusterWithForceDischargeConflict() throws Exception {
+	void testClusterWithForceDischargeConflict() throws Exception {
 		var p1 = new AtomicInteger();
 		var p2 = new AtomicInteger();
 		var p3 = new AtomicInteger();

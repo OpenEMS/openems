@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.kostal.piko.core.impl.KostalPikoCoreImpl;
 
-public class KostalPikoChargerImplTest {
+class KostalPikoChargerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new KostalPikoChargerImpl()) //
 				.addReference("setCore", new KostalPikoCoreImpl()) //
 				.activate(MyConfig.create() //

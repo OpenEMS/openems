@@ -1,7 +1,7 @@
 package io.openems.edge.weather.openmeteo.forecast;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -12,23 +12,23 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.weather.api.DailyWeatherSnapshot;
 import io.openems.edge.weather.api.HourlyWeatherSnapshot;
 import io.openems.edge.weather.openmeteo.WeatherOpenMeteo;
 
-@RunWith(MockitoJUnitRunner.class)
-public class WeatherForecastPersistenceServiceTest {
+@ExtendWith(MockitoExtension.class)
+class WeatherForecastPersistenceServiceTest {
 
 	@Mock
 	private WeatherOpenMeteo parent;
 
 	@Test
-	public void testUpdateHourlyForecastChannels_ShouldSetCorrectChannelValues() throws Exception {
+	void testUpdateHourlyForecastChannels_ShouldSetCorrectChannelValues() throws Exception {
 		final var sut = new WeatherForecastPersistenceService(//
 				this.parent, //
 				() -> Clock.systemDefaultZone());
@@ -65,7 +65,7 @@ public class WeatherForecastPersistenceServiceTest {
 	}
 
 	@Test
-	public void testUpdateHourlyForecastChannels_ShouldThrowException_WhenForecastNullOrTooShort() throws Exception {
+	void testUpdateHourlyForecastChannels_ShouldThrowException_WhenForecastNullOrTooShort() throws Exception {
 		final var sut = new WeatherForecastPersistenceService(//
 				this.parent, //
 				() -> Clock.systemDefaultZone());
@@ -95,7 +95,7 @@ public class WeatherForecastPersistenceServiceTest {
 	}
 
 	@Test
-	public void testUpdateDailyForecastChannels_ShouldSetCorrectChannelValues() throws Exception {
+	void testUpdateDailyForecastChannels_ShouldSetCorrectChannelValues() throws Exception {
 		final var sut = new WeatherForecastPersistenceService(//
 				this.parent, //
 				() -> Clock.systemDefaultZone());
@@ -121,7 +121,7 @@ public class WeatherForecastPersistenceServiceTest {
 	}
 
 	@Test
-	public void testUpdateDailyForecastChannels_ShouldThrowException_WhenForecastNullOrEmpty() throws Exception {
+	void testUpdateDailyForecastChannels_ShouldThrowException_WhenForecastNullOrEmpty() throws Exception {
 		final var sut = new WeatherForecastPersistenceService(//
 				this.parent, //
 				() -> Clock.systemDefaultZone());
@@ -143,7 +143,7 @@ public class WeatherForecastPersistenceServiceTest {
 	}
 
 	@Test
-	public void testResetAllForecastChannels_ShouldSetAllChannelsToNull() {
+	void testResetAllForecastChannels_ShouldSetAllChannelsToNull() {
 		final var sut = new WeatherForecastPersistenceService(//
 				this.parent, //
 				() -> Clock.systemDefaultZone());
@@ -171,7 +171,7 @@ public class WeatherForecastPersistenceServiceTest {
 	}
 
 	@Test
-	public void testComputeInitialDelayToNextFullHour_ShouldReturnCorrectDelay() {
+	void testComputeInitialDelayToNextFullHour_ShouldReturnCorrectDelay() {
 		var fixedTime = ZonedDateTime.of(2025, 9, 22, 14, 37, 0, 0, ZoneId.of("UTC"));
 		var fixedClock = Clock.fixed(fixedTime.toInstant(), ZoneId.of("UTC"));
 

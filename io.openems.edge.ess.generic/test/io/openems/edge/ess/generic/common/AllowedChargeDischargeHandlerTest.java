@@ -17,10 +17,10 @@ import io.openems.edge.ess.generic.common.essprotection.EssProtection.EssProtect
 import io.openems.edge.ess.generic.symmetric.AllowedChargeDischargeHandler;
 import io.openems.edge.ess.generic.symmetric.EssGenericManagedSymmetricImpl;
 
-public class AllowedChargeDischargeHandlerTest {
+class AllowedChargeDischargeHandlerTest {
 
 	@Test
-	public void testStart() throws Exception {
+	void testStart() throws Exception {
 		final var ess = new EssGenericManagedSymmetricImpl();
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final ClockProvider clockProvider = new DummyComponentManager(clock);

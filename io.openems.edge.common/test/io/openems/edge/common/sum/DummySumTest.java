@@ -2,14 +2,12 @@ package io.openems.edge.common.sum;
 
 import static io.openems.edge.common.test.TestUtils.testWithValue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-import io.openems.common.exceptions.OpenemsException;
-
-public class DummySumTest {
+class DummySumTest {
 
 	@Test
-	public void test() throws OpenemsException {
+	void test() {
 		final var sut = new DummySum();
 
 		testWithValue(sut, DummySum::withProductionAcActivePower, Sum::getProductionAcActivePower);

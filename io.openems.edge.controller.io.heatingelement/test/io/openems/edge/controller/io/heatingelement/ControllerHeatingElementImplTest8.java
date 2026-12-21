@@ -7,7 +7,7 @@ import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingEl
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.test.TimeLeapClock;
@@ -26,7 +26,7 @@ import io.openems.edge.meter.test.DummyElectricityMeter;
 /**
  * A test to simulate a day in the mode Energy with a meter.
  */
-public class ControllerHeatingElementImplTest8 {
+class ControllerHeatingElementImplTest8 {
 
 	private static final TimeLeapClock CLOCK = createDummyClock();
 
@@ -56,7 +56,7 @@ public class ControllerHeatingElementImplTest8 {
 	}
 
 	@Test
-	public void testSimulateDay() throws Exception {
+	void testSimulateDay() throws Exception {
 		var test = prepareTest(14000, "18:00");
 		var energytracker = new EnergyTracker();
 

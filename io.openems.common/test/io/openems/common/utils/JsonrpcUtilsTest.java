@@ -3,18 +3,18 @@ package io.openems.common.utils;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonrpcUtils.simplifyJsonrpcMessage;
 import static java.util.UUID.randomUUID;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Optional;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 
-public class JsonrpcUtilsTest {
+class JsonrpcUtilsTest {
 
 	@Test
-	public void testSimplifyJsonrpcMessage() {
+	void testSimplifyJsonrpcMessage() {
 		var r = new GenericJsonrpcRequest(randomUUID(), "fooMethod", buildJsonObject() //
 				.addProperty("foo", "bar") //
 				.add("payload", new GenericJsonrpcRequest(randomUUID(), "barMethod", buildJsonObject() //

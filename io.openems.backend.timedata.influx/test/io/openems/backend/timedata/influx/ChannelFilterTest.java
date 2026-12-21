@@ -12,10 +12,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-public class ChannelFilterTest {
+class ChannelFilterTest {
 
 	@Test
-	public void testFromDuplicatedChannel() {
+	void testFromDuplicatedChannel() {
 		final var filter = ChannelFilter.from(new String[] { //
 				"component0/Channel", //
 				"component0/Channel", //
@@ -25,7 +25,7 @@ public class ChannelFilterTest {
 	}
 
 	@Test
-	public void testIsValid() {
+	void testIsValid() {
 		final var filter = ChannelFilter.from(//
 				new String[] { //
 						"component0/Channel", //
@@ -70,7 +70,7 @@ public class ChannelFilterTest {
 	}
 
 	@Test
-	public void testIsValidComponentId() {
+	void testIsValidComponentId() {
 		assertFalse(ChannelFilter.isValidComponentId(null));
 		assertTrue(ChannelFilter.isValidComponentId("_sum"));
 		assertFalse(ChannelFilter.isValidComponentId("pvInverter"));
@@ -87,20 +87,20 @@ public class ChannelFilterTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "a1", "_a", "_sumS", "_a1z" })
-	public void testValidComponentIds(String componentId) {
+	void testValidComponentIds(String componentId) {
 		assertTrue(ChannelFilter.isValidComponentId(componentId));
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "", "a", "_", "_1", "_Sum", "_sum0", "1pv0", "pv0_", "pv_0", "p-v0", "pv0a", "a-1",
-			"_a-z" })
-	public void testInvalidComponentIds(String componentId) {
+	@ValueSource(//
+			strings = { "", "a", "_", "_1", "_Sum", "_sum0", "1pv0", "pv0_", "pv_0", "p-v0", "pv0a", "a-1", "_a-z" })
+	void testInvalidComponentIds(String componentId) {
 		assertFalse(ChannelFilter.isValidComponentId(componentId));
 	}
 
 	@Test
 	@Disabled("Performance test, disabled by default")
-	public void testSimplePerformanceComponentIdValidation() {
+	void testSimplePerformanceComponentIdValidation() {
 		final var pattern = Pattern.compile("^([a-z][a-zA-Z0-9]+[0-9]+|_[a-z][a-zA-Z0-9]+[a-zA-Z])$").asPredicate();
 		final int runs = 1_000_000;
 		final int uniqueComponents = 100;

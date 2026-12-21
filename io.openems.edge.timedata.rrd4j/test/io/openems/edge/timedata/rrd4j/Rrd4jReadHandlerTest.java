@@ -2,8 +2,8 @@ package io.openems.edge.timedata.rrd4j;
 
 import static io.openems.common.utils.ReflectionUtils.setAttributeViaReflection;
 import static java.util.stream.Collectors.toMap;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneId;
@@ -14,8 +14,8 @@ import java.util.Set;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.rrd4j.core.RrdBackendFactory;
 import org.rrd4j.core.RrdDb;
 import org.rrd4j.core.RrdMemoryBackendFactory;
@@ -37,7 +37,7 @@ import io.openems.edge.timedata.rrd4j.version.Version.CreateDatabaseConfig;
 import io.openems.edge.timedata.rrd4j.version.Version3Test;
 import io.openems.edge.timedata.rrd4j.version.VersionHandler;
 
-public class Rrd4jReadHandlerTest {
+class Rrd4jReadHandlerTest {
 	// starts at 1. January 2020 00:00:00
 	private static final Instant START = Instant.ofEpochSecond(1577836800L);
 
@@ -47,8 +47,8 @@ public class Rrd4jReadHandlerTest {
 	private Rrd4jReadHandler readHandler;
 	private DummyComponent dummyComponent;
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach
+	void setUp() throws Exception {
 		this.factory = new RrdMemoryBackendFactory();
 		final var version3 = Version3Test.createDummyVersion3();
 
@@ -87,19 +87,19 @@ public class Rrd4jReadHandlerTest {
 	}
 
 	@Test
-	public void testGetArchivesSortedByArcStep() throws Exception {
+	void testGetArchivesSortedByArcStep() throws Exception {
 		final var sorted = Rrd4jReadHandler.getArchivesSortedByArcStep(this.db);
 		long lastStepSize = 0L;
 		for (var archive : sorted) {
-			assertTrue("The last step size should be lower than the next step size.",
-					lastStepSize < archive.getArcStep());
+			assertTrue(lastStepSize < archive.getArcStep(),
+					"The last step size should be lower than the next step size.");
 			lastStepSize = archive.getArcStep();
 		}
 
 	}
 
 	@Test
-	public void testQueryHistoricDataWithResolution1minutes() throws Exception {
+	void testQueryHistoricDataWithResolution1minutes() throws Exception {
 		assertEquals(values(//
 				Tuple2.of(START.plus(0, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 0), //
 				Tuple2.of(START.plus(1, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 0), //
@@ -135,7 +135,7 @@ public class Rrd4jReadHandlerTest {
 	}
 
 	@Test
-	public void testQueryHistoricDataWithResolution5minutes() throws Exception {
+	void testQueryHistoricDataWithResolution5minutes() throws Exception {
 		assertEquals(values(//
 				Tuple2.of(START.plus(0, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 0), //
 				Tuple2.of(START.plus(5, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 100), //
@@ -147,7 +147,7 @@ public class Rrd4jReadHandlerTest {
 	}
 
 	@Test
-	public void testQueryHistoricDataWithResolution10minutes() throws Exception {
+	void testQueryHistoricDataWithResolution10minutes() throws Exception {
 		assertEquals(values(//
 				Tuple2.of(START.plus(0, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 50), //
 				Tuple2.of(START.plus(10, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 250), //
@@ -156,7 +156,7 @@ public class Rrd4jReadHandlerTest {
 	}
 
 	@Test
-	public void testQueryHistoricDataWithResolution15minutes() throws Exception {
+	void testQueryHistoricDataWithResolution15minutes() throws Exception {
 		assertEquals(values(//
 				Tuple2.of(START.plus(0, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 100), //
 				Tuple2.of(START.plus(15, ChronoUnit.MINUTES).atZone(ZoneId.of("UTC")), 400) //
@@ -164,7 +164,7 @@ public class Rrd4jReadHandlerTest {
 	}
 
 	@Test
-	public void testStreamRanges() throws Exception {
+	void testStreamRanges() throws Exception {
 		final var utc = ZoneId.of("UTC");
 		final var from = ZonedDateTime.of(2023, 12, 26, 0, 0, 0, 0, utc);
 		final var to = ZonedDateTime.of(2024, 3, 8, 0, 0, 0, 0, utc);

@@ -4,17 +4,17 @@ import static io.openems.edge.common.type.Phase.SingleOrThreePhase.THREE_PHASE;
 import static io.openems.edge.evse.chargepoint.heidelberg.connect.enums.PhaseSwitching.FORCE_THREE_PHASE;
 import static io.openems.edge.meter.api.PhaseRotation.L1_L2_L3;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class EvseChargePointHeidelbergConnectImplTest {
+class EvseChargePointHeidelbergConnectImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new EvseChargePointHeidelbergConnectImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

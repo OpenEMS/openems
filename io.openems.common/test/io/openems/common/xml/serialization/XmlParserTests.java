@@ -1,16 +1,16 @@
 package io.openems.common.xml.serialization;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedRuntimeException;
 
-public class XmlParserTests {
+class XmlParserTests {
 	private static final String XML_1 = """
 			<?xml version="1.0" encoding="UTF-8"?>
 			<root>
@@ -32,7 +32,7 @@ public class XmlParserTests {
 			""";
 
 	@Test
-	public void testParser() throws OpenemsNamedException {
+	void testParser() throws OpenemsNamedException {
 		assertThrows(OpenemsNamedException.class, () -> XmlParser.INSTANCE.parseXml("This.Is.Not.A.Valid.XML"));
 
 		var xml = XmlParser.INSTANCE.parseXml(XML_1);

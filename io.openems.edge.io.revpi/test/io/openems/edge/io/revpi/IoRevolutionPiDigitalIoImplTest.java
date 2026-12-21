@@ -1,13 +1,13 @@
 package io.openems.edge.io.revpi;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class IoRevolutionPiDigitalIoImplTest {
+class IoRevolutionPiDigitalIoImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new IoRevolutionPiDigitalIoImpl()) //
 		// .activate(MyConfig.create() //
 		// .setId(COMPONENT_ID) //

@@ -1,16 +1,16 @@
 package io.openems.edge.evse.chargepoint.keba.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.evse.chargepoint.keba.common.enums.CableState;
 
-public class AbstractUdpReadHandlerTest {
+class AbstractUdpReadHandlerTest {
 
 	@Test
-	public void testEnergySessionHandler() {
+	void testEnergySessionHandler() {
 		var sut = new AbstractUdpReadHandler.EnergySessionHandler();
 		sut.updateCableState(CableState.UNDEFINED);
 		assertNull(sut.updateFromReport3(null));

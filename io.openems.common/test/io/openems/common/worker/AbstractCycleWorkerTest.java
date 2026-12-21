@@ -1,5 +1,7 @@
 package io.openems.common.worker;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -7,13 +9,12 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class AbstractCycleWorkerTest {
+class AbstractCycleWorkerTest {
 
 	@Test
-	public void testCycle() throws InterruptedException, ExecutionException, TimeoutException {
+	void testCycle() throws InterruptedException, ExecutionException, TimeoutException {
 		final var future = new AtomicReference<CompletableFuture<Void>>(new CompletableFuture<>());
 		final var counter = new AtomicInteger(0);
 
@@ -35,7 +36,7 @@ public class AbstractCycleWorkerTest {
 		}
 
 		future.get().get(100, TimeUnit.MILLISECONDS);
-		Assert.assertEquals(11, counter.get());
+		assertEquals(11, counter.get());
 
 		worker.deactivate();
 	}

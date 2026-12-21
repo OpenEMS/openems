@@ -1,12 +1,12 @@
 package io.openems.edge.controller.api.websocket;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.OpenemsConstants;
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
@@ -23,18 +23,18 @@ import io.openems.edge.common.jsonapi.EdgeKeys;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.controller.api.websocket.handler.EdgeRequestHandler;
 
-public class OnRequestTest {
+class OnRequestTest {
 
 	private JsonApiBuilder api;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		this.api = new JsonApiBuilder();
 		new EdgeRequestHandler().buildJsonApiRoutes(this.api);
 	}
 
 	@Test
-	public void testHandleGetEdgesRequest() throws Exception {
+	void testHandleGetEdgesRequest() throws Exception {
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
 				GetEdgesRequest.from(new GenericJsonrpcRequest(GetEdgesRequest.METHOD, JsonUtils.buildJsonObject() //
 						.addProperty("page", 0) //
@@ -52,7 +52,7 @@ public class OnRequestTest {
 	}
 
 	@Test
-	public void testHandleGetEdgeRequest() throws Exception {
+	void testHandleGetEdgeRequest() throws Exception {
 		final var call = new Call<JsonrpcRequest, JsonrpcResponse>(
 				GetEdgeRequest.from(new GenericJsonrpcRequest(GetEdgeRequest.METHOD, JsonUtils.buildJsonObject() //
 						.addProperty("edgeId", ControllerApiWebsocket.EDGE_ID) //

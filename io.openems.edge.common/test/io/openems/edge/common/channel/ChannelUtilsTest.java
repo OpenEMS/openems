@@ -1,8 +1,8 @@
 package io.openems.edge.common.channel;
 
 import static io.openems.edge.common.channel.ChannelUtils.setWriteValueIfNotRead;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.inOrder;

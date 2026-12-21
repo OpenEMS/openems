@@ -1,17 +1,17 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class TimeOfDaySinCosFeatureTransformerTest {
+class TimeOfDaySinCosFeatureTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldAddSinAndCosColumns() {
+	void testTransformDataFrame_ShouldAddSinAndCosColumns() {
 		var index = Arrays.asList(0, 360, 720, 1080);
 
 		var dataframe = new DataFrame<>(//

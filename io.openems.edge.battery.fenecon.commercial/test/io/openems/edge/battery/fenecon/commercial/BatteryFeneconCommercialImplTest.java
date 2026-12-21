@@ -10,7 +10,7 @@ import static io.openems.edge.battery.fenecon.commercial.BatteryFeneconCommercia
 import static io.openems.edge.common.startstop.StartStoppable.ChannelId.START_STOP;
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT7;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.battery.fenecon.commercial.statemachine.StateMachine;
@@ -21,10 +21,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class BatteryFeneconCommercialImplTest {
+class BatteryFeneconCommercialImplTest {
 
 	@Test
-	public void startBattery() throws Exception {
+	void startBattery() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new BatteryFeneconCommercialImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -66,7 +66,7 @@ public class BatteryFeneconCommercialImplTest {
 	}
 
 	@Test
-	public void stopBattery() throws Exception {
+	void stopBattery() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new BatteryFeneconCommercialImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -97,7 +97,7 @@ public class BatteryFeneconCommercialImplTest {
 	}
 
 	@Test
-	public void socManipulationMin() throws Exception {
+	void socManipulationMin() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new BatteryFeneconCommercialImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -120,7 +120,7 @@ public class BatteryFeneconCommercialImplTest {
 	}
 
 	@Test
-	public void socManipulationMax() throws Exception {
+	void socManipulationMax() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new BatteryFeneconCommercialImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

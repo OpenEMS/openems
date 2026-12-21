@@ -1,6 +1,6 @@
 package io.openems.edge.evcs.abl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -9,10 +9,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evcs.api.Evcs;
 import io.openems.edge.meter.api.PhaseRotation;
 
-public class EvcsAblImplTest {
+class EvcsAblImplTest {
 
 	@Test
-	public void plug1Test() throws Exception {
+	void plug1Test() throws Exception {
 		new ComponentTest(new EvcsAblImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -32,7 +32,7 @@ public class EvcsAblImplTest {
 	}
 
 	@Test
-	public void plug2Test() throws Exception {
+	void plug2Test() throws Exception {
 		new ComponentTest(new EvcsAblImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

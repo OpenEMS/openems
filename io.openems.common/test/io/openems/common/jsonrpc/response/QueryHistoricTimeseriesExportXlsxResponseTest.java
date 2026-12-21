@@ -1,5 +1,7 @@
 package io.openems.common.jsonrpc.response;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
 import java.io.ByteArrayOutputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -13,8 +15,7 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.dhatim.fastexcel.Workbook;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -24,7 +25,7 @@ import io.openems.common.jsonrpc.response.QueryHistoricTimeseriesExportXlsxRespo
 import io.openems.common.jsonrpc.response.QueryHistoricTimeseriesExportXlsxResponse.XlsxUtils;
 import io.openems.common.types.ChannelAddress;
 
-public class QueryHistoricTimeseriesExportXlsxResponseTest {
+class QueryHistoricTimeseriesExportXlsxResponseTest {
 
 	private static SortedMap<ChannelAddress, JsonElement> getMockedEnergyData() {
 		SortedMap<ChannelAddress, JsonElement> values = new TreeMap<>();
@@ -90,13 +91,13 @@ public class QueryHistoricTimeseriesExportXlsxResponseTest {
 	}
 
 	@Test
-	public void test() throws IOException, OpenemsNamedException {
+	void test() throws IOException, OpenemsNamedException {
 		var content = this.generateXlsxFile();
 
 		var expectedPayload = "UEsDBC0ACAAIAAAAAAAAAAAAAAAAAAAAAAAYAAAAeGwvd29ya3".substring(0, 50);
 		var actualPayload = Base64.getEncoder().encodeToString(content).substring(0, 50);
 
-		Assert.assertEquals(expectedPayload, actualPayload);
+		assertEquals(expectedPayload, actualPayload);
 	}
 
 	/**
@@ -106,7 +107,7 @@ public class QueryHistoricTimeseriesExportXlsxResponseTest {
 	 * @throws OpenemsNamedException on error
 	 */
 	// @Test
-	public void writeToTempFile() throws IOException, OpenemsNamedException {
+	void writeToTempFile() throws IOException, OpenemsNamedException {
 		var content = this.generateXlsxFile();
 
 		var rootPath = System.getProperty("user.home");

@@ -30,13 +30,13 @@ import io.openems.edge.evcs.api.Evcs;
 import io.openems.edge.evcs.api.Status;
 import io.openems.edge.evcs.test.DummyManagedEvcs;
 
-public class ControllerEvcsImplTest {
+class ControllerEvcsImplTest {
 
 	private static final int DEFAULT_FORCE_CHARGE_MIN_POWER = 7360;
 	private static final int DEFAULT_CHARGE_MIN_POWER = 0;
 
 	@Test
-	public void excessChargeTest1() throws Exception {
+	void excessChargeTest1() throws Exception {
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("sum", new DummySum()) //
@@ -61,7 +61,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void excessChargeTest2() throws Exception {
+	void excessChargeTest2() throws Exception {
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("sum", new DummySum()) //
@@ -88,7 +88,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void forceChargeTest() throws Exception {
+	void forceChargeTest() throws Exception {
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("sum", new DummySum()) //
@@ -113,7 +113,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void chargingDisabledTest() throws Exception {
+	void chargingDisabledTest() throws Exception {
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("sum", new DummySum()) //
@@ -134,7 +134,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void wrongConfigParametersTest() throws Exception {
+	void wrongConfigParametersTest() throws Exception {
 		var cm = new DummyConfigurationAdmin();
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", cm) //
@@ -159,7 +159,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void clusterTest() throws Exception {
+	void clusterTest() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerEvcsImpl(clock)) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -208,7 +208,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void clusterTestDisabledCharging() throws Exception {
+	void clusterTestDisabledCharging() throws Exception {
 		new ControllerTest(new ControllerEvcsImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("sum", new DummySum()) //
@@ -256,7 +256,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void hysteresisTest() throws Exception {
+	void hysteresisTest() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerEvcsImpl(clock)) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -332,7 +332,7 @@ public class ControllerEvcsImplTest {
 	}
 
 	@Test
-	public void awaitDecreasingChargeStateTest() throws Exception {
+	void awaitDecreasingChargeStateTest() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerEvcsImpl(clock)) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

@@ -1,12 +1,12 @@
 package io.openems.edge.wago;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.api.task.FC1ReadCoilsTask;
@@ -14,7 +14,7 @@ import io.openems.edge.bridge.modbus.api.task.FC5WriteCoilTask;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 
-public class IoWagoImplTest {
+class IoWagoImplTest {
 
 	/**
 	 * This is an example "ea-config.xml" downloaded from a WAGO Fieldbus coupler.
@@ -49,7 +49,7 @@ public class IoWagoImplTest {
 			""";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var sut = new IoWagoImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

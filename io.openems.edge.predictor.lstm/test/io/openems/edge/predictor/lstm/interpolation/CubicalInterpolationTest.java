@@ -1,18 +1,18 @@
 package io.openems.edge.predictor.lstm.interpolation;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class CubicalInterpolationTest {
+class CubicalInterpolationTest {
 
 	@Test
-	public void testCanInterpolate() {
+	void testCanInterpolate() {
 		ArrayList<Double> validData = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, null, Double.NaN));
 		CubicalInterpolation inter = new CubicalInterpolation(validData);
 
@@ -36,8 +36,7 @@ public class CubicalInterpolationTest {
 	}
 
 	@Test
-
-	public void testInterpolate() {
+	void testInterpolate() {
 
 		ArrayList<Double> validData = new ArrayList<>(Arrays.asList(2.0, 4.0, Double.NaN, 8.0));
 		ArrayList<Double> expectedResult = new ArrayList<>(Arrays.asList(2.0, 4.0, 6.0, 8.0));

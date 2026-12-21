@@ -13,14 +13,14 @@ import com.google.common.collect.ImmutableList;
 import io.openems.edge.app.TestMapPropName;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 
-public class MapPropNameTest {
+class MapPropNameTest {
 
 	private AppManagerTestBundle appManagerTestBundle;
 	private TestMapPropName testMapPropName;
 	private OpenemsAppInstance appInstance;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					this.testMapPropName = Apps.testMapPropName(t) //
@@ -37,19 +37,19 @@ public class MapPropNameTest {
 	}
 
 	@Test
-	public void testNotBidirectional() {
+	void testNotBidirectional() {
 		var test = this.testMapPropName.mapPropName("notBidirectional", "test", this.appInstance);
 		assertEquals(TestMapPropName.Property.NOT_BIDIRECTIONAL.name(), test);
 	}
 
 	@Test
-	public void testNotAValidName() {
+	void testNotAValidName() {
 		var test = this.testMapPropName.mapPropName("notAValidName", "test", this.appInstance);
 		assertNull(test);
 	}
 
 	@Test
-	public void testBidirectional() {
+	void testBidirectional() {
 		var test = this.testMapPropName.mapPropName("testProperty", "test", this.appInstance);
 		assertEquals(TestMapPropName.Property.BIDIRECTIONAL.name(), test);
 		test = this.testMapPropName.mapPropName("bidirectional", "test", this.appInstance);
@@ -57,7 +57,7 @@ public class MapPropNameTest {
 	}
 
 	@Test
-	public void testBidirectionalSame() {
+	void testBidirectionalSame() {
 		var test = this.testMapPropName.mapPropName("bidirectionalSameName", "test", this.appInstance);
 		assertEquals(TestMapPropName.Property.BIDIRECTIONAL_SAME_NAME.name(), test);
 	}

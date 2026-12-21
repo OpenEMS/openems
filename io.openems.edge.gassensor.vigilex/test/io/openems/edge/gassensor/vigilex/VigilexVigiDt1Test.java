@@ -7,10 +7,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.gassensor.vigilex.VigilexVigiDt1.ChannelId;
 
-public class VigilexVigiDt1Test {
+class VigilexVigiDt1Test {
 
 	@Test
-	public void testActivate() throws Exception {
+	void testActivate() throws Exception {
 		new ComponentTest(new VigilexVigiDt1Impl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -35,7 +35,7 @@ public class VigilexVigiDt1Test {
 	}
 
 	@Test
-	public void testInvalidSetpoints() throws Exception {
+	void testInvalidSetpoints() throws Exception {
 		new ComponentTest(new VigilexVigiDt1Impl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //

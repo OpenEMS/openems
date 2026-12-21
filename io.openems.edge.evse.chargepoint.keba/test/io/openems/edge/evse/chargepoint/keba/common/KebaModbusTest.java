@@ -1,8 +1,8 @@
 package io.openems.edge.evse.chargepoint.keba.common;
 
 import static io.openems.common.utils.ReflectionUtils.getValueViaReflection;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.test.DummyConfigurationAdmin;

@@ -1,11 +1,11 @@
 package io.openems.common.jsonrpc.request;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
@@ -17,10 +17,10 @@ import io.openems.common.channel.Unit;
 import io.openems.common.types.OpenemsType;
 import io.openems.common.utils.JsonUtils;
 
-public class GetChannelsOfComponentTest {
+class GetChannelsOfComponentTest {
 
 	@Test
-	public void testRequestSerializer() {
+	void testRequestSerializer() {
 		final var result = GetChannelsOfComponent.Request.serializer().deserialize(JsonUtils.buildJsonObject() //
 				.addProperty("componentId", "ess0") //
 				.build());
@@ -28,7 +28,7 @@ public class GetChannelsOfComponentTest {
 	}
 
 	@Test
-	public void testResponseSerializer() {
+	void testResponseSerializer() {
 		// Create a sample channel record with enum options
 		List<GetChannelsOfComponent.ChannelRecord.OptionsEntry> enumOptions = Arrays.asList(//
 				new GetChannelsOfComponent.ChannelRecord.OptionsEntry.OptionsEnumEntry("Ok", 0), //
@@ -81,7 +81,7 @@ public class GetChannelsOfComponentTest {
 	}
 
 	@Test
-	public void testResponseSerializerEmptyOptions() {
+	void testResponseSerializerEmptyOptions() {
 		// Empty options array must round-trip as empty list, not become null
 		var record = new GetChannelsOfComponent.ChannelRecord(//
 				"_PropertyLogVerbosity", //

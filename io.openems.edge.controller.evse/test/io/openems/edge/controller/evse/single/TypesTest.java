@@ -5,21 +5,21 @@ import static io.openems.edge.controller.evse.single.Types.History.allActivePowe
 import static io.openems.edge.controller.evse.single.Types.History.allReadyForCharging;
 import static io.openems.edge.controller.evse.single.Types.History.allSetPointsAreZero;
 import static io.openems.edge.controller.evse.single.Types.History.noSetPointsAreZero;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.util.stream.IntStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.controller.evse.single.Types.History;
 
-public class TypesTest {
+class TypesTest {
 
 	@Test
-	public void testHistory() {
+	void testHistory() {
 		var now = Instant.now(createDummyClock());
 		var h = new History();
 		assertEquals(0, h.streamAll().count());
@@ -58,7 +58,7 @@ public class TypesTest {
 	}
 
 	@Test
-	public void testAutomaticPhaseSwitchRequiresMinimumSampleCount() {
+	void testAutomaticPhaseSwitchRequiresMinimumSampleCount() {
 		var now = Instant.now(createDummyClock());
 		var h = new History();
 

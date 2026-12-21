@@ -1,19 +1,19 @@
 package io.openems.edge.predictor.api.mlcore.metrics;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class MetricsTest {
+class MetricsTest {
 
 	@Test
-	public void testSquaredErrorLists_ShouldReturnCorrectResult() {
+	void testSquaredErrorLists_ShouldReturnCorrectResult() {
 		var actual = List.of(1.0, 2.0, 3.0);
 		var expected = List.of(1.5, 2.5, 3.5);
 
@@ -23,7 +23,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorLists_ShouldReturnCorrectResult_WhenNaNValues() {
+	void testSquaredErrorLists_ShouldReturnCorrectResult_WhenNaNValues() {
 		var actual = List.of(1.0, Double.NaN, 3.0);
 		var expected = List.of(1.5, 2.5, Double.NaN);
 
@@ -33,7 +33,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorLists_ShouldReturnZero_WhenEmptyInput() {
+	void testSquaredErrorLists_ShouldReturnZero_WhenEmptyInput() {
 		List<Double> actual = List.of();
 		List<Double> expected = List.of();
 
@@ -42,7 +42,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorLists_ShouldThrow_WhenDifferentInputLengths() {
+	void testSquaredErrorLists_ShouldThrow_WhenDifferentInputLengths() {
 		var actual = List.of(1.0);
 		var expected = List.of(1.0, 2.0);
 
@@ -52,7 +52,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorLists_ShouldThrow_WhenNullInput() {
+	void testSquaredErrorLists_ShouldThrow_WhenNullInput() {
 		List<Double> actual = null;
 		List<Double> expected = List.of(1.0);
 
@@ -62,7 +62,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorSeries_ShouldReturnCorrectResult() {
+	void testSquaredErrorSeries_ShouldReturnCorrectResult() {
 		var actual = toSeries(List.of(1.0, 2.0, 3.0));
 		var expected = toSeries(List.of(1.5, 2.5, 3.5));
 
@@ -71,7 +71,7 @@ public class MetricsTest {
 	}
 
 	@Test
-	public void testSquaredErrorSeries_ShouldThrow_WhenDifferentIndex() {
+	void testSquaredErrorSeries_ShouldThrow_WhenDifferentIndex() {
 		var actual = toSeries(List.of(0.0, 1.0, 3.0));
 		var expected = new Series<>(List.of(4, 5, 6), List.of(1.0, 2.0, 3.0));
 

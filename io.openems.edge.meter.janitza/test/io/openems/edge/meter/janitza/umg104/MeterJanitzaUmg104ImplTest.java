@@ -8,7 +8,7 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterJanitzaUmg104ImplTest {
+class MeterJanitzaUmg104ImplTest {
 
 	private static ComponentTest prepareTest() throws Exception {
 		return new ComponentTest(new MeterJanitzaUmg104Impl()) //

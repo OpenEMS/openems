@@ -3,6 +3,7 @@ package io.openems.edge.controller.ortsnetzauslastung;
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyBridgeHttpExecutor;
 import static io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory.dummyEndpointFetcher;
 import static io.openems.common.test.TestUtils.createDummyClock;
+import static io.openems.edge.common.test.TestUtils.withValue;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.GRID_STATUS;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.GRID_STATUS_L1;
 import static io.openems.edge.controller.ortsnetzauslastung.ControllerOrtsnetzAuslastung.ChannelId.LOCATION_BLOCKED;
@@ -19,6 +20,7 @@ import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.time.temporal.ChronoUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -45,13 +47,12 @@ import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
-import io.openems.edge.common.test.TestUtils;
 import io.openems.edge.controller.ortsnetzauslastung.Types.GridStatus;
 import io.openems.edge.controller.ortsnetzauslastung.Types.StorageRecommendation;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerOrtsnetzAuslastungImplTest {
+class ControllerOrtsnetzAuslastungImplTest {
 
 	private static final String COMPONENT_ID = "ctrlOrtsnetzAuslastung0";
 	private static final String RESPONSE = """
@@ -80,7 +81,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 				.withCurrentL2(0) //
 				.withCurrentL3(2500) //
 				.withActivePower(-1500);
-		TestUtils.withValue(meter, FREQUENCY, 50010);
+		withValue(meter, FREQUENCY, 50010);
 		final var meta = new DummyMeta() //
 				.withCoordinates(Coordinates.of(52.520008, 13.404954)) //
 				.withThirdPartyUsageAcceptance(ThirdPartyUsageAcceptance.ACCEPTED);
@@ -111,7 +112,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testSendAndResponse() throws Exception {
+	void testSendAndResponse() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.test() //
 				.next(new TestCase() // first measurement is sent immediately
@@ -156,7 +157,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testBatteryCapacityAboveApiLimitIsNotSent() throws Exception {
+	void testBatteryCapacityAboveApiLimitIsNotSent() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.sum().withEssCapacity(171_840); // 171.84 kWh; the API accepts at most 150 kWh
 		s.test() //
@@ -175,7 +176,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testMissingVoltageDoesNotChangeInterval() throws Exception {
+	void testMissingVoltageDoesNotChangeInterval() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.test() //
 				.next(new TestCase() //
@@ -197,7 +198,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testStatistics() throws Exception {
+	void testStatistics() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, "{}"));
 		s.test() //
 				.next(new TestCase()) // first measurement
@@ -218,7 +219,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testNonJsonResponseIsSuccess() throws Exception {
+	void testNonJsonResponseIsSuccess() throws Exception {
 		final var s = setup(HttpResponse.ok("OK"));
 		s.test() //
 				.next(new TestCase()) //
@@ -229,7 +230,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testLocationBlocked() throws Exception {
+	void testLocationBlocked() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.FORBIDDEN, "{}"));
 		s.test() //
 				.next(new TestCase()) //
@@ -240,7 +241,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testRequestRejected() throws Exception {
+	void testRequestRejected() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.UNPROCESSABLE_ENTITY, "{\"detail\":\"invalid\"}"));
 		s.test() //
 				.next(new TestCase()) //
@@ -251,7 +252,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testWithoutCoordinates() throws Exception {
+	void testWithoutCoordinates() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.meta().withCoordinates(null);
 		s.test() //
@@ -261,9 +262,9 @@ public class ControllerOrtsnetzAuslastungImplTest {
 				.deactivate();
 	}
 
-	@ParameterizedTest
+	@ParameterizedTest(name = "{0}")
 	@EnumSource(value = ThirdPartyUsageAcceptance.class, names = { "UNDECIDED", "DECLINED" })
-	public void testThirdPartyUsageNotAccepted(ThirdPartyUsageAcceptance acceptance) throws Exception {
+	void testThirdPartyUsageNotAccepted(ThirdPartyUsageAcceptance acceptance) throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.meta().withThirdPartyUsageAcceptance(acceptance);
 		s.test() //
@@ -274,7 +275,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testWithoutValidVoltage() throws Exception {
+	void testWithoutValidVoltage() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.meter() //
 				.withVoltageL1(0) //
@@ -287,7 +288,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testWithoutGridMeter() throws Exception {
+	void testWithoutGridMeter() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE));
 		s.meter().withMeterType(MeterType.PRODUCTION);
 		s.test() //
@@ -298,7 +299,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testConfiguredMeter() throws Exception {
+	void testConfiguredMeter() throws Exception {
 		// Configured meter is used independent of its meter type
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE), "meter0");
 		s.meter().withMeterType(MeterType.PRODUCTION);
@@ -310,7 +311,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testConfiguredMeterNotAvailable() throws Exception {
+	void testConfiguredMeterNotAvailable() throws Exception {
 		final var s = setup(new HttpResponse<>(HttpStatus.ACCEPTED, RESPONSE), "meter1");
 		s.test() //
 				.next(new TestCase() //
@@ -320,7 +321,7 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testIntegrationVersion() {
+	void testIntegrationVersion() {
 		assertEquals("OpenEMS-2026.11.0", //
 				ControllerOrtsnetzAuslastungImpl.getIntegrationVersion("OpenEMS", "2026.11.0"));
 
@@ -332,9 +333,9 @@ public class ControllerOrtsnetzAuslastungImplTest {
 	}
 
 	@Test
-	public void testIntervalStatistics() {
+	void testIntervalStatistics() {
 		final var statistics = new IntervalStatistics();
-		assertEquals(null, statistics.get(1000));
+		assertNull(statistics.get(1000));
 		statistics.add(229000);
 		statistics.add(null);
 		statistics.add(231001);
@@ -343,20 +344,20 @@ public class ControllerOrtsnetzAuslastungImplTest {
 		assertEquals(231.001, result.max(), 0.000001);
 		assertEquals(230.001, result.avg(), 0.000001);
 		statistics.reset();
-		assertEquals(null, statistics.get(1000));
+		assertNull(statistics.get(1000));
 	}
 
 	@Test
-	public void testValidation() {
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validVoltage(0));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validVoltage(500_001));
+	void testValidation() {
+		assertNull(ControllerOrtsnetzAuslastungImpl.validVoltage(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validVoltage(500_001));
 		assertEquals(230000, ControllerOrtsnetzAuslastungImpl.validVoltage(230000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validFrequency(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validFrequency(0));
 		assertEquals(50000, ControllerOrtsnetzAuslastungImpl.validFrequency(50000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(null));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(0));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(null));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(0));
 		assertEquals(10.2, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(10_200));
 		assertEquals(150., ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_000));
-		assertEquals(null, ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_001));
+		assertNull(ControllerOrtsnetzAuslastungImpl.validBatteryCapacityKwh(150_001));
 	}
 }

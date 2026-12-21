@@ -1,14 +1,14 @@
 package io.openems.edge.controller.ess.mindischargeperiod;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerEssMinimumDischargePowerImplTest {
+class ControllerEssMinimumDischargePowerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerEssMinimumDischargePowerImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //

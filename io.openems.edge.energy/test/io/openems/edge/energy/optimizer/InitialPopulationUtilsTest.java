@@ -11,10 +11,10 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.edge.energy.api.handler.DifferentModes.Period.Transition;
 
-public class InitialPopulationUtilsTest {
+class InitialPopulationUtilsTest {
 
 	@Test
-	public void testGenerateInitialPopulationNotFixed() {
+	void testGenerateInitialPopulationNotFixed() {
 		final var simulator = DUMMY_SIMULATOR;
 		final var modeCombinations = ModeCombinations.fromGlobalOptimizationContext(simulator.goc);
 		final var codec = EshCodec.of(simulator.goc, modeCombinations, () -> DUMMY_PREVIOUS_RESULT, () -> false);
@@ -26,7 +26,7 @@ public class InitialPopulationUtilsTest {
 	}
 
 	@Test
-	public void testGenerateInitialPopulationFixed() {
+	void testGenerateInitialPopulationFixed() {
 		final var simulator = DUMMY_SIMULATOR;
 		final var modeCombinations = ModeCombinations.fromGlobalOptimizationContext(simulator.goc);
 		final var codec = EshCodec.of(simulator.goc, modeCombinations, () -> DUMMY_PREVIOUS_RESULT, () -> true);

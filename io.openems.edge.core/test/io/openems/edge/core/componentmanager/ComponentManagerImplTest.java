@@ -31,7 +31,7 @@ import io.openems.edge.common.test.DummyUser;
 import io.openems.edge.common.user.User;
 import io.openems.edge.core.componentmanager.tracker.TrackedComponents;
 
-public class ComponentManagerImplTest {
+class ComponentManagerImplTest {
 
 	@Test
 	void testHandleUpdateComponentConfigRequest() throws Exception {

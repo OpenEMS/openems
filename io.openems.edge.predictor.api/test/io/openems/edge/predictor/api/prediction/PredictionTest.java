@@ -1,22 +1,22 @@
 package io.openems.edge.predictor.api.prediction;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.Instant;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.predictor.api.prediction.Prediction.ValueRange;
 
-public class PredictionTest {
+class PredictionTest {
 
 	@Test
-	public void testOf() {
+	void testOf() {
 		var now = Instant.now();
 		var sum = new DummySum();
 
@@ -36,7 +36,7 @@ public class PredictionTest {
 	}
 
 	@Test
-	public void testValueRange() {
+	void testValueRange() {
 		{
 			var vr = new ValueRange(null, null);
 			assertNull(vr.fitWithin(null));

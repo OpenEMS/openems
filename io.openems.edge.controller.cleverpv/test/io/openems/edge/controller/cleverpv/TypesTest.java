@@ -1,8 +1,8 @@
 package io.openems.edge.controller.cleverpv;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableList;
 
@@ -13,10 +13,10 @@ import io.openems.edge.controller.cleverpv.Types.SendData.AvailableControlModes;
 import io.openems.edge.controller.cleverpv.Types.SendData.CurrentData;
 import io.openems.edge.controller.cleverpv.Types.SendData.Ess;
 
-public class TypesTest {
+class TypesTest {
 
 	@Test
-	public void testNull() {
+	void testNull() {
 		var sut = new SendData(null, null, null, PowerStorageState.IDLE.getValue(), null, //
 				new CurrentData(null, null, null, null), //
 				new AvailableControlModes(ImmutableList.of()), //
@@ -53,7 +53,7 @@ public class TypesTest {
 	}
 
 	@Test
-	public void testValues() {
+	void testValues() {
 		var sut = new SendData(1, 1, 1, PowerStorageState.IDLE.getValue(), 1, //
 				new CurrentData(1, 1, 1, 1), //
 				new AvailableControlModes(ImmutableList.of()), //

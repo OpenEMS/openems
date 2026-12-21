@@ -1,11 +1,11 @@
 package io.openems.edge.predictor.api.mlcore.datastructures;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -13,31 +13,31 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.OptionalDouble;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-public class SeriesTest {
+class SeriesTest {
 
 	private Series<Integer> series;
 	private List<Integer> index;
 	private List<Double> values;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.index = Arrays.asList(0, 1, 2);
 		this.values = Arrays.asList(1.0, 2.0, 3.0);
 		this.series = new Series<>(this.index, this.values);
 	}
 
 	@Test
-	public void testConstructor_ShouldInitializeSeries_WhenValidInput() {
+	void testConstructor_ShouldInitializeSeries_WhenValidInput() {
 		assertEquals(this.index, this.series.getIndex());
 		assertEquals(this.values, this.series.getValues());
 		assertEquals(3, this.series.size());
 	}
 
 	@Test
-	public void testConstructor_ShouldThrow_WhenIndexAndValuesSizeMismatch() {
+	void testConstructor_ShouldThrow_WhenIndexAndValuesSizeMismatch() {
 		var invalidValues = Arrays.asList(1.0, 2.0);
 		assertThrows(//
 				IllegalArgumentException.class, //
@@ -45,7 +45,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testConstructor_ShouldThrow_WhenDuplicateIndex() {
+	void testConstructor_ShouldThrow_WhenDuplicateIndex() {
 		var duplicateIndex = Arrays.asList(0, 1, 1);
 		assertThrows(//
 				IllegalArgumentException.class, //
@@ -55,7 +55,7 @@ public class SeriesTest {
 	// --- accessors / getters --- //
 
 	@Test
-	public void testGetIndex_ShouldReturnUnmodifiableList() {
+	void testGetIndex_ShouldReturnUnmodifiableList() {
 		var result = this.series.getIndex();
 		assertEquals(this.index, result);
 		assertThrows(//
@@ -64,7 +64,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testGetValues_ShouldReturnUnmodifiableList() {
+	void testGetValues_ShouldReturnUnmodifiableList() {
 		var result = this.series.getValues();
 		assertEquals(this.values, result);
 		assertThrows(//
@@ -73,27 +73,27 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testSize_ShouldReturnCorrectSize() {
+	void testSize_ShouldReturnCorrectSize() {
 		assertEquals(3, this.series.size());
 	}
 
 	@Test
-	public void testGet_ShouldReturnValue_WhenIndexExists() {
+	void testGet_ShouldReturnValue_WhenIndexExists() {
 		assertEquals(3.0, this.series.get(2), 0.0);
 	}
 
 	@Test
-	public void testGet_ShouldReturnNull_WhenIndexNotFound() {
+	void testGet_ShouldReturnNull_WhenIndexNotFound() {
 		assertNull(this.series.get(4));
 	}
 
 	@Test
-	public void testGetAt_ShouldReturnValue_WhenPositionValid() {
+	void testGetAt_ShouldReturnValue_WhenPositionValid() {
 		assertEquals(2.0, this.series.getAt(1), 0.0);
 	}
 
 	@Test
-	public void testGetAt_ShouldThrow_WhenPositionInvalid() {
+	void testGetAt_ShouldThrow_WhenPositionInvalid() {
 		assertThrows(//
 				IndexOutOfBoundsException.class, //
 				() -> this.series.getAt(3));
@@ -102,68 +102,68 @@ public class SeriesTest {
 	// --- mutators / setters ---
 
 	@Test
-	public void testSetValue_ShouldUpdateValue_WhenIndexExists() {
+	void testSetValue_ShouldUpdateValue_WhenIndexExists() {
 		this.series.setValue(2, 10.0);
 		assertEquals(10.0, this.series.get(2), 0.0);
 	}
 
 	@Test
-	public void testSetValue_ShouldThrow_WhenIndexNotFound() {
+	void testSetValue_ShouldThrow_WhenIndexNotFound() {
 		assertThrows(//
 				IndexOutOfBoundsException.class, //
 				() -> this.series.setValueAt(4, 10.0));
 	}
 
 	@Test
-	public void testSetValueAt_ShouldUpdateValue_WhenPositionValid() {
+	void testSetValueAt_ShouldUpdateValue_WhenPositionValid() {
 		this.series.setValueAt(1, 10.0);
 		assertEquals(10.0, this.series.getAt(1), 0.0);
 	}
 
 	@Test
-	public void testSetValueAt_ShouldThrow_WhenPositionInvalid() {
+	void testSetValueAt_ShouldThrow_WhenPositionInvalid() {
 		assertThrows(//
 				IndexOutOfBoundsException.class, //
 				() -> this.series.setValueAt(3, 10.0));
 	}
 
 	@Test
-	public void testRemove_ShouldRemoveElement_WhenIndexExists() {
+	void testRemove_ShouldRemoveElement_WhenIndexExists() {
 		this.series.remove(2);
 		assertEquals(2, this.series.size());
 		assertFalse(this.series.getIndex().contains(2));
 	}
 
 	@Test
-	public void testRemove_ShouldThrow_WhenIndexNotFound() {
+	void testRemove_ShouldThrow_WhenIndexNotFound() {
 		assertThrows(//
 				IllegalArgumentException.class, //
 				() -> this.series.remove(4));
 	}
 
 	@Test
-	public void testRemoveAt_ShouldRemoveElement_WhenPositionValid() {
+	void testRemoveAt_ShouldRemoveElement_WhenPositionValid() {
 		this.series.removeAt(1);
 		assertEquals(2, this.series.size());
 		assertFalse(this.series.getIndex().contains(1));
 	}
 
 	@Test
-	public void testRemoveAt_ShouldThrowException_WhenPositionInvalid() {
+	void testRemoveAt_ShouldThrowException_WhenPositionInvalid() {
 		assertThrows(//
 				IndexOutOfBoundsException.class, //
 				() -> this.series.removeAt(3));
 	}
 
 	@Test
-	public void testAdd_ShouldAddElement_WhenIndexNotExists() {
+	void testAdd_ShouldAddElement_WhenIndexNotExists() {
 		this.series.add(4, 4.0);
 		assertEquals(4, this.series.size());
 		assertEquals(4.0, this.series.get(4), 0.0);
 	}
 
 	@Test
-	public void testAdd_ShouldThrow_WhenIndexAlreadyExists() {
+	void testAdd_ShouldThrow_WhenIndexAlreadyExists() {
 		assertThrows(//
 				IllegalArgumentException.class, //
 				() -> this.series.add(1, 4.0));
@@ -172,7 +172,7 @@ public class SeriesTest {
 	// --- utility ---
 
 	@Test
-	public void testToMap_ShouldReturnCorrectMap() {
+	void testToMap_ShouldReturnCorrectMap() {
 		var expected = new HashMap<Integer, Double>();
 		expected.put(0, 1.0);
 		expected.put(1, 2.0);
@@ -181,7 +181,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testDropNa_ShouldRemoveNaNValues() {
+	void testDropNa_ShouldRemoveNaNValues() {
 		var seriesWithoutNaN = new Series<>(//
 				List.of(0, 1, 2, 3), //
 				Arrays.asList(1.0, Double.NaN, 3.0, null));
@@ -192,7 +192,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testSortByIndex_ShouldSortSeries_WhenComparatorProvided() {
+	void testSortByIndex_ShouldSortSeries_WhenComparatorProvided() {
 		var unsortedSeries = new Series<>(//
 				List.of(2, 0, 1), //
 				List.of(3.0, 1.0, 2.0));
@@ -202,24 +202,24 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testMin_ShouldReturnMinimum_WhenValuesPresent() {
+	void testMin_ShouldReturnMinimum_WhenValuesPresent() {
 		assertEquals(OptionalDouble.of(1.0), this.series.min());
 	}
 
 	@Test
-	public void testMax_ShouldReturnMaximum_WhenValuesPresent() {
+	void testMax_ShouldReturnMaximum_WhenValuesPresent() {
 		assertEquals(OptionalDouble.of(3.0), this.series.max());
 	}
 
 	@Test
-	public void testApply_ShouldTransformValues() {
+	void testApply_ShouldTransformValues() {
 		this.series.apply(x -> x * 2);
 		var expectedValues = List.of(2.0, 4.0, 6.0);
 		assertEquals(expectedValues, this.series.getValues());
 	}
 
 	@Test
-	public void testApply_ShouldHandleNullValues() {
+	void testApply_ShouldHandleNullValues() {
 		var seriesWithNull = new Series<>(//
 				this.index, //
 				Arrays.asList(1.0, null, 3.0));
@@ -228,7 +228,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testCopy_ShouldCreateDeepCopy_WhenCalled() {
+	void testCopy_ShouldCreateDeepCopy_WhenCalled() {
 		var copy = this.series.copy();
 		assertEquals(this.series, copy);
 		copy.setValueAt(1, 10.0);
@@ -238,7 +238,7 @@ public class SeriesTest {
 	// --- equals and hashCode ---
 
 	@Test
-	public void testEquals_ShouldReturnTrue_WhenSeriesIdentical() {
+	void testEquals_ShouldReturnTrue_WhenSeriesIdentical() {
 		var other = new Series<>(//
 				this.index, //
 				this.values);
@@ -246,7 +246,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testEquals_ShouldReturnFalse_WhenSeriesDifferent() {
+	void testEquals_ShouldReturnFalse_WhenSeriesDifferent() {
 		var other = new Series<>(//
 				this.index, //
 				List.of(1.0, 2.0, 4.0));
@@ -254,7 +254,7 @@ public class SeriesTest {
 	}
 
 	@Test
-	public void testHashCode_ShouldBeEqual_WhenSeriesIdentical() {
+	void testHashCode_ShouldBeEqual_WhenSeriesIdentical() {
 		var other = new Series<>(//
 				this.index, //
 				this.values);

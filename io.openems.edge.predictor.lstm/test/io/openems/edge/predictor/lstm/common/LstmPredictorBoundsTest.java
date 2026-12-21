@@ -1,15 +1,15 @@
 package io.openems.edge.predictor.lstm.common;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 /**
  * Unit test class for LstmPredictor bounds checking and edge cases.
@@ -19,12 +19,12 @@ import org.junit.Test;
  * IndexOutOfBoundsException when accessing model data with invalid indices.
  * </p>
  */
-public class LstmPredictorBoundsTest {
+class LstmPredictorBoundsTest {
 
 	private HyperParameters hyperParameters;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.hyperParameters = new HyperParameters();
 	}
 
@@ -32,7 +32,7 @@ public class LstmPredictorBoundsTest {
 	 * Test that decodeDateToColumnIndex returns valid indices for various times.
 	 */
 	@Test
-	public void testDecodeDateToColumnIndexValidTimes() {
+	void testDecodeDateToColumnIndexValidTimes() {
 		var midnight = ZonedDateTime.now().withHour(0).withMinute(0);
 		var noon = ZonedDateTime.now().withHour(12).withMinute(0);
 		var evening = ZonedDateTime.now().withHour(18).withMinute(30);
@@ -42,15 +42,15 @@ public class LstmPredictorBoundsTest {
 		var eveningIndex = LstmPredictor.decodeDateToColumnIndex(evening, this.hyperParameters);
 
 		// Indices should be non-negative
-		assertTrue("Midnight index should be non-negative", midnightIndex >= 0);
-		assertTrue("Noon index should be non-negative", noonIndex >= 0);
-		assertTrue("Evening index should be non-negative", eveningIndex >= 0);
+		assertTrue(midnightIndex >= 0, "Midnight index should be non-negative");
+		assertTrue(noonIndex >= 0, "Noon index should be non-negative");
+		assertTrue(eveningIndex >= 0, "Evening index should be non-negative");
 
 		// Indices should be within 24-hour range
 		var maxIndex = 24 * (60 / this.hyperParameters.getInterval());
-		assertTrue("Midnight index should be within range", midnightIndex < maxIndex);
-		assertTrue("Noon index should be within range", noonIndex < maxIndex);
-		assertTrue("Evening index should be within range", eveningIndex < maxIndex);
+		assertTrue(midnightIndex < maxIndex, "Midnight index should be within range");
+		assertTrue(noonIndex < maxIndex, "Noon index should be within range");
+		assertTrue(eveningIndex < maxIndex, "Evening index should be within range");
 	}
 
 	/**
@@ -58,70 +58,70 @@ public class LstmPredictorBoundsTest {
 	 * combinations.
 	 */
 	@Test
-	public void testGetIndexValidCombinations() {
+	void testGetIndexValidCombinations() {
 		// Test midnight
 		var midnightIndex = LstmPredictor.getIndex(0, 0, this.hyperParameters);
-		assertEquals("Midnight should be index 0", Integer.valueOf(0), midnightIndex);
+		assertEquals(Integer.valueOf(0), midnightIndex, "Midnight should be index 0");
 
 		// Test noon
 		var noonIndex = LstmPredictor.getIndex(12, 0, this.hyperParameters);
 		var expectedNoonIndex = 12 * (60 / this.hyperParameters.getInterval());
-		assertEquals("Noon index should be correct", Integer.valueOf(expectedNoonIndex), noonIndex);
+		assertEquals(Integer.valueOf(expectedNoonIndex), noonIndex, "Noon index should be correct");
 
 		// Test with interval-aligned minute
 		var index = LstmPredictor.getIndex(10, this.hyperParameters.getInterval(), this.hyperParameters);
-		assertTrue("Index should be positive", index >= 0);
+		assertTrue(index >= 0, "Index should be positive");
 	}
 
 	/**
 	 * Test that getArranged correctly rearranges an ArrayList.
 	 */
 	@Test
-	public void testGetArrangedSplitAndMerge() {
+	void testGetArrangedSplitAndMerge() {
 		var testList = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0));
 		var splitIndex = 2;
 
 		var result = LstmPredictor.getArranged(splitIndex, testList);
 
 		// Expected: [3.0, 4.0, 5.0, 1.0, 2.0]
-		assertEquals("Result should have same size", testList.size(), result.size());
-		assertEquals("First element should be from second group", Double.valueOf(3.0), result.get(0));
-		assertEquals("Last element should be from first group", Double.valueOf(2.0), result.get(4));
+		assertEquals(testList.size(), result.size(), "Result should have same size");
+		assertEquals(Double.valueOf(3.0), result.get(0), "First element should be from second group");
+		assertEquals(Double.valueOf(2.0), result.get(4), "Last element should be from first group");
 	}
 
 	/**
 	 * Test that getArranged handles edge case with split at beginning.
 	 */
 	@Test
-	public void testGetArrangedSplitAtBeginning() {
+	void testGetArrangedSplitAtBeginning() {
 		var testList = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0));
 		var splitIndex = 0;
 
 		var result = LstmPredictor.getArranged(splitIndex, testList);
 
 		// Expected: [1.0, 2.0, 3.0, 4.0, 5.0] (no change)
-		assertEquals("Result should be identical to input", testList, result);
+		assertEquals(testList, result, "Result should be identical to input");
 	}
 
 	/**
 	 * Test that getArranged handles edge case with split at end.
 	 */
 	@Test
-	public void testGetArrangedSplitAtEnd() {
+	void testGetArrangedSplitAtEnd() {
 		var testList = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0));
 		var splitIndex = testList.size();
 
 		var result = LstmPredictor.getArranged(splitIndex, testList);
 
 		// Expected: empty list followed by all elements (effectively reversed order)
-		assertEquals("Result should have same size", testList.size(), result.size());
+		assertEquals(testList.size(), result.size(), "Result should have same size");
 	}
 
 	/**
 	 * Test predictTrend with valid data to ensure no exceptions are thrown.
 	 */
 	@Test
-	public void testPredictTrendValidData() {
+	void testPredictTrendValidData() {
 		var data = new ArrayList<Double>();
 		var dates = new ArrayList<OffsetDateTime>();
 		var now = OffsetDateTime.now();
@@ -137,11 +137,11 @@ public class LstmPredictorBoundsTest {
 		// The actual prediction values depend on the model, so we just check it runs
 		try {
 			var result = LstmPredictor.predictTrend(data, dates, ZonedDateTime.now(), this.hyperParameters);
-			assertTrue("Result should not be null", result != null);
+			assertTrue(result != null, "Result should not be null");
 		} catch (Exception e) {
 			// If model files don't exist, this is expected in test environment
-			assertTrue("Exception should be related to missing model files",
-					e.getMessage() == null || e.getMessage().contains("model") || e.getMessage().contains("file"));
+			assertTrue(e.getMessage() == null || e.getMessage().contains("model") || e.getMessage().contains("file"),
+					"Exception should be related to missing model files");
 		}
 	}
 
@@ -149,14 +149,14 @@ public class LstmPredictorBoundsTest {
 	 * Test that decodeDateToColumnIndex handles edge case at day boundary.
 	 */
 	@Test
-	public void testDecodeDateToColumnIndexDayBoundary() {
+	void testDecodeDateToColumnIndexDayBoundary() {
 		var endOfDay = ZonedDateTime.now().withHour(23).withMinute(59);
 		var startOfDay = ZonedDateTime.now().withHour(0).withMinute(0);
 
 		var endIndex = LstmPredictor.decodeDateToColumnIndex(endOfDay, this.hyperParameters);
 		var startIndex = LstmPredictor.decodeDateToColumnIndex(startOfDay, this.hyperParameters);
 
-		assertTrue("End of day index should be valid", endIndex >= 0);
-		assertTrue("Start of day index should be valid", startIndex >= 0);
+		assertTrue(endIndex >= 0, "End of day index should be valid");
+		assertTrue(startIndex >= 0, "Start of day index should be valid");
 	}
 }

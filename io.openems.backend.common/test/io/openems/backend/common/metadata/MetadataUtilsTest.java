@@ -4,13 +4,13 @@ import static io.openems.backend.common.metadata.MetadataUtils.getPageDevice;
 import static io.openems.backend.common.test.DummyUser.DUMMY_ADMIN;
 import static io.openems.common.jsonrpc.request.GetEdgesRequest.PaginationOptions.SortOrder.ASC;
 import static io.openems.common.jsonrpc.request.GetEdgesRequest.PaginationOptions.SortOrder.DESC;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.backend.common.test.DummyEdge;
 import io.openems.backend.common.test.DummyMetadata;
@@ -21,7 +21,7 @@ import io.openems.common.session.Role;
 import io.openems.common.types.SemanticVersion;
 import io.openems.common.utils.FunctionUtils;
 
-public class MetadataUtilsTest {
+class MetadataUtilsTest {
 
 	private static final Edge EDGE_1 = dummyEdge("edge1", "Edge #1", Level.INFO);
 	private static final Edge EDGE_2 = dummyEdge("edge2", "Edge #2", Level.WARNING);
@@ -47,7 +47,7 @@ public class MetadataUtilsTest {
 	);
 
 	@Test
-	public void testGetPageDeviceOrderIdAsc() throws Exception {
+	void testGetPageDeviceOrderIdAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));
 
@@ -58,7 +58,7 @@ public class MetadataUtilsTest {
 	}
 
 	@Test
-	public void testGetPageDeviceOrderIdDesc() throws Exception {
+	void testGetPageDeviceOrderIdDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", DESC)));
 
@@ -69,7 +69,7 @@ public class MetadataUtilsTest {
 	}
 
 	@Test
-	public void testGetPageDeviceOrderCommentAsc() throws Exception {
+	void testGetPageDeviceOrderCommentAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("comment", ASC)));
 
@@ -80,7 +80,7 @@ public class MetadataUtilsTest {
 	}
 
 	@Test
-	public void testGetPageDeviceOrderCommentDesc() throws Exception {
+	void testGetPageDeviceOrderCommentDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("comment", DESC)));
 
@@ -91,7 +91,7 @@ public class MetadataUtilsTest {
 	}
 
 	@Test
-	public void testGetPageDeviceOrderSumStateAsc() throws Exception {
+	void testGetPageDeviceOrderSumStateAsc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("sumState", ASC), //
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));
@@ -103,7 +103,7 @@ public class MetadataUtilsTest {
 	}
 
 	@Test
-	public void testGetPageDeviceOrderSumStateDesc() throws Exception {
+	void testGetPageDeviceOrderSumStateDesc() {
 		final var edges = getPageDevice(DUMMY_ADMIN, SHUFFLED_EDGES, _ -> null, createRequest(//
 				new GetEdgesRequest.PaginationOptions.OrderItem("sumState", DESC), //
 				new GetEdgesRequest.PaginationOptions.OrderItem("id", ASC)));

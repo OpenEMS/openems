@@ -711,11 +711,6 @@
 			<version>1.1.2</version>
 		</dependency>
 		<dependency>
-			<groupId>org.apache.servicemix.bundles</groupId>
-			<artifactId>org.apache.servicemix.bundles.junit</artifactId>
-			<version>4.13.2_1</version>
-		</dependency>
-		<dependency>
 			<!--
 			Bouncycastle for Eclipse Paho MQTTv5 Client
 			Changelog: https://www.bouncycastle.org/download/bouncy-castle-java/#release-notes
@@ -791,7 +786,7 @@
 			<!--
 			Java Hamcrest
 			Changelog: https://github.com/hamcrest/JavaHamcrest/releases
-			Keep in sync with openems.junit.version in cnf/build.bnd
+			Keep in sync with testpath "org.hamcrest" in cnf/build.bnd
 			-->
 			<groupId>org.hamcrest</groupId>
 			<artifactId>hamcrest</artifactId>
@@ -999,18 +994,6 @@
 			-->
 			<groupId>org.junit.platform</groupId>
 			<artifactId>junit-platform-launcher</artifactId>
-			<version>6.1.3</version>
-		</dependency>
-		<dependency>
-			<!--
-			JUnit Vintage Engine
-			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-vintage-engine" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
-			-->
-			<groupId>org.junit.vintage</groupId>
-			<artifactId>junit-vintage-engine</artifactId>
 			<version>6.1.3</version>
 		</dependency>
 		<dependency>

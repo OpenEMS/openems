@@ -1,19 +1,19 @@
 package io.openems.edge.timeofusetariff.awattar;
 
 import static io.openems.edge.timeofusetariff.awattar.Zone.GERMANY;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.test.ComponentTest;
 
-public class TimeOfUseTariffAwattarImplTest {
+class TimeOfUseTariffAwattarImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var awattar = new TimeOfUseTariffAwattarImpl();
 		new ComponentTest(awattar) //
 				.activate(MyConfig.create() //
@@ -24,7 +24,7 @@ public class TimeOfUseTariffAwattarImplTest {
 	}
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = TimeOfUseTariffAwattarImpl.parsePrices("""
 								{
@@ -187,7 +187,7 @@ public class TimeOfUseTariffAwattarImplTest {
 	}
 
 	@Test
-	public void emptyStringTest() throws OpenemsNamedException {
+	void emptyStringTest() throws OpenemsNamedException {
 		try {
 			// Parsing with empty string
 			TimeOfUseTariffAwattarImpl.parsePrices("");

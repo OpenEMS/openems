@@ -4,9 +4,9 @@ import static io.openems.common.channel.AccessMode.READ_WRITE;
 import static io.openems.common.types.OpenemsType.BOOLEAN;
 import static io.openems.common.types.OpenemsType.INTEGER;
 import static io.openems.common.utils.ReflectionUtils.setAttributeViaReflection;
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,10 +26,10 @@ import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.ChannelId.ChannelIdImpl;
 import io.openems.edge.common.channel.Doc;
 
-public class BitsWordElementTest {
+class BitsWordElementTest {
 
 	@Test
-	public void testRead() throws Exception {
+	void testRead() throws Exception {
 		var sut = generateSut();
 
 		final var channel0 = addBit(sut, 0);
@@ -44,7 +44,7 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testInvalidate() throws Exception {
+	void testInvalidate() throws Exception {
 		var sut = generateSut();
 		final var bridge = (AbstractModbusBridge) sut.getBridgeModbus();
 
@@ -60,7 +60,7 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testWriteNone1() throws Exception {
+	void testWriteNone1() throws Exception {
 		var sut = generateSut();
 
 		addBit(sut, 0);
@@ -72,7 +72,7 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testWriteNone2() throws Exception {
+	void testWriteNone2() throws Exception {
 		var sut = generateSut();
 
 		final var channel0 = addBit(sut, 0);
@@ -89,7 +89,7 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testWriteBigEndian() throws Exception {
+	void testWriteBigEndian() throws Exception {
 		var sut = generateSut();
 
 		final var channel0 = addBit(sut, 0);
@@ -107,7 +107,7 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testSetToNull() throws Exception {
+	void testSetToNull() throws Exception {
 		var sutTrue = generateSut();
 
 		final var channel0 = addBit(sutTrue, 0);// true
@@ -143,25 +143,25 @@ public class BitsWordElementTest {
 	}
 
 	@Test
-	public void testRegistersLengthDoesNotMatch() throws Exception {
+	void testRegistersLengthDoesNotMatch() throws Exception {
 		var sut = generateSut();
 		assertThrows(IllegalArgumentException.class, () -> sut.element.setInputValue(new Register[2]));
 	}
 
 	@Test
-	public void testHighIndex() throws Exception {
+	void testHighIndex() throws Exception {
 		var sut = generateSut();
 		assertThrows(IllegalArgumentException.class, () -> addBit(sut, 16));
 	}
 
 	@Test
-	public void testLowIndex() throws Exception {
+	void testLowIndex() throws Exception {
 		var sut = generateSut();
 		assertThrows(IllegalArgumentException.class, () -> addBit(sut, -1));
 	}
 
 	@Test
-	public void testNotBoolean() throws Exception {
+	void testNotBoolean() throws Exception {
 		var sut = generateSut();
 		assertThrows(IllegalArgumentException.class, () -> addBit(sut, 0, null, OpenemsType.INTEGER));
 	}
