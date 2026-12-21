@@ -4,8 +4,6 @@ import static io.openems.edge.common.test.TestUtils.testWithValue;
 
 import org.junit.jupiter.api.Test;
 
-import io.openems.common.exceptions.OpenemsException;
-
 class DummySumTest {
 
 	@Test
