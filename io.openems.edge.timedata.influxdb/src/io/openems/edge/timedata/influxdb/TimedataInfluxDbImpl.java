@@ -9,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.osgi.service.component.ComponentContext;
@@ -223,7 +224,8 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 					return Optional.empty();
 				}
 			} catch (Exception e) {
-				this.log.error("Error getting latest value", e);
+				this.log.warn("Unable to query [" + channelAddress + "] from InfluxDB: " + e.getMessage());
+				throw new CompletionException("Unable to query [" + channelAddress + "] from InfluxDB", e);
 			}
 			return Optional.empty();
 		});
