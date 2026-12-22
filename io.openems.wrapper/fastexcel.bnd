@@ -1,11 +1,12 @@
 Bundle-Name: fastexcel
 Bundle-DocURL: https://github.com/dhatim/fastexcel
 Bundle-License: https://opensource.org/licenses/Apache-2.0
-Bundle-Version: 0.20.4
 
+# fastexcel and fastexcel-reader both contain module-info.class. With
+# onduplicate:=SKIP the jar earlier in -buildpath (see bnd.bnd) wins; keep
+# "org.dhatim:fastexcel" before "org.dhatim:fastexcel-reader" there.
 Include-Resource: \
-	@fastexcel-0.20.4.jar,\
-	@fastexcel-reader-0.20.4.jar;onduplicate:=SKIP,\
+	@fastexcel-*.jar;onduplicate:=SKIP,\
 
 -dsannotations: *
 

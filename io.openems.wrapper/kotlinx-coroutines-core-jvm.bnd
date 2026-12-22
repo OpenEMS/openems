@@ -2,10 +2,9 @@ Bundle-Name: kotlinx-coroutines-core-jvm
 Bundle-Description: Kotlinx Coroutines Core
 Bundle-DocURL: https://github.com/Kotlin/kotlinx.coroutines
 Bundle-License: https://opensource.org/licenses/Apache-2.0
-Bundle-Version: 1.11.0
 
 Include-Resource: \
-	@kotlinx-coroutines-core-jvm-1.11.0.jar,\
+	@kotlinx-coroutines-core-jvm-*.jar,\
 
 Export-Package: \
 	kotlinx.coroutines,\

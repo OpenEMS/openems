@@ -1,17 +1,16 @@
 Bundle-Name: tribuo
 Bundle-DocURL: https://tribuo.org/learn/4.0/docs/
 Bundle-License: https://opensource.org/licenses/Apache-2.0
-Bundle-Version: 4.3.2
 
 Include-Resource: \
-	@tribuo-common-tree-4.3.2.jar,\
-	@tribuo-core-4.3.2.jar,\
-	@tribuo-data-4.3.2.jar,\
-	@tribuo-math-4.3.2.jar,\
-	@tribuo-regression-core-4.3.2.jar,\
-	@tribuo-regression-tree-4.3.2.jar,\
-	@tribuo-util-onnx-4.3.2.jar,\
-	@tribuo-util-tokenization-4.3.2.jar,\
+	@tribuo-common-tree-*.jar,\
+	@tribuo-core-*.jar,\
+	@tribuo-data-*.jar,\
+	@tribuo-math-*.jar,\
+	@tribuo-regression-core-*.jar,\
+	@tribuo-regression-tree-*.jar,\
+	@tribuo-util-onnx-*.jar,\
+	@tribuo-util-tokenization-*.jar,\
 
 Export-Package: \
 	ai.onnx.proto,\
