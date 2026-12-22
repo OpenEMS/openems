@@ -320,25 +320,18 @@ export class RGBColor<T extends RGBValue = RGBValue> {
         }
 
         const rgb: string[] = subStr.split(",").map((el) => el.trim());
-        const red = Number.parseInt(rgb[0], 10);
-        const green = Number.parseInt(rgb[1], 10);
-        const blue = Number.parseInt(rgb[2], 10);
+        const parseChannel = (part: string | undefined): RGBValue => {
+            if (part === undefined || !/^\d+$/.test(part)) {
+                throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
+            }
+            const value = Number(part);
+            if (!Number.isInteger(value) || value > 255) {
+                throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
+            }
+            return value as RGBValue;
+        };
 
-        if (
-            Number.isNaN(red) ||
-            Number.isNaN(green) ||
-            Number.isNaN(blue) ||
-            red < 0 ||
-            red > 255 ||
-            green < 0 ||
-            green > 255 ||
-            blue < 0 ||
-            blue > 255
-        ) {
-            throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
-        }
-
-        return new RGBColor(red as RGBValue, green as RGBValue, blue as RGBValue);
+        return new RGBColor(parseChannel(rgb[0]), parseChannel(rgb[1]), parseChannel(rgb[2]));
     }
 
     /**

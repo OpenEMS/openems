@@ -31,7 +31,7 @@ export function registerTranslateExtension(translate: TranslateService) {
                 message(_err: unknown, field: FormlyFieldConfig) {
                     const min = field.props?.min;
                     return translate.stream("FORMLY_FORM.VALIDATION.MIN", {
-                        min: min !== undefined ? min - 1 : undefined,
+                        min: min != null ? min - 1 : "",
                     });
                 },
             },
@@ -52,7 +52,7 @@ export function registerTranslateExtension(translate: TranslateService) {
                 message(_err: unknown, field: FormlyFieldConfig) {
                     const max = field.props?.max;
                     return translate.stream("FORMLY_FORM.VALIDATION.MAX", {
-                        max: max !== undefined ? max + 1 : undefined,
+                        max: max != null ? max + 1 : "",
                     });
                 },
             },

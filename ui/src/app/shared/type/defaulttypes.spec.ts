@@ -22,15 +22,23 @@ describe("Defaulttypes", () => {
         });
 
         it("#fromString() parses valid rgb and rgba strings", () => {
+            expect(RGBColor.fromString("rgb(0, 0, 0)").toString()).toEqual("rgb(0,0,0)");
             expect(RGBColor.fromString("rgb(12, 34, 56)").toString()).toEqual("rgb(12,34,56)");
+            expect(RGBColor.fromString("rgb(255, 255, 255)").toString()).toEqual("rgb(255,255,255)");
             expect(RGBColor.fromString("rgba(255, 128, 0, 0.5)").toString()).toEqual("rgb(255,128,0)");
         });
 
         it("#fromString() rejects invalid strings and out-of-range values", () => {
             expect(() => RGBColor.fromString(null)).toThrow(Error("Passed value is not of type string"));
             expect(() => RGBColor.fromString("invalid")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb()")).toThrow(Error("All values need to be valid"));
             expect(() => RGBColor.fromString("rgb(1, 2)")).toThrow(Error("All values need to be valid"));
             expect(() => RGBColor.fromString("rgb(a, b, c)")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb(12.9, 0, 0)")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb(12abc, 0, 0)")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb(, 0, 0)")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb( , 0, 0)")).toThrow(Error("All values need to be valid"));
+            expect(() => RGBColor.fromString("rgb(1e2, 0, 0)")).toThrow(Error("All values need to be valid"));
             expect(() => RGBColor.fromString("rgb(256, 0, 0)")).toThrow(Error("All values need to be valid"));
             expect(() => RGBColor.fromString("rgb(-1, 0, 0)")).toThrow(Error("All values need to be valid"));
         });
