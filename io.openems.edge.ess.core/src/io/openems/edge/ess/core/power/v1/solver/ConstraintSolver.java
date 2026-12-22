@@ -27,4 +27,24 @@ public class ConstraintSolver {
 		return LinearConstraintsSolver.solve(coefficients, linearConstraints);
 	}
 
+	/**
+	 * Solves a feasibility problem with the given list of Constraints.
+	 *
+	 * <p>
+	 * Unlike {@link #solve(Coefficients, List)}, this does not optimize a
+	 * variable and therefore does not fail with an unbounded objective when
+	 * unrelated variables are not bounded.
+	 *
+	 * @param coefficients the {@link Coefficients}
+	 * @param constraints  a list of Constraints
+	 * @return a feasible solution
+	 * @throws NoFeasibleSolutionException if not solvable
+	 * @throws UnboundedSolutionException  if not solvable
+	 */
+	public static PointValuePair solveFeasibility(Coefficients coefficients, List<Constraint> constraints)
+			throws NoFeasibleSolutionException, UnboundedSolutionException {
+		var linearConstraints = LinearSolverUtil.convertToLinearConstraints(coefficients, constraints);
+		return LinearConstraintsSolver.solveFeasibility(coefficients, linearConstraints);
+	}
+
 }

@@ -35,8 +35,15 @@ import io.openems.edge.ess.power.api.SolverStrategy;
  */
 public class PowerDistributionHandlerV1 implements PowerDistributionHandler {
 
-	/** Allowed absolute constraint residual when validating a rounded value. */
-	private static final double FEASIBILITY_TOLERANCE = 1e-6;
+	/**
+	 * Allowed constraint violation in power units when validating a rounded value.
+	 * Violations are normalized by the L1 norm of the constraint coefficients.
+	 */
+	private static final double FEASIBILITY_TOLERANCE = 1e-7;
+	/**
+	 * Additional allowance for floating-point rounding of large constraint values.
+	 */
+	private static final int FEASIBILITY_ULPS = 16;
 	/**
 	 * Only an optimum this close to an integer can be affected by rounding errors.
 	 */
@@ -139,24 +146,26 @@ public class PowerDistributionHandlerV1 implements PowerDistributionHandler {
 			return 0;
 		}
 		var coefficients = this.data.getCoefficients();
-		var power = CalculatePowerExtrema.from(coefficients, allConstraints, ess.id(), phase, pwr, goal);
+		var extrema = CalculatePowerExtrema.solve(coefficients, allConstraints, ess.id(), phase, pwr, goal);
+		var power = extrema.value();
 		if (power <= Integer.MIN_VALUE || power >= Integer.MAX_VALUE) {
 			this.log.error(goal.name() + " Power for [" + ess.toString() + "," + phase.toString() + "," + pwr.toString()
 					+ "=" + power + "] is out of bounds. Returning '0'");
 			return 0;
 		}
-		return this.roundToFeasibleInteger(coefficients, allConstraints, ess.id(), phase, pwr, goal, power);
+		return this.roundToFeasibleInteger(coefficients, allConstraints, ess.id(), phase, pwr, goal, extrema);
 	}
 
 	/**
-	 * Rounds a solved power extremum to an integer that is still feasible under the
-	 * current constraints.
+	 * Rounds a solved power extremum to an integer, preferring a verified feasible
+	 * value under the current constraints.
 	 *
 	 * <p>
 	 * Floating point solver errors can put the optimum slightly below or above the
 	 * actual integer boundary. Rounding alone would then return an infeasible
-	 * value, e.g. 1 var when 0 var is the only feasible value. Verify the rounded
-	 * candidate and, if needed, its adjacent integer against the constraints.
+	 * value, e.g. 1 var when 0 var is the only feasible value. Prefer the nearest
+	 * integer if it is verified, otherwise try the adjacent integer towards the
+	 * interior of the feasible range.
 	 *
 	 * @param coefficients   the {@link Coefficients}
 	 * @param allConstraints all active {@link Constraint}s
@@ -164,36 +173,34 @@ public class PowerDistributionHandlerV1 implements PowerDistributionHandler {
 	 * @param phase          the {@link SingleOrAllPhase}
 	 * @param pwr            the {@link Pwr}
 	 * @param goal           the {@link GoalType}
-	 * @param power          the solved optimum
-	 * @return a feasible rounded extremum
+	 * @param extrema        the solved optimum and its original solution
+	 * @return the rounded extremum; verified against the constraints whenever
+	 *         possible
 	 */
 	private int roundToFeasibleInteger(Coefficients coefficients, List<Constraint> allConstraints, String essId,
-			SingleOrAllPhase phase, Pwr pwr, GoalType goal, double power) {
-		var candidate = goal == GoalType.MAXIMIZE //
-				? (int) Math.floor(power) //
-				: (int) Math.ceil(power);
-		if (Math.abs(power - Math.rint(power)) > ROUNDING_CHECK_THRESHOLD) {
-			return candidate;
+			SingleOrAllPhase phase, Pwr pwr, GoalType goal, CalculatePowerExtrema.Extrema extrema) {
+		final var power = extrema.value();
+		final var rounded = (int) (goal == GoalType.MAXIMIZE //
+				? Math.floor(power) //
+				: Math.ceil(power));
+		final var point = extrema.point();
+		if (point == null || !Double.isFinite(power)
+				|| Math.abs(power - Math.rint(power)) > ROUNDING_CHECK_THRESHOLD) {
+			return rounded;
 		}
-		var outwardStep = goal == GoalType.MAXIMIZE ? 1 : -1;
-
-		if (this.isFeasible(coefficients, allConstraints, essId, phase, pwr, candidate)) {
-			if (this.isFeasible(coefficients, allConstraints, essId, phase, pwr, candidate + outwardStep)) {
-				return candidate + outwardStep;
-			}
-			return candidate;
+		final var nearestInt = (int) Math.rint(power);
+		if ((power == nearestInt && satisfiesConstraints(allConstraints, point))
+				|| this.isFeasible(coefficients, allConstraints, essId, phase, pwr, nearestInt)) {
+			return nearestInt;
 		}
-		if (candidate > Integer.MIN_VALUE
-				&& this.isFeasible(coefficients, allConstraints, essId, phase, pwr, candidate - 1)) {
-			return candidate - 1;
+		final var inward = (long) nearestInt - (goal == GoalType.MAXIMIZE ? 1L : -1L);
+		if (inward >= Integer.MIN_VALUE && inward <= Integer.MAX_VALUE && inward != rounded
+				&& this.isFeasible(coefficients, allConstraints, essId, phase, pwr, (int) inward)) {
+			return (int) inward;
 		}
-		if (candidate < Integer.MAX_VALUE
-				&& this.isFeasible(coefficients, allConstraints, essId, phase, pwr, candidate + 1)) {
-			return candidate + 1;
-		}
-		// The original constraint set was already infeasible; preserve the old
-		// fallback instead of guessing a value.
-		return candidate;
+		// Verification is best-effort; fall back to the normal floor/ceil result
+		// without claiming that it is feasible.
+		return rounded;
 	}
 
 	private boolean isFeasible(Coefficients coefficients, List<Constraint> allConstraints, String essId,
@@ -202,12 +209,11 @@ public class PowerDistributionHandlerV1 implements PowerDistributionHandler {
 		try {
 			constraints.add(ConstraintUtil.createConstraint(coefficients, "Power-Extrema rounding", essId, phase, pwr,
 					Relationship.EQUALS, value));
-			var solution = ConstraintSolver.solve(coefficients, constraints);
+			var solution = ConstraintSolver.solveFeasibility(coefficients, constraints);
 			return satisfiesConstraints(constraints, solution.getPoint());
-		} catch (NoFeasibleSolutionException e) {
+		} catch (NoFeasibleSolutionException | UnboundedSolutionException e) {
+			// Without a solution point the candidate cannot be verified.
 			return false;
-		} catch (UnboundedSolutionException e) {
-			return true;
 		} catch (OpenemsException e) {
 			this.log.warn("Unable to validate Power-Extrema candidate [" + value + "]: " + e.getMessage());
 			return false;
@@ -229,15 +235,26 @@ public class PowerDistributionHandlerV1 implements PowerDistributionHandler {
 	private static boolean satisfiesConstraints(List<Constraint> constraints, double[] point) {
 		for (var constraint : constraints) {
 			var actual = 0d;
+			var scale = 0d;
 			for (var coefficient : constraint.coefficients) {
-				actual += coefficient.getValue() * point[coefficient.getCoefficient().getIndex()];
+				final var index = coefficient.getCoefficient().getIndex();
+				if (index < 0 || index >= point.length) {
+					return false;
+				}
+				actual += coefficient.getValue() * point[index];
+				scale += Math.abs(coefficient.getValue());
+			}
+			if (!Double.isFinite(actual) || !Double.isFinite(scale) || !Double.isFinite(constraint.value)) {
+				return false;
 			}
 			var violation = switch (constraint.relationship) {
 			case EQUALS -> Math.abs(actual - constraint.value);
 			case GREATER_OR_EQUALS -> constraint.value - actual;
 			case LESS_OR_EQUALS -> actual - constraint.value;
 			};
-			if (violation > FEASIBILITY_TOLERANCE) {
+			var magnitude = Math.max(1d, Math.max(Math.abs(actual), Math.abs(constraint.value)));
+			var allowed = FEASIBILITY_TOLERANCE * scale + FEASIBILITY_ULPS * Math.ulp(magnitude);
+			if (violation > allowed) {
 				return false;
 			}
 		}
