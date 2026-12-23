@@ -181,7 +181,7 @@
                                       }
                                       <ion-popover trigger="open-date-input" show-backdrop="false" side="top" style="--offset-y: 0px !important; --height: 50%">
                                         <ng-template>
-                                          <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="translate.instant('GENERAL.OK')" [cancelText]="translate.instant('GENERAL.CANCEL')" [formControlName]="'targetTime'"></ion-datetime>
+                                          <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="'GENERAL.OK' | translate" [cancelText]="'GENERAL.CANCEL' | translate" [formControlName]="'targetTime'"></ion-datetime>
                                         </ng-template>
                                       </ion-popover>
                                     </ion-item>
@@ -489,7 +489,7 @@
                                             }
                                             <ion-popover [trigger]="'open-date-input-' + component.id" show-backdrop="false" side="top" style="--offset-y: 0px !important; --height: 50%">
                                               <ng-template>
-                                                <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="translate.instant('GENERAL.OK')" [cancelText]="translate.instant('GENERAL.CANCEL')" [FORMCONTROLNAME]="'targetTime'"></ion-datetime>
+                                                <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="'GENERAL.OK' | translate" [cancelText]="'GENERAL.CANCEL' | translate" [formControlName]="'targetTime'"></ion-datetime>
                                               </ng-template>
                                             </ion-popover>
                                           </ion-item>
@@ -668,7 +668,7 @@
                                       }
                                       <ion-popover trigger="open-date-input" show-backdrop="false" side="top" style="--offset-y: 0px !important; --height: 50%">
                                         <ng-template>
-                                          <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="translate.instant('GENERAL.OK')" [cancelText]="translate.instant('GENERAL.CANCEL')" [FORMCONTROLNAME]="'targetTime'"></ion-datetime>
+                                          <ion-datetime [showDefaultButtons]="true" style="overflow-y: auto" presentation="date-time" [doneText]="'GENERAL.OK' | translate" [cancelText]="'GENERAL.CANCEL' | translate" [formControlName]="'targetTime'"></ion-datetime>
                                         </ng-template>
                                       </ion-popover>
                                     </ion-item>

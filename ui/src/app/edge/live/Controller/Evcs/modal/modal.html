@@ -61,15 +61,7 @@
       }
       @if (showKEBAwarning) {
         @if (formGroup.controls["minGuarantee"].value !== true) {
-          <oe-modal-info-line
-            [html]="
-              translate.instant('EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING', {
-                edgeShortName: environment.edgeShortName,
-                edgeLongName: environment.edgeLongName,
-              })
-            "
-            customClass="ion-font-size-larger"
-          ></oe-modal-info-line>
+          <oe-modal-info-line [html]="'EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING' | translate: { edgeShortName: environment.edgeShortName, edgeLongName: environment.edgeLongName }" customClass="ion-font-size-larger"></oe-modal-info-line>
         }
       }
       <oe-modal-horizontal-line></oe-modal-horizontal-line>
