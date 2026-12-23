@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar style="--background: var(--ion-color-toolbar-primary); color: var(--ion-title-color)">
-    <ion-title translate class="oe-ci-font-family-bold">GENERAL.STORAGE_SYSTEM</ion-title>
+    <ion-title class="oe-ci-font-family-bold">{{ "GENERAL.STORAGE_SYSTEM" | translate }}</ion-title>
     <ion-buttons slot="end">
       <oe-help-button key="REDIRECT.COMMON_STORAGE"></oe-help-button>
 
@@ -21,18 +21,18 @@
           <table class="full_width">
             <div style="padding-top: 5px"></div>
             <tr>
-              <td style="width: 65%" translate>GENERAL.SOC</td>
+              <td style="width: 65%">{{ "GENERAL.SOC" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 {{ sum.soc | unitvalue: "%" }}
               </td>
             </tr>
             <!-- Charge/Discharge -->
             <tr>
-              <td style="width: 65%" translate>GENERAL.CHARGE</td>
+              <td style="width: 65%">{{ "GENERAL.CHARGE" | translate }}</td>
               <td style="width: 35%" class="align_right">{{ (sum.effectivePower <= 0 ? sum.effectivePower * -1 : null) | unitvalue: "W" }}</td>
             </tr>
             <tr>
-              <td style="width: 65%" translate>GENERAL.DISCHARGE</td>
+              <td style="width: 65%">{{ "GENERAL.DISCHARGE" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 {{ (sum.effectivePower > 0 ? sum.effectivePower : null) | unitvalue: "W" }}
               </td>
@@ -48,14 +48,14 @@
                   <ng-container *ngIf="value !== null && value !== undefined">
                     <tr *ngIf="value > 0">
                       <td style="width: 2%"></td>
-                      <td style="width: 63%"><span translate>GENERAL.PHASE</span> {{ phase }} <span translate>GENERAL.DISCHARGE</span></td>
+                      <td style="width: 63%">{{ "GENERAL.PHASE" | translate }} {{ phase }} {{ "GENERAL.DISCHARGE" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         {{ value | unitvalue: "W" }}
                       </td>
                     </tr>
                     <tr *ngIf="value <= 0">
                       <td style="width: 2%"></td>
-                      <td style="width: 63%"><span translate>GENERAL.PHASE</span> {{ phase }} <span translate>GENERAL.CHARGE</span></td>
+                      <td style="width: 63%">{{ "GENERAL.PHASE" | translate }} {{ phase }} {{ "GENERAL.CHARGE" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         {{ value * -1 | unitvalue: "W" }}
                       </td>
@@ -69,14 +69,14 @@
                   <ng-container *ngIf="value !== null && value !== undefined">
                     <tr *ngIf="value > 0">
                       <td style="width: 2%"></td>
-                      <td style="width: 63%"><span translate>GENERAL.PHASE</span> {{ phase }} <span translate>GENERAL.DISCHARGE</span></td>
+                      <td style="width: 63%">{{ "GENERAL.PHASE" | translate }} {{ phase }} {{ "GENERAL.DISCHARGE" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         {{ value | unitvalue: "W" }}
                       </td>
                     </tr>
                     <tr *ngIf="value <= 0">
                       <td style="width: 2%"></td>
-                      <td style="width: 63%"><span translate>GENERAL.PHASE</span> {{ phase }} <span translate>GENERAL.CHARGE</span></td>
+                      <td style="width: 63%">{{ "GENERAL.PHASE" | translate }} {{ phase }} {{ "GENERAL.CHARGE" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         {{ value * -1 | unitvalue: "W" }}
                       </td>
@@ -94,7 +94,7 @@
                 <table class="full_width" style="margin-top: 2%">
                   <tr>
                     <ion-item-divider color="light">
-                      <td style="width: 70%" translate>EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE</td>
+                      <td style="width: 70%">{{ "EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE" | translate }}</td>
                       <td style="width: 15%" class="align_right">
                         {{ formGroup.value[component.id]?.["emergencyReserveController"]?.reserveSoc | unitvalue: "%" }}
                       </td>
@@ -115,7 +115,7 @@
                     <td style="width: 90%">
                       <ion-note class="ion-text-wrap ion-align-items-center">
                         <ion-text>
-                          <small translate> EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER </small>
+                          <small>{{ "EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER" | translate }}</small>
                         </ion-text>
                       </ion-note>
                     </td>
@@ -150,7 +150,7 @@
               <table class="full_width" style="margin-top: 2%">
                 <tr>
                   <ion-item-divider color="light">
-                    <td style="width: 90%" translate>EDGE.INDEX.RETROFITTING.OPTIMAL</td>
+                    <td style="width: 90%">{{ "EDGE.INDEX.RETROFITTING.OPTIMAL" | translate }}</td>
                     <td style="width: 15%" class="align_right">
                       <ion-toggle mode="md" formControlName="isRunning"></ion-toggle>
                     </td>
@@ -177,7 +177,7 @@
                         <td style="width: 90%">
                           <ion-note class="ion-text-wrap ion-align-items-center">
                             <ion-text>
-                              <small translate [translateParams]="{ targetSoc: prepareBatteryExtensionController['targetSoc'], targetTime: prepareBatteryExtensionController['targetTime'], targetTimeBuffer: prepareBatteryExtensionController['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START </small>
+                              <small>{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START" | translate: { targetSoc: prepareBatteryExtensionController["targetSoc"], targetTime: prepareBatteryExtensionController["targetTime"], targetTimeBuffer: prepareBatteryExtensionController["targetTimeBuffer"] } }}</small>
                             </ion-text>
                           </ion-note>
                         </td>
@@ -217,17 +217,8 @@
                         <td style="width: 90%">
                           <ion-note class="ion-text-wrap ion-align-items-center">
                             <ion-text>
-                              <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']" translate [translateParams]="{ targetDate: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'dd.MM.yyyy', targetTime: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'HH:mm', targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'], targetTimeBuffer: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION </small>
-                              <small
-                                *ngIf="isTargetTimeInValid.get(component.id)"
-                                translate
-                                [translateParams]="{
-                                  targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'],
-                                }"
-                                translate
-                              >
-                                EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE
-                              </small>
+                              <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION" | translate: { targetDate: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "dd.MM.yyyy", targetTime: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "HH:mm", targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"], targetTimeBuffer: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetTimeBuffer"] } }}</small>
+                              <small *ngIf="isTargetTimeInValid.get(component.id)">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE" | translate: { targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"] } }}</small>
                             </ion-text>
                           </ion-note>
                         </td>
@@ -251,23 +242,23 @@
         <ng-container *ngIf="currentData.summary.storage as sum">
           <table class="full_width">
             <tr>
-              <td style="width: 100%" translate>GENERAL.TOTAL</td>
+              <td style="width: 100%">{{ "GENERAL.TOTAL" | translate }}</td>
             </tr>
             <div style="padding-top: 5px"></div>
             <tr>
-              <td style="width: 65%" translate>GENERAL.SOC</td>
+              <td style="width: 65%">{{ "GENERAL.SOC" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 {{ sum.soc | unitvalue: "%" }}
               </td>
             </tr>
             <tr>
-              <td style="width: 65%" translate>GENERAL.CHARGE</td>
+              <td style="width: 65%">{{ "GENERAL.CHARGE" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 {{ sum.effectiveChargePower | unitvalue: "W" }}
               </td>
             </tr>
             <tr>
-              <td style="width: 65%" translate>GENERAL.DISCHARGE</td>
+              <td style="width: 65%">{{ "GENERAL.DISCHARGE" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 {{ sum.effectiveDischargePower | unitvalue: "W" }}
               </td>
@@ -285,8 +276,8 @@
                       <tr *ngIf="value > 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.DISCHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.DISCHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value | unitvalue: "W" }}
@@ -295,8 +286,8 @@
                       <tr *ngIf="value <= 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.CHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.CHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value * -1 | unitvalue: "W" }}
@@ -312,8 +303,8 @@
                       <tr *ngIf="value > 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.DISCHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.DISCHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value | unitvalue: "W" }}
@@ -322,8 +313,8 @@
                       <tr *ngIf="value <= 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.CHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.CHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value * -1 | unitvalue: "W" }}
@@ -344,7 +335,9 @@
                         <ion-icon padding-right color="primary" size="large" name="alert-outline"></ion-icon>
                       </ion-col>
                       <ion-col size="10">
-                        <ion-note class="ion-text-wrap"><small translate>EDGE.INDEX.WIDGETS.PHASES_INFO</small></ion-note>
+                        <ion-note class="ion-text-wrap"
+                          ><small>{{ "EDGE.INDEX.WIDGETS.PHASES_INFO" | translate }}</small></ion-note
+                        >
                       </ion-col>
                     </ion-row>
                   </ion-grid>
@@ -367,7 +360,7 @@
                 </tr>
                 <div style="padding-top: 5px"></div>
                 <tr>
-                  <td style="width: 65%" translate>GENERAL.SOC</td>
+                  <td style="width: 65%">{{ "GENERAL.SOC" | translate }}</td>
                   <td style="width: 35%" class="align_right">
                     {{ currentData[component.id + "/Soc"] | unitvalue: "%" }}
                   </td>
@@ -378,12 +371,12 @@
                 @let value = currentData[component.id + "/ActivePower"];
                 <table *ngIf="factory.natureIds.includes('io.openems.edge.ess.api.SymmetricEss') && value !== null && value !== undefined" class="full_width">
                   <tr>
-                    <td style="width: 65%" translate>GENERAL.CHARGE</td>
+                    <td style="width: 65%">{{ "GENERAL.CHARGE" | translate }}</td>
                     <td style="width: 35%" class="align_right">{{ (value <= 0 ? value * -1 : null) | unitvalue: "W" }}</td>
                     <td></td>
                   </tr>
                   <tr>
-                    <td style="width: 65%" translate>GENERAL.DISCHARGE</td>
+                    <td style="width: 65%">{{ "GENERAL.DISCHARGE" | translate }}</td>
                     <td style="width: 35%" class="align_right">{{ (value > 0 ? value : null) | unitvalue: "W" }}</td>
 
                     <td></td>
@@ -399,8 +392,8 @@
                       <ng-container *ngIf="value > 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.DISCHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.DISCHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value | unitvalue: "W" }}
@@ -409,8 +402,8 @@
                       <ng-container *ngIf="value <= 0">
                         <td style="width: 2%"></td>
                         <td style="width: 63%">
-                          <span translate>GENERAL.PHASE</span> {{ phase }}
-                          <span translate>GENERAL.CHARGE</span>
+                          {{ "GENERAL.PHASE" | translate }} {{ phase }}
+                          {{ "GENERAL.CHARGE" | translate }}
                         </td>
                         <td style="width: 35%" class="align_right">
                           {{ value * -1 | unitvalue: "W" }}
@@ -428,7 +421,7 @@
                     <table class="full_width" style="margin-top: 2%">
                       <tr>
                         <ion-item-divider color="light">
-                          <td style="width: 70%" translate>EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE</td>
+                          <td style="width: 70%">{{ "EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE" | translate }}</td>
                           <td style="width: 15%" class="align_right">
                             {{ formGroup.value[component.id]?.["emergencyReserveController"]?.reserveSoc | unitvalue: "%" }}
                           </td>
@@ -450,7 +443,7 @@
                         <td style="width: 90%">
                           <ion-note class="ion-text-wrap ion-align-items-center">
                             <ion-text>
-                              <small style="color: var(--ion-text-color)" translate> EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER </small>
+                              <small style="color: var(--ion-text-color)">{{ "EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER" | translate }}</small>
                             </ion-text>
                           </ion-note>
                         </td>
@@ -475,7 +468,7 @@
                   <table class="full_width" style="margin-top: 2%">
                     <tr>
                       <ion-item-divider color="light">
-                        <td style="width: 90%" translate>EDGE.INDEX.RETROFITTING.OPTIMAL</td>
+                        <td style="width: 90%">{{ "EDGE.INDEX.RETROFITTING.OPTIMAL" | translate }}</td>
                         <td style="width: 15%" class="align_right">
                           <ion-toggle mode="md" formControlName="isRunning"></ion-toggle>
                         </td>
@@ -487,10 +480,10 @@
                       <ng-container *ngIf="this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController'] as prepareBatteryExtensionController">
                         <ion-segment [formControlName]="'targetTimeSpecified'">
                           <ion-segment-button value="false">
-                            <ion-label translate>EDGE.INDEX.RETROFITTING.INSTANT_START</ion-label>
+                            <ion-label>{{ "EDGE.INDEX.RETROFITTING.INSTANT_START" | translate }}</ion-label>
                           </ion-segment-button>
                           <ion-segment-button value="true">
-                            <ion-label translate>EDGE.INDEX.RETROFITTING.PLANNED_EXPANSION</ion-label>
+                            <ion-label>{{ "EDGE.INDEX.RETROFITTING.PLANNED_EXPANSION" | translate }}</ion-label>
                           </ion-segment-button>
                         </ion-segment>
 
@@ -502,7 +495,7 @@
                             <td style="width: 90%">
                               <ion-note class="ion-text-wrap ion-align-items-center">
                                 <ion-text>
-                                  <small translate [translateParams]="{ targetSoc: prepareBatteryExtensionController['targetSoc'], targetTime: prepareBatteryExtensionController['targetTime'], targetTimeBuffer: prepareBatteryExtensionController['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START </small>
+                                  <small>{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START" | translate: { targetSoc: prepareBatteryExtensionController["targetSoc"], targetTime: prepareBatteryExtensionController["targetTime"], targetTimeBuffer: prepareBatteryExtensionController["targetTimeBuffer"] } }}</small>
                                 </ion-text>
                               </ion-note>
                             </td>
@@ -542,17 +535,8 @@
                             <td style="width: 90%">
                               <ion-note class="ion-text-wrap ion-align-items-center">
                                 <ion-text>
-                                  <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']" translate [translateParams]="{ targetDate: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'dd.MM.yyyy', targetTime: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'HH:mm', targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'], targetTimeBuffer: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION </small>
-                                  <small
-                                    *ngIf="isTargetTimeInValid.get(component.id)"
-                                    translate
-                                    [translateParams]="{
-                                      targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'],
-                                    }"
-                                    translate
-                                  >
-                                    EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE
-                                  </small>
+                                  <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION" | translate: { targetDate: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "dd.MM.yyyy", targetTime: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "HH:mm", targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"], targetTimeBuffer: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetTimeBuffer"] } }}</small>
+                                  <small *ngIf="isTargetTimeInValid.get(component.id)">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE" | translate: { targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"] } }}</small>
                                 </ion-text>
                               </ion-note>
                             </td>
@@ -583,14 +567,14 @@
                   <td style="width: 100%">{{ component.alias }}</td>
                 </tr>
                 <tr>
-                  <td style="width: 20%" translate>GENERAL.CHARGE</td>
+                  <td style="width: 20%">{{ "GENERAL.CHARGE" | translate }}</td>
                   <td style="width: 30%"></td>
                   <td style="width: 35%" class="align_right">
                     {{ (value > 0 ? value : null) | unitvalue: "W" }}
                   </td>
                 </tr>
                 <tr>
-                  <td style="width: 20%" translate>GENERAL.DISCHARGE</td>
+                  <td style="width: 20%">{{ "GENERAL.DISCHARGE" | translate }}</td>
                   <td style="width: 30%"></td>
                   <td style="width: 35%" class="align_right">
                     {{ value <= 0 ? value * -1 : (null | unitvalue: "W") }}
@@ -607,7 +591,7 @@
                 <table class="full_width" style="margin-top: 2%">
                   <tr>
                     <ion-item-divider color="light">
-                      <td style="width: 70%" translate>EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE</td>
+                      <td style="width: 70%">{{ "EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE" | translate }}</td>
                       <td style="width: 15%" class="align_right">
                         {{ formGroup.value[component.id]?.["emergencyReserveController"]?.reserveSoc | unitvalue: "%" }}
                       </td>
@@ -628,7 +612,7 @@
                     <td style="width: 90%">
                       <ion-note class="ion-text-wrap ion-align-items-center">
                         <ion-text>
-                          <small style="color: var(--ion-text-color)" translate> EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER </small>
+                          <small style="color: var(--ion-text-color)">{{ "EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER" | translate }}</small>
                         </ion-text>
                       </ion-note>
                     </td>
@@ -652,7 +636,7 @@
               <table class="full_width" style="margin-top: 2%">
                 <tr>
                   <ion-item-divider color="light">
-                    <td style="width: 90%" translate>EDGE.INDEX.RETROFITTING.OPTIMAL</td>
+                    <td style="width: 90%">{{ "EDGE.INDEX.RETROFITTING.OPTIMAL" | translate }}</td>
                     <td style="width: 15%" class="align_right">
                       <ion-toggle mode="md" formControlName="isRunning"></ion-toggle>
                     </td>
@@ -664,10 +648,10 @@
                   <ng-container *ngIf="this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController'] as prepareBatteryExtensionController">
                     <ion-segment [formControlName]="'targetTimeSpecified'">
                       <ion-segment-button value="false">
-                        <ion-label translate>EDGE.INDEX.RETROFITTING.INSTANT_START</ion-label>
+                        <ion-label>{{ "EDGE.INDEX.RETROFITTING.INSTANT_START" | translate }}</ion-label>
                       </ion-segment-button>
                       <ion-segment-button value="true">
-                        <ion-label translate>EDGE.INDEX.RETROFITTING.PLANNED_EXPANSION</ion-label>
+                        <ion-label>{{ "EDGE.INDEX.RETROFITTING.PLANNED_EXPANSION" | translate }}</ion-label>
                       </ion-segment-button>
                     </ion-segment>
 
@@ -679,7 +663,7 @@
                         <td style="width: 90%">
                           <ion-note class="ion-text-wrap ion-align-items-center">
                             <ion-text>
-                              <small translate [translateParams]="{ targetSoc: prepareBatteryExtensionController['targetSoc'], targetTime: prepareBatteryExtensionController['targetTime'], targetTimeBuffer: prepareBatteryExtensionController['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START </small>
+                              <small>{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_INSTANT_START" | translate: { targetSoc: prepareBatteryExtensionController["targetSoc"], targetTime: prepareBatteryExtensionController["targetTime"], targetTimeBuffer: prepareBatteryExtensionController["targetTimeBuffer"] } }}</small>
                             </ion-text>
                           </ion-note>
                         </td>
@@ -719,17 +703,8 @@
                         <td style="width: 90%">
                           <ion-note class="ion-text-wrap ion-align-items-center">
                             <ion-text>
-                              <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']" translate [translateParams]="{ targetDate: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'dd.MM.yyyy', targetTime: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['expectedStartOfPreparation'] | date: 'HH:mm', targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'], targetTimeBuffer: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer'] }" translate> EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION </small>
-                              <small
-                                *ngIf="isTargetTimeInValid.get(component.id)"
-                                translate
-                                [translateParams]="{
-                                  targetSoc: this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetSoc'],
-                                }"
-                                translate
-                              >
-                                EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE
-                              </small>
+                              <small *ngIf="!isTargetTimeInValid.get(component.id) && this.formGroup.controls[component.id]?.value['prepareBatteryExtensionController']['targetTimeBuffer']">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION" | translate: { targetDate: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "dd.MM.yyyy", targetTime: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["expectedStartOfPreparation"] | date: "HH:mm", targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"], targetTimeBuffer: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetTimeBuffer"] } }}</small>
+                              <small *ngIf="isTargetTimeInValid.get(component.id)">{{ "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE" | translate: { targetSoc: this.formGroup.controls[component.id]?.value["prepareBatteryExtensionController"]["targetSoc"] } }}</small>
                             </ion-text>
                           </ion-note>
                         </td>

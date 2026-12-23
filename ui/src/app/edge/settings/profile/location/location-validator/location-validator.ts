@@ -27,21 +27,22 @@ import sv from "../i18n/sv.json";
                         <ion-item color="light" lines="full">
                             <ion-icon slot="start" name="location-outline" color="primary"></ion-icon>
                             <ion-label>
-                                <ion-card-title class="ion-text-wrap" style="color: var(--ion-text-color)" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_TITLE</ion-card-title
-                                >
-                                <ion-card-subtitle class="ion-text-wrap" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_SUBTITLE</ion-card-subtitle
-                                >
-                                <ion-card-subtitle class="ion-text-wrap" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_INFO</ion-card-subtitle
-                                >
+                                <ion-card-title class="ion-text-wrap" style="color: var(--ion-text-color)">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_TITLE" | translate
+                                }}</ion-card-title>
+                                <ion-card-subtitle class="ion-text-wrap">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_SUBTITLE" | translate
+                                }}</ion-card-subtitle>
+                                <ion-card-subtitle class="ion-text-wrap">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_INFO" | translate
+                                }}</ion-card-subtitle>
                                 @if (hasValidatedCoordinates === true) {
                                     <ion-card-subtitle
                                         style="color: var(--ion-color-success)"
                                         class="ion-padding-top"
-                                        translate
-                                        >SETTINGS_PROFILE_LOCATION.ADRESS_IS_VALIDATED</ion-card-subtitle
+                                        >{{
+                                            "SETTINGS_PROFILE_LOCATION.ADRESS_IS_VALIDATED" | translate
+                                        }}</ion-card-subtitle
                                     >
                                 }
                             </ion-label>

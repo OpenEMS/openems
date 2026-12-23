@@ -37,10 +37,10 @@
         <oe-modal-horizontal-line></oe-modal-horizontal-line>
         <table class="full_width">
           <tr>
-            <td translate>GENERAL.MODE</td>
+            <td>{{ "GENERAL.MODE" | translate }}</td>
             @if (formGroup.value.chargeMode !== "OFF") {
               <td class="align_right">
-                <ion-icon (click)="isPrioritization = false; presentPopover()" class="ion-no-padding" style="text-align: right; font-size: 20px" style="cursor: pointer" name="oe-info"></ion-icon>
+                <ion-icon (click)="isPrioritization = false; presentPopover()" class="ion-no-padding" style="text-align: right; font-size: 20px; cursor: pointer" name="oe-info"></ion-icon>
               </td>
             }
           </tr>
@@ -82,7 +82,7 @@
             @if (minChargePower && maxChargePower && numberOfPhases && formGroup.value.forceChargeMinPower) {
               <table class="full_width">
                 <tr>
-                  <ion-range style="width: 100%" (ionChange)="updateForceMinPower($event, controller, numberOfPhases)" min="{{ formatNumber(minChargePower) }}" max="{{ formatNumber(maxChargePower) }}" color="dark" pin="true" style="padding-top: 8px" step="100" debounce="500" [pinFormatter]="WATT_PIN_FORMATTER" value="{{ controller.properties['forceChargeMinPower'] * numberOfPhases }}">
+                  <ion-range style="width: 100%; padding-top: 8px" (ionChange)="updateForceMinPower($event, controller, numberOfPhases)" min="{{ formatNumber(minChargePower) }}" max="{{ formatNumber(maxChargePower) }}" color="dark" pin="true" step="100" debounce="500" [pinFormatter]="WATT_PIN_FORMATTER" value="{{ controller.properties['forceChargeMinPower'] * numberOfPhases }}">
                     <ion-label slot="start">
                       {{ formatNumber(minChargePower) | unitvalue: "W" }}
                     </ion-label>
