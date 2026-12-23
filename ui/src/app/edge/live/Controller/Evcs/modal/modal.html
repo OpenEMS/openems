@@ -64,8 +64,11 @@
           <oe-modal-info-line
             [html]="
               translate.instant('EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING', {
-                environment: environment.edgeLongName,
+                edgeShortName: environment.edgeShortName,
+                edgeLongName: environment.edgeLongName,
                 link: kebaP40HelpLink,
+                automaticMode: translate.instant('GENERAL.AUTOMATIC'),
+                minChargingOption: translate.instant('EDGE.INDEX.WIDGETS.EVCS.OPTIMIZED_CHARGE_MODE.MIN_CHARGING'),
               })
             "
             customClass="ion-border-danger ion-font-color-danger ion-font-size-larger"

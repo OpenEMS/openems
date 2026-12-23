@@ -250,6 +250,7 @@
                 "SETTINGS_LINK": "Ir a los ajustes de red"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Operación del sistema limitada - Ahora se puede ampliar la capacidad",
                 "EXPANSION_RUNNING": "Operación del sistema limitada - Se está preparando la ampliación de capacidad",
                 "INFORMATION_FOR_INSTANT_START": "La batería se carga o descarga con la máxima potencia para alcanzar lo antes posible un estado de carga del {{targetSoc}} % para una ampliación. Esto puede provocar consumo de red o vertido a la red. Este estado de carga se mantiene durante {{targetTimeBuffer}} minutos, tras lo cual, o tras ampliarse la capacidad, el sistema de almacenamiento vuelve a su estado de funcionamiento normal.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Se espera que la batería se cargue/descargue a partir de las {{targetTime}} del {{targetDate}} para alcanzar un estado de carga del {{targetSoc}} % para la ampliación prevista. En el proceso puede haber consumo de red o vertido a la red. Este estado de carga se mantiene durante {{targetTimeBuffer}} minutos, tras lo cual, o tras la ampliación de la capacidad, el sistema de almacenamiento vuelve a su estado de funcionamiento normal.",
@@ -342,6 +343,7 @@
                         "INFO": "En este modo se aplica la carga del automóvil, i. Siempre se garantiza que el automóvil se cargará, incluso si la estación de carga necesita acceder a la red eléctrica.",
                         "MAX_CHARGING": "Fuerza de carga maxima:",
                         "MAX_CHARGING_DETAILS": "Si el automóvil no puede cargar el valor máximo introducido, la potencia se limita automáticamente.",
+                        "MAX_CHARGING_PER_PHASE": "Potencia de carga máxima por fase",
                         "NAME": "Carga forzada",
                         "SHORT_NAME": "a mano"
                     },
@@ -349,7 +351,7 @@
                     "FORCE_THREE_PHASE": "Trifásico",
                     "HYSTERESIS": "Tiempo mínimo de conmutación de la estación de carga activo",
                     "HYSTERESIS_INFO": "Para evitar interrupciones de carga debido a arranques/pausas demasiado frecuentes del proceso de carga, el modo de carga seleccionado actualmente continuará durante los próximos minutos.",
-                    "KEBA_WARNING": "Nota: Al usar este modo puede producirse actualmente un error en combinación con la KEBA P40. Por ello recomendamos no usar este modo temporalmente y elegir en su lugar el modo „Automático“ con la opción „Garantizar carga mínima“ activada. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo temporalmente y elegir en su lugar el modo „{{ automaticMode }}“ con la opción „{{ minChargingOption }}“ activada. KEBA ha publicado la versión 1.5.4 del firmware, que posiblemente solucione el problema. Esta versión se encuentra actualmente bajo observación. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
                     "MAX_ENERGY_RESTRICTION": "Limite la energía máxima por carga",
                     "MINIMUM": "Excedente fotovoltaico con carga garantizada",
                     "NOT_AUTHORIZED": "No autorizado",
@@ -391,7 +393,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Modo básico",
-                    "KEBA_WARNING": "Nota: Al usar este modo puede producirse un error en combinación con la KEBA P40. Por ello recomendamos no usar este modo por ahora y utilizar temporalmente el modo „Excedente fotovoltaico con carga garantizada“ o „Carga rápida“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "Nota: Al usar este modo pueden producirse actualmente problemas en combinación con la KEBA P40. Por ello recomendamos no usar este modo por ahora y utilizar temporalmente el modo „{{ minimumMode }}“ o „{{ forceChargeMode }}“. KEBA ha publicado la versión 1.5.4 del firmware, que posiblemente solucione el problema. Esta versión se encuentra actualmente bajo observación. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
                     "SCHEDULE": {
                         "ADD_TASK": "Añadir tarea",
                         "SCHEDULE": "Programación"
@@ -482,13 +484,18 @@
                     "ENDTIME": "Los días pasados",
                     "ENERGY": "Energía",
                     "ENERGY_SINCE_BEGINNING": "Energía desde el comienzo",
+                    "FAST_HEAT": "Calentamiento rápido",
+                    "FAST_HEAT_DESCRIPTION": "La resistencia calienta al nivel de calentamiento máximo disponible.",
                     "GUARANTEE_HEATING": "Garantizar energía de calefacción mínima",
                     "GUARANTEE_MINIMUM_HEATING": "Garantizar la calefacción mínima",
                     "GUARANTEE_MODE": "Modo de garantía",
                     "GUARANTEE_NONE": "Ninguno",
                     "HEATINGELEMENT": "Elemento de calefacción",
                     "HEATING_POWER": "Potencia de calefacción",
+                    "LEVEL_FIVE": "Nivel 5",
+                    "LEVEL_FOUR": "Nivel 4",
                     "LEVEL_ONE": "Nivel 1",
+                    "LEVEL_SIX": "Nivel 6",
                     "LEVEL_THREE": "Nivel 3",
                     "LEVEL_TWO": "Nivel 2",
                     "MESSAGE_UNREACHABLE": "No se puede alcanzar el límite de energía a tiempo",
@@ -497,7 +504,9 @@
                     "MINIMUM_DURATION": "Duración mínima",
                     "MINIMUM_ENERGY": "Energía mínima",
                     "MINIMUM_RUN_TIME": "Plazo mínimo",
+                    "NO_HEATING_DESCRIPTION": "La resistencia permanece apagada.",
                     "PRIORITY": "Prioridad",
+                    "PV_SURPLUS_DESCRIPTION": "La resistencia ajusta automáticamente su potencia de calentamiento al excedente fotovoltaico disponible.",
                     "SET_ENDTIME": "Establecer hora final",
                     "TIME": "Tiempo",
                     "TIME_COUNTDOWN": "Hora de empezar",
@@ -654,11 +663,24 @@
                 "STANDARD": "Tarifa estándar"
             },
             "TITLE": "Costes accesorios de {{ year }}"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} no es una dirección de correo electrónico válida.",
+            "INVALID_ZIPCODE": "Formato de código postal no válido",
+            "MANDATORY_FIELD": "Este es un campo obligatorio",
+            "MAX": "Introduce un valor menor que {{ max }}.",
+            "MIN": "Introduce un valor mayor que {{ min }}"
         }
     },
     "GENERAL": {
         "ACTIVE": "Activo",
         "ACTUAL_POWER": "e-car Carga",
+        "ADDRESS": {
+            "CITY": "Localidad",
+            "COUNTRY": "País",
+            "STREET_ADDRESS": "Calle / número",
+            "ZIP": "Código postal"
+        },
         "ALL": "Todos",
         "APPLY": "Aplicar",
         "AUTARCHY": "Autosuficiencia",
@@ -713,6 +735,7 @@
         "GRID": "Red",
         "GRID_BUY": "Relación",
         "GRID_BUY_ADVANCED": "Relación",
+        "GRID_BUY_LIMIT": "Límite de compra de red",
         "GRID_BUY_PRICE": "Precio de la electricidad",
         "GRID_SELL": "Fuente de alimentación",
         "GRID_SELL_ADVANCED": "Fuente de alimentación",
@@ -792,7 +815,6 @@
         },
         "SUM_STATE": "Estado del sistema",
         "SURVEY": "Aquí puede compartir con nosotros su feedback sobre la prueba beta:",
-        "SURVEY_LINK": "Participar en la encuesta de la prueba beta",
         "SYSTEM": "sistema",
         "SYSTEM_OUTAGE": "Debido a trabajos de mantenimiento, el monitoreo en línea no está disponible temporalmente. Inténtelo de nuevo más tarde. Para más información, consulte",
         "SYSTEM_STATE": "Estado del sistema",
@@ -848,11 +870,13 @@
         "CONNECTION_SUCCESSFUL": "Conexión a {{ value }} hecho.",
         "DEVICE_OFFLINE": "El aparato no está conectado!",
         "FIRST_SETUP_PROTOCOL": "Puesta en servicio inicial",
+        "INSTALLATION_RECOMMENDATION": "Haz clic en el botón «Añadir» de abajo si quieres poner en servicio un {{ edgeShortName }}.",
         "IS_OFFLINE": "OpenEMS está fuera de línea!",
         "LOGGED_IN_AS": "Conectado como",
         "NO_EDGE_AVAILABLE": "Todavía no ha añadido ningún {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Lo sentimos, todavía no se ha asociado ningún {{ edgeShortName }} a su cuenta.",
         "OFFLINE_SINCE": "Sin conexión desde",
+        "REMOVE_ALL": "Eliminar todo",
         "TO_ENERGYMONITOR": "Al monitor de energía...",
         "TYPE": "Tipo",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Cuando su {{ edgeShortName }} haya sido puesto en servicio por un instalador, lo verá en este punto."
@@ -891,6 +915,7 @@
         "ACCESS_LEVEL": "Nivel de acceso",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Panel",
         "EDGE_SETTINGS": "Configuración",
         "EDGE_SYSTEM_SETTINGS": "Ajustes del sistema",
         "FAVORITES": "Favoritos",
@@ -1059,6 +1084,24 @@
             "UPDATE_SEARCH": "Buscando actualizaciones...",
             "UPDATE_TIME": "(Puede tardar hasta {{minutes}} minutos)",
             "WARNING": "El software se reiniciará tras la actualización del sistema. Durante este tiempo no se registran datos ni se controlan componentes. Asegúrese de que todo el sistema esté en un estado seguro."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Self-consumption optimization",
+                "CHARGE_FROM_GRID": "Charging from the grid",
+                "DELAY_CHARGE": "Delayed charging",
+                "DELAY_DISCHARGE": "Delayed discharging",
+                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
+                "DISCHARGE_TO_GRID": "Discharging to the grid",
+                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
+                "GRID_BUY_LIMIT": "Peak shaving",
+                "GRID_SELL_LIMIT": "Avoid feed-in limit",
+                "LIMIT_CHARGE": "Grid-optimized charging",
+                "UNDEFINED": "Unknown mode",
+                "ZERO": "No charging or discharging"
+            }
         }
     }
 }

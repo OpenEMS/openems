@@ -114,7 +114,10 @@ public class MyJsonServer {
 
 				if (sessionEvcss != null) {
 					for (AbstractManagedOcppEvcsComponent ocppEvcs : sessionEvcss) {
-						ocppEvcs.lostSession();
+						// The charging station might already be connected again with a new session
+						if (sessionIndex.equals(ocppEvcs.getSessionId())) {
+							ocppEvcs.lostSession();
+						}
 					}
 				}
 
@@ -122,6 +125,7 @@ public class MyJsonServer {
 				for (Entry<String, UUID> session : MyJsonServer.this.parent.ocppSessions.entrySet()) {
 					if (session.getValue().equals(sessionIndex)) {
 						ocppId = session.getKey();
+						break;
 					}
 				}
 
@@ -164,7 +168,7 @@ public class MyJsonServer {
 	 */
 	public void sendDefault(UUID session, Request request) {
 		try {
-			this.send(session, request).whenComplete((confirmation, throwable) -> {
+			this.send(session, request).whenComplete((confirmation, _) -> {
 				this.logDebug(confirmation.toString());
 			});
 		} catch (OccurenceConstraintException e) {

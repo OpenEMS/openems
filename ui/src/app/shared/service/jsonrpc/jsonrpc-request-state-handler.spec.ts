@@ -24,7 +24,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
     const currentEdge = signal(null);
     const authenticate = jasmine.createSpy("authenticate");
     const reconnectIfNeeded = jasmine.createSpy("reconnectIfNeeded");
-    const sendStateLessRequest = jasmine.createSpy("sendStateLessRequest");
+    const sendStatelessRequest = jasmine.createSpy("sendStatelessRequest");
     const navigate = jasmine.createSpy("navigate");
     const updateCurrentEdge = jasmine.createSpy("updateCurrentEdge");
 
@@ -33,7 +33,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         currentEdge.set(null);
         authenticate.and.resolveTo();
         reconnectIfNeeded.and.resolveTo();
-        sendStateLessRequest.calls.reset();
+        sendStatelessRequest.calls.reset();
         navigate.calls.reset();
         navigate.and.resolveTo(true);
         updateCurrentEdge.and.resolveTo(null);
@@ -41,7 +41,7 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
         const websocketMock = {
             state,
             reconnectIfNeeded,
-            sendStateLessRequest,
+            sendStatelessRequest: sendStatelessRequest,
             jsonRpcRequestHandler: handler,
             injector: null as Injector | null,
         };
@@ -87,10 +87,10 @@ describe("JsonrpcRequestStateHandler rejection handling", () => {
     });
 
     it("rejects a stateful request without sending it when state establishment fails", async () => {
-        await expectAsync(Websocket.prototype.sendStateFullRequest.call(websocket, request)).toBeRejectedWithError(
+        await expectAsync(Websocket.prototype.sendStatefulRequest.call(websocket, request)).toBeRejectedWithError(
             "Cannot subscribe to an edge: no edge selected.",
         );
-        expect(sendStateLessRequest).not.toHaveBeenCalled();
+        expect(sendStatelessRequest).not.toHaveBeenCalled();
     });
 
     it("propagates a reconnect rejection", async () => {

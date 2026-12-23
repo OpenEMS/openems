@@ -1,0 +1,120 @@
+import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
+import { Component, DummyConfig } from "src/app/shared/components/edge/edgeconfig.spec";
+import { TestContext, TestingUtils } from "src/app/shared/components/shared/testing/utils.spec";
+import { TimeOfUseTariffUtils, Utils } from "src/app/shared/utils/utils";
+import globalEn from "src/assets/i18n/en.json";
+import { ModeChartComponent } from "../new-navigation/chart/mode-chart";
+import { EssMode, EssModeSource, SharedEssModes } from "./ess-mode";
+
+describe("Storage mode translations", () => {
+    let testContext: TestContext;
+
+    beforeEach(async () => {
+        testContext = await TestingUtils.sharedSetup();
+        testContext.translate.setTranslation("en", globalEn, true);
+        testContext.translate.use("en");
+    });
+
+    it("uses single controller when enabled in beta", () => {
+        const source = SharedEssModes.getSource(config("BETA", true));
+
+        expect(source?.type).toBe("single-controller");
+    });
+
+    it("keeps legacy controller when single controller is installed in stable", () => {
+        const source = SharedEssModes.getSource(config("STABLE", true));
+
+        expect(source?.type).toBe("time-of-use-tariff");
+    });
+
+    it("keeps legacy controller when single controller is disabled in beta", () => {
+        const source = SharedEssModes.getSource(config("BETA", false));
+
+        expect(source?.type).toBe("time-of-use-tariff");
+    });
+
+    it("keeps legacy controller when single controller is not installed", () => {
+        const source = SharedEssModes.getSource(config("BETA", null));
+
+        expect(source?.type).toBe("time-of-use-tariff");
+    });
+
+    it("keeps legacy live labels when single controller translations are loaded", () => {
+        const getSingleModeLabel = SharedEssModes.createModeLabelConverter(testContext.translate);
+        const legacyLabel = Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(testContext.translate);
+
+        expect(getSingleModeLabel(EssMode.ChargeFromGrid50)).toBe("Charging from the grid");
+        expect(legacyLabel(TimeOfUseTariffUtils.State.ChargeGrid)).toBe("Charge from grid");
+        expect(getSingleModeLabel(EssMode.DelayCharge)).toBe("Delayed charging");
+        expect(legacyLabel(TimeOfUseTariffUtils.State.DelayCharge)).toBe("Delay charge");
+    });
+
+    it("uses single controller labels in chart when active in beta", () => {
+        const source = SharedEssModes.getSource(config("BETA", true));
+        if (source == null) {
+            throw new Error("Expected an active mode source");
+        }
+
+        const datasets = ModeChartComponent.getDatasets(
+            schedule(source, EssMode.ChargeFromGrid50),
+            source,
+            testContext.translate,
+        );
+
+        expect(datasets.map((dataset) => dataset.label)).toEqual(["Charging from the grid"]);
+    });
+
+    it("keeps legacy chart labels when single controller translations are already loaded", () => {
+        const source = SharedEssModes.getSource(config("STABLE", true));
+        if (source == null) {
+            throw new Error("Expected an active mode source");
+        }
+
+        const datasets = ModeChartComponent.getDatasets(
+            schedule(source, TimeOfUseTariffUtils.State.ChargeGrid),
+            source,
+            testContext.translate,
+        );
+
+        expect(datasets.map((dataset) => dataset.label)).toEqual(["Charge from grid"]);
+    });
+});
+
+function config(environment: "BETA" | "STABLE", singleEnabled: boolean | null) {
+    const components: Component[] = [
+        {
+            id: "_meta",
+            alias: "Meta",
+            factory: { id: "Core.Meta", natureIds: [] },
+            properties: { environment },
+        },
+        {
+            id: "ctrlTimeOfUse0",
+            alias: "Time of use",
+            factory: { id: "Controller.Ess.Time-Of-Use-Tariff", natureIds: [] },
+            properties: { enabled: true },
+        },
+    ];
+    if (singleEnabled != null) {
+        components.push({
+            id: "ctrlSingle0",
+            alias: "Single",
+            factory: { id: "Ess.Controller.Single", natureIds: [] },
+            properties: { enabled: singleEnabled },
+        });
+    }
+    return DummyConfig.from(...components);
+}
+
+function schedule(source: EssModeSource, mode: number): GetSchedule.Response {
+    return new GetSchedule.Response("test", {
+        data: [
+            {
+                timestamp: new Date().toISOString(),
+                type: "HISTORY",
+                _sum: {},
+                eshs: [{ id: source.component.id, mode }],
+            },
+        ],
+    });
+}

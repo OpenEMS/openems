@@ -1,5 +1,6 @@
 package io.openems.edge.core.appmanager;
 
+import static io.openems.edge.common.test.DummyUser.DUMMY_OWNER;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.LinkedHashSet;
@@ -71,6 +72,6 @@ public final class AppAssertions<//
 	}
 
 	private PARAMETER getParameter(PROPERTY property) {
-		return property.getParamter().apply(new Type.GetParameterValues<>(this.app, Language.DEFAULT));
+		return property.getParamter().apply(new Type.GetParameterValues<>(this.app, Language.DEFAULT, DUMMY_OWNER));
 	}
 }

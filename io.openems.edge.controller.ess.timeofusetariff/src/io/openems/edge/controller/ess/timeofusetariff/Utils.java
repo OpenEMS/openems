@@ -3,7 +3,6 @@ package io.openems.edge.controller.ess.timeofusetariff;
 import static com.google.common.math.Quantiles.percentiles;
 import static io.openems.common.utils.DateUtils.durationUntilNextQuarter;
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
-import static io.openems.common.utils.IntUtils.fitWithin;
 import static io.openems.common.utils.IntUtils.maxInt;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.AVOID_GRID_SELL_LIMIT;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.BALANCING;
@@ -37,10 +36,11 @@ import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.periods.PeriodData.Price;
 import io.openems.edge.ess.api.HybridEss;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
+import io.openems.edge.ess.controller.api.EssMode;
 
 /**
  * Utils for {@link TimeOfUseTariffController}.
- * 
+ *
  * <p>
  * All energy values are in [Wh] and positive, unless stated differently.
  */
@@ -55,6 +55,8 @@ public final class Utils {
 	 */
 	public static final float ESS_CHARGE_C_RATE = 0.5F;
 
+	static final int MAX_SOC_CHARGE_FROM_GRID = 99;
+
 	// TODO dynamic
 	public static final int ESS_DISCHARGE_TO_GRID_POWER = 5000; // [W]
 
@@ -66,14 +68,26 @@ public final class Utils {
 	public static final ChannelAddress SUM_ESS_DISCHARGE_POWER = new ChannelAddress("_sum", "EssDischargePower");
 	public static final ChannelAddress SUM_ESS_SOC = new ChannelAddress("_sum", "EssSoc");
 
+	static int calculateChargeFromGridPower(EssMode mode, int maxChargePower) {
+		final double factor = switch (mode) {
+		case CHARGE_FROM_GRID_25 -> 0.25;
+		case CHARGE_FROM_GRID_50 -> 0.50;
+		case CHARGE_FROM_GRID_75 -> 0.75;
+		case CHARGE_FROM_GRID_100 -> 1.0;
+		default //
+			-> throw new IllegalArgumentException("Unsupported Charge-from-Grid ESS mode: " + mode);
+		};
+
+		return (int) round(factor * maxChargePower);
+	}
+
 	static ApplyMode calculateApplyMode(//
 			Sum sum, ManagedSymmetricEss ess, GridLimit gridLimit,
 			DifferentModes.Period<StateMachine, OptimizationContext> period, StateMachine forceMode, Clock clock) {
 		final Integer gridActivePower = sum.getGridActivePower().get();
 		final Integer essActivePower = ess.getActivePower().get();
-		final Integer productionActivePower = sum.getProductionActivePower().get();
 
-		if (gridActivePower == null || essActivePower == null || productionActivePower == null || period == null) {
+		if (gridActivePower == null || essActivePower == null || period == null) {
 			return new ApplyMode(BALANCING, null);
 		}
 
@@ -94,7 +108,7 @@ public final class Utils {
 			yield calculateLimitCharge(ess, essActivePower, limitChargePower, balancingSetpoint);
 		}
 		case DISCHARGE_CONSUMPTION, AVOID_GRID_SELL_LIMIT ->
-			calculateDischargeConsumption(balancingSetpoint, productionActivePower);
+			calculateDischargeConsumption(balancingSetpoint, sum.getProductionActivePower().get());
 		};
 
 		return postProcessApplyMode(applyMode, balancingSetpoint, gridLimit.activeGridBuySoftLimit(),
@@ -188,7 +202,11 @@ public final class Utils {
 	}
 
 	static ApplyMode calculateDischargeConsumption(//
-			int balancingSetpoint, int productionActivePower) {
+			int balancingSetpoint, Integer productionActivePower) {
+		if (productionActivePower == null) {
+			return new ApplyMode(BALANCING, balancingSetpoint);
+		}
+
 		final int dischargeConsumptionSetpoint = balancingSetpoint + productionActivePower;
 		return new ApplyMode(DISCHARGE_CONSUMPTION, dischargeConsumptionSetpoint);
 	}
@@ -215,11 +233,11 @@ public final class Utils {
 	/**
 	 * Calculates the default ESS charge power per period in
 	 * {@link StateMachine#CHARGE_GRID}.
-	 * 
+	 *
 	 * <p>
 	 * Applies {@link #ESS_CHARGE_C_RATE} with the minimum of usable ESS energy or
 	 * predicted consumption energy that cannot be supplied from production.
-	 * 
+	 *
 	 * @param goc                   the {@link GlobalOptimizationContext}
 	 * @param maxEnergyInChargeGrid the Max-Energy in [Wh] in CHARGE_GRID
 	 * @return the value in [W]
@@ -275,7 +293,7 @@ public final class Utils {
 		return (int) round(//
 				refs.build().stream() //
 						// filter negative and very large values
-						.map(v -> fitWithin(0, maxEnergyInChargeGrid, v)) //
+						.map(v -> Math.clamp(v, 0, maxEnergyInChargeGrid)) //
 						.average() //
 						.orElse(maxEnergyInChargeGrid) //
 						* ESS_CHARGE_C_RATE);

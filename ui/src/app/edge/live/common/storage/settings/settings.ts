@@ -4,22 +4,36 @@ import { AlertController } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
 import { TranslateService } from "@ngx-translate/core";
 import { format } from "date-fns";
+import { takeUntil } from "rxjs";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { MetaComponent } from "src/app/shared/components/edge/config-components/meta/meta";
 import { ModalComponentsModule } from "src/app/shared/components/modal/modal.module";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { Name } from "src/app/shared/components/shared/name";
-import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
+import { AbstractFormlyComponent, OeFormlyAdvancedFields, OeFormlyField, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
 import { LiveDataServiceProvider } from "src/app/shared/provider/live-data-service-provider";
 import { LocaleProvider } from "src/app/shared/provider/locale-provider";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
+import { Language } from "src/app/shared/type/language";
 import { Role } from "src/app/shared/type/role";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { DateUtils } from "src/app/shared/utils/date/dateutils";
 import { DateTimeFormats, DateTimeUtils } from "src/app/shared/utils/datetime/datetime-utils";
+import { extractErrorMessage } from "src/app/shared/utils/error/error.utils";
+import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { NumberUtils } from "src/app/shared/utils/number/number-utils";
+import { SharedEssModes } from "../shared/ess-mode";
+import cz from "../shared/i18n/cz.json";
+import de from "../shared/i18n/de.json";
+import en from "../shared/i18n/en.json";
+import es from "../shared/i18n/es.json";
+import fr from "../shared/i18n/fr.json";
+import ja from "../shared/i18n/ja.json";
+import lt from "../shared/i18n/lt.json";
+import nl from "../shared/i18n/nl.json";
+import sv from "../shared/i18n/sv.json";
 import { SharedStorage } from "../shared/shared";
 
 @Component({
@@ -48,12 +62,41 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME = "_PropertyTargetTime";
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_SOC = "_PropertyTargetSoc";
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME_BUFFER = "_PropertyTargetTimeBuffer";
+    private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TERMINATION_BUFFER = "_PropertyTerminationBuffer";
     private static CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_EXPECTED_EPOCH_SECONDS = "ExpectedStartEpochSeconds";
     private static CHANNEL_ID_META_IS_ESS_CHARGE_FROM_GRID_ALLOWED = "IsEssChargeFromGridAllowed";
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
     private readonly alertCtrl = inject(AlertController);
+    private readonly translationsReady: Promise<void>;
+
+    constructor() {
+        super();
+        this.translationsReady = Language.normalizeAdditionalTranslationFiles({
+            cs: cz,
+            de,
+            en,
+            es,
+            fr,
+            ja,
+            lt,
+            nl,
+            sv,
+        }).then((translations) => {
+            for (const { lang, translation, shouldMerge } of translations) {
+                this.translate.setTranslation(lang, translation, shouldMerge);
+            }
+        });
+    }
 
     private static CONTROL_NAME_PREFIX = (component: EdgeConfig.Component) => component.id + "-";
+    private static FORMCONTROL_GRID_SELL_OPTIMIZATION = (singleController: EdgeConfig.Component): string =>
+        CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(singleController) + "gridSellOptimization";
+    private static FORMCONTROL_GRID_OPTIMIZED_CHARGE = (singleController: EdgeConfig.Component): string =>
+        CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(singleController) + "gridOptimizedCharge";
+    private static FORMCONTROL_GRID_BUY_OPTIMIZATION = (singleController: EdgeConfig.Component): string =>
+        CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(singleController) + "gridBuyOptimization";
+    private static FORMCONTROL_CHARGE_FROM_GRID_ENABLED = (singleController: EdgeConfig.Component): string =>
+        CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(singleController) + "chargeFromGridEnabled";
     private static FORMCONTROL_META_IS_ESS_CHARGE_FROM_GRID_ALLOWED: (essComponent: EdgeConfig.Component) => string = (
         essComponent,
     ) => CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(essComponent) + "isEssChargeFromGridAllowed";
@@ -79,6 +122,10 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         essComponent: EdgeConfig.Component,
     ) => string = (essComponent) =>
         CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(essComponent) + "prepareBatteryExtensionTargetTimeBuffer";
+    private static FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER: (
+        essComponent: EdgeConfig.Component,
+    ) => string = (essComponent) =>
+        CommonStorageSettingsComponent.CONTROL_NAME_PREFIX(essComponent) + "prepareBatteryExtensionTerminationBuffer";
     private static FORMCONTROL_PREPARE_BATTERY_EXTENSION_EXPECTED_EPOCH_SECONDS: (
         essComponent: EdgeConfig.Component,
     ) => string = (essComponent) =>
@@ -99,36 +146,28 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
 
         return [
             {
-                type: "horizontal-line",
-                hide: hideWhenReserveDisabled,
-            },
-            {
-                type: "info-line",
-                name: translate.instant("EDGE.INDEX.WIDGETS.STORAGE.GRID_CHARGE_ALLOWED_INFO"),
+                type: "card-line",
+                text: translate.instant("EDGE.INDEX.WIDGETS.STORAGE.GRID_CHARGE_ALLOWED_INFO"),
+                icon: { name: "oe-info", size: "large", color: "primary" },
                 link: {
                     text: translate.instant("EDGE.INDEX.GRID.SETTINGS_LINK"),
                     callback: navigateToGridSettings,
                 },
-                icon: { name: "oe-info", color: "primary", size: "large" },
                 hide: (field) =>
                     hideWhenReserveDisabled(field) ||
                     NumberUtils.numberToBooleanOrElse(field[isEssChargeFromGridAllowed], false) !== true,
             },
             {
-                type: "info-line",
-                name: translate.instant("EDGE.INDEX.WIDGETS.STORAGE.GRID_CHARGE_NOT_ALLOWED_INFO"),
+                type: "card-line",
+                text: translate.instant("EDGE.INDEX.WIDGETS.STORAGE.GRID_CHARGE_NOT_ALLOWED_INFO"),
+                icon: { name: "oe-info", size: "large", color: "primary" },
                 link: {
                     text: translate.instant("EDGE.INDEX.GRID.SETTINGS_LINK"),
                     callback: navigateToGridSettings,
                 },
-                icon: { name: "oe-info", color: "primary", size: "large" },
                 hide: (field) =>
                     hideWhenReserveDisabled(field) ||
                     NumberUtils.numberToBooleanOrElse(field[isEssChargeFromGridAllowed], true) !== false,
-            },
-            {
-                type: "horizontal-line",
-                hide: hideWhenReserveDisabled,
             },
         ];
     }
@@ -141,6 +180,23 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             return null;
         }
         return { name, value: value.value };
+    }
+
+    private static findEnabledControllerForSingleEss(
+        config: EdgeConfig,
+        factoryId: string,
+        singleController: EdgeConfig.Component,
+    ): EdgeConfig.Component | null {
+        const essId = singleController.getPropertyFromComponent<string>("ess.id") ?? "ess0";
+        return (
+            config
+                .getComponentsByFactory(factoryId)
+                .find(
+                    (component) =>
+                        (component.isEnabled === true || component.hasPropertyValue("enabled", true) === true) &&
+                        (component.getPropertyFromComponent<string>("ess.id") ?? "ess0") === essId,
+                ) ?? null
+        );
     }
 
     public override getFormGroup(): FormGroup {
@@ -168,6 +224,12 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 );
                 formGroup.addControl(
                     CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME_BUFFER(
+                        essComponent,
+                    ),
+                    new FormControl(null),
+                );
+                formGroup.addControl(
+                    CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER(
                         essComponent,
                     ),
                     new FormControl(null),
@@ -208,13 +270,86 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
             }
         }
 
+        const singleController = SharedEssModes.getActiveSingleController(config);
+        if (singleController == null) {
+            return formGroup;
+        }
+
+        const rawGridSellOptimization = singleController.getPropertyFromComponent<boolean | string>(
+            "gridSellOptimization",
+        );
+        const gridSellOptimizationEnabled = rawGridSellOptimization !== false && rawGridSellOptimization !== "false";
+        formGroup.addControl(
+            CommonStorageSettingsComponent.FORMCONTROL_GRID_SELL_OPTIMIZATION(singleController),
+            new FormControl(gridSellOptimizationEnabled, {
+                nonNullable: true,
+            }),
+        );
+
+        const gridOptimizedCharge = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+            config,
+            "Controller.Ess.GridOptimizedCharge",
+            singleController,
+        );
+        if (gridOptimizedCharge != null) {
+            formGroup.addControl(
+                CommonStorageSettingsComponent.FORMCONTROL_GRID_OPTIMIZED_CHARGE(singleController),
+                new FormControl(gridOptimizedCharge.getPropertyFromComponent<string>("mode") !== "OFF", {
+                    nonNullable: true,
+                }),
+            );
+        }
+
+        const timeOfUse = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+            config,
+            "Controller.Ess.Time-Of-Use-Tariff",
+            singleController,
+        );
+        if (timeOfUse == null) {
+            return formGroup;
+        }
+
+        const gridBuyOptimization = new FormControl(timeOfUse.getPropertyFromComponent<string>("mode") !== "OFF", {
+            nonNullable: true,
+        });
+        formGroup.addControl(
+            CommonStorageSettingsComponent.FORMCONTROL_GRID_BUY_OPTIMIZATION(singleController),
+            gridBuyOptimization,
+        );
+        const controlMode = timeOfUse.getPropertyFromComponent<string>("controlMode");
+        const gridChargeAllowed =
+            config.getPropertyFromComponentId<boolean>("_meta", "isEssChargeFromGridAllowed") === true;
+        const chargeFromGrid = new FormControl(
+            {
+                value: controlMode === "CHARGE_CONSUMPTION" || controlMode === "DISCHARGE_TO_GRID",
+                disabled: gridBuyOptimization.value !== true || gridChargeAllowed === false,
+            },
+            { nonNullable: true },
+        );
+        formGroup.addControl(
+            CommonStorageSettingsComponent.FORMCONTROL_CHARGE_FROM_GRID_ENABLED(singleController),
+            chargeFromGrid,
+        );
+        gridBuyOptimization.valueChanges.pipe(takeUntil(this.stopOnDestroy)).subscribe((enabled) => {
+            if (enabled === false && chargeFromGrid.value === true) {
+                chargeFromGrid.setValue(false, { emitEvent: false });
+                chargeFromGrid.markAsDirty();
+            }
+            if (enabled === true && gridChargeAllowed === true) {
+                chargeFromGrid.enable({ emitEvent: false });
+            } else {
+                chargeFromGrid.disable({ emitEvent: false });
+            }
+        });
+
         return formGroup;
     }
 
-    protected override generateView(viewContext: ViewContext): OeFormlyView {
+    protected override async generateView(viewContext: ViewContext): Promise<OeFormlyView> {
+        await this.translationsReady;
         const lines: OeFormlyField[] = [];
         const essComponents: EdgeConfig.Component[] = SharedStorage.getEssComponents(viewContext.config);
-
+        const singleController = SharedEssModes.getActiveSingleController(viewContext.config);
         for (const essComponent of essComponents) {
             const emergencyReserveCtrl =
                 viewContext.config
@@ -232,11 +367,114 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 });
             }
 
-            lines.push(...this.getEmergencyReserveForEss(essComponent, emergencyReserveCtrl, viewContext.config));
+            const essLines = this.getEmergencyReserveForEss(essComponent, emergencyReserveCtrl);
 
             if (viewContext.edge.roleIsAtLeast(Role.INSTALLER)) {
-                lines.push(
+                essLines.push(
                     ...this.getPrepareBatteryExtensionForEss(essComponent, viewContext.config, viewContext.translate),
+                );
+            }
+
+            if (essLines.length > 0) {
+                lines.push(
+                    OeFormlyAdvancedFields.SECTION_TITLE_LINE(
+                        viewContext.translate.instant("EDGE.INDEX.ENERGYMONITOR.STORAGE"),
+                    ),
+                    ...essLines,
+                );
+            }
+        }
+
+        if (singleController != null) {
+            const translate = viewContext.translate;
+            if (lines.length > 0) {
+                lines.push({ type: "horizontal-line" });
+            }
+            lines.push(
+                OeFormlyAdvancedFields.SECTION_TITLE_LINE(translate.instant("STORAGE_SETTINGS.FEED_IN_AND_GRID")),
+                {
+                    type: "toggle-line",
+                    controlName: CommonStorageSettingsComponent.FORMCONTROL_GRID_SELL_OPTIMIZATION(singleController),
+                    name: translate.instant("STORAGE_SETTINGS.FEED_IN_OPTIMIZATION"),
+                },
+                {
+                    type: "info-line",
+                    html: translate.instant("STORAGE_SETTINGS.FEED_IN_OPTIMIZATION_DESCRIPTION"),
+                    lineStyle: "color: var(--ion-text-color-secondary);",
+                },
+            );
+            const gridOptimizedChargeController = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+                viewContext.config,
+                "Controller.Ess.GridOptimizedCharge",
+                singleController,
+            );
+            if (gridOptimizedChargeController != null) {
+                lines.push(
+                    {
+                        type: "toggle-line",
+                        controlName: CommonStorageSettingsComponent.FORMCONTROL_GRID_OPTIMIZED_CHARGE(singleController),
+                        name: translate.instant("STORAGE_SETTINGS.GRID_OPTIMIZED_CHARGE"),
+                    },
+                    {
+                        type: "info-line",
+                        html: translate.instant("STORAGE_SETTINGS.GRID_OPTIMIZED_CHARGE_DESCRIPTION"),
+                        lineStyle: "color: var(--ion-text-color-secondary);",
+                    },
+                );
+            }
+            const timeOfUseController = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+                viewContext.config,
+                "Controller.Ess.Time-Of-Use-Tariff",
+                singleController,
+            );
+            if (timeOfUseController != null) {
+                const gridBuyOptimizationControl =
+                    CommonStorageSettingsComponent.FORMCONTROL_GRID_BUY_OPTIMIZATION(singleController);
+                const gridChargeAllowed =
+                    viewContext.config.getPropertyFromComponentId<boolean>("_meta", "isEssChargeFromGridAllowed") ===
+                    true;
+                lines.push(
+                    { type: "horizontal-line" },
+                    OeFormlyAdvancedFields.SECTION_TITLE_LINE(translate.instant("STORAGE_SETTINGS.DYNAMIC_TARIFF")),
+                    {
+                        type: "toggle-line",
+                        controlName: gridBuyOptimizationControl,
+                        name: translate.instant("STORAGE_SETTINGS.GRID_BUY_OPTIMIZATION"),
+                    },
+                    {
+                        type: "info-line",
+                        html: translate.instant("STORAGE_SETTINGS.GRID_BUY_OPTIMIZATION_DESCRIPTION"),
+                        lineStyle: "color: var(--ion-text-color-secondary);",
+                    },
+                    {
+                        type: "toggle-line",
+                        controlName:
+                            CommonStorageSettingsComponent.FORMCONTROL_CHARGE_FROM_GRID_ENABLED(singleController),
+                        name: translate.instant("STORAGE_SETTINGS.CHARGE_FROM_GRID"),
+                    },
+                    {
+                        type: "info-line",
+                        html: translate.instant("STORAGE_SETTINGS.CHARGE_FROM_GRID_DESCRIPTION"),
+                        lineStyle: "color: var(--ion-text-color-secondary);",
+                    },
+                    {
+                        type: "card-line",
+                        text: translate.instant("STORAGE_SETTINGS.GRID_PERMISSION_REQUIRED"),
+                        icon: { name: "oe-info", size: "large", color: "primary" },
+                        link: {
+                            text: translate.instant("EDGE.INDEX.GRID.SETTINGS_LINK"),
+                            callback: () => {
+                                void this.navigationService.navigateAbsoluteById("grid-settings");
+                            },
+                        },
+                        hide: (field) => field[gridBuyOptimizationControl] !== true || gridChargeAllowed === true,
+                    },
+                    {
+                        type: "card-line",
+                        text: translate.instant("STORAGE_SETTINGS.GRID_BUY_OPTIMIZATION_REQUIRED"),
+                        icon: { name: "oe-info", size: "large", color: "primary" },
+                        hide: (field) => field[gridBuyOptimizationControl] === true,
+                    },
                 );
             }
         }
@@ -244,6 +482,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         return {
             lines: lines,
             title: viewContext.translate.instant("MENU.SETTINGS"),
+            useCiFont: true,
             component: new EdgeConfig.Component(),
             edge: viewContext.edge,
         };
@@ -325,6 +564,17 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                         CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME_BUFFER,
                     ),
                 );
+                this.setFormControlSafelyWithChannel(
+                    this.form(),
+                    CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER(
+                        essComponent,
+                    ),
+                    currentData,
+                    new ChannelAddress(
+                        prepareBatteryExtensionCtrl.id,
+                        CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TERMINATION_BUFFER,
+                    ),
+                );
                 this.setFormControlSafelyWithBooleanChannel(
                     this.form(),
                     CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME_SPECIFIED(
@@ -382,8 +632,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_SOC,
                     CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME,
                     CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME_BUFFER,
+                    CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TERMINATION_BUFFER,
                     CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_TIME_SPECIFIED,
-                    CommonStorageSettingsComponent.CHANNEL_ID_PREPARE_BATTERY_EXTENSION_PROPERTY_TARGET_SOC,
                 ];
                 channelAddresses.push(
                     ...allChannels.map((channelId) => new ChannelAddress(prepareBatteryExtensionCtrl.id, channelId)),
@@ -432,10 +682,12 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
         const essComponents = SharedStorage.getEssComponents(config);
+        const singleController = SharedEssModes.getActiveSingleController(config);
 
         const requiresConfirmation = essComponents.some(
             (essComponent) =>
-                formGroup.get(
+                FormUtils.findFormControlSafely(
+                    formGroup,
                     CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_IS_RUNNING(essComponent),
                 )?.value === true,
         );
@@ -486,7 +738,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 .find((el) => el.getPropertyFromComponent("ess.id") == essComponent.id);
             if (prepareBatteryExtensionCtrl != null) {
                 const targetTime = DateTimeUtils.formatToISOZonedDateTime(
-                    formGroup.get(
+                    FormUtils.findFormControlSafely(
+                        formGroup,
                         CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME(essComponent),
                     )?.value ?? null,
                     DateTimeUtils.getLocaleTimeZone(),
@@ -494,7 +747,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 const updateObj: Parameters<Edge["updateComponentConfig"]>[2] = [
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "isRunning",
-                        formGroup.get(
+                        FormUtils.findFormControlSafely(
+                            formGroup,
                             CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_IS_RUNNING(
                                 essComponent,
                             ),
@@ -503,7 +757,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     { name: "targetTime", value: targetTime },
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "targetTimeSpecified",
-                        formGroup.get(
+                        FormUtils.findFormControlSafely(
+                            formGroup,
                             CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME_SPECIFIED(
                                 essComponent,
                             ),
@@ -511,7 +766,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     ),
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "targetSoc",
-                        formGroup.get(
+                        FormUtils.findFormControlSafely(
+                            formGroup,
                             CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_SOC(
                                 essComponent,
                             ),
@@ -519,7 +775,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     ),
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "targetTimeBuffer",
-                        formGroup.get(
+                        FormUtils.findFormControlSafely(
+                            formGroup,
                             CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME_BUFFER(
                                 essComponent,
                             ),
@@ -536,22 +793,100 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 const updateObj: Parameters<Edge["updateComponentConfig"]>[2] = [
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "isReserveSocEnabled",
-                        formGroup.get(
+                        FormUtils.findFormControlSafely(
+                            formGroup,
                             CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_ENABLED(essComponent),
                         ),
                     ),
                     CommonStorageSettingsComponent.getUpdateComponentPropertyEntry(
                         "reserveSoc",
-                        formGroup.get(CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_SOC(essComponent)),
+                        FormUtils.findFormControlSafely(
+                            formGroup,
+                            CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_SOC(essComponent),
+                        ),
                     ),
                 ].filter((entry) => entry != null);
                 updateArray.set(emergencyReserveCtrl.id, updateObj);
             }
         }
 
-        for (const controllerId of updateArray.keys()) {
-            const controllerProperties = updateArray.get(controllerId) ?? [];
-            await edge.updateComponentConfig(websocket, controllerId, controllerProperties);
+        if (singleController != null) {
+            const gridSellOptimization = FormUtils.findFormControlSafely(
+                formGroup,
+                CommonStorageSettingsComponent.FORMCONTROL_GRID_SELL_OPTIMIZATION(singleController),
+            );
+            if (gridSellOptimization?.dirty === true) {
+                updateArray.set(singleController.id, [
+                    { name: "gridSellOptimization", value: gridSellOptimization.value === true },
+                ]);
+            }
+
+            const gridOptimizedCharge = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+                config,
+                "Controller.Ess.GridOptimizedCharge",
+                singleController,
+            );
+            if (gridOptimizedCharge != null) {
+                const gridOptimizedChargeControl = FormUtils.findFormControlSafely(
+                    formGroup,
+                    CommonStorageSettingsComponent.FORMCONTROL_GRID_OPTIMIZED_CHARGE(singleController),
+                );
+                if (gridOptimizedChargeControl?.dirty === true) {
+                    updateArray.set(gridOptimizedCharge.id, [
+                        { name: "mode", value: gridOptimizedChargeControl.value === true ? "AUTOMATIC" : "OFF" },
+                    ]);
+                }
+            }
+
+            const timeOfUse = CommonStorageSettingsComponent.findEnabledControllerForSingleEss(
+                config,
+                "Controller.Ess.Time-Of-Use-Tariff",
+                singleController,
+            );
+            if (timeOfUse != null) {
+                const properties: Parameters<Edge["updateComponentConfig"]>[2] = [];
+                const gridBuyOptimization = FormUtils.findFormControlSafely(
+                    formGroup,
+                    CommonStorageSettingsComponent.FORMCONTROL_GRID_BUY_OPTIMIZATION(singleController),
+                );
+                if (gridBuyOptimization?.dirty === true) {
+                    properties.push({ name: "mode", value: gridBuyOptimization.value === true ? "AUTOMATIC" : "OFF" });
+                }
+                const chargeFromGrid = FormUtils.findFormControlSafely(
+                    formGroup,
+                    CommonStorageSettingsComponent.FORMCONTROL_CHARGE_FROM_GRID_ENABLED(singleController),
+                );
+                if (
+                    chargeFromGrid?.dirty === true &&
+                    (chargeFromGrid.enabled === true || chargeFromGrid.value === false)
+                ) {
+                    properties.push({
+                        name: "controlMode",
+                        value: chargeFromGrid.value === true ? "CHARGE_CONSUMPTION" : "DELAY_DISCHARGE",
+                    });
+                }
+                if (properties.length > 0) {
+                    updateArray.set(timeOfUse.id, properties);
+                }
+            }
+        }
+
+        service.startSpinner("formly-field-modal");
+        try {
+            for (const controllerId of updateArray.keys()) {
+                const controllerProperties = updateArray.get(controllerId) ?? [];
+                await edge.updateComponentConfig(websocket, controllerId, controllerProperties);
+            }
+            this.skipCurrentData = true;
+            formGroup.markAsPristine();
+            service.toast(this.translate.instant("GENERAL.CHANGE_ACCEPTED"), "success");
+        } catch (reason) {
+            service.toast(
+                this.translate.instant("GENERAL.CHANGE_FAILED") + "\n" + extractErrorMessage(reason),
+                "danger",
+            );
+        } finally {
+            service.stopSpinner("formly-field-modal");
         }
     }
 
@@ -570,7 +905,6 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     controlName:
                         CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_IS_RUNNING(essComponent),
                     name: translate.instant("EDGE.INDEX.RETROFITTING.OPTIMAL"),
-                    style: { name: { fontWeight: "bold" } },
                 },
                 {
                     type: "buttons-from-form-control-line",
@@ -653,6 +987,13 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                                 )
                             ];
 
+                        const terminationBuffer =
+                            field[
+                                CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER(
+                                    essComponent,
+                                )
+                            ];
+
                         if (epochSeconds == null || targetTimeDate == null) {
                             return translate.instant(
                                 "EDGE.INDEX.RETROFITTING.INFORMATION_FOR_PLANNED_EXPANSION_INVALID_TARGET_DATE",
@@ -664,7 +1005,10 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                             targetDate: format(targetTimeDate, DateTimeFormats.DAY_MONTH_YEAR),
                             targetTime: format(targetTimeDate, DateTimeFormats.HOUR_MINUTE),
                             targetSoc: targetSoc,
-                            targetTimeBuffer: targetTimeBuffer,
+                            targetTimeBuffer:
+                                terminationBuffer == null || targetTimeBuffer == null
+                                    ? null
+                                    : terminationBuffer + targetTimeBuffer,
                         });
                     },
                     hide: (field) =>
@@ -698,7 +1042,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                                 ],
                             targetTimeBuffer:
                                 field[
-                                    CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME_BUFFER(
+                                    CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER(
                                         essComponent,
                                     )
                                 ],
@@ -729,7 +1073,6 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
     private getEmergencyReserveForEss(
         essComponent: EdgeConfig.Component,
         emergencyReserveCtrl: EdgeConfig.Component | null,
-        config: EdgeConfig,
     ): OeFormlyField[] {
         const lines: OeFormlyField[] = [];
         if (emergencyReserveCtrl != null) {
@@ -738,7 +1081,7 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                     type: "toggle-line-with-formcontrol-value",
                     controlName: CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_ENABLED(essComponent),
                     name: this.translate.instant("EDGE.INDEX.EMERGENCY_RESERVE.EMERGENCY_RESERVE"),
-                    style: { name: { fontWeight: "bold" } },
+                    style: { name: { fontWeight: "600", fontSize: "medium" } },
                     togglePrefix: (value) => {
                         return Converter.STATE_IN_PERCENT(
                             value[CommonStorageSettingsComponent.FORMCONTROL_EMERGENCY_RESERVE_SOC(essComponent)],
@@ -747,15 +1090,8 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                 },
                 {
                     type: "info-line",
-                    icon: { color: "medium", name: "information-outline", size: "large" },
-                    name: [
-                        {
-                            text: this.translate.instant(
-                                "EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER",
-                            ),
-                            lineStyle: "font-size: smaller",
-                        },
-                    ],
+                    html: this.translate.instant("EDGE.INDEX.EMERGENCY_RESERVE.INFO_FOR_EMERGENCY_RESERVE_SLIDER"),
+                    lineStyle: "color: var(--ion-text-color-secondary);",
                 },
                 {
                     type: "range-button-from-form-control-line",

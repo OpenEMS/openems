@@ -13,7 +13,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
-import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.braiinsos.api.BraiinsApi;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
@@ -28,7 +27,6 @@ class ControllerBraiinsSingleImplTest {
 
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerBraiinsSingleImpl(() -> api))//
-				.addReference("configurationAdmin", new DummyConfigurationAdmin())//
 				.addReference("componentManager", new DummyComponentManager(clock))//
 				.addReference("httpBridgeFactory", mock(BridgeHttpFactory.class))//
 				.activate(MyConfig.create()//
@@ -55,7 +53,6 @@ class ControllerBraiinsSingleImplTest {
 
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerBraiinsSingleImpl(() -> api))//
-				.addReference("configurationAdmin", new DummyConfigurationAdmin())//
 				.addReference("componentManager", new DummyComponentManager(clock))//
 				.addReference("httpBridgeFactory", mock(BridgeHttpFactory.class))//
 				.activate(MyConfig.create()//
@@ -75,13 +72,12 @@ class ControllerBraiinsSingleImplTest {
 	void testRun_ShouldRetry_whenFailedModeChange() throws Exception {
 		final var api = mock(BraiinsApi.class);
 		final var callCount = new AtomicInteger();
-		when(api.callActionResume()).thenAnswer(ignore -> callCount.getAndIncrement() == 0 //
+		when(api.callActionResume()).thenAnswer(_ -> callCount.getAndIncrement() == 0 //
 				? CompletableFuture.failedFuture(new RuntimeException("boom")) //
 				: CompletableFuture.completedFuture(null));
 
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerBraiinsSingleImpl(() -> api))//
-				.addReference("configurationAdmin", new DummyConfigurationAdmin())//
 				.addReference("componentManager", new DummyComponentManager(clock))//
 				.addReference("httpBridgeFactory", mock(BridgeHttpFactory.class))//
 				.activate(MyConfig.create()//
@@ -106,7 +102,6 @@ class ControllerBraiinsSingleImplTest {
 
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerBraiinsSingleImpl(() -> api))//
-				.addReference("configurationAdmin", new DummyConfigurationAdmin())//
 				.addReference("componentManager", new DummyComponentManager(clock))//
 				.addReference("httpBridgeFactory", mock(BridgeHttpFactory.class))//
 				.activate(MyConfig.create()//

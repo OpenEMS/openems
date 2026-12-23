@@ -3,7 +3,7 @@
     @if (textIndent) {
       <tr [style.text-indent]="textIndent">
         <!-- Name of Parameter on the left side -->
-        <td [style.width]="(leftColumnWidth ?? 50) + '%'" class="align_left" [style]="lineStyle?.name ?? {}">
+        <td [style.width]="(leftColumnWidth ?? 50) + '%'" class="align_left" [class.toggle-name]="control?.type === 'TOGGLE'" [style]="lineStyle?.name ?? {}">
           @if (displayName()) {
             {{ displayName() }}
           }
@@ -24,8 +24,16 @@
           <!-- 'Input' Line, name and changeable value -->
           @if (control.type === "INPUT") {
             <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" class="align_right" [formGroup]="formGroup">
-              <ion-item>
-                <ion-input class="regularFont" type="control?.properties?.unit ?? number" style="text-align: right" tabindex="0" [formControlName]="controlName" label-placement="floating" [value]="formGroup.controls[controlName].value" label="&nbsp;{{ control?.properties?.unit ?? 'W' }}&nbsp;" labelPlacement="end"> </ion-input>
+              <ion-item lines="none">
+                @let inputType = control.properties?.type ?? "number";
+                @let unit = control.properties?.unit ?? "W";
+
+                <!-- Ionic matches its numeric value accessor against a static type="number" at compile time. -->
+                @if (inputType === "number") {
+                  <ion-input type="number" [formControlName]="controlName" [errorText]="inputErrorText()" class="regularFont" style="text-align: right" tabindex="0" label="&nbsp;{{ unit }}&nbsp;" labelPlacement="end"></ion-input>
+                } @else {
+                  <ion-input [type]="inputType" [formControlName]="controlName" [errorText]="inputErrorText()" class="regularFont" style="text-align: right" tabindex="0" label="&nbsp;{{ unit }}&nbsp;" labelPlacement="end"></ion-input>
+                }
               </ion-item>
             </td>
           }
@@ -58,17 +66,6 @@
           }
           @if (control.type === "BUTTON") {
             <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" [formGroup]="formGroup" class="align_right">
-              @if (control.button?.icon) {
-                <ion-button slot="end" button (click)="control.button.callback()">
-                  {{ control.button.name }}
-                  <ion-icon slot="start" [name]="control.button.icon.name"></ion-icon>
-                </ion-button>
-              }
-            </td>
-          }
-        } @else if (control) {
-          @if (control.type === "BUTTON") {
-            <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" class="align_right">
               @if (control.button?.icon) {
                 <ion-button slot="end" button (click)="control.button.callback()">
                   {{ control.button.name }}

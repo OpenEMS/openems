@@ -17,7 +17,7 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	@AttributeDefinition(name = "Is enabled?", description = "Is this Component enabled?")
 	boolean enabled() default true;
 
-	@AttributeDefinition(name = "Fixed Grid-Sell Price", description = "Fixed price for electricity sold to the grid")
+	@AttributeDefinition(name = "Fixed Grid-Sell Price [Currency/MWh]", description = "Fixed price for electricity sold to the grid, in the currency configured in Core.Meta per MWh.")
 	double fixedGridSellPrice() default 0.0;
 
 	String webconsole_configurationFactory_nameHint() default "Tariff Manual Fixed Grid-Sell [{id}]";

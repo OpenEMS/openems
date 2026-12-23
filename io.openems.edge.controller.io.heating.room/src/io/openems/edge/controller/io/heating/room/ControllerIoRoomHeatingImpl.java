@@ -32,7 +32,6 @@ import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.io.api.DigitalOutput;
@@ -448,6 +447,6 @@ public class ControllerIoRoomHeatingImpl extends AbstractOpenemsComponent implem
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, JSCalendar.VOID_SERIALIZER, //
 				() -> this.schedule, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(), "schedule"));
+				new JSCalendarApi.OsgiEventStoreHandler<Void>(this.componentManager, this.id(), "schedule"));
 	}
 }

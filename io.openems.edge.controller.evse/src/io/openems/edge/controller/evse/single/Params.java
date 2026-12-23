@@ -8,8 +8,10 @@ import java.time.Clock;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
+import io.openems.edge.common.userevent.StoredUserEvent;
+import io.openems.edge.common.userevent.manager.UserEvents;
 import io.openems.edge.controller.evse.single.Types.History;
-import io.openems.edge.controller.evse.single.Types.Payload;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 
 /**
@@ -35,9 +37,9 @@ public record Params(//
 		 */
 		Integer activePower, //
 		/**
-		 * The recorded Session-Energy.
+		 * Details of the current charge session; can't be null.
 		 */
-		int sessionEnergy, //
+		ChargeSession chargeSession, //
 		/**
 		 * The configured Session-Energy Limit; possibly null.
 		 */
@@ -58,10 +60,8 @@ public record Params(//
 		 * The CombinedAbilities of Charge-Point and Electric-Vehicle.
 		 */
 		CombinedAbilities combinedAbilities, //
-		/**
-		 * JSCalendar configuration.
-		 */
-		JSCalendar.Tasks<Payload> tasks) {
+		UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents //
+) {
 
 	/**
 	 * Return if it's currently possible to do a phase switch.
@@ -119,39 +119,40 @@ public record Params(//
 		return oppositeApplySetPoint;
 	}
 
-	/**
-	 * Returns a {@link JsonSerializer} for a {@link EshConfig}.
-	 *
-	 * @param clock the {@link Clock}
-	 * @return the created {@link JsonSerializer}
-	 */
 	public static JsonSerializer<Params> serializer(Clock clock) {
 		return jsonObjectSerializer(json -> {
+			final var combinedAbilities = json.getObject("combinedAbilities", CombinedAbilities.serializer());
+			final var chargeSession = ChargeSession.create(clock, json.getInt("sessionEnergy"));
+			final var tasks = json.getObjectOrNull("tasks", JSCalendar.Tasks.serializer(clock, //
+					StoredUserEvent.GenericPayload.serializer()));
+			final var eventManager = EvseUserEventManager.byTasks(tasks, clock, //
+					new EvseUserEventManager.EvseState(//
+							combinedAbilities.chargePointAbilities().isEvConnected(), chargeSession));
+
 			return new Params(//
 					json.getString("ctrlSingleId"), //
 					json.getString("chargePointId"), //
 					json.getEnum("mode", Mode.class), //
 					json.getOptionalInt("activePower").orElse(null), //
-					json.getInt("sessionEnergy"), //
+					chargeSession, //
 					json.getOptionalInt("sessionEnergyLimit").orElse(null), //
 					new History(), // TODO
 					json.getOptionalEnum("state", EvseSingleState.class).orElse(null),
 					json.getEnum("phaseSwitching", PhaseSwitching.class), //
-					json.getObject("combinedAbilities", CombinedAbilities.serializer()), //
-					json.getObject("tasks", JSCalendar.Tasks.serializer(clock, Payload.serializer()))); //
+					combinedAbilities, //
+					eventManager); //
 		}, obj -> {
 			return buildJsonObject() //
 					.addProperty("ctrlSingleId", obj.ctrlSingleId) //
 					.addProperty("chargePointId", obj.chargePointId) //
 					.addProperty("mode", obj.mode) //
 					.addProperty("activePower", obj.activePower) //
-					.addProperty("sessionEnergy", obj.sessionEnergy) //
+					.addProperty("sessionEnergy", obj.chargeSession.getChargedWh()) //
 					.addProperty("sessionEnergyLimit", obj.sessionEnergyLimit) //
 					.addProperty("history", "") // TODO
 					.addProperty("state", obj.state) //
 					.addProperty("phaseSwitching", obj.phaseSwitching) //
 					.add("combinedAbilities", CombinedAbilities.serializer().serialize(obj.combinedAbilities)) //
-					.add("tasks", JSCalendar.Tasks.serializer(clock, Payload.serializer()).serialize(obj.tasks)) //
 					.build();
 		});
 	}

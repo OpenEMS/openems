@@ -106,7 +106,7 @@ public record CombinedAbilities(//
 					json.getObject("electricVehicleAbilities", ElectricVehicleAbilities.serializer()), //
 					json.getBoolean("isReadyForCharging"), //
 					json.getObject("applySetPoint", ApplySetPoint.Ability.Watt.serializer()), //
-					json.getObject("phaseSwitch", ApplyPhaseSwitch.serializer()) //
+					json.getObjectOrNull("phaseSwitch", ApplyPhaseSwitch.serializer()) //
 			);
 		}, obj -> {
 			return buildJsonObject() //

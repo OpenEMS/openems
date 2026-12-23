@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Sicherungslimit",
+        "FUSE_LIMIT_INFO": "Solange keine zusätzliche Einstellungen zum Netzbezugslimit vorgenommen werden, wird dieses Sicherungslimit verwendet. Hier kannst du Änderungen dazu vornehmen: ",
+        "IS_THERE_A_LIMIT": "Individuelle Bezugslimitierung aktivieren?",
+        "MIN_LIMIT_ERROR": "Das Netzbezugslimit muss mindestens 1 W betragen.",
+        "TIME_DEPENDENT_LIMIT": "Zeitabhängiges Bezugslimit",
+        "TITLE": "Netzbezugslimit",
+        "TO_SYSTEM_SETTINGS": "Zu den Systemeinstellungen"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "individuelle Leistungslimitierung",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Die Aktivierung eines individuellen Bezugslimits führt dazu, dass das ursprünglich eingestellte Sicherungslimit nicht mehr priorisiert berücksichtigt wird. Das System optimiert den Speicherbetrieb, um das eingestellte Bezugslimit möglichst einzuhalten. Das individuelle Bezugslimit ist jedoch kein festes, garantiertes Limit und kann in einzelnen Situationen überschritten werden."
+    }
+}

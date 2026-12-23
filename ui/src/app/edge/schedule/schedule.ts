@@ -18,6 +18,7 @@ import { ProductionChartComponent } from "../live/common/production/new-navigati
 import { ChargeDischargeChartComponent } from "../live/common/storage/new-navigation/chart/charge-discharge-chart";
 import { ModeChartComponent } from "../live/common/storage/new-navigation/chart/mode-chart";
 import { SocChartComponent } from "../live/common/storage/new-navigation/chart/soc-chart";
+import { SharedEssModes } from "../live/common/storage/shared/ess-mode";
 
 @Component({
     selector: "oe-schedule",
@@ -37,11 +38,13 @@ export class ScheduleComponent extends AbstractFormlyComponent {
             this.service.websocket,
             this.service.historyPeriod.value.from,
         );
+        const modeSource = SharedEssModes.getSource(viewContext.config);
 
         const componentLines = <T extends ScheduleChartComponent>(
             component: Type<T>,
             name: string,
             channelName: keyof GetSchedule.Response["result"]["data"][number]["_sum"] | null = null,
+            inputs: Record<string, unknown> = {},
         ): OeFormlyField[] => {
             const lines: OeFormlyField[] = [
                 {
@@ -54,6 +57,7 @@ export class ScheduleComponent extends AbstractFormlyComponent {
                     inputs: {
                         edge: viewContext.edge,
                         data: energyScheduler.schedule,
+                        ...inputs,
                     },
                 },
             ];
@@ -108,9 +112,9 @@ export class ScheduleComponent extends AbstractFormlyComponent {
                     "EssDischargePower",
                 ),
                 ...componentLines(SocChartComponent, translate.instant("GENERAL.SOC"), "EssSoc"),
-                ...(viewContext.config.getFirstComponentByFactoryId("Controller.Ess.Time-Of-Use-Tariff")
-                    ? componentLines(ModeChartComponent, translate.instant("GENERAL.MODE"))
-                    : []),
+                ...(modeSource == null
+                    ? []
+                    : componentLines(ModeChartComponent, translate.instant("GENERAL.MODE"), null, { modeSource })),
             ],
             title: translate.instant("MENU.SCHEDULE"),
             useCiFont: true,

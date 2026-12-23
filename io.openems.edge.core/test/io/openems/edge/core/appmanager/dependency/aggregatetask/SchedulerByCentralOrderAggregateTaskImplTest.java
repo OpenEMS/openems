@@ -39,10 +39,10 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 	@BeforeEach
 	public void setUp() throws Exception {
 		final var componentManagerFactory = new PseudoComponentManagerFactory();
-		this.testBundle = new AppManagerTestBundle(null, null, tb -> {
+		this.testBundle = new AppManagerTestBundle(null, null, _ -> {
 			return ImmutableList.of(DummyApp.create() //
 					.setAppId("appId") //
-					.setConfiguration((t, u, s) -> AppConfiguration.create() //
+					.setConfiguration((_, _, _) -> AppConfiguration.create() //
 							.addTask(Tasks.component(new EdgeConfig.Component("id0", "alias", "factoryId",
 									JsonUtils.buildJsonObject().build()))) //
 							.addTask(Tasks.schedulerByCentralOrder(new SchedulerComponent("id0", "factoryId", "appId"))) //
@@ -50,7 +50,7 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 					.build(),
 					DummyApp.create() //
 							.setAppId("appId2") //
-							.setConfiguration((t, u, s) -> AppConfiguration.create() //
+							.setConfiguration((_, _, _) -> AppConfiguration.create() //
 									.addTask(Tasks.component(new EdgeConfig.Component("id1", "alias", "factoryId1",
 											JsonUtils.buildJsonObject().build()))) //
 									.addTask(Tasks.schedulerByCentralOrder(
@@ -257,6 +257,28 @@ public class SchedulerByCentralOrderAggregateTaskImplTest {
 		this.task.create(DUMMY_ADMIN, emptyList());
 
 		this.testBundle.scheduler.assertExactSchedulerOrder("Ids got not added in Scheduler", "id0", "id1", "id2");
+	}
+
+	@Test
+	public void testCreateMoveExistingIdMoreThanOnePositionToTheFront() throws Exception {
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id0", "alias", "factoryId", JsonUtils.buildJsonObject().build()));
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id1", "alias", "factoryId1", JsonUtils.buildJsonObject().build()));
+		this.componentManager.addComponent(
+				new EdgeConfig.Component("id2", "alias", "factoryId2", JsonUtils.buildJsonObject().build()));
+
+		this.testBundle.scheduler.setSchedulerIds(DUMMY_ADMIN, "id1", "id2", "id0");
+
+		final var config = new SchedulerByCentralOrderConfiguration(//
+				new SchedulerComponent("id0", "factoryId", "appId") //
+		);
+
+		this.task.aggregate(config, null);
+		this.task.create(DUMMY_ADMIN, emptyList());
+
+		this.testBundle.scheduler.assertExactSchedulerOrder("Id got not moved correctly in Scheduler", "id0", "id1",
+				"id2");
 	}
 
 	@Test

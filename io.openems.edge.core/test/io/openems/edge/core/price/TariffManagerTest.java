@@ -2,6 +2,7 @@ package io.openems.edge.core.price;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -18,13 +19,39 @@ import org.junit.jupiter.api.TestMethodOrder;
 
 import io.openems.common.services.currency.DummyCurrencyExchange;
 import io.openems.common.tariff.api.spottariff.dummy.DummySpotTariffProvider;
+import io.openems.common.test.OsgiComponentTest;
 import io.openems.common.types.BiddingZone;
 import io.openems.common.utils.TimeSpan;
 import io.openems.edge.common.currency.Currency;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.test.DummyMeta;
+import io.openems.edge.timeofusetariff.test.DummyTariffGridSellProvider;
+import io.openems.edge.timeofusetariff.test.DummyTimeOfUseTariffProvider;
 
 class TariffManagerTest {
+
+	@Test
+	void returnsEmptyPricesWhenNoProvidersAreBound() throws Exception {
+		final var manager = new TariffManagerImpl();
+		new OsgiComponentTest<>(manager) //
+				.addReference("tariffGridBuyProviders", List.of()) //
+				.addReference("tariffGridSellProviders", List.of());
+		assertTrue(manager.getGridBuyDayAheadPrices().isEmpty());
+		assertTrue(manager.getGridSellDayAheadPrices().isEmpty());
+	}
+
+	@Test
+	void returnsPricesFromBoundProviders() throws Exception {
+		final var clock = createDummyClock();
+		final var manager = new TariffManagerImpl();
+		new OsgiComponentTest<>(manager) //
+				.addReference("tariffGridBuyProviders",
+						List.of(DummyTimeOfUseTariffProvider.fromQuarterlyPrices(clock, 300.0))) //
+				.addReference("tariffGridSellProviders",
+						List.of(DummyTariffGridSellProvider.fromQuarterlyGridSellPrices(clock, 80.0)));
+		assertEquals(300.0, manager.getGridBuyDayAheadPrices().getFirst());
+		assertEquals(80.0, manager.getGridSellDayAheadPrices().getFirst());
+	}
 
 	@Nested
 	@DisplayName("spotTariffTest()")

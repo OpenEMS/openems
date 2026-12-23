@@ -120,7 +120,7 @@ public class PeriodsBuilder {
 							gridBuySoftLimitSum += rawPeriod.gridBuySoftLimit();
 						}
 
-						quarterPeriodsBuilder.add(new GlobalOptimizationContext.Period.Quarter(j, rawPeriod.time(),
+						quarterPeriodsBuilder.add(new GlobalOptimizationContext.Period.Quarter(index, rawPeriod.time(),
 								rawPeriod.gridBuySoftLimit(), periodData));
 					}
 				}
@@ -190,7 +190,7 @@ public class PeriodsBuilder {
 
 	private static Function<Double, PeriodData.Price> createPriceFactory(Double min, Double max) {
 		if (min == null || max == null) {
-			return price -> null;
+			return _ -> null;
 		}
 
 		final double positiveShift = calculatePositiveShift(min, max);

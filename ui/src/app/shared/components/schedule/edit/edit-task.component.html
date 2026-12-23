@@ -1,8 +1,7 @@
-@if (isInitialized && component) {
+@if (isInitialized && component && initialized) {
   <oe-navigation-view [title]="component.alias" [component]="component">
     <ngx-spinner [name]="spinnerId"></ngx-spinner>
-    <oe-schedule-task-form [(startTime)]="startTime" [(endTime)]="endTime" [(payload)]="payload"
-      [(allowedPeriods)]="allowedPeriods" [(recurrenceRuleByDay)]="recurrenceRuleByDay">
+    <oe-schedule-task-form [(startTime)]="startTime" [(endTime)]="endTime" [(payload)]="payload" [allowedPeriods]="allowedPeriods" [(recurrenceRuleByDay)]="recurrenceRuleByDay">
       <ng-content select="[content]"></ng-content>
     </oe-schedule-task-form>
     <ion-grid>

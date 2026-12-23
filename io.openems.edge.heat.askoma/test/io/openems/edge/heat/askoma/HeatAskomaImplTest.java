@@ -33,7 +33,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testModeOff() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager())//
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -52,7 +51,6 @@ class HeatAskomaImplTest {
 	void testSchedulerActiveTaskOverridesConfigMode() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -78,7 +76,6 @@ class HeatAskomaImplTest {
 	void testSchedulerInactiveTaskFallsBackToConfigMode() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -108,16 +105,17 @@ class HeatAskomaImplTest {
 	@Test
 	void testModeFastHeatContinueWhenTargetTemperatureReached() throws Exception {
 		final var configurationAdmin = new DummyConfigurationAdmin();
+		final var config = MyConfig.create() //
+				.setId("component0") //
+				.setModbusId("modbus0") //
+				.setReadOnly(false) //
+				.setMode(Mode.FAST_HEAT) //
+				.setMaxHeatPower(MAX_HEAT_POWER) //
+				.build();
+		configurationAdmin.addConfig(config);
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", configurationAdmin) //
 				.addReference("componentManager", new DummyComponentManager(createDummyClock())) //
-				.activate(MyConfig.create() //
-						.setId("component0") //
-						.setModbusId("modbus0") //
-						.setReadOnly(false) //
-						.setMode(Mode.FAST_HEAT) //
-						.setMaxHeatPower(MAX_HEAT_POWER) //
-						.build()) //
+				.activate(config) //
 				// Actual (50.0 °C) < Target (60.0 °C) → keep heating at maximum power
 				.next(new TestCase("Actual below target: keep heating") //
 						.input(Heat.ChannelId.TEMPERATURE, 500) // 50.0 °C in deci-degree
@@ -130,8 +128,8 @@ class HeatAskomaImplTest {
 						.input(Heat.ChannelId.TARGET_TEMPERATURE, 600) // 60.0 °C in deci-degree
 						.output(HeatAskoma.ChannelId.STATE_MACHINE, State.FAST_HEAT) //
 						.onAfterControllersCallbacks(() -> { //
-							var config = configurationAdmin.getOrCreateEmptyConfiguration("component0"); //
-							assertEquals(Mode.FAST_HEAT.name(), config.getProperties().get("mode").toString()); //
+							var newconfig = configurationAdmin.getOrCreateEmptyConfiguration("component0"); //
+							assertEquals(Mode.FAST_HEAT.name(), newconfig.getProperties().get("mode").toString()); //
 						})) //
 				.deactivate(); //
 	}
@@ -140,7 +138,6 @@ class HeatAskomaImplTest {
 	void testReadOnlyModeFastHeat() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -161,16 +158,17 @@ class HeatAskomaImplTest {
 	void testFastHeatStopsWhenExpired() throws Exception {
 		var clock = createDummyClock();
 		final var configurationAdmin = new DummyConfigurationAdmin();
+		final var config = MyConfig.create() //
+				.setId("component0") //
+				.setModbusId("modbus0") //
+				.setReadOnly(false) //
+				.setMode(Mode.FAST_HEAT) //
+				.setMaxHeatPower(MAX_HEAT_POWER) //
+				.build();
+		configurationAdmin.addConfig(config);
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", configurationAdmin) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
-				.activate(MyConfig.create() //
-						.setId("component0") //
-						.setModbusId("modbus0") //
-						.setReadOnly(false) //
-						.setMode(Mode.FAST_HEAT) //
-						.setMaxHeatPower(MAX_HEAT_POWER) //
-						.build()) //
+				.activate(config) //
 				// Actual (50.0 °C) < target (60.0 °C) → keep heating at maximum power
 				.next(new TestCase("Actual below target: keep heating at max power") //
 						.input(Heat.ChannelId.TEMPERATURE, 500) // 50.0 °C in deci-degree
@@ -185,8 +183,8 @@ class HeatAskomaImplTest {
 						.output(ManagedHeatElement.ChannelId.TARGET_GRID_ACTIVE_POWER, 0) //
 						.output(HeatAskoma.ChannelId.STATE_MACHINE, State.FAST_HEAT_PROTECTION_PAUSE) //
 						.onAfterControllersCallbacks(() -> { //
-							var config = configurationAdmin.getOrCreateEmptyConfiguration("component0"); //
-							assertEquals(Mode.FAST_HEAT.name(), config.getProperties().get("mode").toString()); //
+							var newconfig = configurationAdmin.getOrCreateEmptyConfiguration("component0"); //
+							assertEquals(Mode.FAST_HEAT.name(), newconfig.getProperties().get("mode").toString()); //
 						})) //
 				.next(new TestCase("within pause: heating stays off") //
 						.input(Heat.ChannelId.TEMPERATURE, 500) //
@@ -219,7 +217,6 @@ class HeatAskomaImplTest {
 	void testFastHeatPowerNotAppliedWarningDelayAndReset() throws Exception {
 		var clock = createDummyClock();
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -255,7 +252,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testRemainingHeatEnergyPositiveDelta() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -274,7 +270,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testRemainingHeatEnergyTargetEqualsActual() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -292,7 +287,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testRemainingHeatEnergyActualAboveTarget() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -310,7 +304,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testRemainingHeatEnergyMissingActualTemperature() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -327,7 +320,6 @@ class HeatAskomaImplTest {
 	@Test
 	void testRemainingHeatEnergyMissingTargetTemperature() throws Exception {
 		new ControllerTest(new HeatAskomaImpl()) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //
@@ -345,7 +337,6 @@ class HeatAskomaImplTest {
 	void testDefineModbusProtocolReadOnly() throws Exception {
 		var sut = new HeatAskomaImpl();
 		new ComponentTest(sut) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
@@ -377,7 +368,6 @@ class HeatAskomaImplTest {
 	void testDefineModbusProtocolNotReadOnly() throws Exception {
 		var sut = new HeatAskomaImpl();
 		new ComponentTest(sut) //
-				.addReference("configurationAdmin", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager())//
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //

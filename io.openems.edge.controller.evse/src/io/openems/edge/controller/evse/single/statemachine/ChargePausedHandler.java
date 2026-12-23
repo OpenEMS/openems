@@ -1,10 +1,19 @@
 package io.openems.edge.controller.evse.single.statemachine;
 
+import io.openems.common.exceptions.OpenemsError;
 import io.openems.edge.common.statemachine.StateHandler;
+import io.openems.edge.controller.evse.single.ChargeSession;
 import io.openems.edge.controller.evse.single.EvseSingleState;
 import io.openems.edge.controller.evse.single.Mode;
 
 public class ChargePausedHandler extends StateHandler<EvseSingleState, Context> {
+
+	@Override
+	protected void onEntry(Context context) throws OpenemsError.OpenemsNamedException {
+		super.onEntry(context);
+		context.chargeSessionManager.getCurrentSession()
+				.addEvent(new ChargeSession.ChargeSessionEvent.ChargePause(context.clock.instant()));
+	}
 
 	@Override
 	public EvseSingleState runAndGetNextState(Context context) {

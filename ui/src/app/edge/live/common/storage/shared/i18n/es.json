@@ -1,0 +1,16 @@
+{
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Charging from the grid",
+        "CHARGE_FROM_GRID_DESCRIPTION": "When electricity prices are low, the battery charges from the grid. The energy is available later when electricity is more expensive.",
+        "DYNAMIC_TARIFF": "Dynamic electricity tariff",
+        "FEED_IN_AND_GRID": "Feed-in and grid",
+        "FEED_IN_OPTIMIZATION": "Keep battery capacity available for later",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "The battery charges later or releases energy beforehand. This leaves room for surplus electricity when feeding it into the grid is not worthwhile or generation would otherwise be curtailed.",
+        "GRID_BUY_OPTIMIZATION": "Delayed discharging",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "Stored energy is kept for times with higher electricity prices. This means you need to buy less electricity from the grid at those times.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "First enable delayed discharging. This lets the battery save electricity charged at low prices for more expensive times.",
+        "GRID_OPTIMIZED_CHARGE": "Grid-optimized charging",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Even and gentle charging reduces feed-in peaks and the time spent fully charged.",
+        "GRID_PERMISSION_REQUIRED": "Before the battery can charge from the grid, you need to allow it in the grid settings."
+    }
+}

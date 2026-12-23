@@ -80,10 +80,7 @@ export class EnergyFlow {
         },
     ) {}
 
-    public update(
-        energyFlow: SvgEnergyFlow,
-        animationEnergyFlow: SvgEnergyFlow,
-    ) {
+    public update(energyFlow: SvgEnergyFlow, animationEnergyFlow: SvgEnergyFlow) {
         if (energyFlow == null) {
             this.points = "0,0 0,0";
         } else {
@@ -97,23 +94,17 @@ export class EnergyFlow {
                 p.topRight.x +
                 "," +
                 p.topRight.y +
-                (p.middleRight
-                    ? " " + p.middleRight.x + "," + p.middleRight.y
-                    : "") +
+                (p.middleRight ? " " + p.middleRight.x + "," + p.middleRight.y : "") +
                 " " +
                 p.bottomRight.x +
                 "," +
                 p.bottomRight.y +
-                (p.middleBottom
-                    ? " " + p.middleBottom.x + "," + p.middleBottom.y
-                    : "") +
+                (p.middleBottom ? " " + p.middleBottom.x + "," + p.middleBottom.y : "") +
                 " " +
                 p.bottomLeft.x +
                 "," +
                 p.bottomLeft.y +
-                (p.middleLeft
-                    ? " " + p.middleLeft.x + "," + p.middleLeft.y
-                    : "");
+                (p.middleLeft ? " " + p.middleLeft.x + "," + p.middleLeft.y : "");
         }
         if (animationEnergyFlow == null) {
             this.animationPoints = "0,0 0,0";
@@ -128,23 +119,17 @@ export class EnergyFlow {
                 p.topRight.x +
                 "," +
                 p.topRight.y +
-                (p.middleRight
-                    ? " " + p.middleRight.x + "," + p.middleRight.y
-                    : "") +
+                (p.middleRight ? " " + p.middleRight.x + "," + p.middleRight.y : "") +
                 " " +
                 p.bottomRight.x +
                 "," +
                 p.bottomRight.y +
-                (p.middleBottom
-                    ? " " + p.middleBottom.x + "," + p.middleBottom.y
-                    : "") +
+                (p.middleBottom ? " " + p.middleBottom.x + "," + p.middleBottom.y : "") +
                 " " +
                 p.bottomLeft.x +
                 "," +
                 p.bottomLeft.y +
-                (p.middleLeft
-                    ? " " + p.middleLeft.x + "," + p.middleLeft.y
-                    : "");
+                (p.middleLeft ? " " + p.middleLeft.x + "," + p.middleLeft.y : "");
         }
     }
 
@@ -207,7 +192,7 @@ export abstract class AbstractSection {
         private readonly navigationService: NavigationService,
         private readonly router: Router,
         private readonly route: ActivatedRoute,
-        widgetClass: string,
+        public readonly widgetClass: string,
         private readonly newNavigationRoute: string[],
     ) {
         this.sectionId = translateName + "-" + uuidv4();
@@ -243,16 +228,8 @@ export abstract class AbstractSection {
         this._updateCurrentData(sum);
     }
 
-    /**
-     * This method is called on every change of resolution of the browser
-     * window.
-     */
-    public updateOnWindowResize(
-        outerRadius: number,
-        innerRadius: number,
-        height: number,
-        width: number,
-    ) {
+    /** This method is called on every change of resolution of the browser window. */
+    public updateOnWindowResize(outerRadius: number, innerRadius: number, height: number, width: number) {
         this.outerRadius = outerRadius;
         this.innerRadius = innerRadius;
         this.height = height;
@@ -266,8 +243,7 @@ export abstract class AbstractSection {
         this.square = this.getSquare(innerRadius);
         this.squarePosition = this.getSquarePosition(this.square, innerRadius);
         /** Energy flow rectangle */
-        const availableInnerRadius =
-            innerRadius - this.square.image.y - this.square.image.length - 10;
+        const availableInnerRadius = innerRadius - this.square.image.y - this.square.image.length - 10;
         this.energyFlow = this.initEnergyFlow(availableInnerRadius);
 
         // now update also the value specific elements
@@ -280,28 +256,19 @@ export abstract class AbstractSection {
     }
 
     /**
-     * [attr.fill]="fillRef" has to be specific if using Safari (IOS Browser)
-     * otherwise Energymonitor wont be displayed correctly
+     * [attr.fill]="fillRef" has to be specific if using Safari (IOS Browser) otherwise Energymonitor wont be displayed
+     * correctly
      */
     protected adjustFillRefbyBrowser(): void {
         if (navigator.vendor.match(/apple/i)) {
-            this.fillRef =
-                "url(" +
-                window.location.origin +
-                window.location.pathname +
-                "#" +
-                this.sectionId +
-                ")";
+            this.fillRef = "url(" + window.location.origin + window.location.pathname + "#" + this.sectionId + ")";
         } else {
             this.fillRef = "url(#" + this.sectionId + ")";
         }
     }
 
     protected getArc(): any {
-        return d3
-            .arc()
-            .innerRadius(this.innerRadius)
-            .outerRadius(this.outerRadius);
+        return d3.arc().innerRadius(this.innerRadius).outerRadius(this.outerRadius);
     }
 
     protected deg2rad(value: number): number {
@@ -313,14 +280,9 @@ export abstract class AbstractSection {
      *
      * @param valueAbsolute The absolute value of the Section
      * @param valueRatio The relative value of the Section in [-1,1]
-     * @param sumRatio The relative value of the Section compared to the total
-     *   System.InPower/OutPower [0,1]
+     * @param sumRatio The relative value of the Section compared to the total System.InPower/OutPower [0,1]
      */
-    protected updateSectionData(
-        valueAbsolute: number,
-        valueRatio: number,
-        sumRatio: number,
-    ) {
+    protected updateSectionData(valueAbsolute: number, valueRatio: number, sumRatio: number) {
         if (!this.isEnabled) {
             return;
         }
@@ -342,11 +304,8 @@ export abstract class AbstractSection {
                 valueRatio = Math.min(1, Math.max(-1, valueRatio));
                 break;
         }
-        const valueEndAngle =
-            (this.getEndAngle() - startAngle) * valueRatio + startAngle;
-        const valueArc = this.getArc()
-            .startAngle(this.deg2rad(startAngle))
-            .endAngle(this.deg2rad(valueEndAngle));
+        const valueEndAngle = (this.getEndAngle() - startAngle) * valueRatio + startAngle;
+        const valueArc = this.getArc().startAngle(this.deg2rad(startAngle)).endAngle(this.deg2rad(valueEndAngle));
         this.valuePath = valueArc();
 
         /*
@@ -362,21 +321,13 @@ export abstract class AbstractSection {
         sumRatio *= 10;
 
         //radius * 1.2 for longer arrows
-        const svgEnergyFlow = this.getSvgEnergyFlow(
-            sumRatio,
-            this.energyFlow.radius * 1.2,
-        );
-        const svgAnimationEnergyFlow = this.getSvgAnimationEnergyFlow(
-            sumRatio,
-            this.energyFlow.radius * 1.2,
-        );
+        const svgEnergyFlow = this.getSvgEnergyFlow(sumRatio, this.energyFlow.radius * 1.2);
+        const svgAnimationEnergyFlow = this.getSvgAnimationEnergyFlow(sumRatio, this.energyFlow.radius * 1.2);
         this.energyFlow.update(svgEnergyFlow, svgAnimationEnergyFlow);
     }
 
     /** Calculates sub-value properties - for storage SoC and grid buy price. */
-    protected calculateSubValueProperties(
-        value: number | string | null,
-    ): SubValueProperties | null {
+    protected calculateSubValueProperties(value: number | string | null): SubValueProperties | null {
         if (!this.square || value === null) {
             return null;
         }
@@ -388,10 +339,7 @@ export abstract class AbstractSection {
         };
     }
 
-    /**
-     * Calculate... ...length of square and image; ...x and y of text and image;
-     * ...fontsize of text;
-     */
+    /** Calculate... ...length of square and image; ...x and y of text and image; ...fontsize of text; */
     private getSquare(innerRadius: number): SvgSquare {
         const imageSize = Math.max(0, innerRadius / 2.5);
         const yText = imageSize / 4;
@@ -407,12 +355,7 @@ export abstract class AbstractSection {
         return new SvgSquare(
             length,
             new SvgTextPosition(xText, yNumber, fontsize),
-            new SvgImagePosition(
-                this.getImagePath(),
-                length / 2 - imageSize / 2,
-                yImage,
-                imageSize,
-            ),
+            new SvgImagePosition(this.getImagePath(), length / 2 - imageSize / 2, yImage, imageSize),
         );
     }
 
@@ -431,10 +374,7 @@ export abstract class AbstractSection {
      * @param ratio The ratio of the value [-1,1] * scale factor
      * @param radius The available radius
      */
-    protected abstract getSvgEnergyFlow(
-        ratio: number,
-        radius: number,
-    ): SvgEnergyFlow;
+    protected abstract getSvgEnergyFlow(ratio: number, radius: number): SvgEnergyFlow;
 
     /**
      * Gets the SVG for EnergyFlowAnimation
@@ -442,23 +382,16 @@ export abstract class AbstractSection {
      * @param ratio The ratio of the value [-1,1] * scale factor
      * @param radius The available radius
      */
-    protected abstract getSvgAnimationEnergyFlow(
-        ratio: number,
-        radius: number,
-    ): SvgEnergyFlow;
+    protected abstract getSvgAnimationEnergyFlow(ratio: number, radius: number): SvgEnergyFlow;
 
     /**
-     * Updates the Values for this Section. Should internally call
-     * updateSectionData().
+     * Updates the Values for this Section. Should internally call updateSectionData().
      *
      * @param sum The CurrentData.Summary
      */
     protected abstract _updateCurrentData(sum: DefaultTypes.Summary): void;
     protected abstract getImagePath(): string;
-    protected abstract getSquarePosition(
-        rect: SvgSquare,
-        innerRadius: number,
-    ): SvgSquarePosition;
+    protected abstract getSquarePosition(rect: SvgSquare, innerRadius: number): SvgSquarePosition;
     protected abstract getValueText(value: number | null): string;
     protected abstract initEnergyFlow(radius: number): EnergyFlow;
     protected abstract setElementHeight();

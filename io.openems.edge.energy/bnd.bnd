@@ -22,6 +22,8 @@ Bundle-Version: 1.0.0.${tstamp}
 
 -testpath: \
 	${testpath},\
+	io.openems.edge.controller.ess,\
+	io.openems.edge.controller.ess.balancing,\
 	io.openems.edge.controller.ess.emergencycapacityreserve,\
 	io.openems.edge.controller.ess.fixactivepower,\
 	io.openems.edge.controller.ess.gridoptimizedcharge,\

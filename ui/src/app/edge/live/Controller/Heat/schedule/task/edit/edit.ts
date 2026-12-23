@@ -1,12 +1,11 @@
-import { Component, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, model } from "@angular/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { EditTaskComponent } from "src/app/shared/components/schedule/edit/edit-task.component";
-import { TaskFormComponent } from "src/app/shared/components/schedule/form/task-form.component";
 import { JsCalendarEditTaskComponent } from "src/app/shared/components/schedule/js-calendar-edit-task";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { DataService } from "src/app/shared/components/shared/dataservice";
-import { TSignalValue } from "src/app/shared/type/utility";
 import { CONVERT_TO_MODE_LABEL, PropertyMode } from "../../../shared/shared";
 import { HeatManualPayload } from "../../js-calendar-utils";
 
@@ -25,8 +24,8 @@ import { HeatManualPayload } from "../../js-calendar-utils";
     ],
 })
 export class HeatEditTaskComponent extends JsCalendarEditTaskComponent {
-    public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>(["daily", "weekly", "monthly"]);
-    public payload = model<HeatManualPayload>(new HeatManualPayload());
+    public payload = model(new HeatManualPayload());
+    protected payloadFactory = new SinglePayloadFactory(() => new HeatManualPayload(), "Manual");
     protected modeOptions: { value: PropertyMode; label: string }[] = Object.values(PropertyMode).map((mode) => ({
         value: mode,
         label: CONVERT_TO_MODE_LABEL(this.translate)(mode),

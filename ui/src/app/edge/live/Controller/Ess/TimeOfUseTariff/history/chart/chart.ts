@@ -99,7 +99,7 @@ export class ChartComponent extends AbstractHistoryChart {
                     {
                         name: this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.CHARGE_GRID"),
                         converter: () => this.getDataset(data, TimeOfUseTariffUtils.State.ChargeGrid, edgeId, userId),
-                        color: ChartConstants.Colors.ESS_MODE_CHARGE_GRID,
+                        color: ChartConstants.Colors.ESS_MODE_CHARGE_FROM_GRID,
                         stack: 1,
                         order: 2,
                     },
@@ -114,7 +114,7 @@ export class ChartComponent extends AbstractHistoryChart {
                     {
                         name: this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
                         converter: () => this.getDataset(data, TimeOfUseTariffUtils.State.PeakShaving, edgeId, userId),
-                        color: ChartConstants.Colors.ESS_MODE_PEAK_SHAVING,
+                        color: ChartConstants.Colors.ESS_MODE_GRID_BUY_LIMIT,
                         stack: 1,
                         order: 2,
                     },
@@ -138,7 +138,7 @@ export class ChartComponent extends AbstractHistoryChart {
                         ),
                         converter: () =>
                             this.getDataset(data, TimeOfUseTariffUtils.State.AvoidGridSellLimit, edgeId, userId),
-                        color: ChartConstants.Colors.ESS_MODE_AVOID_FEED_IN_LIMIT,
+                        color: ChartConstants.Colors.ESS_MODE_GRID_SELL_LIMIT,
                         stack: 1,
                         order: 2,
                     },

@@ -20,6 +20,7 @@ public class EvConnectedHandler extends StateHandler<EvseSingleState, Context> {
 	@Override
 	protected void onEntry(Context context) throws OpenemsError.OpenemsNamedException {
 		this.initialChargeStartTime = context.clock.instant();
+		context.chargeSessionManager.startNewSession();
 	}
 
 	@Override

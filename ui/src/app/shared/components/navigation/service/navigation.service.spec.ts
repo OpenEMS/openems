@@ -27,6 +27,7 @@ import { NavigationService } from "./navigation.service";
 describe("NavigationService", () => {
     const dummConfigComponents: TComponent[] = [
         // common
+        DummyConfig.Component.META(),
         DummyConfig.Component.SUM(),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger0"),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger1"),
@@ -171,7 +172,6 @@ describe("NavigationService", () => {
             const edge = DummyConfig.dummyEdge({});
             edge["_config"] = signal(edgeConfig([]));
             const navigationTree = await NavigationService.createNavigationTree(translateService, edge, service, user);
-
             await testRoutes(navigationTree, harness);
         });
     });
@@ -204,6 +204,16 @@ describe("NavigationService", () => {
                     node.routerLink.baseString.split("/").includes(NavigationId.FAVORITES),
             );
             expect(favoriteNode).toBeDefined();
+            // Favorites must not reuse the tour id of their original entry, otherwise the tour highlights the copy
+            expect(favoriteNode?.tourId).toBe(NavigationId.FAVORITES + "-" + favoriteNode?.id);
+            expect(
+                updatedTrees.some(
+                    (node) =>
+                        node.id === favoriteNode?.id &&
+                        node.tourId === node.id &&
+                        !node.routerLink.baseString.split("/").includes(NavigationId.FAVORITES),
+                ),
+            ).toBeTrue();
             expect(
                 updatedTrees.some(
                     (node) =>

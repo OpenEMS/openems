@@ -10,7 +10,7 @@ public class SimulationResultTest {
 	public void test() {
 		final var simulator = SimulatorTest.DUMMY_SIMULATOR;
 
-		// ESH1 (BALANCING, DELAY_DISCHARGE, CHARGE_GRID)
+		// ESH1 (BALANCING, DELAY_DISCHARGE, CHARGE_FROM_GRID_25)
 		// ESH2 (FOO, BAR)
 		final var mc = simulator.modeCombinations;
 		assertEquals(6, mc.size());
@@ -22,10 +22,10 @@ public class SimulationResultTest {
 		assertEquals("DELAY_DISCHARGE", mc.get(m11).mode(0).name());
 		assertEquals("Controller.Dummy:BAR", mc.get(m11).mode(1).name());
 		final var m20 = 4;
-		assertEquals("CHARGE_GRID", mc.get(m20).mode(0).name());
+		assertEquals("CHARGE_FROM_GRID_25", mc.get(m20).mode(0).name());
 		assertEquals("Controller.Dummy:FOO", mc.get(m20).mode(1).name());
 		final var m21 = 5;
-		assertEquals("CHARGE_GRID", mc.get(m21).mode(0).name());
+		assertEquals("CHARGE_FROM_GRID_25", mc.get(m21).mode(0).name());
 		assertEquals("Controller.Dummy:BAR", mc.get(m21).mode(1).name());
 
 		var result = SimulationResult.fromQuarters(simulator.goc, new int[] { //
@@ -38,6 +38,6 @@ public class SimulationResultTest {
 				m00, m11, m20 //
 		}, 0, 0);
 
-		assertEquals(1289006.4, result.fitness().gridBuyCostScore(), 0.1);
+		assertEquals(713396.9, result.fitness().gridBuyCostScore(), 0.1);
 	}
 }

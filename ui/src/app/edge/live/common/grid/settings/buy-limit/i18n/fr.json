@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Limite du fusible",
+        "FUSE_LIMIT_INFO": "Tant qu'aucun réglage supplémentaire n'est effectué pour la limite de consommation du réseau, cette limite de fusible sera utilisée. Vous pouvez apporter des modifications ici : ",
+        "IS_THERE_A_LIMIT": "Activer la limitation de consommation individuelle ?",
+        "MIN_LIMIT_ERROR": "La limite d’achat sur le réseau doit être d’au moins 1 W.",
+        "TIME_DEPENDENT_LIMIT": "Limite de consommation dépendante du temps",
+        "TITLE": "Limite d’achat sur le réseau",
+        "TO_SYSTEM_SETTINGS": "Vers les paramètres système"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Limite de puissance individuelle",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "L'activation d'une limite de consommation individuelle signifie que la limite de fusible initialement définie n'est plus prioritaire. Le système optimise le fonctionnement du stockage pour respecter autant que possible la limite de consommation définie. Cependant, la limite de consommation individuelle n'est pas une limite fixe et garantie et peut être dépassée dans certaines situations."
+    }
+}

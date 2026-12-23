@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "ヒューズ制限",
+        "FUSE_LIMIT_INFO": "系統買電制限に追加の設定が行われない限り、このヒューズ制限が使用されます。ここで変更できます： ",
+        "IS_THERE_A_LIMIT": "個別の買電制限を有効にしますか？",
+        "MIN_LIMIT_ERROR": "買電制限は最低でも1Wにする必要があります。",
+        "TIME_DEPENDENT_LIMIT": "時間依存の買電制限",
+        "TITLE": "買電制限",
+        "TO_SYSTEM_SETTINGS": "システム設定へ"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "個別の電力制限",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "個別の買電制限を有効にすると、元々設定されたヒューズ制限は優先されなくなります。システムは設定された買電制限を可能な限り遵守するように蓄電池の動作を最適化します。ただし、個別の買電制限は固定された保証された制限ではなく、特定の状況で超過することがあります。"
+    }
+}

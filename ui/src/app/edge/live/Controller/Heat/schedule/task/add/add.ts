@@ -1,9 +1,8 @@
-import { Component, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, model } from "@angular/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { AddTaskComponent } from "src/app/shared/components/schedule/add/add-task.component";
-import { TaskFormComponent } from "src/app/shared/components/schedule/form/task-form.component";
 import { JsCalendarAddTaskComponent } from "src/app/shared/components/schedule/js-calendar-add-task";
-import { TSignalValue } from "src/app/shared/type/utility";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { CONVERT_TO_MODE_LABEL, PropertyMode } from "../../../shared/shared";
 import { HeatManualPayload } from "../../js-calendar-utils";
 
@@ -14,8 +13,8 @@ import { HeatManualPayload } from "../../js-calendar-utils";
     imports: [AddTaskComponent, CommonUiModule],
 })
 export class HeatAddTaskComponent extends JsCalendarAddTaskComponent {
-    public payload = model<HeatManualPayload>(new HeatManualPayload());
-    public allowedPeriods = model<TSignalValue<TaskFormComponent["allowedPeriods"]>>(["daily", "weekly", "monthly"]);
+    protected payload = model(new HeatManualPayload());
+    protected payloadFactory = new SinglePayloadFactory(() => new HeatManualPayload(), "Manual");
     protected modeOptions: { value: PropertyMode; label: string }[] = Object.values(PropertyMode).map((mode) => ({
         value: mode,
         label: CONVERT_TO_MODE_LABEL(this.translate)(mode),

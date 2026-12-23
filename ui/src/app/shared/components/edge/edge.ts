@@ -389,7 +389,7 @@ export class Edge {
             factoryPid: factoryPid,
             properties: properties,
         });
-        return this.sendStateFullRequest(ws, request);
+        return this.sendStatefulRequest(ws, request);
     }
 
     /**
@@ -427,7 +427,7 @@ export class Edge {
             componentId: componentId,
             properties: properties,
         });
-        return this.sendStateFullRequest(ws, request);
+        return this.sendStatefulRequest(ws, request);
     }
 
     /**
@@ -483,10 +483,10 @@ export class Edge {
      * @param request The JSON-RPC Request
      * @param responseCallback The JSON-RPC Response callback
      */
-    public sendStateFullRequest<T = JsonrpcResponseSuccess>(ws: Websocket, request: JsonrpcRequest): Promise<T> {
+    public sendStatefulRequest<T = JsonrpcResponseSuccess>(ws: Websocket, request: JsonrpcRequest): Promise<T> {
         const wrap = new EdgeRpcRequest({ edgeId: this.id, payload: request });
         return new Promise((resolve, reject) => {
-            ws.sendStateFullRequest<EdgeRpcSuccess<T>>(wrap)
+            ws.sendStatefulRequest<EdgeRpcSuccess<T>>(wrap)
                 .then((response) => {
                     resolve(response.result.payload);
                 })
@@ -747,7 +747,7 @@ export class Edge {
                     channels.push(...this.subscribedChannels[componentId]);
                 }
                 const request = new SubscribeChannelsRequest(channels);
-                this.sendStateFullRequest(websocket, request)
+                this.sendStatefulRequest(websocket, request)
                     .then(() => {
                         this.subscribeChannelsSuccessful = true;
                     })

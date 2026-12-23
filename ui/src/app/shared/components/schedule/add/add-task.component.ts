@@ -1,6 +1,8 @@
 import { Location } from "@angular/common";
-import { Component, inject, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, input, Input, model, OnInit } from "@angular/core";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
+import { PayloadFactory } from "src/app/shared/components/schedule/payload-factory";
+import { SchedulePayloadSelectionComponent } from "src/app/shared/components/schedule/payload-selection/payload-selection";
 import { JsonRpcUtils } from "src/app/shared/jsonrpc/jsonrpcutils";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { DateUtils } from "src/app/shared/utils/date/dateutils";
@@ -16,27 +18,38 @@ import { JsCalendar } from "../js-calendar-task";
     templateUrl: "./add-task.component.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonUiModule, TaskFormComponent, ComponentsBaseModule],
+    imports: [CommonUiModule, TaskFormComponent, ComponentsBaseModule, SchedulePayloadSelectionComponent],
 })
-export class AddTaskComponent extends JsCalendarAddTaskComponent {
-    public payload = model<JsCalendar.OpenEMSPayload<any>>(new JsCalendar.BaseOpenEMSPayload());
-    public allowedPeriods = model<JsCalendar.Task["recurrenceRules"][number]["frequency"][]>([]);
+export class AddTaskComponent extends JsCalendarAddTaskComponent implements OnInit {
+    @Input({ required: true }) public payloadFactory!: PayloadFactory;
+    @Input() public allowedPeriods: JsCalendar.Types.RecurrenceRule["frequency"][] = ["daily", "weekly", "monthly"];
+    public readonly componentId = input<string | null>(null);
+
+    public payload = model<JsCalendar.OpenEMSPayload<unknown>>(new JsCalendar.BaseOpenEMSPayload());
     public startTime = model<string | null>(null);
     public endTime = model<string | null>(null);
-    public recurrenceRuleByDay = model<JsCalendar.Task["recurrenceRules"][number] | null>(null);
+    public recurrenceRuleByDay = model<JsCalendar.Types.RecurrenceRule | null>(null);
+
     private location: Location = inject(Location);
 
+    public override ngOnInit() {
+        super.ngOnInit();
+        this.payload.set(this.payloadFactory.createDefaultPayload());
+    }
+
     protected override updateComponent(config: EdgeConfig): void {
-        const componentId = this.routeService.getRouteParam<string>("componentId");
+        const componentId = this.componentId() ?? this.routeService.getRouteParam<string>("componentId");
         this.component = config.getComponentSafely(componentId);
     }
 
     protected async saveTaskToEdge() {
-        if (this.validateInputs() === false || this.startTime() === null || this.endTime() === null) {
+        if (this.validateInputs() === false || this.endTime() === null) {
             return;
         }
 
-        const startDate = DateUtils.stringToDate(this.startTime());
+        const startDate = this.payload().hasStartDate()
+            ? DateUtils.stringToDate(this.startTime())
+            : DateUtils.stringToDate(this.endTime());
         const endDate = DateUtils.stringToDate(this.endTime());
         const validatorResult = this.payload().validator(this.translate);
 
@@ -59,7 +72,7 @@ export class AddTaskComponent extends JsCalendarAddTaskComponent {
         const task: JsCalendar.Task = {
             "@type": "Task",
             start: localDateTime,
-            recurrenceRules: recurrenceRuleByDay != null ? [recurrenceRuleByDay] : [],
+            recurrenceRules: recurrenceRuleByDay ? [recurrenceRuleByDay] : [],
             ...JsCalendar.Utils.computeIsoDuration(startDate, endDate),
             ...this.payload().toOpenEMSPayload(),
         };
