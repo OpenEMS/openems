@@ -430,7 +430,7 @@
 		</dependency>
 		<dependency>
 			<!--
-			Prometheus exposition text formats.
+			Prometheus exposition text formats
 			Changelog: https://github.com/prometheus/client_java/releases
 			-->
 			<groupId>io.prometheus</groupId>
@@ -800,15 +800,6 @@
 			-->
 			<groupId>net.bytebuddy</groupId>
 			<artifactId>byte-buddy</artifactId>
-			<version>1.18.17</version>
-		</dependency>
-		<dependency>
-			<!--
-			The Byte Buddy agent offers convenience for attaching an agent to the VM
-			Changelog: https://github.com/raphw/byte-buddy/releases
-			-->
-			<groupId>net.bytebuddy</groupId>
-			<artifactId>byte-buddy-agent</artifactId>
 			<version>1.18.17</version>
 		</dependency>
 		<!-- com -->

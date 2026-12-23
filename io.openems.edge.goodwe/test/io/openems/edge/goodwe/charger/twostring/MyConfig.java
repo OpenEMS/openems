@@ -2,7 +2,7 @@ package io.openems.edge.goodwe.charger.twostring;
 
 import io.openems.common.test.AbstractComponentConfig;
 
-@SuppressWarnings("all")
+@SuppressWarnings({ "all", "deprecation" })
 public class MyConfig extends AbstractComponentConfig implements Config {
 
 	public static class Builder {

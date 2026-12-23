@@ -11,6 +11,7 @@ import org.gradle.api.tasks.testing.TestResult
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.testing.jacoco.tasks.JacocoReport
 import java.io.File
+import java.net.URI
 import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
@@ -147,6 +148,8 @@ subprojects {
 		}
 
 		// Avoid Mockito inline self-attach warning on newer JDKs by passing Mockito as javaagent.
+		// Enable native access for JNI libraries (jSerialComm, onewire) to avoid warnings on newer JDKs.
+		jvmArgs("--enable-native-access=ALL-UNNAMED")
 		doFirst {
 			val mockitoAgentJar = classpath.files.firstOrNull { file ->
 				file.name.startsWith("mockito-core-") && file.name.endsWith(".jar")
@@ -230,7 +233,8 @@ subprojects {
 				val coords = mutableSetOf<String>()
 				val unmapped = mutableSetOf<String>()
 				for (f in files) {
-					val c = index.pathToCoords[f.absolutePath]
+					val normalizedPath = f.absoluteFile.normalize().path
+					val c = index.pathToCoords[normalizedPath]
 					if (c != null) coords.add(c) else unmapped.add(f.absolutePath)
 				}
 
@@ -631,7 +635,16 @@ fun parseBndIndex(indexFile: File): BndIndex {
 			}
 		}
 		if (coords != null) {
-			if (url != null && url.startsWith("file:")) pathToCoords[url.removePrefix("file:")] = coords
+			if (url != null && url.startsWith("file:")) {
+				// Normalize to canonical absolute path for cross-platform comparison.
+				// Handles Windows drive letters/backslashes and URL-encoded characters (e.g. %20).
+				val path = try {
+					File(URI.create(url)).absoluteFile.normalize().path
+				} catch (e: Exception) {
+					url.removePrefix("file:")
+				}
+				pathToCoords[path] = coords
+			}
 			if (bsn != null && bundleVersion != null) {
 				bsnToVersions.getOrPut(bsn) { mutableListOf() }.add(bundleVersion to coords)
 			}
@@ -727,11 +740,16 @@ tasks.register("verifyPomSbom") {
 		// 1. compile/test usage collected by the per-project "sbomCollect" tasks
 		val used = mutableSetOf<String>()
 		var unmappedFiles = 0
+		val unmappedFilePaths = mutableListOf<String>()
 		for (p in subprojects) {
 			val coordsFile = p.layout.buildDirectory.file("sbom/used-coords.txt").get().asFile
 			if (coordsFile.exists()) used.addAll(coordsFile.readLines().filter { it.isNotBlank() })
 			val unmappedFile = p.layout.buildDirectory.file("sbom/unmapped.txt").get().asFile
-			if (unmappedFile.exists()) unmappedFiles += unmappedFile.readLines().count { it.isNotBlank() }
+			if (unmappedFile.exists()) {
+				val lines = unmappedFile.readLines().filter { it.isNotBlank() }
+				unmappedFiles += lines.count()
+				unmappedFilePaths.addAll(lines.map { "${p.name}: $it" })
+			}
 		}
 
 		// 2. runtime usage from *.bndrun files (-runbundles and -runfw)
@@ -760,9 +778,28 @@ tasks.register("verifyPomSbom") {
 			" (${declared.exemptFromUnusedCheck.size} exempt from unused check)")
 		println("Actually used (compile/test/run):   ${used.size}")
 		println("Classpath files not in bnd index:   $unmappedFiles (project outputs/local libs)")
+		if (unmappedFilePaths.isNotEmpty()) {
+			// Show checked-in JARs that are not Maven dependencies (e.g. lib/*.jar).
+			// Exclude project outputs (build/, bin/, generated/) and deduplicate by file name.
+			val localJars = unmappedFilePaths
+				.filter { it.endsWith(".jar") }
+				.filter { !it.contains("/build/") && !it.contains("/bin/") && !it.contains("/generated/") }
+				.distinct()
+				.sorted()
+			if (localJars.isNotEmpty()) {
+				println("")
+				println("NOTE: ${localJars.size} checked-in JARs are not tracked in the SBOM:")
+				localJars.forEach { println("  ? $it") }
+			}
+		}
 		if (runtimeUnmapped.isNotEmpty()) {
-			println("WARNING: ${runtimeUnmapped.size} runtime entries could not be mapped to Maven coordinates:")
+			println("")
+			println("ERROR: ${runtimeUnmapped.size} runtime entries could not be mapped to Maven coordinates:")
 			runtimeUnmapped.forEach { println("  ? $it") }
+			println("")
+			println("These bundles are referenced in .bndrun files but not resolvable from cnf/pom.xml.")
+			println("Either add the missing dependency to cnf/pom.xml or remove the reference from the .bndrun file.")
+			throw InvalidUserDataException("SBOM verification failed: ${runtimeUnmapped.size} unmapped runtime entries")
 		}
 		if (gaps.isNotEmpty()) {
 			println("")

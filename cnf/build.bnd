@@ -52,10 +52,9 @@ testpath: \
 	junit-platform-commons,\
 	junit-platform-engine,\
 	junit-platform-launcher,\
-	net.bytebuddy.byte-buddy-agent,\
 	net.bytebuddy.byte-buddy,\
-	org.hamcrest,\
 	org.apiguardian.api,\
+	org.hamcrest,\
 	org.mockito.junit-jupiter,\
 	org.mockito.mockito-core,\
 	org.objenesis,\

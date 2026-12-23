@@ -30,6 +30,7 @@ jobs:
 
       - name: Resolve OpenEMS bundles
         run: ./gradlew resolve --console=colored --warn
+
       - name: Validate BackendApp.bndrun
         run: git diff --exit-code io.openems.backend.application/BackendApp.bndrun
 
