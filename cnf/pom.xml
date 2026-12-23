@@ -21,21 +21,21 @@
 	</repositories>
 	<dependencies>
 		<!--
-		This file defines the "Maven Central" Bnd repository (see cnf/build.bnd).
-		Policy: declare every dependency that is actually used in compile or
-		runtime explicitly, including transitive ones. The BndPomRepository would
-		provide transitive dependencies implicitly, but only an explicit and
-		complete list makes this file a reliable SBOM of the packages in use and
-		protects against unnoticed changes of upstream dependency graphs. When
-		adding a dependency, also add its compile- and runtime-scope transitive
-		dependencies at the same version; skip optional, provided and test scopes.
+		SBOM/allowlist of all Maven dependencies (policy: see AGENTS.md).
+		Only declared artifacts are resolvable (cnf/build.bnd, transitive=false);
+		bnd references follow the versions declared here.
+		Verify with "./gradlew verifyPomSbom".
 		-->
 		<!-- biz -->
 		<dependency>
 			<!--
 			The Bnd Gradle plugins: A Swiss Army Knife for OSGi
 			Changelog: https://github.com/bndtools/bnd/releases
-			Keep in sync with bnd_version in gradle.properties
+			Keep in sync with bnd_version in gradle.properties. This artifact is
+			resolved by Gradle directly (plugin management), not via this bnd
+			repository, so it never appears on a classpath.
+			verifyPomSbom: exempt - declared here only so that Dependabot tracks
+			bnd updates; exempt from the unused-declaration check.
 			-->
 			<groupId>biz.aQute.bnd</groupId>
 			<artifactId>biz.aQute.bnd.gradle</artifactId>
@@ -46,9 +46,7 @@
 			<!--
 			Javaluator is a simple, but powerful, infix expression evaluator for Java
 			Changelog: https://github.com/fathzer/javaluator/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/javaluator.bnd
+			Wrapper: io.openems.wrapper/javaluator.bnd
 			-->
 			<groupId>com.fathzer</groupId>
 			<artifactId>javaluator</artifactId>
@@ -117,7 +115,6 @@
 			Gson: A Java serialization/deserialization library to convert Java Objects into JSON and back
 			Changelog: https://github.com/google/gson/releases
 			Wrapper: io.openems.wrapper/gson.bnd
-			Keep in sync with buildpath "com.google.gson" in cnf/build.bnd
 			-->
 			<groupId>com.google.code.gson</groupId>
 			<artifactId>gson</artifactId>
@@ -127,7 +124,6 @@
 			<!--
 			Guava: Google Core Libraries For Java
 			Changelog: https://github.com/google/guava/releases
-			Keep in sync with buildpath "com.google.guava" in cnf/build.bnd
 			-->
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
@@ -137,7 +133,6 @@
 			<!--
 			Guava InternalFutureFailureAccess and InternalFutures
 			Changelog: https://github.com/google/guava/releases
-			Keep in sync with buildpath "com.google.guava.failureaccess" cnf/build.bnd
 			-->
 			<groupId>com.google.guava</groupId>
 			<artifactId>failureaccess</artifactId>
@@ -156,9 +151,7 @@
 			<!--
 			Java implementation of JSON Web Token (JWT)
 			Changelog: https://github.com/auth0/java-jwt/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/auth0-java-jwt.bnd
+			Wrapper: io.openems.wrapper/auth0-java-jwt.bnd
 			-->
 			<groupId>com.auth0</groupId>
 			<artifactId>java-jwt</artifactId>
@@ -168,9 +161,7 @@
 			<!--
 			Java library to retrieve RSA public keys from a JWKS (JSON Web Key Set) endpoint
 			Changelog: https://github.com/auth0/jwks-rsa-java/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/auth0-jwks-rsa.bnd
+			Wrapper: io.openems.wrapper/auth0-jwks-rsa.bnd
 			-->
 			<groupId>com.auth0</groupId>
 			<artifactId>jwks-rsa</artifactId>
@@ -210,8 +201,6 @@
 			<!--
 			Square’s meticulous HTTP client for Java and Kotlin: OkHttp
 			Changelog: https://square.github.io/okhttp/changelogs/changelog
-			Update files:
-			- io.openems.wrapper/bnd.bnd
 			-->
 			<groupId>com.squareup.okhttp3</groupId>
 			<artifactId>okhttp-jvm</artifactId>
@@ -301,23 +290,12 @@
 			<artifactId>commons-io</artifactId>
 			<version>2.20.0</version>
 		</dependency>
-		<dependency>
-			<!--
-			Apache Commons Logging is a thin adapter allowing configurable bridging to other, well-known logging systems.
-			Changelog: https://commons.apache.org/proper/commons-logging/changes.html
-			-->
-			<groupId>commons-logging</groupId>
-			<artifactId>commons-logging</artifactId>
-			<version>1.3.5</version>
-		</dependency>
 		<!-- eu -->
 		<dependency>
 			<!--
 			Java OCA OCPP OCPP Common Package
 			Changelog: https://github.com/ChargeTimeEU/Java-OCA-OCPP/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/eu.chargetime.ocpp.bnd
+			Wrapper: io.openems.wrapper/eu.chargetime.ocpp.bnd
 			-->
 			<groupId>eu.chargetime.ocpp</groupId>
 			<artifactId>ocpp-common</artifactId>
@@ -327,9 +305,7 @@
 			<!--
 			Java OCA OCPP 1.6 with JSON transport
 			Changelog: https://github.com/ChargeTimeEU/Java-OCA-OCPP/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/eu.chargetime.ocpp.bnd
+			Wrapper: io.openems.wrapper/eu.chargetime.ocpp.bnd
 			-->
 			<groupId>eu.chargetime.ocpp</groupId>
 			<artifactId>ocpp-json</artifactId>
@@ -339,9 +315,7 @@
 			<!--
 			Java OCA OCPP OCPP 1.6J
 			Changelog: https://github.com/ChargeTimeEU/Java-OCA-OCPP/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/eu.chargetime.ocpp.bnd
+			Wrapper: io.openems.wrapper/eu.chargetime.ocpp.bnd
 			-->
 			<groupId>eu.chargetime.ocpp</groupId>
 			<artifactId>ocpp16j</artifactId>
@@ -351,9 +325,7 @@
 			<!--
 			Java OCA OCPP 1.6 base dependency package
 			Changelog: https://github.com/ChargeTimeEU/Java-OCA-OCPP/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/eu.chargetime.ocpp.bnd
+			Wrapper: io.openems.wrapper/eu.chargetime.ocpp.bnd
 			-->
 			<groupId>eu.chargetime.ocpp</groupId>
 			<artifactId>ocpp16</artifactId>
@@ -376,9 +348,7 @@
 			<!--
 			A full native Java implementation of the json-logic project
 			Changelog: https://github.com/meiskalt7/json-logic-java/commits/master
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/json-logic-java.bnd
+			Wrapper: io.openems.wrapper/json-logic-java.bnd
 			-->
 			<groupId>io.github.meiskalt7</groupId>
 			<artifactId>json-logic-java</artifactId>
@@ -460,11 +430,21 @@
 		</dependency>
 		<dependency>
 			<!--
-			Prometheus exposition text formats.
+			Prometheus exposition text formats
 			Changelog: https://github.com/prometheus/client_java/releases
 			-->
 			<groupId>io.prometheus</groupId>
 			<artifactId>prometheus-metrics-exposition-textformats</artifactId>
+			<version>1.10.0</version>
+		</dependency>
+		<dependency>
+			<!--
+			Prometheus exposition formats.
+			Changelog: https://github.com/prometheus/client_java/releases
+			Used by io.openems.backend.edge.manager and io.openems.backend.metrics.prometheus
+			-->
+			<groupId>io.prometheus</groupId>
+			<artifactId>prometheus-metrics-exposition-formats</artifactId>
 			<version>1.10.0</version>
 		</dependency>
 		<dependency>
@@ -704,7 +684,6 @@
 			<!--
 			Java annotation for documenting the @API status of types and members in Java APIs
 			Changelog: https://github.com/apiguardian-team/apiguardian/releases
-			Keep in sync with testpath "org.apiguardian.api" in cnf/build.bnd
 			-->
 			<groupId>org.apiguardian</groupId>
 			<artifactId>apiguardian-api</artifactId>
@@ -750,9 +729,7 @@
 			<!--
 			Fastexcel Writer
 			Changelog: https://github.com/dhatim/fastexcel/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/fastexcel.bnd
+			Wrapper: io.openems.wrapper/fastexcel.bnd
 			-->
 			<groupId>org.dhatim</groupId>
 			<artifactId>fastexcel</artifactId>
@@ -762,9 +739,7 @@
 			<!--
 			Fastexcel Reader
 			Changelog: https://github.com/dhatim/fastexcel/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/fastexcel.bnd
+			Wrapper: io.openems.wrapper/fastexcel.bnd
 			-->
 			<groupId>org.dhatim</groupId>
 			<artifactId>fastexcel-reader</artifactId>
@@ -786,7 +761,6 @@
 			<!--
 			Java Hamcrest
 			Changelog: https://github.com/hamcrest/JavaHamcrest/releases
-			Keep in sync with testpath "org.hamcrest" in cnf/build.bnd
 			-->
 			<groupId>org.hamcrest</groupId>
 			<artifactId>hamcrest</artifactId>
@@ -805,7 +779,6 @@
 			<!--
 			Mockito JUnit Jupiter support
 			Changelog: https://github.com/mockito/mockito/releases
-			Keep in sync with testpath "org.mockito.junit-jupiter" in cnf/build.bnd
 			-->
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-junit-jupiter</artifactId>
@@ -815,7 +788,6 @@
 			<!--
 			Mockito mock objects library core API and implementation
 			Changelog: https://github.com/mockito/mockito/releases
-			Keep in sync with testpath "org.mockito.mockito-core" in cnf/build.bnd
 			-->
 			<groupId>org.mockito</groupId>
 			<artifactId>mockito-core</artifactId>
@@ -825,20 +797,9 @@
 			<!--
 			Byte Buddy is a Java library for creating Java classes at run time
 			Changelog: https://github.com/raphw/byte-buddy/releases
-			Keep in sync with testpath "net.bytebuddy.byte-buddy" in cnf/build.bnd
 			-->
 			<groupId>net.bytebuddy</groupId>
 			<artifactId>byte-buddy</artifactId>
-			<version>1.18.17</version>
-		</dependency>
-		<dependency>
-			<!--
-			The Byte Buddy agent offers convenience for attaching an agent to the VM
-			Changelog: https://github.com/raphw/byte-buddy/releases
-			Keep in sync with testpath "net.bytebuddy.byte-buddy-agent" in cnf/build.bnd
-			-->
-			<groupId>net.bytebuddy</groupId>
-			<artifactId>byte-buddy-agent</artifactId>
 			<version>1.18.17</version>
 		</dependency>
 		<!-- com -->
@@ -897,9 +858,7 @@
 			<!--
 			Kotlinx Coroutines Core
 			Changelog: https://github.com/Kotlin/kotlinx.coroutines/releases
-			Update files:
-			- io.openems.wrapper/bnd.bnd
-			- io.openems.wrapper/kotlinx-coroutines-core-jvm.bnd
+			Wrapper: io.openems.wrapper/kotlinx-coroutines-core-jvm.bnd
 			-->
 			<groupId>org.jetbrains.kotlinx</groupId>
 			<artifactId>kotlinx-coroutines-core-jvm</artifactId>
@@ -928,9 +887,6 @@
 			<!--
 			JUnit Jupiter API
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-jupiter-api" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
@@ -940,9 +896,6 @@
 			<!--
 			JUnit Jupiter Engine
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-jupiter-engine" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-engine</artifactId>
@@ -952,9 +905,6 @@
 			<!--
 			JUnit Jupiter Params
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-jupiter-params" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-params</artifactId>
@@ -964,9 +914,6 @@
 			<!--
 			JUnit Platform Commons
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-platform-commons" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.platform</groupId>
 			<artifactId>junit-platform-commons</artifactId>
@@ -976,9 +923,6 @@
 			<!--
 			JUnit Platform Engine API
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-platform-engine" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.platform</groupId>
 			<artifactId>junit-platform-engine</artifactId>
@@ -988,9 +932,6 @@
 			<!--
 			JUnit Platform Launcher
 			Changelog: https://github.com/junit-team/junit-framework/releases
-			Keep in sync with testpath "junit-platform-launcher" in cnf/build.bnd
-			Update files:
-			- cnf/build.bnd
 			-->
 			<groupId>org.junit.platform</groupId>
 			<artifactId>junit-platform-launcher</artifactId>
@@ -1000,7 +941,6 @@
 			<!--
 			A library for instantiating Java objects
 			Changelog: https://github.com/easymock/objenesis/releases
-			Keep in sync with testpath "org.objenesis" in cnf/build.bnd
 			-->
 			<groupId>org.objenesis</groupId>
 			<artifactId>objenesis</artifactId>
@@ -1010,7 +950,6 @@
 			<!--
 			Open Test Alliance for the JVM
 			Changelog: https://github.com/ota4j-team/opentest4j/releases
-			Keep in sync with testpath "org.opentest4j" in cnf/build.bnd
 			-->
 			<groupId>org.opentest4j</groupId>
 			<artifactId>opentest4j</artifactId>
@@ -1025,11 +964,6 @@
 			<groupId>org.osgi</groupId>
 			<artifactId>osgi.core</artifactId>
 			<version>8.0.0</version>
-		</dependency>
-		<dependency>
-			<groupId>org.osgi</groupId>
-			<artifactId>org.osgi.framework</artifactId>
-			<version>1.10.0</version>
 		</dependency>
 		<dependency>
 			<groupId>org.osgi</groupId>

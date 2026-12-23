@@ -172,6 +172,7 @@ public class ControllerEssGridOptimizedChargeImpl extends AbstractOpenemsCompone
 		super.deactivate();
 	}
 
+	@SuppressWarnings("deprecation") // intentional migration of deprecated config properties
 	private void updateConfig(Config config) {
 		this.config = config;
 		if (config.maximumSellToGridPower() != -1) {
