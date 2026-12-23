@@ -22,10 +22,18 @@ import io.openems.edge.timeofusetariff.api.TimeOfUseTariff;
 @Component
 public class TariffManagerImpl implements TariffManager {
 
-	@Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+	@Reference(//
+			cardinality = ReferenceCardinality.MULTIPLE, //
+			policy = ReferencePolicy.DYNAMIC, //
+			target = "(enabled=true)" //
+	)
 	private volatile List<TimeOfUseTariff> tariffGridBuyProviders;
 
-	@Reference(cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
+	@Reference(//
+			cardinality = ReferenceCardinality.MULTIPLE, //
+			policy = ReferencePolicy.DYNAMIC, //
+			target = "(enabled=true)" //
+	)
 	private volatile List<TariffGridSell> tariffGridSellProviders;
 
 	@Reference(//

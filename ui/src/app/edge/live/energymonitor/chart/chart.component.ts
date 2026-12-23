@@ -1,9 +1,10 @@
 // @ts-strict-ignore
-import { Component, ElementRef, inject, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, } from "@angular/core";
+import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, input, OnDestroy, OnInit, ViewChild, } from "@angular/core";
 import { fromEvent, Subject } from "rxjs";
 import { debounceTime, delay, takeUntil } from "rxjs/operators";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
-import { Service } from "src/app/shared/shared";
+import { Edge, Service } from "src/app/shared/shared";
+import { StringUtils } from "src/app/shared/utils/string/string.utils";
 import { CurrentData } from "../../../../shared/components/edge/currentdata";
 import { ConsumptionSectionComponent } from "./section/consumption.component";
 import { GridSectionComponent } from "./section/grid.component";
@@ -40,6 +41,7 @@ export class EnergymonitorChartComponent implements OnInit, OnDestroy {
 
     public readonly spinnerId = "energymonitor";
 
+    public readonly edgeInput = input<Edge>();
     protected navigationService = inject(NavigationService);
 
     private ngUnsubscribe: Subject<void> = new Subject<void>();
@@ -51,7 +53,7 @@ export class EnergymonitorChartComponent implements OnInit, OnDestroy {
         this.updateCurrentData(currentData);
     }
 
-    ngOnInit() {
+    async ngOnInit() {
         this.service.startSpinner(this.spinnerId);
         // make sure chart is redrawn in the beginning and on window resize
         setTimeout(() => this.updateOnWindowResize(), 100);
@@ -59,6 +61,13 @@ export class EnergymonitorChartComponent implements OnInit, OnDestroy {
         source.pipe(takeUntil(this.ngUnsubscribe), debounceTime(200), delay(100)).subscribe((e) => {
             this.updateOnWindowResize();
         });
+
+        if (this.edgeInput()) {
+            const config = await this.edgeInput().getFirstValidConfig(this.service.websocket);
+            [this.consumptionSection, this.gridSection, this.productionSection, this.storageSection].forEach((el) => {
+                el.isEnabled = StringUtils.isInArr(el.widgetClass, config.widgets.classes);
+            });
+        }
     }
 
     ngOnDestroy() {

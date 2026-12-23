@@ -1,3 +1,4 @@
+import { Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
 import { OneTask } from "src/app/shared/jsonrpc/response/getOneTasksResponse";
@@ -9,11 +10,10 @@ export class ControllerBraiinsManualPayload extends JsCalendar.OpenEMSPayload<{
 }> {
     public override toOneTasks<T extends { mode?: string | null }>(
         task: OneTask<T>,
-        translate: TranslateService,
+        injector: Injector,
     ): string | null {
-        return ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(translate)(
-            task?.payload?.mode ?? null,
-        );
+        const translateService = injector.get(TranslateService);
+        return ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(translateService)(task?.payload?.mode ?? null);
     }
 
     public toOpenEMSPayload(): {} {
@@ -22,44 +22,23 @@ export class ControllerBraiinsManualPayload extends JsCalendar.OpenEMSPayload<{
         };
     }
 
-    public override update(
-        payload: JsCalendar.OpenEMSPayload<{
-            mode: ControllerBraiinsShared.Mode;
-            class: string;
-        }>,
-        task: JsCalendar.Task<ReturnType<typeof this.toOpenEMSPayload>>,
-    ) {
+    public override update(task: JsCalendar.Task) {
         const taskPayload =
             "openems.io:payload" in task
                 ? (task["openems.io:payload"] as {
-                      class: string;
                       mode: ControllerBraiinsShared.Mode;
+                      class: string;
                   })
                 : null;
-        const value =
-            taskPayload != null && "mode" in taskPayload
-                ? taskPayload["mode"]
-                : null;
-        const clazz =
-            taskPayload != null && "class" in taskPayload
-                ? taskPayload["class"]
-                : null;
+        const value = taskPayload != null && "mode" in taskPayload ? taskPayload["mode"] : null;
+        const clazz = taskPayload != null && "class" in taskPayload ? taskPayload["class"] : null;
         if (value != null && clazz != null) {
-            payload.setValue({ class: clazz, mode: value });
+            this.setValue({ mode: value, class: clazz });
         }
-        return payload;
     }
 
-    public override toPayloadText<T extends { mode?: string | null }>(
-        translate: TranslateService,
-    ): JsCalendar.Types.TaskParser<T> {
-        return (value: JsCalendar.Task<T>) => {
-            if (value == null) {
-                return null;
-            }
-            return ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(translate)(
-                value?.["openems.io:payload"]?.mode ?? null,
-            );
-        };
+    public override toPayloadText(injector: Injector): string | null {
+        const translateService = injector.get(TranslateService);
+        return ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(translateService)(this.value?.mode ?? null);
     }
 }

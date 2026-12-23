@@ -238,9 +238,18 @@
     justify-content: end !important;
 }
 
+.ion-margin-left-double {
+    margin-left: calc(var(--ion-padding) * 2);
+}
+
+.ion-margin-left {
+    margin-left: var(--ion-padding);
+}
+
 .ion-margin-right {
     margin-right: var(--ion-margin);
 }
+
 .ion-margin-top-triple {
     margin-top: calc(var(--ion-margin) * 3);
 }

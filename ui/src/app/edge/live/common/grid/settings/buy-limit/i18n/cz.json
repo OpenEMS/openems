@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Limit pojistky",
+        "FUSE_LIMIT_INFO": "Dokud nejsou provedeny žádné další nastavení limitu odběru ze sítě, bude použit tento limit pojistky. Zde můžete provést změny: ",
+        "IS_THERE_A_LIMIT": "Aktivovat individuální omezení odběru?",
+        "MIN_LIMIT_ERROR": "Limit nákupu ze sítě musí být alespoň 1 W.",
+        "TIME_DEPENDENT_LIMIT": "Časově závislý limit odběru",
+        "TITLE": "Limit nákupu ze sítě",
+        "TO_SYSTEM_SETTINGS": "Do nastavení systému"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Individuální omezení výkonu",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Aktivace individuálního limitu odběru znamená, že původně nastavený limit pojistky již není prioritně zohledňován. Systém optimalizuje provoz úložiště tak, aby co nejvíce dodržel nastavený limit odběru. Individuální limit odběru však není pevný, garantovaný limit a může být v určitých situacích překročen."
+    }
+}

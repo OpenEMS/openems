@@ -4,24 +4,126 @@ import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.app
 import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.applyDischargeConsumption;
 import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.applyLimitCharge;
 import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.buildEnergyScheduleHandler;
+import static io.openems.edge.controller.ess.timeofusetariff.EnergyScheduler.buildSetPointControllerEnergyScheduleHandler;
+import static io.openems.edge.energy.api.simulation.periods.PeriodDuration.QUARTER;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
+import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.google.common.collect.ImmutableList;
+
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.energy.api.simulation.EnergyFlow;
+import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
+import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
+import io.openems.edge.energy.api.simulation.periods.PeriodData;
+import io.openems.edge.energy.api.simulation.periods.PeriodDuration;
+import io.openems.edge.energy.api.test.DummyGlobalOptimizationContext;
 import io.openems.edge.energy.api.test.EnergyScheduleTester;
+import io.openems.edge.ess.controller.api.EssController.EmptyOptimizationContext;
+import io.openems.edge.ess.controller.api.EssControllerEnergyScheduleHandler.EmptyScheduleContext;
+import io.openems.edge.ess.controller.api.EssMode;
+import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandler;
 
 class EnergySchedulerTest {
+
+	@Nested
+	class SingleControllerModesTest {
+
+		private final SetPointControllerEnergyScheduleHandler<EmptyOptimizationContext, EmptyScheduleContext> handler = buildSetPointControllerEnergyScheduleHandler(
+				Set.of(EssMode.DELAY_DISCHARGE, EssMode.CHARGE_FROM_GRID_25, EssMode.CHARGE_FROM_GRID_50,
+						EssMode.CHARGE_FROM_GRID_75, EssMode.CHARGE_FROM_GRID_100));
+
+		@ParameterizedTest
+		@CsvSource({ //
+				"CHARGE_FROM_GRID_25, QUARTER, -625", //
+				"CHARGE_FROM_GRID_50, QUARTER, -1250", //
+				"CHARGE_FROM_GRID_75, QUARTER, -1875", //
+				"CHARGE_FROM_GRID_100, QUARTER, -2500", //
+				"CHARGE_FROM_GRID_25, HOUR, -2500", //
+				"CHARGE_FROM_GRID_50, HOUR, -5000", //
+				"CHARGE_FROM_GRID_75, HOUR, -7500", //
+				"CHARGE_FROM_GRID_100, HOUR, -10000" //
+		})
+		void shouldScaleChargingEnergyWithModeAndPeriodDuration(EssMode mode, PeriodDuration duration,
+				int expectedEnergy) {
+			final var ef = new EnergyFlow.Model(0, 0, 10000, 10000, 40000, 15000);
+
+			this.handler.simulate(period(duration), scheduleContext(20), null, ef, mode);
+
+			assertEquals(expectedEnergy, ef.solve().getEss());
+		}
+
+		@ParameterizedTest
+		@CsvSource({ "0, 3000, 0", "6000, 2000, -1000" })
+		void shouldPreventDischargeAndAllowProductionCharging(int production, int consumption, int expectedEnergy) {
+			final var ef = new EnergyFlow.Model(QUARTER.convertPowerToEnergy(production),
+					QUARTER.convertPowerToEnergy(consumption), 2500, 2500, 10000, 3750);
+
+			this.handler.simulate(period(QUARTER), scheduleContext(20), null, ef, EssMode.DELAY_DISCHARGE);
+
+			assertEquals(expectedEnergy, ef.solve().getEss());
+		}
+
+		@ParameterizedTest
+		@CsvSource({ //
+				"20, 10000, 10000, -2500, CHARGE_FROM_GRID_100", //
+				"20, 7500, 10000, -1875, CHARGE_FROM_GRID_75", //
+				"20, 5000, 10000, -1250, CHARGE_FROM_GRID_50", //
+				"20, 2500, 10000, -625, CHARGE_FROM_GRID_25", //
+				"20, 500, 10000, -125, CHARGE_FROM_GRID_25", //
+				"20, 0, 10000, 0, DELAY_DISCHARGE", //
+				"98, 10000, 10000, -200, CHARGE_FROM_GRID_25", //
+				"99, 10000, 10000, 0, DELAY_DISCHARGE", //
+				"100, 10000, 10000, 0, DELAY_DISCHARGE", //
+				"20, 10000, 250, -250, CHARGE_FROM_GRID_25", //
+				"20, 10000, 0, 0, DELAY_DISCHARGE" //
+		})
+		void shouldRespectLimitsAndChooseLowestEquivalentMode(int soc, int chargeLimitPower, int gridBuyLimit,
+				int expectedEnergy, EssMode expectedMode) {
+			final var beforeLimits = new EnergyFlow.Model(0, 0, QUARTER.convertPowerToEnergy(chargeLimitPower), 2500,
+					gridBuyLimit, 3750);
+			final var ef = EnergyFlow.Model.copyOf(beforeLimits);
+			final var period = period(QUARTER);
+			final var gsc = scheduleContext(soc);
+
+			this.handler.simulate(period, gsc, null, ef, EssMode.CHARGE_FROM_GRID_100);
+			final var result = ef.solve();
+
+			assertEquals(expectedEnergy, result.getEss());
+			assertEquals(expectedMode,
+					this.handler.postProcess(period, gsc, result, EssMode.CHARGE_FROM_GRID_100, beforeLimits));
+		}
+
+		private static GlobalScheduleContext scheduleContext(int soc) {
+			final var base = DummyGlobalOptimizationContext.fromHandlers();
+			return GlobalScheduleContext.from(new GlobalOptimizationContext(base.clock(), base.environment(),
+					base.startTime(), base.eshs(), base.eshsWithDifferentModes(), base.grid(),
+					new GlobalOptimizationContext.Ess(soc * 200, 20000, 10000, 10000), base.periods()));
+		}
+
+		private static GlobalOptimizationContext.Period period(PeriodDuration duration) {
+			final var data = PeriodData.builder().build();
+			return switch (duration) {
+			case QUARTER ->
+				new GlobalOptimizationContext.Period.Quarter(0, DummyGlobalOptimizationContext.TIME, null, data);
+			case HOUR -> new GlobalOptimizationContext.Period.Hour(0, DummyGlobalOptimizationContext.TIME, null, data,
+					ImmutableList.of());
+			};
+		}
+	}
 
 	@Test
 	void testNull() {

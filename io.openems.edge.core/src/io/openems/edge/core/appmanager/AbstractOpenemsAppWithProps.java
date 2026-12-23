@@ -286,7 +286,7 @@ public abstract class AbstractOpenemsAppWithProps<//
 	@Override
 	public AppAssistant getAppAssistant(User user) {
 		final var language = user.getLanguage();
-		final var parameter = this.singletonParameter(language);
+		final var parameter = this.singletonParameter(language, user);
 		final var alias = this.getAlias(language, parameter.get());
 		return AppAssistant.create(this.getName(language)) //
 				.onlyIf(alias != null, t -> t.setAlias(alias)) //
@@ -382,11 +382,15 @@ public abstract class AbstractOpenemsAppWithProps<//
 	}
 
 	private Singleton<PARAMETER> singletonParameter(Language l) {
+		return this.singletonParameter(l, null);
+	}
+
+	private Singleton<PARAMETER> singletonParameter(Language l, User u) {
 		var values = this.propertyValues();
 		if (values.length == 0) {
 			return null;
 		}
-		return new Singleton<>(() -> values[0].getParamter().apply(new GetParameterValues<>(this.getApp(), l)));
+		return new Singleton<>(() -> values[0].getParamter().apply(new GetParameterValues<>(this.getApp(), l, u)));
 	}
 
 	public static final class Singleton<T> {
@@ -418,7 +422,7 @@ public abstract class AbstractOpenemsAppWithProps<//
 				.filter(property -> property.name().equals(propName))//
 				.findFirst().orElseThrow(() -> new RuntimeException("Property " + propName + " does not exist"));
 		return prop.def().getIsAllowedToEdit().test(this.getApp(), prop, user.getLanguage(),
-				this.singletonParameter(user.getLanguage()).get(), user);
+				this.singletonParameter(user.getLanguage(), user).get(), user);
 	}
 
 	protected abstract APP getApp();

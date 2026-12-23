@@ -2,6 +2,7 @@ import { Directive, effect, inject, Injector, signal, untracked, WritableSignal 
 import { Router } from "@angular/router";
 import { GestureController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
+import { SharedEssModes } from "src/app/edge/live/common/storage/shared/ess-mode";
 import { PlatFormService } from "src/app/platform.service";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { RouteService } from "src/app/shared/service/route/route.service";
@@ -89,6 +90,10 @@ export class NavigationService {
     public static forceNewNavigation(config: EdgeConfig | null): boolean {
         if (config == null) {
             return false;
+        }
+
+        if (SharedEssModes.getActiveSingleController(config) != null) {
+            return true;
         }
 
         // Check for writable Heat components
@@ -530,7 +535,7 @@ export class NavigationService {
         const user = this.userService.currentUser();
         const edge = this.service.currentEdge();
         const config = await untracked(() => edge?.getFirstValidConfig(this.service.websocket));
-        if (edge != null && edge.isOnline && NavigationService.isNewNavigation(user, config)) {
+        if (edge != null && NavigationService.isNewNavigation(user, config)) {
             const device = this.platFormService.getDevice();
             this.position.set(device.isSmartphone() ? "bottom" : "left");
         } else {

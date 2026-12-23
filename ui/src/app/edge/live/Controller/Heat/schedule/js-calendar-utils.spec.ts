@@ -1,3 +1,4 @@
+import { Injector } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { TranslateModule, TranslateService } from "@ngx-translate/core";
 import heatEn from "../i18n/en.json";
@@ -6,6 +7,7 @@ import { HeatManualPayload } from "./js-calendar-utils";
 
 describe("HeatManualPayload", () => {
     let translate: TranslateService;
+    let injector: Injector;
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
@@ -15,10 +17,12 @@ describe("HeatManualPayload", () => {
         translate = TestBed.inject(TranslateService);
         translate.setTranslation("en", heatEn, true);
         translate.use("en");
+
+        injector = TestBed.inject(Injector);
     });
 
     it("serializes the OpenEMS payload", () => {
-        const payload = TestBed.runInInjectionContext(() => new HeatManualPayload());
+        const payload = new HeatManualPayload();
         payload.setValue({ mode: PropertyMode.SURPLUS });
 
         expect(payload.toOpenEMSPayload()).toEqual({
@@ -27,9 +31,9 @@ describe("HeatManualPayload", () => {
     });
 
     it("restores the mode from an incoming task", () => {
-        const payload = TestBed.runInInjectionContext(() => new HeatManualPayload());
+        const payload = new HeatManualPayload();
 
-        payload.update(payload, {
+        payload.update({
             "@type": "Task",
             start: "2026-04-22T08:00:00",
             recurrenceRules: [],
@@ -42,10 +46,8 @@ describe("HeatManualPayload", () => {
     });
 
     it("formats the payload text with localized mode labels", () => {
-        const payload = TestBed.runInInjectionContext(() => new HeatManualPayload());
-
-        const parser = payload.toPayloadText(translate);
-        const text = parser({
+        const payload = new HeatManualPayload();
+        payload.update({
             "@type": "Task",
             start: "2026-04-22T08:00:00",
             recurrenceRules: [],
@@ -54,6 +56,7 @@ describe("HeatManualPayload", () => {
             },
         });
 
+        const text = payload.toPayloadText(injector);
         expect(text).toBe("No heating");
     });
 });

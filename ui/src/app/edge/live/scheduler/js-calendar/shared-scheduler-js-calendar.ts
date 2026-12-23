@@ -1,3 +1,4 @@
+import { Injector } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { ValidationResult } from "json-schema";
 import { NavigationTree } from "src/app/shared/components/navigation/shared";
@@ -103,29 +104,20 @@ export namespace SharedSchedulerJsCalendar {
     export class SchedulerJsCalendarPayload extends JsCalendar.OpenEMSPayload<{
         controllerIds: string[];
     }> {
-        public override update(
-            payload: JsCalendar.OpenEMSPayload<{ controllerIds: string[] }>,
-            task: JsCalendar.Task<ReturnType<typeof this.toOpenEMSPayload>>,
-        ) {
-            const taskPayload =
-                "openems.io:payload" in task
-                    ? (task["openems.io:payload"] as {
-                          controllerIds: string[];
-                      })
-                    : null;
-            const value = taskPayload != null && "controllerIds" in taskPayload ? taskPayload["controllerIds"] : null;
+        public override update(task: JsCalendar.Task) {
+            const taskPayload = task["openems.io:payload"] as { controllerIds: string[] };
+            const value = taskPayload && "controllerIds" in taskPayload ? taskPayload["controllerIds"] : null;
             if (value != null) {
-                payload.setValue({ controllerIds: value });
+                this.setValue({ controllerIds: value });
             }
-            return payload;
         }
 
         public override toOneTasks<Payload extends { controllerIds?: string[] }>(
             oneTask: OneTask<Payload>,
-            translate: TranslateService,
+            injector: Injector,
         ): string | null {
-            AssertionUtils.assertIsDefined(this.injector);
-            const service = this.injector.get(Service);
+            AssertionUtils.assertIsDefined(injector);
+            const service = injector.get(Service);
             const edge = service.currentEdge();
             const config = edge.getConfigSignal()();
             if (config == null) {
@@ -144,20 +136,18 @@ export namespace SharedSchedulerJsCalendar {
             return { "openems.io:payload": this.value };
         }
 
-        public override toPayloadText<T extends { controllerIds?: string[] | null }>(
-            translate: TranslateService,
-        ): JsCalendar.Types.TaskParser<T> {
-            return (value: JsCalendar.Task<T>) => {
-                AssertionUtils.assertIsDefined(this.injector);
-                if (value == null) {
-                    return null;
-                }
-                const controllerOptions = SharedSchedulerJsCalendar.getControllerOptions(this.injector.get(Service));
-                return controllerOptions
-                    .filter((el) => StringUtils.isInArr(el.value, value["openems.io:payload"]?.controllerIds ?? null))
-                    .map((el) => el.label)
-                    .join(",");
-            };
+        public override toPayloadText(injector: Injector): string | null {
+            AssertionUtils.assertIsDefined(injector);
+            const service = injector.get(Service);
+            if (this.value == null) {
+                return null;
+            }
+
+            const controllerOptions = SharedSchedulerJsCalendar.getControllerOptions(service);
+            return controllerOptions
+                .filter((el) => StringUtils.isInArr(el.value, this.value?.controllerIds ?? null))
+                .map((el) => el.label)
+                .join(",");
         }
 
         public override validator(translate: TranslateService): ValidationResult {

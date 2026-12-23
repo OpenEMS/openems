@@ -20,6 +20,18 @@ public class TimeSpan {
 	}
 
 	/**
+	 * Creates a new timespan that starts at the passed start date and has the
+	 * passed duration.
+	 *
+	 * @param startInclusive Start date (inclusive)
+	 * @param duration       Duration of the timespan
+	 * @return New timespan instance
+	 */
+	public static TimeSpan startAt(Instant startInclusive, Duration duration) {
+		return new TimeSpan(startInclusive, startInclusive.plus(duration));
+	}
+
+	/**
 	 * Creates a new timespan with the earliest start date and the latest end date
 	 * of the passed timespans.
 	 *

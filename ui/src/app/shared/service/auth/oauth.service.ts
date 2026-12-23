@@ -221,7 +221,7 @@ export class OAuthService {
     public async getTokenByRefreshToken(): Promise<AuthenticateWithOAuthResponse | null> {
         const refreshToken = this.getRefreshToken();
 
-        if (refreshToken == null && StringUtils.isValidString(refreshToken)) {
+        if (typeof refreshToken !== "string" || refreshToken.length === 0) {
             this.service.websocket.logout();
             return null;
         }
@@ -239,7 +239,8 @@ export class OAuthService {
 
         if (err || response == null) {
             this.service.websocket.logout();
-            throw err;
+            this.cookieService.delete(OAuthService.REFRESH_TOKEN, "/");
+            return null;
         }
 
         this.setTokens(response.result);

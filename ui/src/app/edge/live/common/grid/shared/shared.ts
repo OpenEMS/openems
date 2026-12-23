@@ -1,4 +1,5 @@
 import { TranslateService } from "@ngx-translate/core";
+import { MetaComponent } from "src/app/shared/components/edge/config-components/meta/meta";
 import { TextIndentation } from "src/app/shared/components/modal/modal-line/modal-line";
 import { NavigationConstants, NavigationTree } from "src/app/shared/components/navigation/shared";
 import { Converter } from "src/app/shared/components/shared/converter";
@@ -268,6 +269,7 @@ export namespace SharedGrid {
         const gridMeters = Object.values(config.components).filter(
             (component) => component.isEnabled && config.isTypeGrid(component),
         );
+        const meta = new MetaComponent(config);
 
         if (gridMeters == null) {
             return null;
@@ -311,7 +313,52 @@ export namespace SharedGrid {
                         null,
                     ),
                 ]),
-                NavigationConstants.CommonNodes.SETTINGS(translate, "grid"),
+                NavigationConstants.CommonNodes.SETTINGS(translate, "grid", "LOW", [
+                    ...(edge.isVersionAtLeast("2026.11.2") && edge.roleIsAtLeast(Role.ADMIN)
+                        ? [
+                              new NavigationTree(
+                                  "grid-buy-limit",
+                                  { baseString: meta.id + "/buy-limit" },
+                                  { name: "settings-outline", color: "warning" },
+                                  translate.instant("GENERAL.GRID_BUY_LIMIT"),
+                                  "label",
+                                  [
+                                      new NavigationTree(
+                                          "grid-update-meta",
+                                          { baseString: "update-meta", queryParams: { appId: "App.Core.Meta" } },
+                                          { name: "create-outline" },
+                                          "",
+                                          "label",
+                                          [],
+                                          null,
+                                          { showOrder: "HIDE" },
+                                      ),
+                                      new NavigationTree(
+                                          "grid-edit-task",
+                                          { baseString: "edit-task" },
+                                          { name: "create-outline" },
+                                          translate.instant("JS_SCHEDULE.EDIT_EVENT"),
+                                          "label",
+                                          [],
+                                          null,
+                                          { showOrder: "HIDE" },
+                                      ),
+                                      new NavigationTree(
+                                          "grid-add-task",
+                                          { baseString: "add-task" },
+                                          { name: "add-outline" },
+                                          translate.instant("JS_SCHEDULE.ADD_EVENT"),
+                                          "label",
+                                          [],
+                                          null,
+                                          { showOrder: "HIDE" },
+                                      ),
+                                  ],
+                                  null,
+                              ),
+                          ]
+                        : []),
+                ]),
             ],
             null,
             { isCommonWidget: true },

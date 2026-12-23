@@ -13,11 +13,13 @@ import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedMap;
 
+import io.openems.edge.energy.api.handler.DifferentModes.Evaluator;
 import io.openems.edge.energy.api.handler.DifferentModes.InitialPopulation;
 import io.openems.edge.energy.api.handler.DifferentModes.InitialPopulationsProvider;
 import io.openems.edge.energy.api.handler.DifferentModes.Modes;
 import io.openems.edge.energy.api.handler.DifferentModes.PreProcessor;
 import io.openems.edge.energy.api.handler.DifferentModes.Simulator;
+import io.openems.edge.energy.api.handler.DifferentModes.SimulatorBeforeControllers;
 import io.openems.edge.energy.api.simulation.EnergyFlow;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
@@ -29,8 +31,9 @@ public final class EshWithDifferentModes<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CO
 	private final BiFunction<GlobalOptimizationContext, OPTIMIZATION_CONTEXT, Modes<?, MODE>> modesFunction;
 	private final InitialPopulationsProvider<MODE, OPTIMIZATION_CONTEXT> initialPopulationsProvider;
 	private final PreProcessor<MODE, OPTIMIZATION_CONTEXT> preProcessor;
+	private final SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers;
 	private final Simulator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator;
-	private final DifferentModes.Evaluator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator;
+	private final Evaluator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator;
 	private final SortedMap<ZonedDateTime, DifferentModes.Period<MODE, OPTIMIZATION_CONTEXT>> schedule = new TreeMap<>();
 
 	private Modes<?, MODE> _modes = null;
@@ -43,12 +46,14 @@ public final class EshWithDifferentModes<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CO
 			Function<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> cscFunction, //
 			InitialPopulationsProvider<MODE, OPTIMIZATION_CONTEXT> initialPopulationsProvider, //
 			PreProcessor<MODE, OPTIMIZATION_CONTEXT> preProcessor, //
+			SimulatorBeforeControllers<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers, //
 			Simulator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator, //
-			DifferentModes.Evaluator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator) {
+			Evaluator<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator) {
 		super(parentFactoryPid, parentId, serializer, cocFunction, cscFunction);
 		this.modesFunction = modesFunction;
 		this.initialPopulationsProvider = initialPopulationsProvider;
 		this.preProcessor = preProcessor;
+		this.simulatorBeforeControllers = simulatorBeforeControllers;
 		this.simulator = simulator;
 		this.evaluator = evaluator;
 	}
@@ -100,6 +105,14 @@ public final class EshWithDifferentModes<MODE, OPTIMIZATION_CONTEXT, SCHEDULE_CO
 		var oldMode = this.getMode(modeIndex);
 		var newMode = this.preProcessor.preProcess(period, this.coc, oldMode);
 		return this.getModeIndex(newMode);
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+			Object csc, EnergyFlow.Model ef, int modeIndex, Fitness.Builder fitness) {
+		this.simulatorBeforeControllers.simulate(this.parentId, period, gsc, this.coc, (SCHEDULE_CONTEXT) csc, ef,
+				this.getMode(modeIndex), fitness);
 	}
 
 	@SuppressWarnings("unchecked")

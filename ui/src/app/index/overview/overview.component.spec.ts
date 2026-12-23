@@ -22,11 +22,11 @@ import { registerTranslateExtension } from "src/app/shared/translate.extension";
 import { Language, MyTranslateLoader } from "src/app/shared/type/language";
 import { Role } from "src/app/shared/type/role";
 import { FilterComponent } from "../filter/filter.component";
-import { OverViewComponent } from "./overview.component";
+import { OverviewComponent } from "./overview.component";
 
 describe("OverviewComponent", () => {
-    let component: OverViewComponent;
-    let fixture: ComponentFixture<OverViewComponent>;
+    let component: OverviewComponent;
+    let fixture: ComponentFixture<OverviewComponent>;
     const serviceSpyObject = jasmine.createSpyObj<Service>(
         "Service",
         ["getCurrentEdge", "getEdges", "getIsSmartphoneResolution"],
@@ -59,7 +59,7 @@ describe("OverviewComponent", () => {
                 FilterComponent,
                 FormsModule,
             ],
-            declarations: [OverViewComponent],
+            declarations: [OverviewComponent],
             providers: [
                 {
                     provide: PlatFormService,
@@ -92,7 +92,7 @@ describe("OverviewComponent", () => {
         })
             .compileComponents()
             .then(() => {
-                fixture = TestBed.createComponent(OverViewComponent);
+                fixture = TestBed.createComponent(OverviewComponent);
                 component = fixture.componentInstance;
                 fixture.detectChanges();
             });
@@ -122,8 +122,8 @@ describe("OverviewComponent", () => {
     });
 
     async function getIbnButtonElement(
-        component: OverViewComponent,
-        fixture: ComponentFixture<OverViewComponent>,
+        component: OverviewComponent,
+        fixture: ComponentFixture<OverviewComponent>,
         globalRole: "installer" | "owner",
     ) {
         const user: User = new User("", "test.user", globalRole, Language.DE.key, true, {});
@@ -142,7 +142,7 @@ describe("OverviewComponent", () => {
 });
 
 describe("OverviewComponent search requests", () => {
-    let component: OverViewComponent;
+    let component: OverviewComponent;
     let service: jasmine.SpyObj<Service>;
 
     beforeEach(() => {
@@ -160,7 +160,7 @@ describe("OverviewComponent search requests", () => {
         });
         component = TestBed.runInInjectionContext(
             () =>
-                new OverViewComponent(
+                new OverviewComponent(
                     service,
                     TestBed.inject(Websocket),
                     TestBed.inject(TranslateService),

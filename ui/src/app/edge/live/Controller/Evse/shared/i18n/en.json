@@ -5,13 +5,6 @@
                 "LABEL": "Actual Mode"
             },
             "ENERGY_SINCE_START": "Energy since the last charge start",
-            "MODE": {
-                "FORCE": "Fast",
-                "LABEL": "Base Mode",
-                "MINIMUM": "Minimal",
-                "SURPLUS": "PV",
-                "ZERO": "Off"
-            },
             "POWER": "Power",
             "STATE_MACHINE": {
                 "CHARGING": "Charging",
@@ -31,6 +24,7 @@
             "ADD": "Add",
             "ADD_ERROR": "Task could not be added",
             "ADD_SUCCESS": "Task successfully added",
+            "BATTERY_CAPACITY_PERCENTAGE": "Charge amount",
             "DAY": {
                 "FRIDAY": "Friday",
                 "MONDAY": "Monday",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Task could not be customized",
             "EDIT_SUCCESS": "Task successfully adjusted",
             "END": "End",
+            "ENERGY_EQUIVALENT": "Equivalent to a partial charge of {{energy}} (with a {{capacity}} vehicle battery)",
             "FREQ": {
                 "DAILY": "Daily",
                 "MONTHLY": "Monthly",
@@ -55,8 +50,21 @@
                 "YEARLY": "Yearly"
             },
             "FREQUENCY": "Repeat",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Specifies a fixed charging mode between two times.",
+                "TITLE": "Manual"
+            },
+
+            "MISSING_BATTERY_CAPACITY": "The configured vehicle battery capacity is unavailable or invalid.",
+            "MISSING_SESSION_ENERGY": "The charging amount is invalid or missing. Please correct your entry.",
             "MODE": "Charging mode",
             "MODE_SELECTION_PLACEHOLDER": "Select",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Charges the car with an intelligent schedule until a specified time",
+                "TASK_PROGRESS": "Smart: {{chargedWh}} / {{totalWhToCharge}} charged",
+                "TASK_TITLE": "Smart charging of {{kwh}} kWh",
+                "TITLE": "Smart charging"
+            },
             "SMART_EVENT_TITLE": "Smart charging of {{kwh}} kWh",
             "START": "Start",
             "VALIDATION_ERROR_1": "Please specify start time",

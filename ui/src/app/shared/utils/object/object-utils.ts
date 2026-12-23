@@ -1,3 +1,4 @@
+import { TypeGuard } from "../../type/utility";
 import { ArrayUtils } from "../array/array.utils";
 
 /** Helper functions for interacting with objects. */
@@ -53,8 +54,20 @@ export class ObjectUtils {
      * @param keys The keys to look for in given object
      * @returns True, if all keys are found in the object
      */
-    public static hasKeys<T extends Record<string, any>>(obj: T, keys: string[]): boolean {
+    public static hasKeys<T extends Record<string, any>, K extends string>(
+        obj: T,
+        keys: K[],
+    ): obj is T & Record<K, unknown> {
         return ArrayUtils.containsAll({ strings: Object.keys(obj), arr: keys });
+    }
+
+    public static hasKeysWithPropertyType<T extends object, S extends Record<string, TypeGuard<unknown>>>(
+        obj: T,
+        shape: S,
+    ): obj is T & {
+        [K in keyof S]: S[K] extends TypeGuard<infer V> ? V : never;
+    } {
+        return Object.entries(shape).every(([key, validator]) => key in obj && validator(obj[key as keyof T]));
     }
 
     /**

@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Zekeringslimiet",
+        "FUSE_LIMIT_INFO": "Zolang er geen aanvullende instellingen voor de netverbruikslimiet zijn gedaan, wordt deze zekeringslimiet gebruikt. Hier kun je wijzigingen aanbrengen: ",
+        "IS_THERE_A_LIMIT": "Individuele verbruikslimiet activeren?",
+        "MIN_LIMIT_ERROR": "De netafname limiet moet minimaal 1 W bedragen.",
+        "TIME_DEPENDENT_LIMIT": "Tijdsafhankelijk verbruikslimiet",
+        "TITLE": "Netafname limiet",
+        "TO_SYSTEM_SETTINGS": "Naar de systeeminstellingen"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Individuele vermogenslimiet",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Het activeren van een individuele verbruikslimiet betekent dat de oorspronkelijk ingestelde zekeringslimiet niet langer wordt geprioriteerd. Het systeem optimaliseert de opslagwerking om zo veel mogelijk aan de ingestelde verbruikslimiet te voldoen. De individuele verbruikslimiet is echter geen vaste, gegarandeerde limiet en kan in bepaalde situaties worden overschreden."
+    }
+}

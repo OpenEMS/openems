@@ -4,6 +4,9 @@ import java.awt.BasicStroke;
 import java.awt.Color;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.ZonedDateTime;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +33,14 @@ import org.jfree.data.xy.XYBarDataset;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 
+import com.google.common.collect.ImmutableSortedMap;
+
+import io.openems.edge.controller.evse.cluster.ControllerEvseClusterImpl;
+import io.openems.edge.controller.evse.single.Mode;
+import io.openems.edge.energy.api.handler.DifferentModes;
+import io.openems.edge.energy.api.handler.DifferentModes.Modes.JointModes;
+import io.openems.edge.energy.api.handler.DifferentModes.Modes.JointModes.JointMode;
+import io.openems.edge.energy.api.handler.EnergyScheduleHandler;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.periods.PeriodDuration;
 import io.openems.edge.energy.optimizer.SimulationResult;
@@ -53,16 +64,35 @@ public class PlotUtils {
 	private static final Color COLOR_GRID_SELL = new Color(91, 92, 214);
 	private static final Color COLOR_PROD = new Color(54, 174, 209);
 	private static final Color COLOR_CONS = new Color(255, 206, 0);
+	private static final Color[] COLORS_MANAGED_CONS = new Color[] { new Color(31, 119, 180), //
+			new Color(255, 127, 14), //
+			new Color(44, 160, 44), //
+			new Color(214, 39, 40), //
+			new Color(148, 103, 189), //
+			new Color(140, 86, 75), //
+			new Color(227, 119, 194), //
+			new Color(127, 127, 127), //
+			new Color(188, 189, 34), //
+			new Color(23, 190, 207) };
 
-	private static final Map<String, Color> ESS_MODE_COLORS = Map.of(//
-			"BALANCING", new Color(18, 184, 224), //
-			"CHARGE_GRID", new Color(0, 107, 82), //
-			"PEAK_SHAVING", new Color(233, 120, 47), //
-			"DELAY_DISCHARGE", new Color(168, 50, 71), //
-			"DELAY_CHARGE", new Color(73, 194, 168), //
-			"LIMIT_CHARGE", new Color(0, 153, 120), //
-			"AVOID_GRID_SELL_LIMIT", new Color(107, 77, 255), //
-			"DISCHARGE_CONSUMPTION", new Color(230, 69, 107));
+	private static final Map<String, Color> ESS_MODE_COLORS = Map.ofEntries(//
+			Map.entry("EMERGENCY_CAPACITY_RESERVE", new Color(255, 98, 63)), //
+			Map.entry("BALANCING", new Color(18, 184, 224)), //
+			Map.entry("CHARGE_FROM_GRID_25", new Color(0, 197, 151)), //
+			Map.entry("CHARGE_FROM_GRID_50", new Color(0, 167, 128)), //
+			Map.entry("CHARGE_FROM_GRID_75", new Color(0, 137, 105)), //
+			Map.entry("CHARGE_FROM_GRID_100", new Color(0, 107, 82)), //
+			Map.entry("GRID_BUY_LIMIT", new Color(233, 120, 47)), //
+			Map.entry("DELAY_DISCHARGE", new Color(168, 50, 71)), //
+			Map.entry("DELAY_CHARGE", new Color(73, 194, 168)), //
+			Map.entry("LIMIT_CHARGE", new Color(0, 153, 120)), //
+			Map.entry("GRID_SELL_LIMIT", new Color(107, 77, 255)), //
+			Map.entry("DISCHARGE_CONSUMPTION", new Color(230, 69, 107)));
+
+	private static final Map<String, Color> EVSE_MODE_COLORS = Map.of("ZERO", new Color(0, 0, 0), //
+			"MINIMUM", new Color(0, 204, 204), //
+			"SURPLUS", new Color(51, 102, 0), //
+			"FORCE", new Color(218, 120, 8));
 
 	// private static final Map<String, Color> HEAT_MODE_COLORS = Map.of(//
 	// "OFF", new Color(128, 128, 128), //
@@ -136,7 +166,8 @@ public class PlotUtils {
 
 		final var curtailedProductionSeries = new XYSeries("Production (curtailed)");
 		final var rawProductionSeries = new XYSeries("Production (raw)");
-		final var consumptionSeries = new XYSeries("Consumption");
+		final var unmanagedConsumptionSeries = new XYSeries("Consumption (unmanaged)");
+		final Map<String, XYSeries> managedConsumptionSeriesMap = new HashMap<>();
 		final var essChargeSeries = new XYSeries("ESS Charge");
 		final var essDischargeSeries = new XYSeries("ESS Discharge");
 		final var essSocSeries = new XYSeries("SoC");
@@ -155,13 +186,19 @@ public class PlotUtils {
 
 			final int prod = toPower.apply(ef.getProduction());
 			final int excessProd = toPower.apply(ef.getExcessProduction());
-			final int cons = toPower.apply(ef.getConsumption());
+			final int cons = toPower.apply(ef.getUnmanagedConsumption());
 			final int ess = toPower.apply(ef.getEss());
 			final int grid = toPower.apply(ef.getGrid());
 
 			curtailedProductionSeries.add(t, prod);
 			rawProductionSeries.add(t, prod + excessProd);
-			consumptionSeries.add(t, cons);
+			unmanagedConsumptionSeries.add(t, cons);
+
+			for (var managedConsumptionEntry : ef.getManagedConsumptions().entrySet()) {
+				var series = managedConsumptionSeriesMap.computeIfAbsent(managedConsumptionEntry.getKey(),
+						n -> new XYSeries("Consumption (%s)".formatted(n)));
+				series.add(t, toPower.apply(managedConsumptionEntry.getValue()));
+			}
 
 			essChargeSeries.add(t, ess < 0 ? -ess : 0);
 			essDischargeSeries.add(t, ess > 0 ? ess : 0);
@@ -189,7 +226,7 @@ public class PlotUtils {
 
 		final var axisPower = new NumberAxis("W");
 		final var powerMinMax = getGlobalMinMax(essChargeSeries, essDischargeSeries, gridBuySeries, gridSellSeries,
-				curtailedProductionSeries, rawProductionSeries, consumptionSeries);
+				curtailedProductionSeries, rawProductionSeries, unmanagedConsumptionSeries);
 		axisPower.setRange(powerMinMax.min(), powerMinMax.max() * 1.05);
 
 		final var axisPercentage = new NumberAxis("%");
@@ -199,7 +236,7 @@ public class PlotUtils {
 		final var priceMinMax = getGlobalMinMax(gridBuyPriceSeries, gridSellPriceSeries);
 		axisPrice.setRange(0., priceMinMax.max() * 1.05);
 
-		final var subplots = List.of(
+		final var subplots = new ArrayList<>(List.of(
 				// ESS Plot
 				new XyPlotBuilder()//
 						.addDataset(axisPower, ds -> {
@@ -221,16 +258,18 @@ public class PlotUtils {
 						}, true)//
 						.build(), //
 
-				// Mode Plot
-				buildModePlot(sr, ESS_MODE_COLORS), //
-				// buildModePlot(sr, HEAT_MODE_COLORS), //
-
 				// Prod Cons Plot
 				new XyPlotBuilder()//
 						.addDataset(axisPower, ds -> {
 							ds.addSeries(curtailedProductionSeries, COLOR_PROD);
 							ds.addSeries(rawProductionSeries, COLOR_PROD, true);
-							ds.addSeries(consumptionSeries, COLOR_CONS);
+							ds.addSeries(unmanagedConsumptionSeries, COLOR_CONS);
+							int managedConsumptionIndex = 0;
+							for (var managedSeries : managedConsumptionSeriesMap.values()) {
+								ds.addSeries(managedSeries,
+										COLORS_MANAGED_CONS[managedConsumptionIndex % COLORS_MANAGED_CONS.length]);
+								managedConsumptionIndex++;
+							}
 						})//
 						.build(), //
 
@@ -242,7 +281,10 @@ public class PlotUtils {
 						.addDataset(axisPrice, ds -> {
 							ds.addSeries(gridSellPriceSeries, COLOR_PRICE, true);
 						}, true)//
-						.build());
+						.build() //
+		));
+
+		subplots.addAll(buildModePlots(sr));
 
 		final var combinedPlot = combine(domainAxis, subplots);
 
@@ -346,31 +388,95 @@ public class PlotUtils {
 	private record MinMax(Double min, Double max) {
 	}
 
-	private static XYPlot buildModePlot(SimulationResult sr, Map<String, Color> modeColors) {
-		final var seriesMap = new LinkedHashMap<String, XYSeries>();
-		modeColors.keySet().forEach(m -> seriesMap.put(m, new XYSeries((m))));
+	private static List<XYPlot> buildModePlots(SimulationResult sr) {
+		var subplots = new ArrayList<XYPlot>();
 
-		for (var entry : sr.periods().entrySet()) {
-			final var time = entry.getKey();
-			final var t = time.toInstant().toEpochMilli();
+		for (var schEntry : sr.schedules().entrySet()) {
+			if (schEntry.getKey().getParentFactoryPid().startsWith("Controller.Ess")) {
+				subplots.add(buildModePlot("ESS", buildEssSeries(sr, schEntry.getKey(), schEntry.getValue()),
+						ESS_MODE_COLORS));
+			} else if (schEntry.getKey().getParentFactoryPid().equals(ControllerEvseClusterImpl.COMPONENT_NAME)) {
+				var componentIds = getComponentIdsFromEvseModes(schEntry.getKey());
+				for (var componentId : componentIds) {
+					subplots.add(buildModePlot(componentId,
+							buildEvseSeries(sr, schEntry.getKey(), schEntry.getValue(), componentId),
+							EVSE_MODE_COLORS));
+				}
+			}
+
+			// buildModePlot(sr, HEAT_MODE_COLORS), //
+		}
+
+		return subplots;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<String> getComponentIdsFromEvseModes(EnergyScheduleHandler.WithDifferentModes scheduleKey) {
+		return scheduleKey.modes().streamAll() //
+				.map(x -> (JointModes.JointMode<Mode>) x.mode()) //
+				.map(m -> m.submodes()) //
+				.flatMap(x -> x.entrySet().stream()) //
+				.map(Map.Entry::getKey) //
+				.distinct() //
+				.toList();
+	}
+
+	private static LinkedHashMap<String, XYSeries> buildEssSeries(SimulationResult sr,
+			EnergyScheduleHandler.WithDifferentModes scheduleKey, //
+			ImmutableSortedMap<ZonedDateTime, DifferentModes.Period.Transition> schedule) {
+
+		final var seriesMap = new LinkedHashMap<String, XYSeries>();
+		ESS_MODE_COLORS.keySet().forEach(m -> seriesMap.put(m, new XYSeries(m)));
+
+		for (var periodEntry : sr.periods().entrySet()) {
+			final var time = periodEntry.getKey();
+			final var timeInMillis = time.toInstant().toEpochMilli();
+			var transition = schedule.get(time);
+
+			String modeName = transition != null ? scheduleKey.modes().getAsString(transition.modeIndex()) : null;
+			for (var e : seriesMap.entrySet()) {
+				e.getValue().add(timeInMillis, e.getKey().equals(modeName) ? 1. : 0.);
+			}
+		}
+
+		return seriesMap;
+	}
+
+	private static LinkedHashMap<String, XYSeries> buildEvseSeries(SimulationResult sr, //
+			EnergyScheduleHandler.WithDifferentModes scheduleKey, //
+			ImmutableSortedMap<ZonedDateTime, DifferentModes.Period.Transition> schedule, String componentId) {
+
+		final var seriesMap = new LinkedHashMap<String, XYSeries>();
+		EVSE_MODE_COLORS.keySet().forEach(m -> seriesMap.put(m, new XYSeries(m)));
+
+		for (var periodEntry : sr.periods().entrySet()) {
+			final var time = periodEntry.getKey();
+			final var timeInMillis = time.toInstant().toEpochMilli();
 
 			String modeName = null;
-			for (var schEntry : sr.schedules().entrySet()) {
-				final var schedule = schEntry.getValue();
-				final var transition = schedule.get(time);
-				if (transition != null) {
-					modeName = schEntry.getKey().modes().getAsString(transition.modeIndex());
-					break;
+			var transition = schedule.get(time);
+			if (transition != null) {
+				@SuppressWarnings("unchecked")
+				var modes = (JointMode<Mode>) scheduleKey.modes().get(transition.modeIndex());
+
+				var mode = modes.getMode(componentId);
+				if (mode != null) {
+					modeName = mode.name();
 				}
 			}
 
 			for (var e : seriesMap.entrySet()) {
-				e.getValue().add(t, e.getKey().equals(modeName) ? 1. : 0.);
+				e.getValue().add(timeInMillis, e.getKey().equals(modeName) ? 1. : 0.);
 			}
 		}
 
+		return seriesMap;
+	}
+
+	private static XYPlot buildModePlot(String label, LinkedHashMap<String, XYSeries> series,
+			Map<String, Color> modeColors) {
 		final var dataset = new XYSeriesCollection();
-		seriesMap.values().forEach(dataset::addSeries);
+		series.values().forEach(dataset::addSeries);
 
 		final var barDataset = new XYBarDataset(dataset, Duration.ofMinutes(15).toMillis());
 
@@ -383,9 +489,11 @@ public class PlotUtils {
 			renderer.setSeriesPaint(idx++, modeColors.get(m));
 		}
 
-		final var axis = new NumberAxis();
+		final var axis = new NumberAxis(label);
 		axis.setRange(0., 1.);
-		axis.setVisible(false);
+		axis.setTickMarksVisible(false);
+		axis.setAxisLineVisible(false);
+		axis.setTickLabelsVisible(false);
 
 		return new XYPlot(barDataset, null, axis, renderer);
 	}

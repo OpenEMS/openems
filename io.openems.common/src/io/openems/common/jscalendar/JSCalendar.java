@@ -33,6 +33,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.Map;
@@ -78,8 +79,8 @@ public class JSCalendar<PAYLOAD> {
 
 	public static final JsonSerializer<Void> VOID_SERIALIZER = jsonObjectSerializer(//
 			Void.class, //
-			json -> null, //
-			obj -> null);
+			_ -> null, //
+			_ -> null);
 
 	/**
 	 * Helper utilities to handle lists of {@link Task}s.
@@ -146,7 +147,18 @@ public class JSCalendar<PAYLOAD> {
 		 * @return the {@link Tasks} object
 		 */
 		public static <PAYLOAD> Tasks<PAYLOAD> empty() {
-			return new Tasks<PAYLOAD>(Clock.systemDefaultZone(), ImmutableList.of());
+			return empty(Clock.systemDefaultZone());
+		}
+
+		/**
+		 * Creates an empty {@link Tasks} object.
+		 *
+		 * @param <PAYLOAD> the type of the Payload
+		 * @param clock     the {@link Clock}
+		 * @return the {@link Tasks} object
+		 */
+		public static <PAYLOAD> Tasks<PAYLOAD> empty(Clock clock) {
+			return new Tasks<PAYLOAD>(clock, ImmutableList.of());
 		}
 
 		public static class Builder<PAYLOAD> {
@@ -621,7 +633,25 @@ public class JSCalendar<PAYLOAD> {
 			});
 		}
 
-		private static <PAYLOAD> OneTasks<PAYLOAD> from(TreeSet<OneTask<PAYLOAD>> oneTasks) {
+		/**
+		 * Creates an empty {@link OneTasks} object.
+		 *
+		 * @param <PAYLOAD> the type of the Payload
+		 * @return the {@link OneTasks} object
+		 */
+		public static <PAYLOAD> OneTasks<PAYLOAD> empty() {
+			return new OneTasks<>(ImmutableSortedSet.of());
+		}
+
+		/**
+		 * Creates a {@link OneTasks} object from a {@link Collection} of
+		 * {@link OneTask}s.
+		 *
+		 * @param <PAYLOAD> the type of the Payload
+		 * @param oneTasks  a {@link Collection} of {@link OneTask}s
+		 * @return the created {@link OneTasks}
+		 */
+		public static <PAYLOAD> OneTasks<PAYLOAD> from(Collection<OneTask<PAYLOAD>> oneTasks) {
 			return new OneTasks<>(ImmutableSortedSet.copyOf(oneTasks));
 		}
 

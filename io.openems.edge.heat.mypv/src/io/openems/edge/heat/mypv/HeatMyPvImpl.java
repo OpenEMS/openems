@@ -11,7 +11,6 @@ import static org.osgi.service.component.annotations.ReferencePolicyOption.GREED
 
 import java.time.Clock;
 
-import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -41,7 +40,6 @@ import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.taskmanager.Priority;
@@ -93,9 +91,6 @@ public class HeatMyPvImpl extends AbstractOpenemsModbusComponent implements Heat
 
 	@Reference(policy = ReferencePolicy.DYNAMIC, policyOption = GREEDY, cardinality = ReferenceCardinality.OPTIONAL)
 	private volatile Timedata timedata = null;
-
-	@Reference
-	private ConfigurationAdmin configurationAdmin;
 
 	@Reference
 	protected ComponentManager componentManager;
@@ -261,7 +256,7 @@ public class HeatMyPvImpl extends AbstractOpenemsModbusComponent implements Heat
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, HeatMyPvPayload.serializer(), //
 				() -> this.tasks, //
-				() -> new UpdateJsCalendarRecord(this.configurationAdmin, this.componentManager, this.servicePid(),
+				new JSCalendarApi.OsgiEventStoreHandler<HeatMyPvPayload>(this.componentManager, this.id(),
 						"jsCalendar"));
 	}
 

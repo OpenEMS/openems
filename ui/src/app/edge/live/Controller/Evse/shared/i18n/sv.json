@@ -5,13 +5,6 @@
                 "LABEL": "Faktiskt läge"
             },
             "ENERGY_SINCE_START": "Energi sedan senaste laddningsstart",
-            "MODE": {
-                "FORCE": "Snabb",
-                "LABEL": "Grundläge",
-                "MINIMUM": "Minimal",
-                "SURPLUS": "PV",
-                "ZERO": "Av"
-            },
             "POWER": "Effekt",
             "STATE_MACHINE": {
                 "CHARGING": "Laddar",
@@ -31,6 +24,7 @@
             "ADD": "Lägg till",
             "ADD_ERROR": "Uppgiften kunde inte läggas till",
             "ADD_SUCCESS": "Uppgiften lades till",
+            "BATTERY_CAPACITY_PERCENTAGE": "Laddningsmängd",
             "DAY": {
                 "FRIDAY": "Fredag",
                 "MONDAY": "Måndag",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Uppgiften kunde inte anpassas",
             "EDIT_SUCCESS": "Uppgiften anpassades",
             "END": "Slut",
+            "ENERGY_EQUIVALENT": "Motsvarar en delladdning på {{energy}} (fordonsbatteri: {{capacity}})",
             "FREQ": {
                 "DAILY": "Dagligen",
                 "MONTHLY": "Månadsvis",
@@ -55,8 +50,20 @@
                 "YEARLY": "Årligen"
             },
             "FREQUENCY": "Upprepa",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Anger ett fast laddningsläge mellan två tidpunkter.",
+                "TITLE": "Manuell"
+            },
+            "MISSING_BATTERY_CAPACITY": "Den konfigurerade fordonsbatterikapaciteten är inte tillgänglig eller giltig.",
+            "MISSING_SESSION_ENERGY": "Laddningsmängden är ogiltig eller saknas. Korrigera inmatningen.",
             "MODE": "Laddningsläge",
             "MODE_SELECTION_PLACEHOLDER": "Välj",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Laddar bilen enligt schemat fram till en angiven tidpunkt.",
+                "TASK_PROGRESS": "Smart: {{chargedWh}} / {{totalWhToCharge}} laddat",
+                "TASK_TITLE": "Smart laddning av {{kwh}} kWh",
+                "TITLE": "Smart laddning"
+            },
             "SMART_EVENT_TITLE": "Smart laddning av {{kwh}} kWh",
             "START": "Start",
             "VALIDATION_ERROR_1": "Ange starttiden",

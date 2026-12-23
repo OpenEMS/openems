@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, Input, signal } from "@angular/core";
+import { ValidationErrors } from "@angular/forms";
 import { IonInput } from "@ionic/angular";
+import { takeUntil } from "rxjs/operators";
 import { Converter } from "../../shared/converter";
 import { AbstractModalLine } from "../abstract-modal-line";
 import { ButtonLabel } from "../modal-button/modal-button";
@@ -7,6 +9,14 @@ import { ButtonLabel } from "../modal-button/modal-button";
 @Component({
     selector: "oe-modal-line",
     templateUrl: "./modal-line.html",
+    styles: [
+        `
+            .toggle-name {
+                font-weight: 600;
+                font-size: medium;
+            }
+        `,
+    ],
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false,
 })
@@ -28,10 +38,36 @@ export class ModalLineComponent extends AbstractModalLine {
     /** Fixed indentation of the modal-line */
     @Input() protected textIndent: TextIndentation = TextIndentation.NONE;
 
+    /** Error text for the ion-input, taken from the first validation error's `message` (a translation key) */
+    protected readonly inputErrorText = computed(() => {
+        const errors = this.controlErrors();
+        const firstError: unknown = errors != null ? Object.values(errors)[0] : null;
+        const message = (firstError as { message?: string } | null)?.message;
+        return this.translate.instant(message ?? "GENERAL.INPUT_NOT_VALID");
+    });
+
+    /** Validation errors of the bound control, kept in a signal so the error text updates on status changes */
+    private readonly controlErrors = signal<ValidationErrors | null>(null);
+
+    override ngOnInit() {
+        super.ngOnInit();
+        const control = this.formGroup?.get(this.controlName);
+        if (control == null) {
+            return;
+        }
+        this.controlErrors.set(control.errors);
+        control.statusChanges
+            .pipe(takeUntil(this.stopOnDestroy))
+            .subscribe(() => this.controlErrors.set(control.errors));
+        control.valueChanges
+            .pipe(takeUntil(this.stopOnDestroy))
+            .subscribe(() => this.controlErrors.set(control.errors));
+    }
+
     /** Toggle */
     protected toggleOnEnter(event: KeyboardEvent, controlName: string) {
         const control = this.formGroup.get(controlName);
-        if (control) {
+        if (control != null && control.disabled === false) {
             control.setValue(!control.value);
             event.preventDefault();
         }

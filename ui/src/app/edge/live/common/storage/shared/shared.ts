@@ -22,9 +22,11 @@ import { SharedControllerPeakShavingSymmetric } from "../../../Controller/peak-s
 
 import { SharedControllerTimeslotPeakshaving } from "../../../Controller/peak-shaving/Symmetric_TimeSlot/shared/shared";
 import { SharedSchedulerJsCalendar } from "../../../scheduler/js-calendar/shared-scheduler-js-calendar";
+import { SharedEssModes } from "./ess-mode";
 
 export namespace SharedStorage {
     export function getNavigationTree(edge: Edge, translate: TranslateService, config: EdgeConfig) {
+        const singleControllerActive = SharedEssModes.getActiveSingleController(config) != null;
         const essController: NavigationTree[] = [
             ...config
                 .getComponentsByFactory("Scheduler.JSCalendar")
@@ -36,7 +38,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -46,7 +48,7 @@ export namespace SharedStorage {
 
             ...config
                 .getComponentsByFactory("Controller.Ess.GridOptimizedCharge")
-                .filter((component) => component.isEnabled)
+                .filter((component) => component.isEnabled === true && !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(...SharedGridOptimizedCharge.getNavigationTree(translate, component)),
@@ -153,7 +155,8 @@ export namespace SharedStorage {
 
         const emergencyReserveCtrl = config.getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve");
         const prepareBatteryExtensionCtrl = config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension");
-        const hasAtLeastOneController = emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0;
+        const hasAtLeastOneController =
+            emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0 || singleControllerActive;
 
         const systemComponents = config.getComponentsByFactories(
             "System.Fenecon.Industrial.S",

@@ -5,13 +5,6 @@
                 "LABEL": "Mode actuel"
             },
             "ENERGY_SINCE_START": "Énergie depuis le dernier début de charge",
-            "MODE": {
-                "FORCE": "Rapide",
-                "LABEL": "Mode de base",
-                "MINIMUM": "Minimal",
-                "SURPLUS": "PV",
-                "ZERO": "Désactivé"
-            },
             "POWER": "Puissance",
             "STATE_MACHINE": {
                 "CHARGING": "En charge",
@@ -31,6 +24,7 @@
             "ADD": "Ajouter",
             "ADD_ERROR": "La tâche n'a pas pu être ajoutée",
             "ADD_SUCCESS": "Tâche ajoutée avec succès",
+            "BATTERY_CAPACITY_PERCENTAGE": "Quantité de charge",
             "DAY": {
                 "FRIDAY": "Vendredi",
                 "MONDAY": "Lundi",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "La tâche n'a pas pu être modifiée",
             "EDIT_SUCCESS": "Tâche ajustée avec succès",
             "END": "Fin",
+            "ENERGY_EQUIVALENT": "Équivaut à une charge partielle de {{energy}} (batterie du véhicule : {{capacity}})",
             "FREQ": {
                 "DAILY": "Quotidien",
                 "MONTHLY": "Mensuel",
@@ -55,8 +50,20 @@
                 "YEARLY": "Annuel"
             },
             "FREQUENCY": "Répéter",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Définit un mode de charge fixe entre deux moments.",
+                "TITLE": "Manuel"
+            },
+            "MISSING_BATTERY_CAPACITY": "La capacité configurée de la batterie du véhicule est indisponible ou invalide.",
+            "MISSING_SESSION_ENERGY": "La quantité de charge est invalide ou manquante. Corrigez la saisie.",
             "MODE": "Mode de charge",
             "MODE_SELECTION_PLACEHOLDER": "Sélectionner",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Charge la voiture selon la planification jusqu'à une heure définie.",
+                "TASK_PROGRESS": "Charge intelligente : {{chargedWh}} / {{totalWhToCharge}} chargés",
+                "TASK_TITLE": "Charge intelligente de {{kwh}} kWh",
+                "TITLE": "Charge intelligente"
+            },
             "SMART_EVENT_TITLE": "Charge intelligente de {{kwh}} kWh",
             "START": "Début",
             "VALIDATION_ERROR_1": "Veuillez indiquer l'heure de début",

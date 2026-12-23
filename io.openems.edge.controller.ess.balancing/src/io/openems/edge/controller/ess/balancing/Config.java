@@ -27,5 +27,4 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 	int targetGridSetpoint() default 0;
 
 	String webconsole_configurationFactory_nameHint() default "Controller Ess Balancing [{id}]";
-
 }

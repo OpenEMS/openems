@@ -18,6 +18,7 @@ import io.openems.common.jsonrpc.serialization.EndpointRequestType;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.common.session.Language;
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
 import io.openems.edge.core.appmanager.flag.Flag;
@@ -113,18 +114,19 @@ public class GetApp implements EndpointRequestType<Request, Response> {
 
 		/**
 		 * Creates a Response.
-		 * 
+		 *
 		 * @param app              the app of the response
 		 * @param instantiatedApps all created {@link OpenemsAppInstance}
-		 * @param language         the current language
+		 * @param user             the current {@link User}
 		 * @param validator        the {@link Validator}
 		 * @param freeApps         a list of free apps
 		 * @return the created Response
 		 * @throws OpenemsNamedException on error
 		 */
-		public static Response newInstance(OpenemsApp app, List<OpenemsAppInstance> instantiatedApps, Language language,
+		public static Response newInstance(OpenemsApp app, List<OpenemsAppInstance> instantiatedApps, User user,
 				Validator validator, List<String> freeApps) throws OpenemsNamedException {
-			return new Response(createJsonObjectOf(app, validator, instantiatedApps, language, freeApps));
+			return new Response(
+					createJsonObjectOf(app, validator, instantiatedApps, user.getLanguage(), user, freeApps));
 		}
 
 		/**
@@ -155,6 +157,7 @@ public class GetApp implements EndpointRequestType<Request, Response> {
 	 *                         {@link OpenemsAppStatus}
 	 * @param instantiatedApps all instances
 	 * @param language         the {@link Language}
+	 * @param user             the current {@link User}
 	 * @param freeApps         a list of free apps
 	 * @return the created {@link JsonObject}
 	 * @throws OpenemsNamedException on error
@@ -164,12 +167,13 @@ public class GetApp implements EndpointRequestType<Request, Response> {
 			final Validator validator, //
 			final List<OpenemsAppInstance> instantiatedApps, //
 			final Language language, //
+			final User user, //
 			final List<String> freeApps //
 	) throws OpenemsNamedException {
 
 		final var imageFuture = CompletableFuture.supplyAsync(app::getImage);
 		final var statusFuture = CompletableFuture
-				.supplyAsync(() -> validator.toJsonObject(app.getValidatorConfig(), language));
+				.supplyAsync(() -> validator.toJsonObject(app.getValidatorConfig(user), language));
 		try {
 			final var image = imageFuture.get();
 			final var status = statusFuture.get();

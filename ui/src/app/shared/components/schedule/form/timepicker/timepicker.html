@@ -1,0 +1,22 @@
+<ion-item>
+  <ion-label>{{ label() }}</ion-label>
+
+  <ion-datetime-button slot="end" [datetime]="elemId" color="medium" class="datetime-button" displayFormat="HH:mm" [disabled]="disabled()">
+    @if (value()) {
+      <span slot="time-target">{{ value() | date: "HH:mm" }}</span>
+    } @else {
+      <span slot="time-target" [style.opacity]="'var(--ion-placeholder-opacity)'">{{ "JS_SCHEDULE.PLEASE_CHOOSE" | translate }}</span>
+    }
+  </ion-datetime-button>
+
+  <ion-modal [keepContentsMounted]="true">
+    <ng-template>
+      <ion-datetime #timePicker [showDefaultButtons]="true" [preferWheel]="true" class="picker-opts" [minuteValues]="restrictTo15min() ? '0,15,30,45' : undefined" [id]="elemId" presentation="time" [value]="value()" [disabled]="disabled()" (ionChange)="onValueChange($event)" [formatOptions]="{ time: { hour: '2-digit', minute: '2-digit' } }">
+        <ion-buttons slot="buttons">
+          <ion-button color="danger" (click)="timePicker.cancel(true)" translate>GENERAL.CANCEL</ion-button>
+          <ion-button fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" translate>GENERAL.OK</ion-button>
+        </ion-buttons>
+      </ion-datetime>
+    </ng-template>
+  </ion-modal>
+</ion-item>

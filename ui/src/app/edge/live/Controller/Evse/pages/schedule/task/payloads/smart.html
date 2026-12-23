@@ -1,0 +1,16 @@
+<ion-item class="smart-capacity-row">
+  <ion-label>{{ "EVSE_SINGLE.SCHEDULE.BATTERY_CAPACITY_PERCENTAGE" | translate }}</ion-label>
+  <ion-range class="regularFont smart-capacity-range" slot="end" labelPlacement="stacked" min="1" max="100" step="1" [aria-label]="'EVSE_SINGLE.SCHEDULE.BATTERY_CAPACITY_PERCENTAGE' | translate" [value]="percentage() ?? 1" [disabled]="batteryCapacity() == null" [pin]="true" [snaps]="true" [pinFormatter]="percentagePinFormatter" (ionChange)="handlePercentageChange($event)">
+    <ion-label slot="start">1%</ion-label>
+    <ion-label slot="end">100%</ion-label>
+  </ion-range>
+</ion-item>
+@if (batteryCapacity() == null) {
+  <ion-item class="smart-capacity-error" lines="none">
+    <ion-note color="danger">{{ "EVSE_SINGLE.SCHEDULE.MISSING_BATTERY_CAPACITY" | translate }}</ion-note>
+  </ion-item>
+} @else if (energyEquivalent(); as energy) {
+  <ion-item class="smart-energy-description" lines="none">
+    <ion-note>{{ "EVSE_SINGLE.SCHEDULE.ENERGY_EQUIVALENT" | translate: { energy, capacity: totalBatteryCapacity() } }}</ion-note>
+  </ion-item>
+}

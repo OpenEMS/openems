@@ -4,8 +4,12 @@ import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "../../components/shared/converter";
 import { Utils } from "../../shared";
 import { Language } from "../../type/language";
+type TimeOnly = `${number}:${number}:${number}`;
 
 export class TimeUtils {
+    public static isTimeOnly(value: string): value is TimeOnly {
+        return /^\d{2}:\d{2}:\d{2}$/.test(value);
+    }
     /**
      * Formats a value in seconds to hours and minutes
      *

@@ -11,7 +11,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean enabled;
 		private String essId;
 		private Mode mode;
-		private StateMachine manualMode;
+		private StateMachine manualMode = StateMachine.BALANCING;
 		private ControlMode controlMode;
 		private int essMaxChargePower;
 
@@ -60,7 +60,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	/**
 	 * Create a Config builder.
-	 * 
+	 *
 	 * @return a {@link Builder}
 	 */
 	public static Builder create() {

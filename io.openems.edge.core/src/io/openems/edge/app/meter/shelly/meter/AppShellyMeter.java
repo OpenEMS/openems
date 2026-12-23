@@ -55,18 +55,16 @@ public class AppShellyMeter
 
 		DEVICE(ShellyProps.mdnsDevice(DISCOVERY_TYPE, ShellyDiscoveryMeter.ID)), //
 
-		IP(MeterProps.ip().wrapField((app, property, l, parameter, field) -> {
-			field.onlyShowIf(Exp.currentModelValue(DISCOVERY_TYPE).equal(Exp.staticValue(DiscoveryType.STATIC)));
-		})), //
+		IP(MeterProps.ip().wrapField((_, _, _, _, field) -> field//
+				.onlyShowIf(Exp.currentModelValue(DISCOVERY_TYPE).equal(Exp.staticValue(DiscoveryType.STATIC))))), //
 		HARDWARE_TYPE(ShellyProps.hardwareType(DISCOVERY_TYPE, ShellyTypeMeter.class)), //
 		TYPE(MeterProps.type(MeterType.GRID)//
 				.setDefaultValue(MeterType.CONSUMPTION_METERED) //
-				.wrapField((app, property, l, parameter, field) -> {
-					field.onlyShowIf(
-							ShellyProps.buildShowConditionForShellyTypesWithNoTerminals(DEVICE, HARDWARE_TYPE));
-				})), //
+				.wrapField((_, _, _, _, field) -> field//
+						.onlyShowIf(
+								ShellyProps.buildShowConditionForShellyTypesWithNoTerminals(DEVICE, HARDWARE_TYPE)))), //
 
-		PHASE(MeterProps.singlePhase().wrapField((app, property, l, parameter, field) -> {
+		PHASE(MeterProps.singlePhase().wrapField((_, _, _, _, field) -> {
 			field.onlyShowIf(ShellyProps.buildShowConditionForShellyTypes(
 					List.of(ShellyTypeMeter.PRO_1PM, ShellyTypeMeter.PRO_2PM, ShellyTypeMeter.PRO_4PM), DEVICE,
 					HARDWARE_TYPE));
@@ -142,7 +140,9 @@ public class AppShellyMeter
 				final var mdns = this.getObject(p, l, Property.DEVICE, MdnsValueMeter.serializer());
 				shellyType = mdns.type();
 				props.addProperty("mdnsName", mdns.name());
-				props.addProperty("ip", "");
+				if (t != ConfigurationTarget.VALIDATE) {
+					props.addProperty("ip", mdns.ip());
+				}
 			}
 			case STATIC -> {
 				final var ip = this.getString(p, Property.IP);

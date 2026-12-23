@@ -58,7 +58,7 @@ export class Service extends AbstractService {
     /** Holds the currently selected Edge. */
     public readonly currentEdge: WritableSignal<Edge> = signal(null);
 
-    /** Holds references of Edge-IDs (=key) to Edge objects (=value) */
+    /** @deprecated Holds references of Edge-IDs (=key) to Edge objects (=value) */
     public readonly metadata: BehaviorSubject<{
         user: User;
         edges: { [edgeId: string]: Edge };
@@ -420,7 +420,7 @@ export class Service extends AbstractService {
             }
 
             this.websocket
-                .sendStateFullRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId: edgeId }))
+                .sendStatefulRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId: edgeId }))
                 .then((response) => {
                     const edgeData = (response as GetEdgeResponse).result.edge;
                     const value = this.metadata.value;

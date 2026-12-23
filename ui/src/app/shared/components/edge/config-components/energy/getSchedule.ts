@@ -272,7 +272,7 @@ export namespace GetSchedule {
         from.setMinutes(Math.floor(from.getMinutes() / 15) * 15, 0, 0);
 
         return new Promise<GetSchedule.Response>((resolve, reject) => {
-            edge.sendStateFullRequest<GetSchedule.Response>(
+            edge.sendStatefulRequest<GetSchedule.Response>(
                 websocket,
                 new ComponentJsonApiRequest({
                     componentId: "_energy",

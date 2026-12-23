@@ -5,13 +5,6 @@
                 "LABEL": "Actuele modus"
             },
             "ENERGY_SINCE_START": "Energie sinds de laatste laadstart",
-            "MODE": {
-                "FORCE": "Snel",
-                "LABEL": "Basismodus",
-                "MINIMUM": "Minimaal",
-                "SURPLUS": "PV",
-                "ZERO": "Uit"
-            },
             "POWER": "Vermogen",
             "STATE_MACHINE": {
                 "CHARGING": "Aan het laden",
@@ -31,6 +24,7 @@
             "ADD": "Toevoegen",
             "ADD_ERROR": "Taak kon niet worden toegevoegd",
             "ADD_SUCCESS": "Taak succesvol toegevoegd",
+            "BATTERY_CAPACITY_PERCENTAGE": "Laadhoeveelheid",
             "DAY": {
                 "FRIDAY": "Vrijdag",
                 "MONDAY": "Maandag",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Taak kon niet worden aangepast",
             "EDIT_SUCCESS": "Taak succesvol aangepast",
             "END": "Einde",
+            "ENERGY_EQUIVALENT": "Komt overeen met {{energy}} gedeeltelijk laden (voertuigbatterij: {{capacity}})",
             "FREQ": {
                 "DAILY": "Dagelijks",
                 "MONTHLY": "Maandelijks",
@@ -55,8 +50,20 @@
                 "YEARLY": "Jaarlijks"
             },
             "FREQUENCY": "Herhalen",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Stelt een vaste laadmodus tussen twee tijdstippen in.",
+                "TITLE": "Handmatig"
+            },
+            "MISSING_BATTERY_CAPACITY": "De geconfigureerde capaciteit van de voertuigbatterij is niet beschikbaar of ongeldig.",
+            "MISSING_SESSION_ENERGY": "De laadhoeveelheid is ongeldig of ontbreekt. Corrigeer de invoer.",
             "MODE": "Laadmodus",
             "MODE_SELECTION_PLACEHOLDER": "Selecteren",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Laadt de auto volgens de planning tot een vastgesteld tijdstip.",
+                "TASK_PROGRESS": "Slim: {{chargedWh}} / {{totalWhToCharge}} geladen",
+                "TASK_TITLE": "Slim laden van {{kwh}} kWh",
+                "TITLE": "Slim laden"
+            },
             "SMART_EVENT_TITLE": "Slim laden van {{kwh}} kWh",
             "START": "Start",
             "VALIDATION_ERROR_1": "Specificeer de starttijd",

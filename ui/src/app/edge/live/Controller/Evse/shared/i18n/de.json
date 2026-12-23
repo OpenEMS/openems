@@ -5,13 +5,6 @@
                 "LABEL": "Aktiver Modus"
             },
             "ENERGY_SINCE_START": "Energie seit Ladebeginn",
-            "MODE": {
-                "FORCE": "Schnell",
-                "LABEL": "Grundmodus",
-                "MINIMUM": "Minimal",
-                "SURPLUS": "PV",
-                "ZERO": "Aus"
-            },
             "POWER": "Leistung",
             "STATE_MACHINE": {
                 "CHARGING": "Lädt",
@@ -31,6 +24,7 @@
             "ADD": "Hinzufügen",
             "ADD_ERROR": "Task konnte nicht hinzugefügt werden",
             "ADD_SUCCESS": "Task erfolgreich hinzugefügt",
+            "BATTERY_CAPACITY_PERCENTAGE": "Lademenge",
             "DAY": {
                 "FRIDAY": "Freitag",
                 "MONDAY": "Montag",
@@ -48,6 +42,7 @@
             "EDIT_ERROR": "Task konnte nicht angepasst werden",
             "EDIT_SUCCESS": "Task erfolgreich angepasst",
             "END": "Ende",
+            "ENERGY_EQUIVALENT": "Entspricht einer Teilladung von {{energy}} (bei {{capacity}} Fahrzeugbatterie)",
             "FREQ": {
                 "DAILY": "Täglich",
                 "MONTHLY": "Monatlich",
@@ -55,8 +50,21 @@
                 "YEARLY": "Jährlich"
             },
             "FREQUENCY": "Wiederholung",
+            "MANUAL_EVENTS": {
+                "DESCRIPTION": "Gibt einen festen Lademodus zwischen zwei Zeitpunkten vor.",
+                "TITLE": "Manuell"
+            },
+
+            "MISSING_BATTERY_CAPACITY": "Die konfigurierte Fahrzeugbatteriekapazität ist nicht verfügbar oder ungültig.",
+            "MISSING_SESSION_ENERGY": "Die Lademenge ist ungültig oder fehlt. Bitte korrigieren Sie die Eingabe.",
             "MODE": "Lademodus",
             "MODE_SELECTION_PLACEHOLDER": "Lademodus auswählen",
+            "SMART_EVENTS": {
+                "DESCRIPTION": "Lädt das Auto mithilfe des Fahrplans zu einem festgelegten Zeitpunkt.",
+                "TASK_PROGRESS": "Smart: {{chargedWh}} / {{totalWhToCharge}} geladen",
+                "TASK_TITLE": "Smarte Ladung von {{kwh}} kWh",
+                "TITLE": "Smarte Ladung"
+            },
             "SMART_EVENT_TITLE": "Smarte Beladung von {{kwh}} kWh",
             "START": "Start",
             "VALIDATION_ERROR_1": "Bitte Startzeit angeben",

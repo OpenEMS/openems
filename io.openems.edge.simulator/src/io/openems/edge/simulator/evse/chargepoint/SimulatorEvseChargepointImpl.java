@@ -79,6 +79,7 @@ public class SimulatorEvseChargepointImpl extends AbstractOpenemsComponent imple
 		);
 		ElectricityMeter.calculateSumCurrentFromPhases(this);
 		ElectricityMeter.calculateSumActivePowerFromPhases(this);
+		ElectricityMeter.calculateSumActiveProductionEnergyFromPhases(this);
 	}
 
 	@Activate

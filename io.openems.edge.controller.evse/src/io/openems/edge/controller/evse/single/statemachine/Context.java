@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 
 import io.openems.common.function.BooleanConsumer;
 import io.openems.edge.common.statemachine.AbstractContext;
+import io.openems.edge.controller.evse.single.ChargeSessionManager;
 import io.openems.edge.controller.evse.single.ControllerEvseSingleImpl;
 import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.controller.evse.single.PhaseSwitching;
@@ -22,12 +23,14 @@ public class Context extends AbstractContext<ControllerEvseSingleImpl> {
 	protected final History history;
 	protected final PhaseSwitching phaseSwitching;
 	protected final boolean reachedSessionLimit;
+	protected final ChargeSessionManager chargeSessionManager;
 	protected final Consumer<ChargePointActions> callback;
 	protected final BooleanConsumer setPhaseSwitchFailed;
 
 	public Context(ControllerEvseSingleImpl parent, Clock clock, Mode mode, ChargePointActions actions,
 			EvseChargePoint chargePoint, History history, PhaseSwitching phaseSwitching, boolean reachedSessionLimit,
-			Consumer<ChargePointActions> callback, BooleanConsumer setPhaseSwitchFailed) {
+			ChargeSessionManager chargeSessionManager, Consumer<ChargePointActions> callback,
+			BooleanConsumer setPhaseSwitchFailed) {
 		super(parent);
 		this.clock = clock;
 		this.mode = mode;
@@ -36,6 +39,7 @@ public class Context extends AbstractContext<ControllerEvseSingleImpl> {
 		this.history = history;
 		this.phaseSwitching = phaseSwitching;
 		this.reachedSessionLimit = reachedSessionLimit;
+		this.chargeSessionManager = chargeSessionManager;
 		this.callback = callback;
 		this.setPhaseSwitchFailed = setPhaseSwitchFailed;
 	}

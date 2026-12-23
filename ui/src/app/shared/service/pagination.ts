@@ -48,7 +48,7 @@ export class Pagination {
         }
 
         const req = new SubscribeEdgesRequest({ edges: [edge.id] });
-        const [err, _result] = await JsonRpcUtils.handle(this.service.websocket.sendStateFullRequest(req));
+        const [err, _result] = await JsonRpcUtils.handle(this.service.websocket.sendStatefulRequest(req));
 
         if (err) {
             throw err;

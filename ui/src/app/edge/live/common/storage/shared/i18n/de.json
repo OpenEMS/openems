@@ -1,0 +1,16 @@
+{
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Beladung aus dem Netz",
+        "CHARGE_FROM_GRID_DESCRIPTION": "Bei günstigen Strompreisen lädt der Speicher aus dem Netz. Die Energie steht später zur Verfügung, wenn Strom teurer ist.",
+        "DYNAMIC_TARIFF": "Dynamischer Stromtarif",
+        "FEED_IN_AND_GRID": "Einspeisung und Netz",
+        "FEED_IN_OPTIMIZATION": "Speicherkapazität für später freihalten",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "Der Speicher lädt später oder gibt vorher Energie ab. So bleibt Platz für überschüssigen Strom, wenn sich Einspeisen nicht lohnt oder die Erzeugung sonst abgeregelt würde.",
+        "GRID_BUY_OPTIMIZATION": "Verzögerte Entladung",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "Gespeicherte Energie wird für Zeiten mit höheren Strompreisen zurückgehalten. So musst du dann weniger Strom aus dem Netz beziehen.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "Aktiviere zuerst die verzögerte Entladung. So kann der Speicher günstig geladenen Strom für teurere Zeiten aufbewahren.",
+        "GRID_OPTIMIZED_CHARGE": "Netzdienliche Beladung",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Eine gleichmäßige und schonende Beladung reduziert Einspeisespitzen und verkürzt die Zeit im vollgeladenen Zustand.",
+        "GRID_PERMISSION_REQUIRED": "Damit der Speicher aus dem Netz laden darf, musst du das zuerst in den Netzeinstellungen erlauben."
+    }
+}

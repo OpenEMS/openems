@@ -6,6 +6,7 @@ import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.battery
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.charger;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.ctrlEmergencyCapacityReserve;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.ctrlEssSurplusFeedToGrid;
+import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.deinstallableSelfConsumptionOptimization;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.dynamicRippleControlReceiverComponent;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.dynamicRippleControlReceiverScheduler;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.emergencyMeter;
@@ -24,7 +25,6 @@ import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.power;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionDefault;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.predictionUnmanagedConsumption;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.prepareBatteryExtension;
-import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.selfConsumptionOptimization;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.sohCycle;
 import static io.openems.edge.app.integratedsystem.FeneconHomeComponents.stateLed;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.ctRatioFirst;
@@ -37,6 +37,7 @@ import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEmer
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.hasEssLimiter14a;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.safetyCountry;
 import static io.openems.edge.app.integratedsystem.IntegratedSystemProps.shadowManagementDisabled;
+import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.batteryInverterWithLowPrioritySmartControlMode;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.genset;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.ioForSecondBattery;
 import static io.openems.edge.app.integratedsystem.fenecon.commercial.FeneconCommercialComponents.stsBox;
@@ -139,17 +140,15 @@ public class FeneconCommercial100
 				.setRequired(true))), //
 
 		GRID_CODE(AppDef.copyOfGeneric(gridCode(), def -> def//
-				.wrapField((app, property, l, parameter, field) -> {
-					field.onlyShowIf(Exp.currentModelValue(SAFETY_COUNTRY)//
-							.equal(Exp.staticValue(AppSafetyCountry.GERMANY)));
-				}))),
+				.wrapField((_, _, _, _, field) -> field//
+						.onlyShowIf(Exp.currentModelValue(SAFETY_COUNTRY)//
+								.equal(Exp.staticValue(AppSafetyCountry.GERMANY)))))),
 
 		CONNECTED_BATTERY_SYSTEMS(AppDef.copyOfGeneric(defaultDef(), appDef -> appDef//
 				.setTranslatedLabelWithAppPrefix(".connectedBatterySystems.label") //
 				.setDefaultValue(ConnectedBatterySystems.ONE) //
-				.setField(JsonFormlyUtil::buildSelectFromNameable, (app, property, l, parameter, field) -> {
-					field.setOptions(OptionsFactory.of(ConnectedBatterySystems.class), l);
-				}))),
+				.setField(JsonFormlyUtil::buildSelectFromNameable, (_, _, l, _, field) -> field//
+						.setOptions(OptionsFactory.of(ConnectedBatterySystems.class), l)))),
 
 		LINK_FEED_IN(feedInLink()), //
 		FEED_IN_TYPE(IntegratedSystemProps.externalLimitationType()), //
@@ -167,9 +166,8 @@ public class FeneconCommercial100
 		HAS_EMERGENCY_RESERVE(hasEmergencyReserve()), //
 		IS_GENSET_INSTALLED(isGensetInstalled(HAS_EMERGENCY_RESERVE)), //
 		GENSET_ID(AppDef.componentId("meter1") //
-				.wrapField((app, property, l, parameter, field) -> {
-					field.onlyShowIf(Exp.currentModelValue(IS_GENSET_INSTALLED).notNull());
-				})), //
+				.wrapField((_, _, _, _, field) -> field//
+						.onlyShowIf(Exp.currentModelValue(IS_GENSET_INSTALLED).notNull()))), //
 		GENSET_RATED_POWER(gensetRatedPower(IS_GENSET_INSTALLED)), //
 		GENSET_PREHEATING_TIME(gensetPreheatingTime(IS_GENSET_INSTALLED)), //
 		GENSET_RUN_TIME(gensetRunTime(IS_GENSET_INSTALLED)), //
@@ -210,8 +208,8 @@ public class FeneconCommercial100
 	}
 
 	private static final int MAX_NUMBER_OF_MPPT = 8;
-	private static final IntFunction<String> HAS_MPPT = value -> "HAS_MPPT_" + (value + 1);
-	private static final IntFunction<String> MPPT_ALIAS = value -> "ALIAS_MPPT_" + (value + 1);
+	private static final IntFunction<String> HAS_MPPT = v -> "HAS_MPPT_" + (v + 1);
+	private static final IntFunction<String> MPPT_ALIAS = v -> "ALIAS_MPPT_" + (v + 1);
 
 	private final Map<String, PropertyParent> pvDefs = new TreeMap<>();
 	private final Map<String, PropertyParent> goodWeDefs = getExtendedGoodWeProperties().entrySet().stream() //
@@ -241,11 +239,10 @@ public class FeneconCommercial100
 			final var pvAlias = new ParentPropertyImpl(MPPT_ALIAS.apply(i),
 					AppDef.copyOfGeneric(defaultDef(), def -> def //
 							.setTranslatedLabel("App.IntegratedSystem.mpptAlias.label", oneBased) //
-							.setDefaultValueString((app, property, l, parameter) -> TranslationUtil.getTranslation(
+							.setDefaultValueString((_, _, _, parameter) -> TranslationUtil.getTranslation(
 									parameter.bundle(), "App.IntegratedSystem.mpptAlias.alias", oneBased)) //
-							.setField(JsonFormlyUtil::buildInputFromNameable, (app, property, l, parameter, field) -> {
-								field.onlyShowIf(Exp.currentModelValue(hasPv).notNull());
-							}) //
+							.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> field //
+									.onlyShowIf(Exp.currentModelValue(hasPv).notNull())) //
 					));
 
 			this.pvDefs.put(hasPv.name(), hasPv);
@@ -337,13 +334,13 @@ public class FeneconCommercial100
 			}
 
 			final var components = Lists.newArrayList(//
-					ComponentDef.from(batteryInverter), //
+					batteryInverterWithLowPrioritySmartControlMode(batteryInverter), //
 					ComponentDef.from(ess(bundle, essId, batteryId, batteryInverterId)), //
 					ComponentDef
 							.from(gridMeter(bundle, gridMeterId, modbusIdExternal, gridMeterCategory, ctRatioFirst)), //
 					ComponentDef.from(modbusExternal(bundle, t, modbusIdExternal)), //
 					ComponentDef.from(ctrlEssSurplusFeedToGrid(bundle, essId)), //
-					ComponentDef.from(power())); //
+					power(5)); //
 
 			switch (connectedBatterySystems) {
 			case ONE -> {
@@ -411,7 +408,7 @@ public class FeneconCommercial100
 
 			final var dependencies = Lists.newArrayList(//
 					gridOptimizedCharge(t), //
-					selfConsumptionOptimization(t, essId, gridMeterId), //
+					deinstallableSelfConsumptionOptimization(t, essId, gridMeterId), //
 					prepareBatteryExtension(), //
 					sohCycle(), //
 					predictionDefault(), //
