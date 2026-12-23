@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "遅延退院",
                         "DISCHARGE_CONSUMPTION": "消費への放電",
                         "DISCHARGE_GRID": "系統への放電",
+                        "FUSE_PROTECTION": "ヒューズ保護",
                         "LIMIT_CHARGE": "充電を制限",
                         "PEAK_SHAVING": "ピークシェービング"
                     }
@@ -1107,6 +1108,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "ヒューズ保護",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
