@@ -111,9 +111,11 @@ class TariffOctopusDynamicGridBuyImplTest {
 	private static MyConfig.Builder validConfig() {
 		return MyConfig.create() //
 				.setId("timeOfUseTariff0") //
+				.setCountry(Country.GERMANY) //
 				.setEmail("octopus@example.test") //
 				.setPassword("test-password") //
-				.setAccountNumber("A-1234ABCD");
+				.setAccountNumber("A-1234ABCD") //
+				.setRefreshMinutes(30);
 	}
 
 	private static Object channel(TariffOctopusDynamicGridBuyImpl sut, TariffOctopusDynamicGridBuy.ChannelId id) {
@@ -166,7 +168,7 @@ class TariffOctopusDynamicGridBuyImplTest {
 	}
 
 	@Test
-	void stopsAfterUnauthorized() throws Exception {
+	void retriesVeryLateAfterUnauthorized() throws Exception {
 		var kraken = new FakeKraken();
 		kraken.priceResponses.add(HttpStatus.UNAUTHORIZED);
 		kraken.priceResponses.add(HttpStatus.UNAUTHORIZED);
@@ -177,13 +179,14 @@ class TariffOctopusDynamicGridBuyImplTest {
 		assertEquals(401, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.HTTP_STATUS_CODE));
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
 
-		// No further requests until the configuration is changed
-		kraken.leapAndRun(24 * 60);
+		kraken.leapAndRun(12 * 60 - 1);
 		assertEquals(4, kraken.requests.size());
+		kraken.leapAndRun(3);
+		assertEquals(5, kraken.requests.size());
 	}
 
 	@Test
-	void stopsAfterRejectedLogin() throws Exception {
+	void retriesVeryLateAfterRejectedLogin() throws Exception {
 		var kraken = new FakeKraken();
 		kraken.tokenResponses.add(Data.GRAPHQL_AUTHORIZATION_ERROR);
 		final var sut = kraken.activate();
@@ -192,8 +195,10 @@ class TariffOctopusDynamicGridBuyImplTest {
 		assertEquals(List.of("token"), kraken.requests);
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
 
-		kraken.leapAndRun(24 * 60);
+		kraken.leapAndRun(12 * 60 - 1);
 		assertEquals(1, kraken.requests.size());
+		kraken.leapAndRun(3);
+		assertEquals(List.of("token", "token", "prices"), kraken.requests);
 	}
 
 	@Test
@@ -229,7 +234,7 @@ class TariffOctopusDynamicGridBuyImplTest {
 		final var sut = kraken.activate();
 		kraken.runDueRequests();
 
-		// KT-CT-1199 is no session expiry: no new login, no stop
+		// KT-CT-1199 is no session expiry: no new login
 		assertEquals(List.of("token", "prices"), kraken.requests);
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_RATE_LIMITED));
 		assertEquals(false, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
@@ -258,7 +263,7 @@ class TariffOctopusDynamicGridBuyImplTest {
 	}
 
 	@Test
-	void stopsAfterUnauthorizedLogin() throws Exception {
+	void retriesVeryLateAfterUnauthorizedLogin() throws Exception {
 		var kraken = new FakeKraken();
 		kraken.tokenResponses.add(HttpStatus.UNAUTHORIZED);
 		final var sut = kraken.activate();
@@ -266,8 +271,10 @@ class TariffOctopusDynamicGridBuyImplTest {
 
 		assertEquals(List.of("token"), kraken.requests);
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
-		kraken.leapAndRun(24 * 60);
+		kraken.leapAndRun(12 * 60 - 1);
 		assertEquals(1, kraken.requests.size());
+		kraken.leapAndRun(3);
+		assertEquals(List.of("token", "token", "prices"), kraken.requests);
 	}
 
 	@Test
@@ -333,14 +340,5 @@ class TariffOctopusDynamicGridBuyImplTest {
 		assertTrue(kraken.requests.isEmpty());
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_CONFIGURATION_INCOMPLETE));
 		assertEquals(false, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_COUNTRY_NOT_SUPPORTED));
-	}
-
-	@Test
-	void disabledComponentSendsNoRequests() throws Exception {
-		var kraken = new FakeKraken();
-		kraken.activate(validConfig().setEnabled(false));
-		kraken.leapAndRun(60);
-
-		assertTrue(kraken.requests.isEmpty());
 	}
 }

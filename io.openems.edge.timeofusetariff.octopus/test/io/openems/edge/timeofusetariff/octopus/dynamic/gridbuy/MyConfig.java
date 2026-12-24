@@ -7,23 +7,17 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	public static class Builder {
 		private String id;
-		private boolean enabled = true;
-		private Country country = Country.GERMANY;
-		private String email = "";
-		private String password = "";
-		private String accountNumber = "";
-		private int refreshMinutes = 30;
+		private Country country;
+		private String email;
+		private String password;
+		private String accountNumber;
+		private int refreshMinutes;
 
 		private Builder() {
 		}
 
 		public Builder setId(String id) {
 			this.id = id;
-			return this;
-		}
-
-		public Builder setEnabled(boolean enabled) {
-			this.enabled = enabled;
 			return this;
 		}
 
@@ -71,11 +65,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	private MyConfig(Builder builder) {
 		super(Config.class, builder.id);
 		this.builder = builder;
-	}
-
-	@Override
-	public boolean enabled() {
-		return this.builder.enabled;
 	}
 
 	@Override

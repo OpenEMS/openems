@@ -19,7 +19,7 @@ public interface TariffOctopusDynamicGridBuy extends TimeOfUseTariff, OpenemsCom
 				.unit(Unit.UNIX_TIMESTAMP_SECONDS) //
 				.text("End of the last price period of the current forecast")), //
 		STATUS_AUTHENTICATION_FAILED(Doc.of(Level.FAULT) //
-				.text("Authentication at Octopus Energy failed; no further requests until the configuration is changed")), //
+				.text("Authentication at Octopus Energy failed; retrying in 12 hours")), //
 		STATUS_RATE_LIMITED(Doc.of(Level.WARNING) //
 				.text("Octopus Energy API rate limit reached; retrying later")), //
 		STATUS_UPDATE_FAILED(Doc.of(Level.WARNING) //

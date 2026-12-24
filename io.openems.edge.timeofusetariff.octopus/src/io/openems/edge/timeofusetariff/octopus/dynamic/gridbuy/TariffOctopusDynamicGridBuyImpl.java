@@ -129,18 +129,13 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 		super.deactivate();
 		if (this.httpBridge != null) {
 			this.httpBridgeFactory.unget(this.httpBridge);
-			this.httpBridge = null;
 		}
 	}
 
 	private CompletableFuture<HttpHeader> fetchToken() {
-		final var bridge = this.httpBridge;
-		if (bridge == null) {
-			return CompletableFuture.failedFuture(new IllegalStateException("Component is deactivated"));
-		}
 		final var endpoint = createTokenEndpoint(this.config.country(), this.config.email(), this.config.password());
 		// HTTP errors (e.g. 401/403) are passed through and classified by handleError
-		return bridge.request(endpoint).thenApply(response -> {
+		return this.httpBridge.request(endpoint).thenApply(response -> {
 			try {
 				return HttpHeader.authorization(parseToken(response.data()));
 			} catch (KrakenApiException | OpenemsNamedException e) {
@@ -187,7 +182,7 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 		// Never log the error itself: messages and bodies may contain account data
 		this.logWarn(this.log, switch (result) {
 		case AUTHENTICATION_FAILED -> "Authentication failed; check email, password and account number. "
-				+ "No further requests until the configuration is changed";
+				+ "Retrying in 12 hours. Previous prices are kept";
 		case RATE_LIMITED -> "Rate limit reached; retrying later. Previous prices are kept";
 		case FAILED, SUCCESS -> "Unable to update prices (HTTP " + httpStatusCode + ", "
 				+ getRootCauseName(error) + "); retrying shortly. Previous prices are kept";

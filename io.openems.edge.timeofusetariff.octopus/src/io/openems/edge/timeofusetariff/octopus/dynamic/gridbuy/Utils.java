@@ -16,9 +16,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.NavigableMap;
 import java.util.Optional;
 import java.util.Set;
-import java.util.NavigableMap;
 import java.util.TreeMap;
 
 import com.google.common.collect.ImmutableSortedMap;
@@ -67,6 +67,7 @@ final class Utils {
 	/** Kraken API prices are in ct/kWh; multiply by 10 to get EUR/MWh. */
 	private static final double CENTS_PER_KWH_TO_CURRENCY_PER_MWH = 10.0;
 
+	static final Duration AUTHENTICATION_FAILED_DELAY = Duration.ofHours(12);
 	static final Duration RATE_LIMIT_DELAY = Duration.ofHours(1);
 	static final Duration ERROR_RETRY_DELAY = Duration.ofMinutes(5);
 	static final int MIN_REFRESH_MINUTES = 15;
@@ -82,7 +83,7 @@ final class Utils {
 		SUCCESS,
 		/** HTTP 429; retry after a long delay. */
 		RATE_LIMITED,
-		/** Credentials rejected; do not retry until the configuration changes. */
+		/** Credentials or access rejected; retry after a very long delay. */
 		AUTHENTICATION_FAILED,
 		/** Any other error; retry after a short delay. */
 		FAILED;
@@ -141,7 +142,9 @@ final class Utils {
 			case RATE_LIMITED -> DelayTimeProviderChain.fixedDelay(RATE_LIMIT_DELAY) //
 					.plusRandomDelay(60, SECONDS) //
 					.getDelay();
-			case AUTHENTICATION_FAILED -> Delay.infinite();
+			case AUTHENTICATION_FAILED -> DelayTimeProviderChain.fixedDelay(AUTHENTICATION_FAILED_DELAY) //
+					.plusRandomDelay(60, SECONDS) //
+					.getDelay();
 			case FAILED -> DelayTimeProviderChain.fixedDelay(ERROR_RETRY_DELAY) //
 					.plusRandomDelay(30, SECONDS) //
 					.getDelay();
