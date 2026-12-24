@@ -270,7 +270,7 @@
 			-->
 			<groupId>commons-codec</groupId>
 			<artifactId>commons-codec</artifactId>
-			<version>1.19.0</version>
+			<version>1.23.0</version>
 		</dependency>
 		<dependency>
 			<!--
