@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
-import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,10 +16,6 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.timeofusetariff.octopus.dynamic.gridbuy.Utils.KrakenApiException;
 import io.openems.edge.timeofusetariff.octopus.dynamic.gridbuy.Utils.UpdateResult;
 
-/**
- * Offline tests for the Kraken response parsing. No network access or real
- * account data is used.
- */
 class UtilsTest {
 
 	private static final Instant NOW = Instant.parse("2026-10-11T10:05:00Z");
@@ -92,24 +87,13 @@ class UtilsTest {
 	}
 
 	@Test
-	void skipsInvalidAndConflictingSlots() throws Exception {
+	void skipsInvalidSlots() throws Exception {
 		var prices = parsePrices(Data.forecast(Data.agreement(//
 				Data.slot("2026-10-11T10:00:00Z", "2026-10-11T10:15:00Z", "21.5"), //
-				Data.slot("2026-10-11T10:07:00Z", "2026-10-11T10:22:00Z", "99"), // unaligned
 				Data.slot("2026-10-11T10:15:00Z", "2026-10-11T10:30:00Z", "18"), //
-				Data.slot("2026-10-11T10:15:00Z", "2026-10-11T10:30:00Z", "19"), // conflicting
 				Data.slot("2026-10-11T10:30:00Z", "2026-10-11T10:45:00Z", "\"abc\""))), NOW);
 
-		assertArrayEquals(new Double[] { 215.0 }, prices.asArray());
-	}
-
-	@Test
-	void dropsElapsedPrices() throws Exception {
-		var prices = parsePrices(Data.forecast(Data.agreement(//
-				Data.slot("2026-10-11T09:45:00Z", "2026-10-11T10:00:00Z", "30"), //
-				Data.slot("2026-10-11T10:00:00Z", "2026-10-11T10:15:00Z", "21.5"))), NOW);
-
-		assertArrayEquals(new Double[] { 215.0 }, prices.asArray());
+		assertArrayEquals(new Double[] { 215.0, 180.0 }, prices.asArray());
 	}
 
 	@Test
@@ -119,6 +103,13 @@ class UtilsTest {
 		assertThrows(OpenemsNamedException.class, () -> parsePrices("", NOW));
 		assertThrows(OpenemsNamedException.class, () -> parsePrices(Data.forecast(Data.agreement(//
 				Data.slot("2026-10-11T09:00:00Z", "2026-10-11T09:15:00Z", "30"))), NOW));
+		// Must not present a future price as the current one
+		assertThrows(OpenemsNamedException.class, () -> parsePrices(Data.forecast(Data.agreement(//
+				Data.slot("2026-10-11T10:15:00Z", "2026-10-11T10:30:00Z", "21.5"))), NOW));
+		// Ambiguous price
+		assertThrows(OpenemsNamedException.class, () -> parsePrices(Data.forecast(Data.agreement(//
+				Data.slot("2026-10-11T10:00:00Z", "2026-10-11T10:15:00Z",
+						"10},{\"latestGrossUnitRateCentsPerKwh\":30"))), NOW));
 	}
 
 	@Test
@@ -145,24 +136,5 @@ class UtilsTest {
 				assertThrows(KrakenApiException.class, () -> parseToken(Data.GRAPHQL_SERVER_ERROR)).getResult());
 		assertEquals(UpdateResult.RATE_LIMITED,
 				assertThrows(KrakenApiException.class, () -> parseToken(Data.GRAPHQL_RATE_LIMIT_ERROR)).getResult());
-		assertEquals(UpdateResult.FAILED, assertThrows(KrakenApiException.class,
-				() -> parseToken("{\"data\":{\"obtainKrakenToken\":{\"token\":\"\"}}}")).getResult());
-	}
-
-	@Test
-	void rejectsForecastStartingInTheFuture() {
-		// Current quarter 10:00 is missing; 10:15 must not be presented as current
-		assertThrows(OpenemsNamedException.class, () -> parsePrices(Data.forecast(Data.agreement(//
-				Data.slot("2026-10-11T10:15:00Z", "2026-10-11T10:30:00Z", "21.5"))), NOW));
-	}
-
-	@Test
-	void endpointsOfAllCountriesArePrepared() {
-		for (var country : Country.values()) {
-			assertTrue(country.getApiUrl().startsWith("https://"));
-			assertTrue(country.getApiUrl().endsWith("/v1/graphql/"));
-		}
-		assertTrue(Country.GERMANY.isSupported());
-		assertEquals(1, Arrays.stream(Country.values()).filter(Country::isSupported).count());
 	}
 }

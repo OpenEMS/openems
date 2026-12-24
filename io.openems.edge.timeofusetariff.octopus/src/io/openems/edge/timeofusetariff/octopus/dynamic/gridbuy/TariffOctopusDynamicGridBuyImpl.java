@@ -55,8 +55,6 @@ import io.openems.edge.timeofusetariff.octopus.dynamic.gridbuy.Utils.UpdateResul
 public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 		implements TimeOfUseTariff, OpenemsComponent, TariffOctopusDynamicGridBuy {
 
-	private static final int INTERNAL_ERROR = -1;
-
 	private final Logger log = LoggerFactory.getLogger(TariffOctopusDynamicGridBuyImpl.class);
 	private final AtomicReference<TimeOfUsePrices> prices = new AtomicReference<>(TimeOfUsePrices.EMPTY_PRICES);
 
@@ -106,9 +104,7 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 
 		this.httpBridge = this.httpBridgeFactory.get();
 
-		// Obtains the Kraken token on the first request and again (once per request)
-		// if the session expired. Kraken may report an expired token as HTTP 401 or as
-		// GraphQL authorization error in an HTTP 200 response.
+		// An expired token is reported as HTTP 401 or as GraphQL error with HTTP 200
 		final var authenticationService = this.httpBridge.createService(new HttpBridgeAuthenticationServiceDefinition<>(
 				new HttpBridgeAuthenticationServiceConfigHttpHeader(this::fetchToken, //
 						(response, error) -> getHttpStatusCode(error) == HttpStatus.UNAUTHORIZED.code() //
@@ -134,7 +130,6 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 
 	private CompletableFuture<HttpHeader> fetchToken() {
 		final var endpoint = createTokenEndpoint(this.config.country(), this.config.email(), this.config.password());
-		// HTTP errors (e.g. 401/403) are passed through and classified by handleError
 		return this.httpBridge.request(endpoint).thenApply(response -> {
 			try {
 				return HttpHeader.authorization(parseToken(response.data()));
@@ -144,13 +139,6 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 		});
 	}
 
-	/**
-	 * Handles a price response. Never throws, so that the returned
-	 * {@link UpdateResult} always decides on the next request.
-	 *
-	 * @param response the {@link HttpResponse}
-	 * @return the {@link UpdateResult}
-	 */
 	private UpdateResult handleResponse(HttpResponse<String> response) {
 		setValue(this, TariffOctopusDynamicGridBuy.ChannelId.HTTP_STATUS_CODE, response.status().code());
 		final var now = Instant.now(this.componentManager.getClock());
@@ -158,7 +146,7 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 		try {
 			newPrices = parsePrices(response.data(), now);
 		} catch (KrakenApiException | OpenemsNamedException e) {
-			return this.handleFailure(classify(e), response.status().code(), e);
+			return this.handleFailure(classify(e));
 		}
 		this.prices.set(newPrices);
 
@@ -170,22 +158,17 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 	}
 
 	private void handleError(HttpError error) {
-		final var httpStatusCode = getHttpStatusCode(error);
-		setValue(this, TariffOctopusDynamicGridBuy.ChannelId.HTTP_STATUS_CODE,
-				httpStatusCode > 0 ? httpStatusCode : INTERNAL_ERROR);
-		this.handleFailure(classify(error), httpStatusCode, error);
+		setValue(this, TariffOctopusDynamicGridBuy.ChannelId.HTTP_STATUS_CODE, getHttpStatusCode(error));
+		this.handleFailure(classify(error));
 	}
 
-	private UpdateResult handleFailure(UpdateResult result, int httpStatusCode, Throwable error) {
+	private UpdateResult handleFailure(UpdateResult result) {
 		this.setStatus(result);
-
-		// Never log the error itself: messages and bodies may contain account data
 		this.logWarn(this.log, switch (result) {
 		case AUTHENTICATION_FAILED -> "Authentication failed; check email, password and account number. "
-				+ "Retrying in 12 hours. Previous prices are kept";
-		case RATE_LIMITED -> "Rate limit reached; retrying later. Previous prices are kept";
-		case FAILED, SUCCESS -> "Unable to update prices (HTTP " + httpStatusCode + ", "
-				+ getRootCauseName(error) + "); retrying shortly. Previous prices are kept";
+				+ "Retrying in 12 hours";
+		case RATE_LIMITED -> "Rate limit reached; retrying in one hour";
+		default -> "Unable to update prices; retrying in 5 minutes";
 		});
 		return result;
 	}
@@ -195,14 +178,6 @@ public class TariffOctopusDynamicGridBuyImpl extends AbstractOpenemsComponent
 				result == UpdateResult.AUTHENTICATION_FAILED);
 		setValue(this, TariffOctopusDynamicGridBuy.ChannelId.STATUS_RATE_LIMITED, result == UpdateResult.RATE_LIMITED);
 		setValue(this, TariffOctopusDynamicGridBuy.ChannelId.STATUS_UPDATE_FAILED, result == UpdateResult.FAILED);
-	}
-
-	private static String getRootCauseName(Throwable error) {
-		var t = error;
-		while (t.getCause() != null && t.getCause() != t) {
-			t = t.getCause();
-		}
-		return t.getClass().getSimpleName();
 	}
 
 	@Override

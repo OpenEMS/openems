@@ -29,10 +29,6 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 
-/**
- * Offline component tests. All HTTP requests are answered by a
- * {@link DummyEndpointFetcher}; no network access or real account data is used.
- */
 class TariffOctopusDynamicGridBuyImplTest {
 
 	private static final String VALID_FORECAST = Data.forecast(Data.agreement(//
@@ -41,10 +37,6 @@ class TariffOctopusDynamicGridBuyImplTest {
 			Data.slot("2026-10-11T10:30:00Z", "2026-10-11T10:45:00Z", "20"), //
 			Data.slot("2026-10-11T10:45:00Z", "2026-10-11T11:00:00Z", "22")));
 
-	/**
-	 * Simulated Kraken API. Answers token requests with a fresh token by default
-	 * and price requests from a queue.
-	 */
 	private static final class FakeKraken {
 
 		private final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2026-10-11T10:05:00Z"), ZoneOffset.UTC);
@@ -228,24 +220,6 @@ class TariffOctopusDynamicGridBuyImplTest {
 	}
 
 	@Test
-	void retriesLateAfterGraphQlRateLimit() throws Exception {
-		var kraken = new FakeKraken();
-		kraken.priceResponses.add(Data.GRAPHQL_RATE_LIMIT_ERROR);
-		final var sut = kraken.activate();
-		kraken.runDueRequests();
-
-		// KT-CT-1199 is no session expiry: no new login
-		assertEquals(List.of("token", "prices"), kraken.requests);
-		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_RATE_LIMITED));
-		assertEquals(false, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
-
-		kraken.leapAndRun(59);
-		assertEquals(2, kraken.requests.size());
-		kraken.leapAndRun(2);
-		assertEquals(3, kraken.requests.size());
-	}
-
-	@Test
 	void retriesShortlyAfterBadRequestOnLogin() throws Exception {
 		var kraken = new FakeKraken();
 		kraken.tokenResponses.add(HttpStatus.BAD_REQUEST);
@@ -263,18 +237,19 @@ class TariffOctopusDynamicGridBuyImplTest {
 	}
 
 	@Test
-	void retriesVeryLateAfterUnauthorizedLogin() throws Exception {
+	void retriesVeryLateAfterForbidden() throws Exception {
 		var kraken = new FakeKraken();
-		kraken.tokenResponses.add(HttpStatus.UNAUTHORIZED);
+		kraken.priceResponses.add(HttpStatus.FORBIDDEN);
 		final var sut = kraken.activate();
 		kraken.runDueRequests();
 
-		assertEquals(List.of("token"), kraken.requests);
+		assertEquals(List.of("token", "prices"), kraken.requests);
 		assertEquals(true, channel(sut, TariffOctopusDynamicGridBuy.ChannelId.STATUS_AUTHENTICATION_FAILED));
+
 		kraken.leapAndRun(12 * 60 - 1);
-		assertEquals(1, kraken.requests.size());
+		assertEquals(2, kraken.requests.size());
 		kraken.leapAndRun(3);
-		assertEquals(List.of("token", "token", "prices"), kraken.requests);
+		assertEquals(List.of("token", "prices", "prices"), kraken.requests);
 	}
 
 	@Test

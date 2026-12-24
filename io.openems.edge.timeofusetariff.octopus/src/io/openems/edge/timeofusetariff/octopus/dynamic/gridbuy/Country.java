@@ -1,17 +1,8 @@
 package io.openems.edge.timeofusetariff.octopus.dynamic.gridbuy;
 
 /**
- * Octopus Energy markets and their Kraken GraphQL API endpoints.
- *
- * <p>
- * Only countries flagged as supported have been tested with this component.
- * The endpoints of the other countries are prepared, but the component does not
- * send any request for them yet.
- *
- * <p>
- * Prices are converted from ct/kWh assuming a currency with 100 subunits per
- * unit (e.g. EUR). Countries with other price units (e.g. pence or yen) need
- * their own unit handling before they can be enabled.
+ * Octopus Energy markets with their Kraken API. Only Germany is tested; other
+ * countries may need a different price conversion, e.g. pence or yen.
  */
 public enum Country {
 	GERMANY("https://api.oeg-kraken.energy/v1/graphql/", true), //
@@ -32,7 +23,7 @@ public enum Country {
 	}
 
 	/**
-	 * Gets the URL of the Kraken GraphQL API of this country.
+	 * Gets the URL of the Kraken GraphQL API.
 	 *
 	 * @return the API URL
 	 */
@@ -41,7 +32,7 @@ public enum Country {
 	}
 
 	/**
-	 * Whether this country has been tested and is enabled.
+	 * Whether this country is supported yet.
 	 *
 	 * @return true if supported
 	 */

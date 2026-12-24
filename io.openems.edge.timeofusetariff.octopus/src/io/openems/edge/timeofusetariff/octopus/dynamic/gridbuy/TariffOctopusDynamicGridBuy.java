@@ -27,7 +27,7 @@ public interface TariffOctopusDynamicGridBuy extends TimeOfUseTariff, OpenemsCom
 		STATUS_CONFIGURATION_INCOMPLETE(Doc.of(Level.FAULT) //
 				.text("Email, password or account number is not configured")), //
 		STATUS_COUNTRY_NOT_SUPPORTED(Doc.of(Level.FAULT) //
-				.text("Configured country is not yet supported/tested; no requests are sent")), //
+				.text("Configured country is not yet supported")), //
 		;
 
 		private final Doc doc;

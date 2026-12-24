@@ -1,11 +1,5 @@
 package io.openems.edge.timeofusetariff.octopus.dynamic.gridbuy;
 
-import java.util.Arrays;
-import java.util.stream.Collectors;
-
-/**
- * Builders for synthetic Kraken API responses used in unit tests.
- */
 final class Data {
 
 	static final String GRAPHQL_AUTHORIZATION_ERROR = """
@@ -39,7 +33,7 @@ final class Data {
 
 	static String agreement(String... slots) {
 		return """
-				{"unitRateForecast":[%s]}""".formatted(Arrays.stream(slots).collect(Collectors.joining(",")));
+				{"unitRateForecast":[%s]}""".formatted(String.join(",", slots));
 	}
 
 	static String slot(String from, String to, String price) {
