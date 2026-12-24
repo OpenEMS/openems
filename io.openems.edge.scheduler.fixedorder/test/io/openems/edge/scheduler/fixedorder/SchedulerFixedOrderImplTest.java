@@ -44,7 +44,7 @@ class SchedulerFixedOrderImplTest {
 	}
 
 	@Test
-	public void testConfigChangeDuringIteration() throws Exception {
+	void testConfigChangeDuringIteration() throws Exception {
 		var scheduler = new SchedulerFixedOrderImpl();
 		var test = new ComponentTest(scheduler) //
 				.activate(MyConfig.create() //
