@@ -199,16 +199,9 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 	}
 
 	private void handleControlMode(String payload) {
-		final var controlMode = Optional.ofNullable(EnumUtils.toEnum(ControlMode.class, payload))
+		final var controlMode = Optional.ofNullable(EnumUtils.toEnum(ControlMode.class, payload)) //
 				.orElse(ControlMode.UNDEFINED);
 		setValue(this, EvseChargePointAmbibox.ChannelId.CONTROL_MODE, controlMode);
-		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, //
-				!this.config.readOnly() // Only if: not read-only,...
-						&& this.getEvConnectedChannel().getNextValue().orElse(false) // EV connected,...
-						&& switch (controlMode) { // and control-mode DISABLED
-						case DISABLED -> true;
-						case CONTROLLABLE, LIMITABLE, UNDEFINED -> false;
-						});
 	}
 
 	@Override

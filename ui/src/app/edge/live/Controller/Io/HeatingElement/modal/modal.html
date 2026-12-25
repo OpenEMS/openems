@@ -16,7 +16,7 @@
       <oe-modal-horizontal-line></oe-modal-horizontal-line>
       <table class="full_width">
         <tr>
-          <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.HEATINGELEMENT.GUARANTEE_MINIMUM_HEATING</td>
+          <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.HEATINGELEMENT.GUARANTEE_MINIMUM_HEATING" | translate }}</td>
           <td style="width: 35%" class="align_right">
             <ion-toggle (ionChange)="switchWorkMode($event, 'TIME')" [checked]="formGroup.controls['workMode'].value === WorkMode.TIME"></ion-toggle>
           </td>
@@ -40,11 +40,13 @@
       <oe-modal-horizontal-line></oe-modal-horizontal-line>
       <table style="width: 100%">
         <tr>
-          <td class="text-align: left"><ion-text translate> EDGE.INDEX.WIDGETS.GRID_OPTIMIZED_CHARGE.END_TIME </ion-text>:</td>
+          <td class="text-align: left">
+            <ion-text>{{ "EDGE.INDEX.WIDGETS.GRID_OPTIMIZED_CHARGE.END_TIME" | translate }}</ion-text>:
+          </td>
           <td>
             @if (formGroup) {
               <ion-item button="true" id="open-date-input" style="text-align: center">
-                <ion-label> {{ this.formGroup.controls["endTime"].value }} </ion-label>
+                <ion-label>{{ this.formGroup.controls["endTime"].value }}</ion-label>
                 <ion-popover trigger="open-date-input" show-backdrop="false" slot="end">
                   <ng-template>
                     <ion-datetime #popoverDatetime presentation="time" displayFormat="HH:mm" formControlName="endTime"></ion-datetime>
@@ -63,7 +65,7 @@
       <oe-modal-horizontal-line></oe-modal-horizontal-line>
       <table class="full_width">
         <tr>
-          <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.HEATINGELEMENT.GUARANTEE_HEATING</td>
+          <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.HEATINGELEMENT.GUARANTEE_HEATING" | translate }}</td>
           <td style="width: 35%" class="align_right">
             <ion-toggle (ionChange)="switchWorkMode($event, 'ENERGY')" [checked]="formGroup.controls['workMode'].value === WorkMode.ENERGY"></ion-toggle>
           </td>
@@ -77,11 +79,13 @@
       <oe-modal-horizontal-line></oe-modal-horizontal-line>
       <table style="width: 100%">
         <tr>
-          <td class="text-align: left"><ion-text translate> EDGE.INDEX.WIDGETS.HEATINGELEMENT.ENDTIME </ion-text>:</td>
+          <td class="text-align: left">
+            <ion-text>{{ "EDGE.INDEX.WIDGETS.HEATINGELEMENT.ENDTIME" | translate }}</ion-text>:
+          </td>
           <td>
             @if (formGroup) {
               <ion-item button="true" id="open-date-input" style="text-align: center">
-                <ion-label> {{ this.formGroup.controls["endTimeWithMeter"].value }} </ion-label>
+                <ion-label>{{ this.formGroup.controls["endTimeWithMeter"].value }}</ion-label>
                 <ion-popover trigger="open-date-input" show-backdrop="false" slot="end">
                   <ng-template>
                     <ion-datetime #popoverDatetime presentation="time" displayFormat="HH:mm" formControlName="endTimeWithMeter"></ion-datetime>
@@ -94,7 +98,7 @@
       </table>
       @if (isUnreachable) {
         <div style="text-align: center; margin-top: 5px">
-          <ion-text color="danger" translate> EDGE.INDEX.WIDGETS.HEATINGELEMENT.MESSAGE_UNREACHABLE </ion-text>
+          <ion-text color="danger">{{ "EDGE.INDEX.WIDGETS.HEATINGELEMENT.MESSAGE_UNREACHABLE" | translate }}</ion-text>
         </div>
       }
     }

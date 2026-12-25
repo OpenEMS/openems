@@ -1,7 +1,7 @@
 Bundle-Name: Java-OCA-OCPP
 Bundle-Description: A client and server library of Open Charge-Point Protocol from openchargealliance.org
 Bundle-DocURL: https://github.com/ChargeTimeEU/Java-OCA-OCPP
-Bundle-License: https://opensource.org/licenses/MIT
+Bundle-License: https://opensource.org/license/MIT
 
 Include-Resource: \
 	@ocpp16-*.jar, \
