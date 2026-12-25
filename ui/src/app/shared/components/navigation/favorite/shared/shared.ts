@@ -12,6 +12,7 @@ export namespace SharedFavorite {
      *
      * @param edge The edge
      * @param navigationTree The navigation tree
+     * @param translate The translate service
      * @returns All navigation trees that have been marked as favorites.
      */
     export function getFixedRouteChildren(
@@ -22,69 +23,99 @@ export namespace SharedFavorite {
         if (navigationTree == null) {
             return [];
         }
-        // Convert to absolute links for comparison with favorites
 
+        const favoritesSettings = edge?.getFavoritesFromSettings();
         const predefinedNodes = SharedFavorite.getPredefinedNodes(translate, edge?.getConfigSignal()(), edge);
-
-        const favorites: string[] = [
-            ...(edge?.getFavoritesFromSettings()?.includes ?? []),
-            ...(ArrayUtils.removeMatching(predefinedNodes, edge?.getFavoritesFromSettings()?.excludes ?? []) ?? []),
+        const favoriteIds: string[] = [
+            ...(favoritesSettings?.includes ?? []),
+            ...(ArrayUtils.removeMatching(predefinedNodes, favoritesSettings?.excludes ?? []) ?? []),
         ];
 
-        // Build absolute links
-        const absoluteNavigationTrees = navigationTree?.getAbsoluteNavigations()?.map((el) => el ?? null) ?? [];
+        const nodesById = indexNonFavoriteNodesById(navigationTree);
+        const favoritesRoot = NavigationTree.findById(navigationTree, NavigationId.FAVORITES);
 
-        if (absoluteNavigationTrees == null) {
-            return [];
+        const seenIds = new Set<string>();
+        const favoriteNodes: NavigationTree[] = [];
+        for (const favoriteId of favoriteIds) {
+            if (seenIds.has(favoriteId)) {
+                continue;
+            }
+            const found = nodesById.get(favoriteId);
+            if (found == null) {
+                continue;
+            }
+            seenIds.add(favoriteId);
+            favoriteNodes.push(cloneWithFavoritesRouterLink(found, favoritesRoot));
         }
 
-        const favoriteNodes = new Set<NavigationTree>();
-        for (const favorite of favorites) {
-            for (const absoluteNavigationTree of absoluteNavigationTrees) {
-                const found = NavigationTree.findNodeByAbsoluteTree(absoluteNavigationTree, favorite);
-                if (found == null || Array.from(favoriteNodes).some((node) => node.id === found.id)) {
-                    continue;
-                }
-                favoriteNodes.add(found);
-            }
-        }
-
-        // Convert to absolute links and set parent to favorites route
-        const absoluteFavoriteNodes = Array.from(favoriteNodes).map((node) => {
-            node.parent = absoluteNavigationTrees.find((tree) => tree.id === NavigationId.FAVORITES) ?? null;
-            node.tourId = NavigationId.FAVORITES + "-" + node.id;
-            node = node.setParentRecursively();
-            node.routerLink = {
-                ...node.routerLink,
-                baseString: StringUtils.replaceSegmentOrElse(
-                    node.routerLink.baseString,
-                    2,
-                    NavigationId.FAVORITES,
-                    node.routerLink.baseString,
-                ),
-            };
-
-            if (node == null) {
-                throw new Error("Route not found in navigation tree");
-            }
-
-            return node;
-        });
-
-        return absoluteFavoriteNodes;
+        return favoriteNodes;
     }
 
     export function getPredefinedNodes(translate: TranslateService, config: EdgeConfig | null, edge: Edge): string[] {
+        const historyNodeId = EnergyJourneyShared.historyNavigationTree(translate).id;
         if (config == null) {
-            return [EnergyJourneyShared.historyNavigationTree(translate).id];
+            return [historyNodeId];
         }
+        const excludedIds = edge?.getFavoritesFromSettings()?.excludes ?? [];
         const consumptionChildren = SharedBottomNavigationBar.getConsumptionChildren(config, edge, translate);
 
         return [
-            EnergyJourneyShared.historyNavigationTree(translate).id,
-            ...consumptionChildren
-                .filter((el) => StringUtils.isNotInArr(el.id, edge?.getFavoritesFromSettings()?.excludes ?? []))
-                .map((el) => el.id),
+            historyNodeId,
+            ...consumptionChildren.filter((el) => StringUtils.isNotInArr(el.id, excludedIds)).map((el) => el.id),
         ];
+    }
+
+    function indexNonFavoriteNodesById(root: NavigationTree): Map<string, NavigationTree> {
+        const nodesById = new Map<string, NavigationTree>();
+        const visit = (node: NavigationTree): void => {
+            if (node.id === NavigationId.FAVORITES) {
+                return;
+            }
+            if (!nodesById.has(node.id)) {
+                nodesById.set(node.id, node);
+            }
+            for (const child of node.children ?? []) {
+                visit(child);
+            }
+        };
+        visit(root);
+        return nodesById;
+    }
+
+    /**
+     * Clones a navigation tree subtree with {@link NavigationTree.routerLink.baseString baseString} rewritten to the
+     * favorites route so the original tree outside of favorites is not mutated.
+     */
+    function cloneWithFavoritesRouterLink(node: NavigationTree, parent: NavigationTree | null): NavigationTree {
+        const cloned = new NavigationTree(
+            node.id,
+            {
+                ...node.routerLink,
+                baseString: StringUtils.replaceSegmentOrElse({
+                    path: node.routerLink.baseString,
+                    index: 2,
+                    replacement: NavigationId.FAVORITES,
+                    orElse: node.routerLink.baseString,
+                }),
+            },
+            node.icon,
+            node.label,
+            node.mode,
+            [],
+            parent,
+            {
+                showOrder: node.showOrder,
+                availableScope: node.availableScope,
+                pageFilter: node.pageFilter,
+                customLink: node.customLink,
+                isCommonWidget: node.isCommonWidget,
+                tourId: `${NavigationId.FAVORITES}-${node.id}`,
+                accordionOpenedOnDefault: node.accordionOpenedOnDefault,
+                hideFavorite: node.hideFavorite,
+                callback: node.callback,
+            },
+        );
+        cloned.children = (node.children ?? []).map((child) => cloneWithFavoritesRouterLink(child, cloned));
+        return cloned;
     }
 }

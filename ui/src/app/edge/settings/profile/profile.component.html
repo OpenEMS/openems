@@ -135,7 +135,7 @@
                                 <span>&nbsp;{{ item.id }}</span
                                 >&nbsp;<span style="color: gray">{{ factory.name }}</span>
                                 @if (!item.isEnabled) {
-                                  <span> - <span translate>GENERAL.COMPONENT_INACTIVE</span></span>
+                                  <span> - {{ "GENERAL.COMPONENT_INACTIVE" | translate }}</span>
                                 }
                               </p>
                             }
@@ -159,7 +159,7 @@
                                       {{ "MODBUS_TCP_API_READ_WRITE.DOWNLOAD_PROTOCOL" | translate }}
                                     </ion-button>
                                     <oe-help-button key="REDIRECT.CONTROLLER_API_MODBUSTCP_READ">
-                                      <span translate> GENERAL.MANUAL </span>
+                                      <span>{{ "GENERAL.MANUAL" | translate }}</span>
                                     </oe-help-button>
                                   </ion-text>
                                 }
@@ -178,7 +178,7 @@
                                       {{ "MODBUS_TCP_API_READ_WRITE.DOWNLOAD_PROTOCOL" | translate }}
                                     </ion-button>
                                     <oe-help-button key="REDIRECT.CONTROLLER_API_MODBUSTCP_READWRITE">
-                                      <span translate> GENERAL.MANUAL </span>
+                                      <span>{{ "GENERAL.MANUAL" | translate }}</span>
                                     </oe-help-button>
                                   </ion-text>
                                 }
@@ -193,14 +193,14 @@
                                 @case ("Controller.Api.Rest.ReadOnly") {
                                   <ion-text>
                                     <oe-help-button key="CONTROLLER_API_REST_READ">
-                                      <span translate> GENERAL.MANUAL </span>
+                                      <span>{{ "GENERAL.MANUAL" | translate }}</span>
                                     </oe-help-button>
                                   </ion-text>
                                 }
                                 @case ("Controller.Api.Rest.ReadWrite") {
                                   <ion-text>
                                     <oe-help-button key="CONTROLLER_API_REST_READWRITE">
-                                      <span translate> GENERAL.MANUAL </span>
+                                      <span>{{ "GENERAL.MANUAL" | translate }}</span>
                                     </oe-help-button>
                                   </ion-text>
                                 }

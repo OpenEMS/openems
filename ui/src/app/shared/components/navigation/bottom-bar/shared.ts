@@ -163,6 +163,7 @@ export namespace SharedBottomNavigationBar {
             "icon",
             [],
             null,
+            { accordionOpenedOnDefault: true },
         );
     }
 }

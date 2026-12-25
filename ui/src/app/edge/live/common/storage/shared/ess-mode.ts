@@ -9,6 +9,7 @@ export enum EssMode {
     GridBuyLimit = 1,
     GridSellLimit = 2,
     EmergencyCapacityReserve = 3,
+    FuseProtection = 4,
     Balancing = 10,
     DelayDischarge = 20,
     ChargeFromGrid25 = 24,
@@ -84,6 +85,10 @@ export namespace SharedEssModes {
             [EssMode.EmergencyCapacityReserve]: {
                 label: translate.instant("STORAGE.ESS_SINGLE.MODES.EMERGENCY_CAPACITY_RESERVE"),
                 color: colors.ESS_MODE_EMERGENCY_CAPACITY_RESERVE,
+            },
+            [EssMode.FuseProtection]: {
+                label: translate.instant("STORAGE.ESS_SINGLE.MODES.FUSE_PROTECTION"),
+                color: colors.ESS_MODE_FUSE_PROTECTION,
             },
             [EssMode.Balancing]: {
                 label: translate.instant("STORAGE.ESS_SINGLE.MODES.BALANCING"),
