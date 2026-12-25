@@ -22,7 +22,7 @@
                         -->
                       @if (appIndex === 0 && showSwitchArchitecture()) {
                         <div class="ion-padding-horizontal ion-margin-top ion-display-flex ion-align-items-center ion-justify-content-between">
-                          <div class="ion-text-sm" translate>
+                          <div class="ion-text-sm">
                             {{ header }}
                           </div>
                           <ion-toggle (ionChange)="setSwitchArchitecture($event)" [checked]="currentArchitecture() === 'NEW'"></ion-toggle>
@@ -39,8 +39,8 @@
                       }
 
                       <ion-item>
-                        <ion-button type="submit" color="primary" [disabled]="(varinstance.form.pristine && !switchArchitectureRequested()) || (varinstance.form.dirty && !varinstance.form.valid) || varinstance.isDeleting || varinstance.isUpdating" translate> EDGE.CONFIG.APP.UPDATE_APP </ion-button>
-                        <ion-button (click)="submitDelete(varinstance)" color="primary" [disabled]="varinstance.isDeleting || varinstance.isUpdating" translate> EDGE.CONFIG.APP.DELETE_APP </ion-button>
+                        <ion-button type="submit" color="primary" [disabled]="(varinstance.form.pristine && !switchArchitectureRequested()) || (varinstance.form.dirty && !varinstance.form.valid) || varinstance.isDeleting || varinstance.isUpdating">{{ "EDGE.CONFIG.APP.UPDATE_APP" | translate }}</ion-button>
+                        <ion-button (click)="submitDelete(varinstance)" color="primary" [disabled]="varinstance.isDeleting || varinstance.isUpdating">{{ "EDGE.CONFIG.APP.DELETE_APP" | translate }}</ion-button>
                         @if (varinstance.isDeleting || varinstance.isUpdating) {
                           <div style="min-height: 100px"></div>
                         }

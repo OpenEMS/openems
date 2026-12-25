@@ -138,14 +138,21 @@ class EvseChargePointAmbiboxTest {
 						.output(EvseChargePointAmbibox.ChannelId.CONTROL_MODE, ControlMode.DISABLED) //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false));
 
-		// EV connected and charger DISABLED -> warning; the charger re-publishes
-		// controlMode after the EV connects
+		// EV connected and charger DISABLED -> warning
 		this.receive("evConnected", "true");
 		this.receive("controlMode", "DISABLED");
 
 		this.test //
 				.next(new TestCase() //
 						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, true));
+
+		// EV unplugged -> warning cleared immediately, even though the charger does not
+		// re-publish controlMode while idle
+		this.receive("evConnected", "false");
+
+		this.test //
+				.next(new TestCase() //
+						.output(EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, false));
 
 		this.test.deactivate();
 	}

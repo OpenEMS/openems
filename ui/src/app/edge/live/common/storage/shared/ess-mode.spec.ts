@@ -51,6 +51,8 @@ describe("Storage mode translations", () => {
         expect(legacyLabel(TimeOfUseTariffUtils.State.DelayCharge)).toBe("Delay charge");
         expect(getSingleModeLabel(EssMode.ForceCharge)).toBe("Manual charging");
         expect(getSingleModeLabel(EssMode.ForceDischarge)).toBe("Manual discharging");
+        expect(getSingleModeLabel(EssMode.FuseProtection)).toBe("Fuse protection");
+        expect(legacyLabel(TimeOfUseTariffUtils.State.FuseProtection)).toBe("Fuse protection");
     });
 
     it("uses single controller labels in chart when active in beta", () => {
@@ -106,6 +108,33 @@ describe("Storage mode translations", () => {
         ]);
         expect(dischargeDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
             { label: "Manual discharging", color: definitions[EssMode.DischargeToGrid].color },
+        ]);
+    });
+
+    it("includes fuse protection in mode chart with fuse protection color", () => {
+        const singleSource = SharedEssModes.getSource(config("BETA", true));
+        const legacySource = SharedEssModes.getSource(config("STABLE", true));
+        if (singleSource == null || legacySource == null) {
+            throw new Error("Expected active mode sources");
+        }
+
+        const singleDatasets = ModeChartComponent.getDatasets(
+            schedule(singleSource, EssMode.FuseProtection),
+            singleSource,
+            testContext.translate,
+        );
+        const legacyDatasets = ModeChartComponent.getDatasets(
+            schedule(legacySource, TimeOfUseTariffUtils.State.FuseProtection),
+            legacySource,
+            testContext.translate,
+        );
+        const definitions = SharedEssModes.getModeDefinitions(testContext.translate);
+
+        expect(singleDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Fuse protection", color: definitions[EssMode.FuseProtection].color },
+        ]);
+        expect(legacyDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Fuse protection", color: definitions[EssMode.FuseProtection].color },
         ]);
     });
 
