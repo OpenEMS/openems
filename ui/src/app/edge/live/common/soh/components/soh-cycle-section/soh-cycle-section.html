@@ -2,11 +2,11 @@
   @if (layout === "settings") {
     <ion-row class="ion-align-items-baseline">
       <ion-col size="auto" class="ion-no-padding">
-        <ion-text class="bold ion-font-size-medium" translate>STORAGE.ADMIN_MODAL.SOH.TITLE</ion-text>
+        <ion-text class="bold ion-font-size-medium">{{ "STORAGE.ADMIN_MODAL.SOH.TITLE" | translate }}</ion-text>
       </ion-col>
       <ion-col size="auto">
         <ion-text color="medium"
-          ><small>(<span translate>STORAGE.ADMIN_MODAL.SOH.TITLE_TIP</span>)</small></ion-text
+          ><small>({{ "STORAGE.ADMIN_MODAL.SOH.TITLE_TIP" | translate }})</small></ion-text
         >
       </ion-col>
     </ion-row>
@@ -60,8 +60,8 @@
         <ion-row>
           <ion-col>
             <ion-item-divider color="light">
-              <span translate>STORAGE.ADMIN_MODAL.SOH.TITLE</span>
-              (<small translate>STORAGE.ADMIN_MODAL.SOH.TITLE_TIP</small>)
+              {{ "STORAGE.ADMIN_MODAL.SOH.TITLE" | translate }}
+              ({{ "STORAGE.ADMIN_MODAL.SOH.TITLE_TIP" | translate }})
             </ion-item-divider>
           </ion-col>
         </ion-row>
@@ -81,7 +81,7 @@
               <ion-col>
                 <ion-note class="ion-text-wrap ion-align-items-center">
                   <ion-text>
-                    <small translate> STORAGE.ADMIN_MODAL.SOH.INFO </small>
+                    <small>{{ "STORAGE.ADMIN_MODAL.SOH.INFO" | translate }}</small>
                   </ion-text>
                 </ion-note>
               </ion-col>
@@ -99,14 +99,14 @@
             @case ("error") {
               <ion-item lines="none" class="soh-status soh-status--error ion-margin-top ion-text-center">
                 <ion-text>
-                  <strong translate>STORAGE.ADMIN_MODAL.SOH.ERROR</strong>
+                  <strong>{{ "STORAGE.ADMIN_MODAL.SOH.ERROR" | translate }}</strong>
                 </ion-text>
               </ion-item>
             }
             @case ("running") {
               <ion-item lines="none" class="soh-status soh-status--running ion-margin-top ion-text-center">
                 <ion-text>
-                  <i translate>STORAGE.ADMIN_MODAL.SOH.CAPACITY_MEASURING</i>
+                  <i>{{ "STORAGE.ADMIN_MODAL.SOH.CAPACITY_MEASURING" | translate }}</i>
                 </ion-text>
               </ion-item>
             }

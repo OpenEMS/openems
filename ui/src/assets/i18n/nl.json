@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Lossen vertragen",
                         "DISCHARGE_CONSUMPTION": "Lossen naar verbruik",
                         "DISCHARGE_GRID": "Lossen naar het net",
+                        "FUSE_PROTECTION": "Zekeringbeveiliging",
                         "LIMIT_CHARGE": "Laden beperken",
                         "PEAK_SHAVING": "Piekbelasting afsnijden"
                     }
@@ -1107,6 +1108,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Zekeringbeveiliging",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",

@@ -1,7 +1,7 @@
 Bundle-Name: SDNotify
 Bundle-Description: SDNotify implements the systemd notification protocol in Java.
 Bundle-DocURL: https://github.com/faljse/SDNotify
-Bundle-License: https://opensource.org/licenses/LGPL-2.1
+Bundle-License: https://opensource.org/license/LGPL-2.1
 
 Include-Resource: @SDNotify-*.jar
 

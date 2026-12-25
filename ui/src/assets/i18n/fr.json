@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Différer la décharge",
                         "DISCHARGE_CONSUMPTION": "Décharge vers la consommation",
                         "DISCHARGE_GRID": "Décharge vers le réseau",
+                        "FUSE_PROTECTION": "Protection par fusible",
                         "LIMIT_CHARGE": "Limiter la charge",
                         "PEAK_SHAVING": "Écrêtage des pointes"
                     }
@@ -1107,6 +1108,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Protection par fusible",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",
