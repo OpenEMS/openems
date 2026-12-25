@@ -1,7 +1,7 @@
 Bundle-Name: influxdb-flux-dsl
 Bundle-Description: The Java InfluxDB 2.0 Flux DSL
 Bundle-DocURL: https://github.com/influxdata/influxdb-client-java
-Bundle-License: https://opensource.org/licenses/MIT
+Bundle-License: https://opensource.org/license/MIT
 
 Include-Resource: \
 	@flux-dsl-*.jar,\

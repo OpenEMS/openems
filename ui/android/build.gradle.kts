@@ -1,6 +1,15 @@
 import org.gradle.api.DefaultTask
 import org.gradle.api.tasks.Delete
 
+fun Project.intGradleProperty(name: String): Int = providers.gradleProperty(name).get().toInt()
+
+// Android SDK versions as typed ext properties: Capacitor plugin modules read
+// rootProject.ext.compileSdkVersion (must be Integer, not String) and default to
+// compileSdk 37 when missing - which is not installed in CI (AGP 8.9.2 supports up to 36)
+ext["minSdkVersion"] = intGradleProperty("android.minSdkVersion")
+ext["compileSdkVersion"] = intGradleProperty("android.compileSdkVersion")
+ext["targetSdkVersion"] = intGradleProperty("android.targetSdkVersion")
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
 	val agpVersion = project.providers.gradleProperty("android.agpVersion").get()

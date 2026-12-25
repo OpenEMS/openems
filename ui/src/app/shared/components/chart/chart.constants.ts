@@ -571,6 +571,7 @@ export namespace ChartConstants {
         export const ESS_MODE_EMERGENCY_CAPACITY_RESERVE: string = "rgb(95, 123, 208)";
         export const ESS_MODE_CHARGE_FROM_GRID: string = "rgb(11, 174, 77)";
         export const ESS_MODE_GRID_BUY_LIMIT: string = "rgb(234, 126, 38)";
+        export const ESS_MODE_FUSE_PROTECTION: string = ESS_MODE_GRID_BUY_LIMIT;
         export const ESS_MODE_DELAY_CHARGE: string = "rgb(125, 176, 149)";
         export const ESS_MODE_LIMIT_CHARGE: string = "rgb(46, 158, 94)";
         export const ESS_MODE_GRID_SELL_LIMIT: string = "rgb(183, 102, 224)";

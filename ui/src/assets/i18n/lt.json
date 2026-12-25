@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Atidėta iškrova",
                         "DISCHARGE_CONSUMPTION": "Iškrova vartojimui",
                         "DISCHARGE_GRID": "Iškrova į tinklą",
+                        "FUSE_PROTECTION": "Saugiklių apsauga",
                         "LIMIT_CHARGE": "Ribotas įkrovimas",
                         "PEAK_SHAVING": "Peak shaving"
                     }
@@ -1108,6 +1109,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Saugiklių apsauga",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",

@@ -1,7 +1,7 @@
 Bundle-Name: influxdb-client-utils
 Bundle-Description: The Java InfluxDB 2.0 Client Utils
 Bundle-DocURL: https://github.com/influxdata/influxdb-client-java
-Bundle-License: https://opensource.org/licenses/MIT
+Bundle-License: https://opensource.org/license/MIT
 
 Include-Resource: \
 	@influxdb-client-utils-*.jar,\

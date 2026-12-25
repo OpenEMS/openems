@@ -18,14 +18,14 @@
           <ion-card-content class="underline">
             <table class="full_width">
               <tr>
-                <td style="width: 65%" translate>GENERAL.STATE</td>
+                <td style="width: 65%">{{ "GENERAL.STATE" | translate }}</td>
                 <td style="width: 35%" class="align_right">
                   @switch (currentData.channel[outputChannel]) {
                     @case (1) {
-                      <span translate>GENERAL.ON</span>
+                      {{ "GENERAL.ON" | translate }}
                     }
                     @case (0) {
-                      <span translate>GENERAL.OFF</span>
+                      {{ "GENERAL.OFF" | translate }}
                     }
                     @default {
                       <ion-icon name="help-outline"></ion-icon>
@@ -38,7 +38,7 @@
           <ion-card-content class="underline">
             <table class="full_width">
               <tr>
-                <td style="width: 65%" translate>GENERAL.MODE</td>
+                <td style="width: 65%">{{ "GENERAL.MODE" | translate }}</td>
               </tr>
             </table>
             <ion-segment (ionChange)="updateMode($event)" value="{{ component.properties['mode'] }}" scrollable="false">
@@ -68,9 +68,9 @@
                 <ion-card-content class="underline">
                   <table class="full_width">
                     <tr>
-                      <td style="width: 50%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.DEPENDEND_ON</td>
+                      <td style="width: 50%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.DEPENDEND_ON" | translate }}</td>
                       <td style="width: 50%" class="align_right">
-                        <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.OTHER</span>
+                        {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.OTHER" | translate }}
                         ({{ component.properties.inputChannelAddress }})
                       </td>
                     </tr>
@@ -83,10 +83,10 @@
                     <ion-col class="ion-no-padding" size="12">
                       <ion-item lines="none" class="noPadding">
                         <ion-select formControlName="inputMode" [value]="inputMode.value" (ionChange)="updateInputMode($event)" [label]="'EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.DEPENDEND_ON' | translate">
-                          <ion-select-option value="SOC" translate>GENERAL.SOC</ion-select-option>
-                          <ion-select-option value="PRODUCTION" translate>GENERAL.PRODUCTION</ion-select-option>
-                          <ion-select-option value="GRIDSELL" translate>GENERAL.GRID_SELL</ion-select-option>
-                          <ion-select-option value="GRIDBUY" translate>GENERAL.GRID_BUY</ion-select-option>
+                          <ion-select-option value="SOC">{{ "GENERAL.SOC" | translate }}</ion-select-option>
+                          <ion-select-option value="PRODUCTION">{{ "GENERAL.PRODUCTION" | translate }}</ion-select-option>
+                          <ion-select-option value="GRIDSELL">{{ "GENERAL.GRID_SELL" | translate }}</ion-select-option>
+                          <ion-select-option value="GRIDBUY">{{ "GENERAL.GRID_BUY" | translate }}</ion-select-option>
                         </ion-select>
                       </ion-item>
                     </ion-col>
@@ -97,7 +97,7 @@
                 <ion-card-content class="underline" style="padding-top: 0">
                   <table class="full_width">
                     <tr>
-                      <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCHED_LOAD_POWER</td>
+                      <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCHED_LOAD_POWER" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         <ion-item lines="inset" class="noPadding">
                           <ion-input class="regularFont" type="number" formControlName="switchedLoadPower" style="text-align: end" label="&nbsp;W" class="regularFont"></ion-input>
@@ -109,7 +109,7 @@
                     <table class="full_width">
                       <tr>
                         <td style="width: 100%">
-                          <ion-text color="danger" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.MORE_THAN_HP_POWER</ion-text>
+                          <ion-text color="danger">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.MORE_THAN_HP_POWER" | translate }}</ion-text>
                         </td>
                       </tr>
                     </table>
@@ -119,7 +119,7 @@
               <ion-card-content class="underline">
                 <table class="full_width">
                   <tr>
-                    <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.CURRENT_VALUE</td>
+                    <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.CURRENT_VALUE" | translate }}</td>
                     @switch (inputMode.value) {
                       @case ("SOC") {
                         <td style="width: 35%" class="align_right">
@@ -155,7 +155,7 @@
                 @if (inputMode.value === "SOC") {
                   <table class="full_width">
                     <tr>
-                      <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.THRESHOLD</td>
+                      <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.THRESHOLD" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         {{ threshold.value | unitvalue: "%" }}
                       </td>
@@ -177,7 +177,7 @@
                 @if (inputMode?.value !== "SOC") {
                   <table class="full_width">
                     <tr>
-                      <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.THRESHOLD</td>
+                      <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.THRESHOLD" | translate }}</td>
                       <td style="width: 35%" class="align_right">
                         <ion-item lines="inset" class="noPadding">
                           @if (inputChannelUnit) {
@@ -193,7 +193,7 @@
               <ion-card-content class="underline">
                 <table class="full_width">
                   <tr>
-                    <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.BEHAVIOUR</td>
+                    <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.BEHAVIOUR" | translate }}</td>
                   </tr>
                 </table>
                 <!-- regular behaviour for invert if GridSell is not selected -->
@@ -202,10 +202,10 @@
                     <ion-segment-button [value]="false">
                       <ion-label>
                         @if (inputMode?.value === "SOC") {
-                          <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE</span>
+                          {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE" | translate }}
                           {{ threshold.value | unitvalue: "%" }}
                         } @else {
-                          <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE</span>
+                          {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE" | translate }}
                           {{ threshold.value | unitvalue: inputChannelUnit }}
                         }
                       </ion-label>
@@ -214,10 +214,10 @@
                     <ion-segment-button [value]="true">
                       <ion-label>
                         @if (inputMode?.value === "SOC") {
-                          <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW</span>
+                          {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW" | translate }}
                           {{ threshold.value | unitvalue: "%" }}
                         } @else {
-                          <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW</span>
+                          {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW" | translate }}
                           {{ threshold.value | unitvalue: inputChannelUnit }}
                         }
                       </ion-label>
@@ -230,14 +230,14 @@
                   <ion-segment formControlName="invert" scrollable="false" [value]="invert.value">
                     <ion-segment-button [value]="true">
                       <ion-label>
-                        <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE</span>
+                        {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_ABOVE" | translate }}
                         {{ threshold.value | unitvalue: "W" }}
                       </ion-label>
                       <ion-icon style="width: 40px" name="arrow-up-outline"></ion-icon>
                     </ion-segment-button>
                     <ion-segment-button [value]="false">
                       <ion-label>
-                        <span translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW</span>
+                        {{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.SWITCH_ON_BELOW" | translate }}
                         {{ threshold.value | unitvalue: "W" }}
                       </ion-label>
                       <ion-icon style="width: 40px" name="arrow-down-outline"></ion-icon>
@@ -248,7 +248,7 @@
               <ion-card-content>
                 <table class="full_width">
                   <tr>
-                    <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.MIN_SWITCHING_TIME</td>
+                    <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.SINGLETHRESHOLD.MIN_SWITCHING_TIME" | translate }}</td>
                     <td style="width: 35%" class="align_right">
                       <ion-item lines="inset" class="noPadding">
                         <ion-input class="regularFont" type="number" formControlName="minimumSwitchingTime" inputmode="decimal" style="text-align: end"></ion-input>

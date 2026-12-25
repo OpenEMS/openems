@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Zpozdit vybíjení",
                         "DISCHARGE_CONSUMPTION": "Vybíjení do spotřeby",
                         "DISCHARGE_GRID": "Vybíjení do sítě",
+                        "FUSE_PROTECTION": "Ochrana pojistek",
                         "LIMIT_CHARGE": "Omezit nabíjení",
                         "PEAK_SHAVING": "Stříhání špiček"
                     }
@@ -1107,6 +1108,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Ochrana pojistek",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",

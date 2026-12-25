@@ -13,8 +13,8 @@
     <ng-template>
       <ion-datetime #timePicker [showDefaultButtons]="true" [preferWheel]="true" class="picker-opts" [minuteValues]="restrictTo15min() ? '0,15,30,45' : undefined" [id]="elemId" presentation="time" [value]="value()" [disabled]="disabled()" (ionChange)="onValueChange($event)" [formatOptions]="{ time: { hour: '2-digit', minute: '2-digit' } }">
         <ion-buttons slot="buttons">
-          <ion-button color="danger" (click)="timePicker.cancel(true)" translate>GENERAL.CANCEL</ion-button>
-          <ion-button fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" translate>GENERAL.OK</ion-button>
+          <ion-button color="danger" (click)="timePicker.cancel(true)">{{ "GENERAL.CANCEL" | translate }}</ion-button>
+          <ion-button fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)">{{ "GENERAL.OK" | translate }}</ion-button>
         </ion-buttons>
       </ion-datetime>
     </ng-template>
