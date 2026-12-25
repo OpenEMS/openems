@@ -1,12 +1,12 @@
 <ion-list class="ion-no-padding-top">
   <ion-list-header>
-    <ion-text style="color: var(--ion-item-color)" class="ion-font-size-larger" translate>JS_SCHEDULE.ROTATION</ion-text>
+    <ion-text style="color: var(--ion-item-color)" class="ion-font-size-larger">{{ "JS_SCHEDULE.ROTATION" | translate }}</ion-text>
   </ion-list-header>
   @for (item of recurrenceRuleByDay()?.byDay; track item; let i = $index; let last = $last) {
     <ion-item class="ion-padding-left">
       <ion-select slot="end" [placeholder]="'JS_SCHEDULE.REPEAT_EACH' | translate" interface="popover" class="custom-ion-popover ion-background-transparent" justify="start" [value]="item.nthOfPeriod" (ionChange)="setNthOfPeriod(item, $event)">
         @for (option of nthOfPeriodSelection; track option) {
-          <ion-select-option class="ion-full-width" [value]="option" labelPlacement="end" justify="start"> {{ option }}. </ion-select-option>
+          <ion-select-option class="ion-full-width" [value]="option" labelPlacement="end" justify="start">{{ option }}.</ion-select-option>
         }
       </ion-select>
       <oe-weekday-select [multiple]="false" [dayOptions]="dayOptions" [ngModel]="item.day" (ngModelChange)="setDay(item, $event)" [placeholder]="'JS_SCHEDULE.WEEK_DAY' | translate" slot="end"></oe-weekday-select>
@@ -18,7 +18,7 @@
   <ion-item>
     <ion-select [disabled]="true" slot="end" interface="popover" class="custom-ion-popover ion-background-transparent" justify="start" [value]="nthOfPeriodSelection[0]">
       @for (option of nthOfPeriodSelection; track option) {
-        <ion-select-option class="ion-full-width" [value]="option" labelPlacement="end" justify="start"> {{ option }}. </ion-select-option>
+        <ion-select-option class="ion-full-width" [value]="option" labelPlacement="end" justify="start">{{ option }}.</ion-select-option>
       }
     </ion-select>
     <oe-weekday-select [disabled]="true" [multiple]="false" [dayOptions]="dayOptions" [ngModel]="dayOptions[0].key" slot="end"></oe-weekday-select>

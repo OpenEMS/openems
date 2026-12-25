@@ -31,6 +31,7 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
 
     private readonly taskService = inject(TaskService);
     private readonly activeSingleController = signal<EdgeConfig.Component | null>(null);
+    private readonly actualMode = signal<number | null>(null);
     private readonly translationsLoaded = signal(false);
     private readonly translationsReady: Promise<void>;
     private isSubmitting = false;
@@ -42,10 +43,11 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
             this.translationsLoaded.set(true);
         });
 
-        // Reactively update form status controls whenever ESS one-shot tasks change.
+        // Reactively update form status controls whenever ESS one-shot tasks or actual mode change.
         effect(() => {
             this.translationsLoaded();
             const single = this.activeSingleController();
+            const actualMode = this.actualMode();
             const fg = this.form();
             if (single == null) {
                 return;
@@ -54,7 +56,7 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
             const activeTask = this.findActiveOneShotTask(tasks);
 
             untracked(() => {
-                this.syncActiveTaskToForm(fg, activeTask);
+                this.syncActiveTaskToForm(fg, activeTask, actualMode);
             });
         });
     }
@@ -102,6 +104,7 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
         return SharedEssOneShot.getChannelAddresses(
             this.getEssId(single),
             this.service.currentEdge()?.getCurrentConfig(),
+            single.id,
         );
     }
 
@@ -118,6 +121,11 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
             currentData,
             new ChannelAddress("_meta", SharedEssOneShot.CHANNEL_ID_META_IS_ESS_DISCHARGE_TO_GRID_ALLOWED),
         );
+        const single = this.resolveActiveSingleController();
+        if (single != null) {
+            const rawMode = currentData.allComponents[new ChannelAddress(single.id, "ActualMode").toString()];
+            this.actualMode.set(typeof rawMode === "number" ? rawMode : null);
+        }
     }
 
     private async startOneShot(): Promise<void> {
@@ -222,7 +230,11 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
             });
     }
 
-    private syncActiveTaskToForm(fg: FormGroup, activeTask: JsCalendar.Task<EssOneShotPayload> | null): void {
+    private syncActiveTaskToForm(
+        fg: FormGroup,
+        activeTask: JsCalendar.Task<EssOneShotPayload> | null,
+        actualMode: number | null,
+    ): void {
         if (!fg.contains("hasActiveTask")) {
             return;
         }
@@ -236,11 +248,13 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
             return;
         }
 
+        const statusText = SharedEssOneShot.formatActiveStatusText(this.translate, activeTask, actualMode);
+
         if (SharedEssOneShot.isSmartOneShotTask(activeTask) && activeTask["openems.io:payload"] != null) {
             this.applyActiveTaskState(fg, {
                 hasActiveTask: true,
                 activeTaskType: "SMART",
-                activeStatusText: this.translate.instant("STORAGE_MANUAL_CONTROL.SMART_CHARGE"),
+                activeStatusText: statusText,
                 activeEndTimeText: SharedEssOneShot.computeSmartTaskEndTimeText(activeTask),
                 activeTargetSocText: `${activeTask["openems.io:payload"].targetSoc} %`,
             });
@@ -249,10 +263,6 @@ export class CommonStorageManualControlComponent extends AbstractFormlyComponent
 
         if (SharedEssOneShot.isManualOneShotTask(activeTask) && activeTask["openems.io:payload"] != null) {
             const manualPayload = activeTask["openems.io:payload"];
-            const statusText =
-                manualPayload.direction === "CHARGE"
-                    ? this.translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_CHARGE")
-                    : this.translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_DISCHARGE");
 
             this.applyActiveTaskState(fg, {
                 hasActiveTask: true,

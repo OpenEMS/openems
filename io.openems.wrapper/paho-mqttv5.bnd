@@ -1,6 +1,6 @@
 Bundle-Name: paho-mqttv5
 Bundle-DocURL: https://github.com/eclipse/paho.mqtt.java
-Bundle-License: https://opensource.org/licenses/EPL-2.0
+Bundle-License: https://opensource.org/license/EPL-2.0
 
 Fragment-Host: org.eclipse.paho.mqttv5.client
 

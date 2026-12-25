@@ -3,7 +3,7 @@
 </ngx-spinner>
 <ion-header>
   <ion-toolbar class="ion-justify-content-center" color="primary">
-    <ion-title translate>REGISTER.TITLE</ion-title>
+    <ion-title>{{ "REGISTER.TITLE" | translate }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="modalCtrl.dismiss()">
         <ion-icon name="close-outline" style="color: var(--ion-title-color)"></ion-icon>
@@ -172,7 +172,7 @@
       <ion-row class="ion-padding-top ion-padding-bottom">
         <ion-col>
           <ion-button type="submit" class="ion-float-right">
-            <small translate>REGISTER.BUTTON</small>
+            <small>{{ "REGISTER.BUTTON" | translate }}</small>
             <ion-icon slot="icon-only" name="log-in-outline"></ion-icon>
           </ion-button>
         </ion-col>
