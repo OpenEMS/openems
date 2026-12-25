@@ -1,12 +1,13 @@
 import { Component, inject, ChangeDetectionStrategy } from "@angular/core";
 import { IonicModule } from "@ionic/angular";
+import { TranslatePipe } from "@ngx-translate/core";
 import { SystemStateService } from "src/app/shared/service/systemStateService";
 import { environment } from "src/environments";
 
 @Component({
     selector: "oe-system-outage-info",
     standalone: true,
-    imports: [IonicModule],
+    imports: [IonicModule, TranslatePipe],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: "./oe-system-outage-info.html",
 })
