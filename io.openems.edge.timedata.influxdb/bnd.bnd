@@ -17,4 +17,11 @@ Bundle-Version: 1.0.0.${tstamp}
 	io.openems.wrapper.influxdb-client-utils,\
 	org.jetbrains.kotlin.osgi-bundle,\
 	com.squareup.okhttp3,\
+	com.squareup.okhttp3.logging,\
 	com.squareup.okio,\
+	io.openems.wrapper.retrofit-adapter-rxjava3,\
+	io.openems.wrapper.retrofit-converter-gson,\
+	io.openems.wrapper.retrofit-converter-scalars,\
+	io.openems.wrapper.retrofit2,\
+	io.reactivex.rxjava3.rxjava,\
+	reactive-streams,\
