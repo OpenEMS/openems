@@ -169,4 +169,4 @@
 	org.owasp.encoder;version='[1.6.0,1.6.1)',\
 	org.postgresql.jdbc;version='[42.7.15,42.7.16)',\
 	reactive-streams;version='[1.0.4,1.0.5)',\
-	stax2-api;version='[4.3.0,4.3.1)'
+	stax2-api;version='[4.3.2,4.3.3)'
