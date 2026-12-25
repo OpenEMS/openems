@@ -1,6 +1,6 @@
 Bundle-Name: tribuo
 Bundle-DocURL: https://tribuo.org/learn/4.0/docs/
-Bundle-License: https://opensource.org/licenses/Apache-2.0
+Bundle-License: https://opensource.org/license/Apache-2.0
 
 Include-Resource: \
 	@tribuo-common-tree-*.jar,\

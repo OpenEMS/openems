@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Entladung verzögern",
                         "DISCHARGE_CONSUMPTION": "Entladung in den Verbrauch",
                         "DISCHARGE_GRID": "Entladung ins Netz",
+                        "FUSE_PROTECTION": "Sicherungsschutz",
                         "LIMIT_CHARGE": "Beladung limitieren",
                         "PEAK_SHAVING": "Lastspitzenkappung"
                     }
@@ -1108,6 +1109,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Notstromvorhaltung",
                 "FORCE_CHARGE": "Manuelle Beladung",
                 "FORCE_DISCHARGE": "Manuelle Entladung",
+                "FUSE_PROTECTION": "Sicherungsschutz",
                 "GRID_BUY_LIMIT": "Lastspitzenkappung",
                 "GRID_SELL_LIMIT": "Einspeisebegrenzung vermeiden",
                 "LIMIT_CHARGE": "Netzdienliche Beladung",

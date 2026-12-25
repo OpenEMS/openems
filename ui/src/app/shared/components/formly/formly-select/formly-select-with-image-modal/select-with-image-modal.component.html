@@ -12,10 +12,8 @@
           <ion-radio slot="start" [value]="option.value"></ion-radio>
           <ion-label class="option-label">
             <span>{{ option.label }}</span>
-            @if(option.docUrl) {
-              <a [href]="option.docUrl" target="_blank" class="doc-link" (click)="$event.stopPropagation()" translate>
-                GENERAL.FORMLY.LINK_TO_DOCS
-              </a>
+            @if (option.docUrl) {
+              <a [href]="option.docUrl" target="_blank" class="doc-link" (click)="$event.stopPropagation()">{{ "GENERAL.FORMLY.LINK_TO_DOCS" | translate }}</a>
             }
           </ion-label>
         </ion-item>
@@ -34,10 +32,10 @@
 <ion-footer>
   <ion-toolbar>
     <ion-buttons slot="end">
-      <ion-button color="primary" (click)="confirm()" translate>GENERAL.CANCEL</ion-button>
+      <ion-button color="primary" (click)="confirm()">{{ "GENERAL.CANCEL" | translate }}</ion-button>
     </ion-buttons>
     <ion-buttons slot="end">
-      <ion-button color="primary" (click)="confirm()" translate>GENERAL.OK</ion-button>
+      <ion-button color="primary" (click)="confirm()">{{ "GENERAL.OK" | translate }}</ion-button>
     </ion-buttons>
   </ion-toolbar>
 </ion-footer>

@@ -13,11 +13,11 @@
       <ion-grid slot="buttons" class="button-grid">
         <ion-row>
           <ion-col size="6">
-            <ion-button expand="block" color="danger" (click)="timePicker.cancel(true)" (keydown.enter)="timePicker.cancel(true)" translate>GENERAL.CANCEL</ion-button>
+            <ion-button expand="block" color="danger" (click)="timePicker.cancel(true)" (keydown.enter)="timePicker.cancel(true)">{{ "GENERAL.CANCEL" | translate }}</ion-button>
           </ion-col>
 
           <ion-col size="6">
-            <ion-button expand="block" fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" (keydown.enter)="timePicker.confirm(); timePicker.cancel(true)" translate>GENERAL.OK</ion-button>
+            <ion-button expand="block" fill="solid" color="primary" (click)="timePicker.confirm(); timePicker.cancel(true)" (keydown.enter)="timePicker.confirm(); timePicker.cancel(true)">{{ "GENERAL.OK" | translate }}</ion-button>
           </ion-col>
         </ion-row>
       </ion-grid>
