@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { TranslateService } from "@ngx-translate/core";
 import { differenceInDays, endOfMonth, endOfYear, format, getDay, getMonth, getYear, isSameDay, isSameMonth, isSameYear, startOfMonth, startOfYear, subDays, } from "date-fns";
 
@@ -188,6 +187,8 @@ export namespace DefaultTypes {
                     return translate.instant("GENERAL.WEEK.FRIDAY");
                 case 6:
                     return translate.instant("GENERAL.WEEK.SATURDAY");
+                default:
+                    throw new Error(`Invalid weekday index: ${getDay(date)}`);
             }
         }
 
@@ -223,6 +224,8 @@ export namespace DefaultTypes {
                     return translate.instant("GENERAL.MONTH.NOVEMBER");
                 case 12:
                     return translate.instant("GENERAL.MONTH.DECEMBER");
+                default:
+                    throw new Error(`Invalid month index: ${getMonth(date) + 1}`);
             }
         }
 
@@ -317,15 +320,18 @@ export class RGBColor<T extends RGBValue = RGBValue> {
         }
 
         const rgb: string[] = subStr.split(",").map((el) => el.trim());
-        const red: RGBValue = Number.parseInt(rgb[0]) as RGBValue;
-        const green: RGBValue = Number.parseInt(rgb[1]) as RGBValue;
-        const blue: RGBValue = Number.parseInt(rgb[2]) as RGBValue;
+        const parseChannel = (part: string | undefined): RGBValue => {
+            if (part === undefined || !/^\d+$/.test(part)) {
+                throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
+            }
+            const value = Number(part);
+            if (!Number.isInteger(value) || value > 255) {
+                throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
+            }
+            return value as RGBValue;
+        };
 
-        if (red == null || green == null || blue == null) {
-            throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
-        }
-
-        return new RGBColor(red, green, blue);
+        return new RGBColor(parseChannel(rgb[0]), parseChannel(rgb[1]), parseChannel(rgb[2]));
     }
 
     /**
