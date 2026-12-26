@@ -1,6 +1,6 @@
 import { Injector } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import heatEn from "../i18n/en.json";
 import { PropertyMode } from "../shared/shared";
 import { HeatManualPayload } from "./js-calendar-utils";
@@ -11,7 +11,7 @@ describe("HeatManualPayload", () => {
 
     beforeEach(async () => {
         await TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
+            providers: [provideTranslateService()],
         }).compileComponents();
 
         translate = TestBed.inject(TranslateService);

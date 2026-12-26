@@ -26,6 +26,7 @@ import { CommonSelfConsumptionHomeComponent } from "src/app/edge/live/common/sel
 import { CommonStorageOwnerGuestInstallerDetailsComponent } from "src/app/edge/live/common/storage/details/details";
 import { CommonStorageDetailsComponent } from "src/app/edge/live/common/storage/history/details/new-navigation/new-navigation";
 import { CommonStorageHistoryComponent } from "src/app/edge/live/common/storage/history/new-navigation/new-navigation";
+import { CommonStorageManualControlComponent } from "src/app/edge/live/common/storage/manual-control/manual-control";
 import { CommonStorageHomeComponent } from "src/app/edge/live/common/storage/new-navigation/new-navigation";
 import { CommonStorageSettingsComponent } from "src/app/edge/live/common/storage/settings/settings";
 import { WeatherHomeComponent } from "src/app/edge/live/common/weather/new-navigation/new-navigation";
@@ -650,6 +651,10 @@ export const commonRoutes: Routes = [
         component: CommonStorageSettingsComponent,
     },
     {
+        path: "common/storage/manual-control",
+        component: CommonStorageManualControlComponent,
+    },
+    {
         path: "common/storage/history",
         component: CommonStorageHistoryComponent,
     },
@@ -701,6 +706,27 @@ export const newNavigationRoutes: Routes = [
     {
         matcher: suffixMatcher("navigation-info"),
         component: NavigationInfoComponent,
+    },
+    {
+        path: "appcenter",
+        loadComponent: () => import("src/app/edge/settings/app/index.component").then((m) => m.IndexComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/install",
+        loadComponent: () => import("src/app/edge/settings/app/install.component").then((m) => m.InstallAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/update",
+        loadComponent: () => import("src/app/edge/settings/app/update.component").then((m) => m.UpdateAppComponent),
+        runGuardsAndResolvers: "always",
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single",
+        loadComponent: () => import("src/app/edge/settings/app/single.component").then((m) => m.SingleAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
     },
 ];
 

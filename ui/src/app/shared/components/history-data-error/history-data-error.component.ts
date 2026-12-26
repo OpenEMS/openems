@@ -12,7 +12,7 @@ import { JsonrpcResponseError } from "src/app/shared/jsonrpc/base";
                         <span [innerHTML]="'EDGE.INDEX.ENERGYMONITOR.ERROR_TOO_LONG' | translate"></span>
                     }
                     @case ("TEMPORARY") {
-                        <span translate>EDGE.INDEX.ENERGYMONITOR.ERROR_TEMPORARY</span>
+                        {{ "EDGE.INDEX.ENERGYMONITOR.ERROR_TEMPORARY" | translate }}
                     }
                 }
             </ion-label>

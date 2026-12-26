@@ -1,7 +1,7 @@
 package io.openems.edge.bridge.modbus.api.task;
 
-import static org.junit.Assert.assertNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -17,7 +17,7 @@ import io.openems.edge.bridge.modbus.api.LogVerbosity;
 import io.openems.edge.bridge.modbus.api.element.UnsignedDoublewordElement;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class FC4ReadInputRegistersTaskTest {
+class FC4ReadInputRegistersTaskTest {
 
 	/**
 	 * Custom implementation that only implements {@link InputRegister} and not
@@ -54,7 +54,7 @@ public class FC4ReadInputRegistersTaskTest {
 	}
 
 	@Test
-	public void test() throws OpenemsException {
+	void test() throws OpenemsException {
 		var component = new DummyModbusComponent();
 		var value = new AtomicReference<Long>();
 		var element20 = new UnsignedDoublewordElement(20);

@@ -1,12 +1,12 @@
 package io.openems.edge.controller.debuglog;
 
 import static io.openems.edge.common.sum.Sum.ChannelId.ESS_SOC;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.sum.DummySum;
@@ -14,10 +14,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.controller.test.DummyController;
 
-public class ControllerDebugLogImplTest {
+class ControllerDebugLogImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		List<OpenemsComponent> components = new ArrayList<>();
 		components.add(new DummySum() {
 			@Override
@@ -71,7 +71,7 @@ public class ControllerDebugLogImplTest {
 	}
 
 	@Test
-	public void testWildcard() throws Exception {
+	void testWildcard() throws Exception {
 		List<OpenemsComponent> components = new ArrayList<>();
 		components.add(new DummySum() {
 			@Override

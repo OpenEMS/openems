@@ -1,17 +1,17 @@
 package io.openems.common.jsonrpc.serialization;
 
 import static io.openems.common.jsonrpc.serialization.JsonSerializerUtil.stringSerializer;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.JsonUtils;
 
-public class JsonArrayPathActualTest {
+class JsonArrayPathActualTest {
 
 	@Test
-	public void testPredefinedCollectors() throws Exception {
+	void testPredefinedCollectors() {
 		final JsonArrayPath jsonPath = new JsonArrayPathActual.JsonArrayPathActualNonNull(JsonUtils.buildJsonArray() //
 				.add("someValue") //
 				.build());

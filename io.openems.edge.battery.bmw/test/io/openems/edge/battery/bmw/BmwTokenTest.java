@@ -1,14 +1,14 @@
 package io.openems.edge.battery.bmw;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.BridgeHttp.Endpoint;
 import io.openems.common.bridge.http.api.HttpMethod;
@@ -18,10 +18,10 @@ import io.openems.common.test.TimeLeapClock;
 import io.openems.common.types.HttpStatus;
 import io.openems.common.utils.JsonUtils;
 
-public class BmwTokenTest {
+class BmwTokenTest {
 
 	@Test
-	public void testTokenInitialization() throws Exception {
+	void testTokenInitialization() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -30,11 +30,11 @@ public class BmwTokenTest {
 		var token = new BmwToken(httpBridge);
 
 		// Initially token should be null
-		assertNull("Token should be null initially", token.getToken());
+		assertNull(token.getToken(), "Token should be null initially");
 	}
 
 	@Test
-	public void testTokenFetchingWithLifetimeHours() throws Exception {
+	void testTokenFetchingWithLifetimeHours() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -59,7 +59,7 @@ public class BmwTokenTest {
 				null, //
 				java.util.Collections.emptyMap());
 
-		assertNull("Token should be null initially", token.getToken());
+		assertNull(token.getToken(), "Token should be null initially");
 
 		// Fetch token
 		token.fetchToken(endpoint);
@@ -70,12 +70,12 @@ public class BmwTokenTest {
 		executor.update();
 
 		// Token should now be set
-		assertNotNull("Token should be set after fetching", token.getToken());
-		assertEquals("Token value should match", "test-jwt-token-123", token.getToken());
+		assertNotNull(token.getToken(), "Token should be set after fetching");
+		assertEquals("test-jwt-token-123", token.getToken(), "Token value should match");
 	}
 
 	@Test
-	public void testTokenFetchingWithExpiresIn() throws Exception {
+	void testTokenFetchingWithExpiresIn() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -101,19 +101,19 @@ public class BmwTokenTest {
 				null, //
 				java.util.Collections.emptyMap());
 
-		assertNull("Token should be null initially", token.getToken());
+		assertNull(token.getToken(), "Token should be null initially");
 
 		token.fetchToken(endpoint);
 		executor.update();
 		clock.leap(31, ChronoUnit.SECONDS);
 		executor.update();
 
-		assertNotNull("Token should be set after fetching", token.getToken());
-		assertEquals("Token value should match", "test-jwt-token-456", token.getToken());
+		assertNotNull(token.getToken(), "Token should be set after fetching");
+		assertEquals("test-jwt-token-456", token.getToken(), "Token value should match");
 	}
 
 	@Test
-	public void testTokenFetchingWithDefaultLifetime() throws Exception {
+	void testTokenFetchingWithDefaultLifetime() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -138,19 +138,19 @@ public class BmwTokenTest {
 				null, //
 				java.util.Collections.emptyMap());
 
-		assertNull("Token should be null initially", token.getToken());
+		assertNull(token.getToken(), "Token should be null initially");
 
 		token.fetchToken(endpoint);
 		executor.update();
 		clock.leap(31, ChronoUnit.SECONDS);
 		executor.update();
 
-		assertNotNull("Token should be set after fetching", token.getToken());
-		assertEquals("Token value should match", "test-jwt-token-default", token.getToken());
+		assertNotNull(token.getToken(), "Token should be set after fetching");
+		assertEquals("test-jwt-token-default", token.getToken(), "Token value should match");
 	}
 
 	@Test
-	public void testTokenWithInvalidResponse() throws Exception {
+	void testTokenWithInvalidResponse() {
 		final var clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final var fetcher = DummyBridgeHttpFactory.dummyEndpointFetcher();
 		final var executor = DummyBridgeHttpFactory.dummyBridgeHttpExecutor(clock, true);
@@ -169,7 +169,7 @@ public class BmwTokenTest {
 				null, //
 				java.util.Collections.emptyMap());
 
-		assertNull("Token should be null initially", token.getToken());
+		assertNull(token.getToken(), "Token should be null initially");
 
 		token.fetchToken(endpoint);
 		executor.update();
@@ -177,7 +177,7 @@ public class BmwTokenTest {
 		executor.update();
 
 		// Token should remain null due to invalid response
-		assertNull("Token should remain null due to invalid JSON", token.getToken());
+		assertNull(token.getToken(), "Token should remain null due to invalid JSON");
 	}
 
 }

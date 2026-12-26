@@ -117,8 +117,8 @@ public class Data {
 	/**
 	 * Cluster present: MetaEss wrappers get a coefficient column (plus all member
 	 * IDs from {@link MetaEss#getEssIds()} so offline members can be
-	 * zero-constrained). All other live ESS — cluster children and standalone —
-	 * get both a column and an inverter.
+	 * zero-constrained). All other live ESS — cluster children and standalone — get
+	 * both a column and an inverter.
 	 *
 	 * @param esss   live ESS bound to Ess-Power
 	 * @param essIds IDs to register as coefficient columns

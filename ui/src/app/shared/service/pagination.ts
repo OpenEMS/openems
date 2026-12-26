@@ -11,6 +11,7 @@ import { Service } from "./service";
 export class Pagination {
     private readonly service = inject(Service);
     private readonly router = inject(Router);
+    private subscribedEdgeId: Edge["id"] | null = null;
 
     public getAndSubscribeEdge(edgeId: Edge["id"]): Promise<void> {
         return new Promise<void>((resolve, reject) => {
@@ -29,7 +30,7 @@ export class Pagination {
 
     public async getEdge(edgeId: Edge["id"], websocket: Websocket): Promise<Edge> {
         const edge = this.service.currentEdge();
-        if (States.isAtLeast(websocket.state(), States.EDGE_SELECTED) && edge != null) {
+        if (States.isAtLeast(websocket.state(), States.EDGE_SELECTED) && edge != null && edge.id === edgeId) {
             return Promise.resolve(edge);
         }
         return new Promise<Edge>((res) => {
@@ -38,13 +39,13 @@ export class Pagination {
     }
 
     public async subscribeEdge(edge: Edge | null, websocket: Websocket): Promise<void> {
-        // TODO: Remove when only new ui design exists, this component is initialiazed twice due to rendering issues, problem exists because of app.component.html
-        if (States.isAtLeast(websocket.state(), States.EDGE_SUBSCRIBED)) {
-            return;
-        }
-
         if (!edge) {
             throw new Error("Cannot subscribe to an edge: no edge selected.");
+        }
+
+        // TODO: Remove when only new ui design exists, this component is initialiazed twice due to rendering issues, problem exists because of app.component.html
+        if (States.isAtLeast(websocket.state(), States.EDGE_SUBSCRIBED) && this.subscribedEdgeId === edge.id) {
+            return;
         }
 
         const req = new SubscribeEdgesRequest({ edges: [edge.id] });
@@ -54,7 +55,10 @@ export class Pagination {
             throw err;
         }
 
+        this.subscribedEdgeId = edge.id;
         this.service.websocket.state.set(States.EDGE_SUBSCRIBED);
+        edge.subscribeChannelsOnReconnect(websocket);
+        void edge.resubscribeSchedule(websocket);
         return Promise.resolve();
     }
 }

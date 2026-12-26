@@ -182,10 +182,10 @@ export class EvsePayloadFactory extends PayloadFactory {
     public override getPayloadKey(payload: JsCalendar.OpenEMSPayload<unknown>): string | null {
         if (payload instanceof EvseManualPayload) {
             return PAYLOAD_CLASS_MANUAL;
-        } else if (payload instanceof EvseSmartPayload) {
-            return PAYLOAD_CLASS_SMART;
-        } else {
-            return null;
         }
+        if (payload instanceof EvseSmartPayload) {
+            return PAYLOAD_CLASS_SMART;
+        }
+        return null;
     }
 }

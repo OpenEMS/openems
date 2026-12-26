@@ -10,10 +10,10 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class IoWeidmuellerUr20ImplTest {
+class IoWeidmuellerUr20ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var sut = new IoWeidmuellerUr20Impl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -67,7 +67,7 @@ public class IoWeidmuellerUr20ImplTest {
 	}
 
 	@Test
-	public void testDuplicateModuleType() throws Exception {
+	void testDuplicateModuleType() throws Exception {
 		var sut = new IoWeidmuellerUr20Impl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -117,7 +117,7 @@ public class IoWeidmuellerUr20ImplTest {
 	}
 
 	@Test
-	public void testDuplicateModuleTypeWithDifferentModule() throws Exception {
+	void testDuplicateModuleTypeWithDifferentModule() throws Exception {
 		var sut = new IoWeidmuellerUr20Impl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

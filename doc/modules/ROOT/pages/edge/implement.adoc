@@ -410,7 +410,7 @@ Using this principle a complete Modbus table consisting of multiple register blo
 
 === JUnit tests
 
-OpenEMS comes with an advanced test framework based on JUnit. The test scenarios are defined inside the `test` folder. The template we used before provides example implementations for `MyConfig.java` and `MyModbusDeviceTest.java`. We highly recommend implementing JUnit tests, because down the line it simplifies 'dry' coding (i.e. without using physical hardware) and assures high quality of the code you write. There are plenty of simple and advanced examples for JUnit tests throughout the OpenEMS project.
+OpenEMS comes with an advanced test framework based on JUnit 6 (Jupiter). The test scenarios are defined inside the `test` folder. The template we used before provides example implementations for `MyConfig.java` and `MyModbusDeviceTest.java`. We highly recommend implementing JUnit tests, because down the line it simplifies 'dry' coding (i.e. without using physical hardware) and assures high quality of the code you write. There are plenty of simple and advanced examples for JUnit tests throughout the OpenEMS project.
 
 Update the `MyConfig.java` file with the following lines to simulate the `type` configuration:
 
@@ -445,20 +445,20 @@ Add the `type` configuration also to the `MyModbusDeviceTest.java` file to get a
 ----
 package io.openems.edge.meter.simulated;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.common.types.MeterType;
 
-public class MyModbusDeviceTest {
+class MyModbusDeviceTest {
 
 	private static final String COMPONENT_ID = "component0";
 	private static final String MODBUS_ID = "modbus0";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MeterSimulatedImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID)) //

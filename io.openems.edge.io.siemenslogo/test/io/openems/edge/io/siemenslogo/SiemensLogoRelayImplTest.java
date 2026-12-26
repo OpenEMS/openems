@@ -1,8 +1,8 @@
 package io.openems.edge.io.siemenslogo;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.test.DummyConfigurationAdmin;
@@ -10,10 +10,10 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SiemensLogoRelayImplTest {
+class SiemensLogoRelayImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var sut = new SiemensLogoRelayImpl();
 		new ComponentTest(new SiemensLogoRelayImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

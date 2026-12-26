@@ -1,13 +1,13 @@
 package io.openems.edge.evcs.goe.chargerhome;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class EvcsGoeChargerHomeImplTest {
+class EvcsGoeChargerHomeImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new EvcsGoeChargerHomeImpl()) //
 				.activate(MyConfig.create() //
 						.setId("evcs0") //

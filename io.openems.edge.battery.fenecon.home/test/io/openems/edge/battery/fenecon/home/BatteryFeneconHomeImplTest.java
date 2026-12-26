@@ -20,10 +20,11 @@ import static io.openems.edge.bridge.modbus.api.ModbusComponent.ChannelId.MODBUS
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT4;
 import static java.lang.Math.round;
 import static java.time.temporal.ChronoUnit.SECONDS;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.Unit;
 import io.openems.common.function.ThrowingRunnable;
@@ -37,7 +38,9 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummySerialNumberStorage;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class BatteryFeneconHomeImplTest {
+class BatteryFeneconHomeImplTest {
+
+	private static final int TOWER_4_OFFSET = 4 * 2000 + 10000;
 
 	private static ThrowingRunnable<Exception> assertLog(BatteryFeneconHomeImpl sut, String message) {
 		return () -> assertEquals(message, sut.stateMachine.debugLog());
@@ -49,7 +52,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -131,7 +134,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test2() throws Exception {
+	void test2() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -190,7 +193,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test3() throws Exception {
+	void test3() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -235,7 +238,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void test4() throws Exception {
+	void test4() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -287,7 +290,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testGetHardwareTypeFromRegisterValue() {
+	void testGetHardwareTypeFromRegisterValue() {
 		assertNull(BatteryFeneconHomeImpl.parseHardwareTypeFromRegisterValue(0));
 
 		assertNull(BatteryFeneconHomeImpl.parseHardwareTypeFromRegisterValue(123));
@@ -305,7 +308,31 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageGoStopped() throws Exception {
+	void testHardwareTypeUnknownOnInvalidRegisterValue() throws Exception {
+		var sut = new BatteryFeneconHomeImpl();
+		new ComponentTest(sut) //
+				.addReference("cm", new DummyConfigurationAdmin()) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0") //
+						.withRegister(10019, 123)) // invalid BATTERY_HARDWARE_TYPE
+				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
+				.addComponent(new DummyInputOutput("io0")) //
+				.activate(MyConfig.create() //
+						.setId("battery0") //
+						.setModbusId("modbus0") //
+						.setModbusUnitId(0) //
+						.setStartStop(StartStopConfig.START) //
+						.setBatteryStartUpRelay("io0/InputOutput4") //
+						.build()) //
+				.next(new TestCase(), 3);
+
+		assertTrue(sut.isHardwareTypeUnknown());
+		assertEquals(BatteryFeneconHomeHardwareType.DEFAULT,
+				sut.getBatteryHardwareTypeChannel().getNextValue().asEnum());
+	}
+
+	@Test
+	void testMinVoltageGoStopped() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -421,7 +448,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageGoStoppedPassedValues() throws Exception {
+	void testMinVoltageGoStoppedPassedValues() throws Exception {
 		final var clock = createDummyClock();
 
 		var sut = new BatteryFeneconHomeImpl();
@@ -520,7 +547,7 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testMinVoltageCharging() throws Exception {
+	void testMinVoltageCharging() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
@@ -588,13 +615,14 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testNumberOfTowers() throws Exception {
+	void testNumberOfTowers() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0") //
+						.withRegister(10019, 520).withRegisters(44000, 0x0000, 0x0000, 0x0000)) // BMS_CONTROL = true
 				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
 				.addComponent(new DummyInputOutput("io0")) //
 				.activate(MyConfig.create() //
@@ -606,8 +634,6 @@ public class BatteryFeneconHomeImplTest {
 						.build()) //
 
 				.next(new TestCase() //
-						.input("io0", INPUT_OUTPUT4, false) //
-						.input(BMS_CONTROL, true) // Switched On
 						.output(STATE_MACHINE, State.UNDEFINED))//
 				.next(new TestCase() //
 						.onBeforeProcessImage(assertLog(sut, "GoRunning-Undefined")) //
@@ -629,6 +655,8 @@ public class BatteryFeneconHomeImplTest {
 				.next(new TestCase() //
 						.output(NUMBER_OF_TOWERS, null))
 				.next(new TestCase() //
+						.input(BatteryFeneconHome.ChannelId.BATTERY_HARDWARE_TYPE,
+								BatteryFeneconHomeHardwareType.BATTERY_52) //
 						.input(BatteryFeneconHome.ChannelId.RACK_NUMBER_OF_BATTERY_BCU, 1) //
 						.input(BatteryFeneconHome.ChannelId.NUMBER_OF_MODULES_PER_TOWER, 7) //
 						.output(NUMBER_OF_TOWERS, 1)) //
@@ -646,7 +674,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testBatteryProtectionSocLimitations() throws Exception {
+	void testBatteryProtectionSocLimitations() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -711,106 +739,69 @@ public class BatteryFeneconHomeImplTest {
 	}
 
 	@Test
-	public void testReadModbus() throws Exception {
+	void testReadModbus() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
-		new ComponentTest(sut) //
-				.addReference("cm", new DummyConfigurationAdmin()) //
-				.addReference("componentManager", new DummyComponentManager()) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0") //
-						.withRegister(18000, (byte) 0x00, (byte) 0x00)) // TOWER_4_BMS_SOFTWARE_VERSION
-				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
-				.activate(MyConfig.create() //
-						.setId("battery0") //
-						.setModbusId("modbus0") //
-						.setModbusUnitId(0) //
-						.setStartStop(StartStopConfig.START) //
-						.setBatteryStartUpRelay("io0/InputOutput4")//
-						.build()) //
-
+		createSoftwareVersionTest(sut, new DummyModbusBridge("modbus0") //
+				.withRegisters(10019, 520) //
+				.withRegisters(TOWER_4_OFFSET, towerRegisters(0x0000))) // Tower4BmsSoftwareVersion
+				.next(initializeFiveTowers()) //
+				.next(new TestCase(), 10) //
 				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION, "0.0")) //
-
+						.output("battery0", "Tower4BmsSoftwareVersion", "0.0")) //
 				.deactivate();
 	}
 
 	@Test
-	public void testReadSoftwareVersionModbus() throws Exception {
+	void testReadSoftwareVersionModbus() throws Exception {
+		// 0x0111 -> 1.17
 		var sut = new BatteryFeneconHomeImpl();
-		new ComponentTest(sut) //
-				.addReference("cm", new DummyConfigurationAdmin()) //
-				.addReference("componentManager", new DummyComponentManager()) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0") //
-						.withRegister(18000, (byte) 0x01, (byte) 0x11)) // TOWER_4_BMS_SOFTWARE_VERSION
-				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
-				.activate(MyConfig.create() //
-						.setId("battery0") //
-						.setModbusId("modbus0") //
-						.setModbusUnitId(0) //
-						.setStartStop(StartStopConfig.START) //
-						.setBatteryStartUpRelay("io0/InputOutput4")//
-						.build()) //
-
+		createSoftwareVersionTest(sut, new DummyModbusBridge("modbus0") //
+				.withRegisters(10019, 520) //
+				.withRegisters(TOWER_4_OFFSET, towerRegisters(0x0111))) //
+				.next(initializeFiveTowers()) //
+				.next(new TestCase(), 10) //
 				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION, "1.17"))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MAJ, 1))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MIN, 17))
+						.output("battery0", "Tower4BmsSoftwareVersion", "1.17") //
+						.output("battery0", "Tower4BmsSoftwareVersionMaj", 1) //
+						.output("battery0", "Tower4BmsSoftwareVersionMin", 17)) //
 				.deactivate();
 
-		new ComponentTest(sut) //
-				.addReference("cm", new DummyConfigurationAdmin()) //
-				.addReference("componentManager", new DummyComponentManager()) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0") //
-						.withRegister(18000, (byte) 0x01, (byte) 0x02)) // TOWER_4_BMS_SOFTWARE_VERSION
-				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
-				.activate(MyConfig.create() //
-						.setId("battery0") //
-						.setModbusId("modbus0") //
-						.setModbusUnitId(0) //
-						.setStartStop(StartStopConfig.START) //
-						.setBatteryStartUpRelay("io0/InputOutput4")//
-						.build()) //
-
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION, "1.2"))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MAJ, 1))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MIN, 2))
-				.deactivate();
-
+		// 0x0102 -> 1.2
+		// New instance: lastNumberOfTowers survives deactivate(), so a re-used sut
+		// would not register the Tower-Tasks again.
 		var sut2 = new BatteryFeneconHomeImpl();
-		new ComponentTest(sut2) //
-				.addReference("cm", new DummyConfigurationAdmin()) //
-				.addReference("componentManager", new DummyComponentManager()) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0")) // with no registers
-				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
-				.activate(MyConfig.create() //
-						.setId("battery0") //
-						.setModbusId("modbus0") //
-						.setModbusUnitId(0) //
-						.setStartStop(StartStopConfig.START) //
-						.setBatteryStartUpRelay("io0/InputOutput4")//
-						.build()) //
+		createSoftwareVersionTest(sut2, new DummyModbusBridge("modbus0") //
+				.withRegisters(10019, 520) //
+				.withRegisters(TOWER_4_OFFSET, towerRegisters(0x0102))) //
+				.next(initializeFiveTowers()) //
+				.next(new TestCase(), 10) //
+				.next(new TestCase() //
+						.output("battery0", "Tower4BmsSoftwareVersion", "1.2") //
+						.output("battery0", "Tower4BmsSoftwareVersionMaj", 1) //
+						.output("battery0", "Tower4BmsSoftwareVersionMin", 2)) //
+				.deactivate();
 
+		// No registers -> channels exist, but stay undefined
+		var sut3 = new BatteryFeneconHomeImpl();
+		createSoftwareVersionTest(sut3, new DummyModbusBridge("modbus0") //
+				.withRegisters(10019, 520)) //
+				.next(initializeFiveTowers()) //
+				.next(new TestCase(), 10) //
 				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION, null))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MAJ, null))
-				.next(new TestCase() //
-						.output(BatteryFeneconHome.ChannelId.TOWER_4_BMS_SOFTWARE_VERSION_MIN, null))
+						.output("battery0", "Tower4BmsSoftwareVersion", null) //
+						.output("battery0", "Tower4BmsSoftwareVersionMaj", null) //
+						.output("battery0", "Tower4BmsSoftwareVersionMin", null)) //
 				.deactivate();
 	}
 
 	@Test
-	public void testReadRegister44002_onGrid() throws Exception {
+	void testReadRegister44002_onGrid() throws Exception {
 		// 0x01F4 = on-grid (bit15=0), 500 mA (bits14-0=0x1F4)
 		testReadRegister44002(0x01F4, 500, false);
 	}
 
 	@Test
-	public void testReadRegister44002_offGrid() throws Exception {
+	void testReadRegister44002_offGrid() throws Exception {
 		// 0x81F4 = off-grid (bit15=1), 500 mA (bits14-0=0x1F4)
 		testReadRegister44002(0x81F4, 500, true);
 	}
@@ -883,7 +874,7 @@ public class BatteryFeneconHomeImplTest {
 	 * @throws Exception on error
 	 */
 	@Test
-	public void testReadTowerRegisters() throws Exception {
+	void testReadTowerRegisters() throws Exception {
 		var sut = new BatteryFeneconHomeImpl();
 		new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -1017,27 +1008,27 @@ public class BatteryFeneconHomeImplTest {
 						// OVER_DISCHARGE_EVENT_COUNTER: 3
 						.output("battery0", "Tower0OverChargeEventCounter", 3) //
 						// ACC_DEEP_DISCHARGE_TIME: 1000 seconds
-						.output("battery0", "Tower0AccDeepDischargeTime", 1000) //
+						.output("battery0", "Tower0AccDeepDischargeTime", 1000L) //
 						// ACC_OVER_DISCHARGE_TIME: 500 seconds
-						.output("battery0", "Tower0AccOverChargeTime", 500) //
+						.output("battery0", "Tower0AccOverChargeTime", 500L) //
 						// EXTREME_HIGH_TEMPERATURE_TIME: 100 seconds
-						.output("battery0", "Tower0ExtremeHighTemperatureTime", 100) //
+						.output("battery0", "Tower0ExtremeHighTemperatureTime", 100L) //
 						// EXTREME_LOW_TEMPERATURE_TIME: 200 seconds
-						.output("battery0", "Tower0ExtremeLowTemperatureTime", 200) //
+						.output("battery0", "Tower0ExtremeLowTemperatureTime", 200L) //
 						// REMAINING_ENERGY: 14100 Wh
-						.output("battery0", "Tower0RemainingEnergy", 14100) //
+						.output("battery0", "Tower0RemainingEnergy", 14100L) //
 						// HIGH_TEMPERATURE_TIME: 300 seconds
-						.output("battery0", "Tower0HighTemperatureTime", 300) //
+						.output("battery0", "Tower0HighTemperatureTime", 300L) //
 						// LOW_TEMPERATURE_TIME: 400 seconds
-						.output("battery0", "Tower0LowTemperatureTime", 400) //
+						.output("battery0", "Tower0LowTemperatureTime", 400L) //
 						// OVER_CURRENT_DISCHARGE_TIME: 50 seconds
-						.output("battery0", "Tower0OverCurrentDischargeTime", 50) //
+						.output("battery0", "Tower0OverCurrentDischargeTime", 50L) //
 						// OVER_CURRENT_CHARGE_TIME: 60 seconds
-						.output("battery0", "Tower0OverCurrentChargeTime", 60) //
+						.output("battery0", "Tower0OverCurrentChargeTime", 60L) //
 						// ACC_CHARGE_CAPACITY: 100 * 100 = 10000 mAh
-						.output("battery0", "Tower0AccChargeCapacity", 10000) //
+						.output("battery0", "Tower0AccChargeCapacity", 10000L) //
 						// ACC_DISCHARGE_CAPACITY: 90 * 100 = 9000 mAh
-						.output("battery0", "Tower0AccDischargeCapacity", 9000) //
+						.output("battery0", "Tower0AccDischargeCapacity", 9000L) //
 						// Verify units
 						.onAfterProcessImage(() -> {
 							assertUnit(Unit.WATT_HOURS, sut, "Tower0AccChargeEnergy");
@@ -1064,5 +1055,33 @@ public class BatteryFeneconHomeImplTest {
 
 	private static void assertUnit(Unit expected, BatteryFeneconHomeImpl component, String channelId) {
 		assertEquals(expected, component.channel(channelId).channelDoc().getUnit());
+	}
+
+	private static int[] towerRegisters(int softwareVersion) {
+		var registers = new int[80];
+		registers[0] = softwareVersion; // towerOffset + 0: BMS_SOFTWARE_VERSION
+		return registers;
+	}
+
+	private static ComponentTest createSoftwareVersionTest(BatteryFeneconHomeImpl sut, DummyModbusBridge bridge)
+			throws Exception {
+		return new ComponentTest(sut) //
+				.addReference("cm", new DummyConfigurationAdmin()) //
+				.addReference("componentManager", new DummyComponentManager()) //
+				.addReference("setModbus", bridge) //
+				.addReference("serialNumberStorage", new DummySerialNumberStorage()) //
+				.activate(MyConfig.create() //
+						.setId("battery0") //
+						.setModbusId("modbus0") //
+						.setModbusUnitId(0) //
+						.setStartStop(StartStopConfig.START) //
+						.setBatteryStartUpRelay("io0/InputOutput4")//
+						.build());
+	}
+
+	private static TestCase initializeFiveTowers() {
+		return new TestCase() //
+				.input(BatteryFeneconHome.ChannelId.RACK_NUMBER_OF_BATTERY_BCU, 5) //
+				.input(BatteryFeneconHome.ChannelId.NUMBER_OF_MODULES_PER_TOWER, 1);
 	}
 }

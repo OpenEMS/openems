@@ -18,7 +18,7 @@
                   <form (ngSubmit)="doLogin({ password: password.value })">
                     <div class="ion-padding">
                       <ion-item>
-                        <ion-text class="ion-text-wrap" color="medium" translate> LOGIN.PREAMBLE </ion-text>
+                        <ion-text class="ion-text-wrap" color="medium">{{ "LOGIN.PREAMBLE" | translate }}</ion-text>
                       </ion-item>
                       <ion-item>
                         <ion-input #password required type="password" [label]="'LOGIN.PASSWORD_LABEL' | translate" label-placement="floating" [placeholder]="'LOGIN.PASSWORD_LABEL' | translate" value="user"></ion-input>
@@ -50,7 +50,7 @@
                           <th>
                             <tr>
                               <a class="ion-float-left" size="small" [href]="environment.links.FORGET_PASSWORD" style="text-decoration: none">
-                                <small translate>LOGIN.PASSWORD_RESET</small>
+                                <small>{{ "LOGIN.PASSWORD_RESET" | translate }}</small>
                               </a>
                             </tr>
                             @if (!isApp) {

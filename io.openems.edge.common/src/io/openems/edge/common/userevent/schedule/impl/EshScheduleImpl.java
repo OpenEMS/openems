@@ -7,12 +7,12 @@ import io.openems.common.types.IndexRange;
 import io.openems.edge.common.userevent.ScheduledUserEvent;
 import io.openems.edge.common.userevent.schedule.EshSchedule;
 
-public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
+public class EshScheduleImpl<EVENT extends ScheduledUserEvent> implements EshSchedule<EVENT> {
 
-	private final EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT> template;
+	private final EshScheduleTemplateImpl<EVENT> template;
 	private final EventState[] eventStates;
 
-	public EshScheduleImpl(EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT> template) {
+	public EshScheduleImpl(EshScheduleTemplateImpl<EVENT> template) {
 		this.template = template;
 		this.eventStates = this.buildEventStates();
 	}
@@ -28,8 +28,8 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 	}
 
 	@Override
-	public List<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> getEvents() {
-		var events = new ArrayList<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>>();
+	public List<EVENT> getEvents() {
+		var events = new ArrayList<EVENT>();
 		for (var eventState : this.eventStates) {
 			events.add(eventState.event);
 		}
@@ -37,7 +37,7 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 	}
 
 	@Override
-	public void markEventAsCompleted(int completedPeriodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+	public void markEventAsCompleted(int completedPeriodIndex, EVENT event) {
 		Integer eventIndex = this.getEventIndex(event);
 		if (eventIndex == null) {
 			return;
@@ -50,13 +50,12 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 	}
 
 	@Override
-	public void markEventAsCompleted(IndexRange completedPeriodIndex,
-			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+	public void markEventAsCompleted(IndexRange completedPeriodIndex, EVENT event) {
 		this.markEventAsCompleted(completedPeriodIndex.from(), event);
 	}
 
 	@Override
-	public boolean isEventCompleted(int periodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+	public boolean isEventCompleted(int periodIndex, EVENT event) {
 		Integer eventIndex = this.getEventIndex(event);
 		if (eventIndex == null) {
 			return false;
@@ -66,7 +65,7 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 	}
 
 	@Override
-	public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getEventByPeriod(int periodIndex) {
+	public EVENT getEventByPeriod(int periodIndex) {
 		this.template.ensurePeriodIndex(periodIndex);
 		int[] eventIndices = this.template.eventsByPeriod[periodIndex];
 		if (eventIndices == null) {
@@ -83,7 +82,7 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 		return null;
 	}
 
-	private Integer getEventIndex(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+	private Integer getEventIndex(EVENT event) {
 		for (int i = 0; i < this.eventStates.length; i++) {
 			if (this.eventStates[i].event == event) {
 				return i;
@@ -93,10 +92,10 @@ public class EshScheduleImpl<RUN_CONTEXT, ESH_CONTEXT> implements EshSchedule<RU
 	}
 
 	private class EventState {
-		private final ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event;
+		private final EVENT event;
 		private Integer completedPeriodIndex;
 
-		public EventState(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+		public EventState(EVENT event) {
 			this.event = event;
 		}
 	}

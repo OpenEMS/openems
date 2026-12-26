@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { ComponentsModule } from "src/app/shared/components/components.module";
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Modal } from "src/app/shared/components/flat/flat";
@@ -15,7 +15,7 @@ import { SharedControllerIoHeatpump } from "../shared/shared";
     templateUrl: "./flat.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IonicModule, TranslateModule, ComponentsModule],
+    imports: [IonicModule, TranslatePipe, ComponentsModule],
 })
 export class ControllerIoHeatpumpComponent extends AbstractFlatWidget {
     private static readonly PROPERTY_MODE = "_PropertyMode";

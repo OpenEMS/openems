@@ -13,10 +13,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
 /** Regression for power conservation across a cluster of 20 ESS units. */
-public class TwentyEssClusterTest {
+class TwentyEssClusterTest {
 
 	@Test
-	public void testTwentyEssWithForcedMinimumConservesTarget() {
+	void testTwentyEssWithForcedMinimumConservesTarget() {
 		var members = new ArrayList<ManagedSymmetricEss>();
 		for (int i = 0; i < 20; i++) {
 			var min = i == 19 ? 4000 : -10000;

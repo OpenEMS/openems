@@ -1,19 +1,19 @@
-import { Component, effect, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { FormlyModule } from "@ngx-formly/core";
-import { CookieService } from "ngx-cookie-service";
+import { TranslateService } from "@ngx-translate/core";
 import { JsonrpcResponseError } from "src/app/shared/jsonrpc/base";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
 import { Edge, Service, Websocket } from "src/app/shared/shared";
 import { environment } from "src/environments";
 import { CommonUiModule } from "../../../../shared/common-ui.module";
-import { Connect } from "./jsonrpc/connect";
 import { DisconnectOAuthConnection } from "./jsonrpc/disconnectOAuthConnection";
 import { GetAllOAuthProvider, OAuthMetaInfo } from "./jsonrpc/getAllOAuthProvider";
 import { ConnectionState, GetOAuthConnectionState } from "./jsonrpc/getOAuthConnectionState";
-import { InitiateConnect } from "./jsonrpc/initiateConnect";
+import { OAuthCallbackService } from "./oauth-callback.service";
 
 @Component({
     selector: OAuthIndexComponent.SELECTOR,
@@ -22,189 +22,64 @@ import { InitiateConnect } from "./jsonrpc/initiateConnect";
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [CommonUiModule, PipeComponentsModule, RouterModule, FormsModule, FormlyModule, ReactiveFormsModule],
 })
-export class OAuthIndexComponent {
-    public static readonly OAUTH_CORE_COMPONENT_ID = "_oauth2";
+export class OAuthIndexComponent implements OnInit {
+    public static readonly OAUTH_CORE_COMPONENT_ID = OAuthCallbackService.OAUTH_CORE_COMPONENT_ID;
     private static readonly SELECTOR = "oauth-index";
 
     protected metaInfos: (OAuthMetaInfo & {
         connectionState: null | ConnectionState;
     })[] = [];
 
+    private readonly connectionStateSubscriptionId = "oauth-connection-state";
+
     private edge: undefined | Edge;
+    private isDestroyed = false;
+    private readonly destroyRef = inject(DestroyRef);
 
     public constructor(
         private service: Service,
         private websocket: Websocket,
-        private cookieService: CookieService,
         private route: ActivatedRoute,
         private router: Router,
-    ) {
-        effect(async () => {
-            this.edge = await this.service.getCurrentEdge();
+        private translateService: TranslateService,
+        private oauthCallbackService: OAuthCallbackService,
+    ) {}
 
-            let response: GetAllOAuthProvider.Response;
-            try {
-                response = await this.edge.sendRequest<GetAllOAuthProvider.Response>(
-                    this.websocket,
-                    new ComponentJsonApiRequest({
-                        componentId: OAuthIndexComponent.OAUTH_CORE_COMPONENT_ID,
-                        payload: new GetAllOAuthProvider.Request(),
-                    }),
-                );
-            } catch (e) {
-                if (e instanceof JsonrpcResponseError) {
-                    this.service.toast("Failed to get OAuth provider: " + e.error.message, "danger");
-                } else {
-                    this.service.toast("Failed to get OAuth provider: " + (e ? e.toString() : ""), "danger");
-                }
-                return;
-            }
-
-            this.metaInfos = response.result.metaInfos
-                .sort((a, b) => a.identifier.localeCompare(b.identifier))
-                .map((e) => {
-                    return { ...e, connectionState: null };
-                });
-
-            this.metaInfos.forEach((metaInfo) => {
-                // TODO theoretically could be one too much if connecting a account
-                this.getConnectionState(metaInfo.identifier).then((state) => {
-                    if (!metaInfo.connectionState) {
-                        metaInfo.connectionState = state;
-                    }
-                });
-            });
-
-            const state = this.route.snapshot.queryParams["state"];
-
-            if (!state) {
-                return;
-            }
-            debugLog("State", state);
-            const code = this.route.snapshot.queryParams["code"];
-            const oauthRedirectState = JSON.parse(this.cookieService.get("oauthredirectstate")) as {
-                href: string;
-                state: string;
-                oauthprovider: string;
-            };
-
-            // remove query params in url
-            this.router.navigate(["device/" + this.edge.id + "/settings/app/oauth"]);
-
-            if (state !== oauthRedirectState.state) {
-                this.service.toast("states do not match. try again", "warning");
-                return;
-            }
-
-            if (!code) {
-                return;
-            }
-            debugLog("Code", code);
-            const metaInfo = this.metaInfos.find((e) => e.identifier === oauthRedirectState.oauthprovider);
-            if (!metaInfo) {
-                this.service.toast(
-                    "Unable to find oauth provider with name '" + oauthRedirectState.oauthprovider + "'",
-                    "warning",
-                );
-                return;
-            }
-
-            this.edge
-                .sendRequest(
-                    this.websocket,
-                    new ComponentJsonApiRequest({
-                        componentId: OAuthIndexComponent.OAUTH_CORE_COMPONENT_ID,
-                        payload: new Connect.Request({
-                            identifier: metaInfo.identifier,
-                            code: code,
-                            state: oauthRedirectState.state,
-                        }),
-                    }),
-                )
-                .then((_) => {
-                    this.cookieService.delete("oauthredirectstate", "/");
-                    metaInfo.connectionState = "CONNECTED";
-                })
-                .catch((error) => {
-                    this.service.toast("Unable to connect: " + error.error?.message, "danger");
-                });
-        });
+    public ngOnInit(): void {
+        // registered up front, so a destroy while init() is still awaiting is detected
+        this.destroyRef.onDestroy(() => (this.isDestroyed = true));
+        this.init();
     }
 
     protected async initiateConnect(identifier: string) {
         const edge = this.edge;
-        if (!edge) {
+        if (edge === undefined) {
             return;
         }
+        await this.oauthCallbackService.initiateConnect(edge, identifier);
+    }
 
+    protected async disconnectOAuthConnection(identifier: string) {
         try {
-            // TODO add theme theme.theme
-            const response = await edge.sendRequest<InitiateConnect.Response>(
+            await this.edge?.sendRequest(
                 this.websocket,
                 new ComponentJsonApiRequest({
                     componentId: OAuthIndexComponent.OAUTH_CORE_COMPONENT_ID,
-                    payload: new InitiateConnect.Request({
+                    payload: new DisconnectOAuthConnection.Request({
                         identifier: identifier,
                     }),
                 }),
             );
-
-            const result = response.result;
-            // TODO add check if current base url is redirect url
-
-            this.cookieService.set(
-                "oauthredirectstate",
-                JSON.stringify({
-                    state: result.state,
-                    href: window.location.pathname,
-                    oauthprovider: identifier,
-                }),
-                { expires: 1, path: "/" },
-            );
-
-            let fullUrl =
-                result.url +
-                "?client_id=" +
-                result.clientId +
-                "&response_type=code" +
-                "&redirect_uri=" +
-                result.redirectUri +
-                "&scope=" +
-                result.scopes.join(" ") +
-                "&state=" +
-                result.state;
-
-            if (result.codeChallenge && result.codeChallengeMethod) {
-                fullUrl =
-                    fullUrl +
-                    "&code_challenge=" +
-                    result.codeChallenge +
-                    "&code_challenge_method=" +
-                    result.codeChallengeMethod;
-            }
-
-            debugLog("Redirect", fullUrl);
-
-            window.open(fullUrl, "_self");
         } catch (e) {
-            if (e instanceof JsonrpcResponseError) {
-                this.service.toast("Unable to initiate connect: " + e.error.message, "danger");
-            } else {
-                this.service.toast("Unable to initiate connect: " + e, "danger");
-            }
-        }
-    }
-
-    protected async disconnectOAuthConnection(identifier: string) {
-        await this.edge?.sendRequest(
-            this.websocket,
-            new ComponentJsonApiRequest({
-                componentId: OAuthIndexComponent.OAUTH_CORE_COMPONENT_ID,
-                payload: new DisconnectOAuthConnection.Request({
-                    identifier: identifier,
+            this.service.toast(
+                this.translateService.instant("EDGE.CONFIG.APP.OAUTH.DISCONNECT_FAILED", {
+                    error: e instanceof JsonrpcResponseError ? e.error.message : String(e),
                 }),
-            }),
-        );
+                "danger",
+            );
+            // keep the edge-reported state: a thrown error means the edge did not disconnect
+            return;
+        }
 
         const metaInfo = this.metaInfos.find((e) => e.identifier === identifier);
         if (metaInfo) {
@@ -212,9 +87,93 @@ export class OAuthIndexComponent {
         }
     }
 
+    private async init() {
+        this.edge = await this.service.getCurrentEdge();
+
+        let response: GetAllOAuthProvider.Response;
+        try {
+            response = await this.edge.sendRequest<GetAllOAuthProvider.Response>(
+                this.websocket,
+                new ComponentJsonApiRequest({
+                    componentId: OAuthIndexComponent.OAUTH_CORE_COMPONENT_ID,
+                    payload: new GetAllOAuthProvider.Request(),
+                }),
+            );
+        } catch (e) {
+            this.service.toast(
+                this.translateService.instant("EDGE.CONFIG.APP.OAUTH.PROVIDER_FETCH_FAILED", {
+                    error: e instanceof JsonrpcResponseError ? e.error.message : String(e),
+                }),
+                "danger",
+            );
+            return;
+        }
+
+        this.metaInfos = response.result.metaInfos
+            .sort((a, b) => a.identifier.localeCompare(b.identifier))
+            .map((e) => {
+                return { ...e, connectionState: null };
+            });
+
+        const edge = this.edge;
+        if (this.isDestroyed || this.metaInfos.length === 0) {
+            return;
+        }
+
+        // keeps the displayed state in sync with the edge, so an async
+        // backend error (state flips back) becomes visible
+        this.oauthCallbackService
+            .observeConnectionStates(
+                edge,
+                this.connectionStateSubscriptionId,
+                this.metaInfos.map((m) => m.identifier),
+            )
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((states) => {
+                for (const m of this.metaInfos) {
+                    const state = states[m.identifier];
+                    if (state !== undefined) {
+                        m.connectionState = state;
+                    }
+                }
+            });
+
+        this.metaInfos.forEach((metaInfo) => {
+            // TODO theoretically could be one too much if connecting a account
+            this.getConnectionState(metaInfo.identifier)
+                .then((state) => {
+                    if (metaInfo.connectionState === null) {
+                        metaInfo.connectionState = state;
+                    }
+                })
+                .catch((error) => console.error("Unable to get OAuth connection state", error));
+        });
+
+        const queryParams = this.route.snapshot.queryParams;
+        const state: string | undefined = queryParams["state"];
+        if (state === undefined || state === "") {
+            return;
+        }
+        debugLog("State", state);
+
+        // remove query params in url
+        this.router.navigate(["device/" + this.edge.id + "/settings/app/oauth"]);
+
+        const provider = await this.oauthCallbackService.handle(this.edge, {
+            state: state,
+            code: queryParams["code"] ?? null,
+            errorName: queryParams["error_name"] ?? queryParams["error"] ?? null,
+            errorDescription: queryParams["error_description"] ?? null,
+        });
+        const metaInfo = this.metaInfos.find((e) => e.identifier === provider);
+        if (metaInfo !== undefined) {
+            metaInfo.connectionState = "CONNECTED";
+        }
+    }
+
     private async getConnectionState(identifier: string): Promise<ConnectionState> {
         const edge = this.edge;
-        if (!edge) {
+        if (edge === undefined) {
             throw Error();
         }
 
@@ -232,8 +191,8 @@ export class OAuthIndexComponent {
     }
 }
 
-function debugLog(message: string, ...optionalParams: any[]) {
+function debugLog(message: string, ...optionalParams: unknown[]) {
     if (environment.debugMode) {
-        console.log(message, optionalParams);
+        console.log(message, ...optionalParams);
     }
 }

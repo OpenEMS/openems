@@ -13,10 +13,10 @@ import io.openems.edge.bridge.modbus.DummyModbusComponent;
 import io.openems.edge.bridge.modbus.api.LogVerbosity;
 import io.openems.edge.bridge.modbus.api.element.UnsignedWordElement;
 
-public class FC6WriteRegisterTaskTest {
+class FC6WriteRegisterTaskTest {
 
 	@Test
-	public void testToLogMessage() throws OpenemsException {
+	void testToLogMessage() throws OpenemsException {
 		var component = new DummyModbusComponent();
 		var task = new FC6WriteRegisterTask(20, new UnsignedWordElement(20));
 		task.setParent(component);

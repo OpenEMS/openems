@@ -181,6 +181,7 @@ public class EnergyFlow {
 		private int gridMax;
 
 		private int consumption;
+		private Integer essSurplusChargeReservation;
 
 		public Model(//
 				int production, //
@@ -203,6 +204,7 @@ public class EnergyFlow {
 			this.gridMin = -gridMaxSell;
 			this.gridMax = gridMaxBuy;
 			this.consumption = this.unmanagedConsumption;
+			this.essSurplusChargeReservation = null;
 		}
 
 		private Model(Model other) {
@@ -214,6 +216,7 @@ public class EnergyFlow {
 			this.gridMin = other.gridMin;
 			this.gridMax = other.gridMax;
 			this.consumption = other.consumption;
+			this.essSurplusChargeReservation = other.essSurplusChargeReservation;
 		}
 
 		/**
@@ -463,6 +466,46 @@ public class EnergyFlow {
 		 */
 		public int getSurplus() {
 			return this.production - this.consumption;
+		}
+
+		/**
+		 * Returns the maximum energy the ESS is currently allowed to charge in this
+		 * period.
+		 *
+		 * @return the maximum ESS charge energy in Wh (nonnegative)
+		 */
+		public int getEssMaxCharge() {
+			return max(0, -this.essMin);
+		}
+
+		/**
+		 * Reserves surplus energy for ESS charging in this period so downstream surplus
+		 * consumers with ESS priority only see the remaining surplus via
+		 * {@link #getSurplusAfterEss()}.
+		 *
+		 * @param target nonnegative desired surplus charge reservation in Wh
+		 * @return the accepted reservation in Wh
+		 */
+		public int reserveEssSurplusCharge(int target) {
+			checkArgument(target >= 0, "target must not be negative");
+			final int accepted = min(target, this.getEssMaxCharge());
+			this.essSurplusChargeReservation = accepted;
+			return accepted;
+		}
+
+		/**
+		 * Returns the nonnegative surplus remaining after subtracting the reserved ESS
+		 * surplus charge energy. If no reservation was explicitly set, falls back to
+		 * the maximum allowed ESS charge energy based on current bounds.
+		 *
+		 * @return the remaining surplus in Wh (nonnegative)
+		 */
+		public int getSurplusAfterEss() {
+			final int maxEssCharge = this.getEssMaxCharge();
+			final int reserved = this.essSurplusChargeReservation != null //
+					? min(this.essSurplusChargeReservation, maxEssCharge) //
+					: maxEssCharge;
+			return max(0, this.getSurplus() - reserved);
 		}
 
 		/**

@@ -7,22 +7,23 @@ import static io.openems.edge.timeofusetariff.tibber.Utils.calculateDelay;
 import static io.openems.edge.timeofusetariff.tibber.Utils.generateGraphQl;
 import static io.openems.edge.timeofusetariff.tibber.Utils.parsePrices;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 
-public class UtilsTest {
+class UtilsTest {
 
 	private static final int SUCCESS_CODE = 200;
 	private static final int SERVER_ERROR_CODE = 500;
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = parsePrices(JSON_DATA, null); //
 
@@ -37,14 +38,16 @@ public class UtilsTest {
 		assertNotNull(prices.getAt(firstHour.plus(15, MINUTES)));
 	}
 
-	@Test(expected = OpenemsNamedException.class)
-	public void emptyStringTest() throws OpenemsNamedException {
-		// Parsing with empty string
-		parsePrices("", null);
+	@Test
+	void emptyStringTest() throws OpenemsNamedException {
+		assertThrows(OpenemsNamedException.class, () -> {
+			// Parsing with empty string
+			parsePrices("", null);
+		});
 	}
 
 	@Test
-	public void generateGraphQlTest() {
+	void generateGraphQlTest() {
 		assertEquals("""
 				{
 				  viewer {
@@ -69,7 +72,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void testCalculateDelay() {
+	void testCalculateDelay() {
 		// case: client error
 		var httpStatusCode = CLIENT_ERROR_CODE;
 		var unableToUpdatePrices = true;
@@ -116,7 +119,7 @@ public class UtilsTest {
 	}
 
 	@Test
-	public void singleHomeParseTest() throws OpenemsNamedException {
+	void singleHomeParseTest() throws OpenemsNamedException {
 		// Parsing with custom filter. Since the test is single home, the filter should
 		// be ignored
 		var prices = parsePrices(JSON_DATA, "tibber@openems.com"); //

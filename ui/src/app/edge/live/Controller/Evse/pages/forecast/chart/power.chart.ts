@@ -153,7 +153,7 @@ export class SchedulePowerChartComponent extends AbstractHistoryChart implements
 
                 datasets.push({
                     type: "line",
-                    label: "Consumption",
+                    label: this.translate.instant("GENERAL.CONSUMPTION"),
                     data: consumptionArray.map((v) => Utils.divideSafely(v, 1000)), // [W] to [kW]
                     hidden: true,
                     order: 1,
@@ -164,7 +164,7 @@ export class SchedulePowerChartComponent extends AbstractHistoryChart implements
                 });
                 datasets.push({
                     type: "line",
-                    label: "Managed Consumption",
+                    label: this.translate.instant("GENERAL.MANAGED_CONSUMPTION"),
                     data: managedConsumptionArray.map((v) => Utils.divideSafely(v, 1000)), // [W] to [kW]
                     hidden: false,
                     order: 1,

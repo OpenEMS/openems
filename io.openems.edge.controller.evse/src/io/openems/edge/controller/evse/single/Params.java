@@ -11,6 +11,7 @@ import io.openems.common.jsonrpc.serialization.JsonSerializer;
 import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.common.userevent.manager.UserEvents;
 import io.openems.edge.controller.evse.single.Types.History;
+import io.openems.edge.controller.evse.userevent.EvseUserEvent;
 import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 
@@ -61,7 +62,7 @@ public record Params(//
 		 */
 		CombinedAbilities combinedAbilities, //
 		ExternalLimits externalLimits, //
-		UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents //
+		UserEvents<EvseUserEvent> userEvents //
 ) {
 
 	public record ExternalLimits(Integer minChargePower, Integer maxChargePower, Integer staticChargePower) {
@@ -70,7 +71,7 @@ public record Params(//
 	public Params(String ctrlSingleId, String chargePointId, Mode mode, Integer activePower,
 			ChargeSession chargeSession, Integer sessionEnergyLimit, History history, EvseSingleState state,
 			PhaseSwitching phaseSwitching, CombinedAbilities combinedAbilities,
-			UserEvents<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext> userEvents) {
+			UserEvents<EvseUserEvent> userEvents) {
 		this(ctrlSingleId, chargePointId, mode, activePower, chargeSession, sessionEnergyLimit, history, state,
 				phaseSwitching, combinedAbilities, new ExternalLimits(null, null, null), userEvents);
 	}

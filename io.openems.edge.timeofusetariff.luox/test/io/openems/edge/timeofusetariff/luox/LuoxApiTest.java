@@ -1,14 +1,14 @@
 package io.openems.edge.timeofusetariff.luox;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class LuoxApiTest {
+class LuoxApiTest {
 
 	private static final String EXAMPLE_RESPONSE = """
 			[
@@ -246,7 +246,7 @@ public class LuoxApiTest {
 			""";
 
 	@Test
-	public void testParse() throws Exception {
+	void testParse() throws Exception {
 		final var parsedResponse = LuoxApi.PricesResponse.serializer().deserialize(EXAMPLE_RESPONSE);
 		assertNotNull(parsedResponse);
 		var sut = parsedResponse.toTimeOfUsePrices();

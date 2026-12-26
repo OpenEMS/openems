@@ -58,14 +58,11 @@ export class UserService {
     }
 
     public getValidBrowserTheme(userTheme: UserTheme | null): UserTheme {
-        const theme =
-            userTheme === UserTheme.SYSTEM
-                ? window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? UserTheme.DARK
-                    : UserTheme.LIGHT
-                : userTheme;
+        if (userTheme === UserTheme.SYSTEM) {
+            return window.matchMedia("(prefers-color-scheme: dark)").matches ? UserTheme.DARK : UserTheme.LIGHT;
+        }
 
-        return theme ?? UserService.DEFAULT_THEME;
+        return userTheme ?? UserService.DEFAULT_THEME;
     }
 
     /**

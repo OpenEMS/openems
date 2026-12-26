@@ -7,7 +7,7 @@ import { BrowserAnimationsModule } from "@angular/platform-browser/animations";
 import { RouteReuseStrategy } from "@angular/router";
 import { IonicModule, IonicRouteStrategy } from "@ionic/angular";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { provideTranslateLoader, TranslateLoader, TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { AngularMyDatePickerModule } from "@nodro7/angular-mydatepicker";
 import { provideCharts, withDefaultRegisterables } from "ng2-charts";
 import { CookieService } from "ngx-cookie-service";
@@ -38,7 +38,6 @@ import { TourOverlayComponent } from "./shared/tour/tour-overlay.component";
 import { registerTranslateExtension } from "./shared/translate.extension";
 import { Language, MyTranslateLoader } from "./shared/type/language";
 import { UserModule } from "./user/user.module";
-provideTranslateLoader(MyTranslateLoader);
 
 @NgModule({
     declarations: [AppComponent, ChartOptionsPopoverComponent],
@@ -58,13 +57,13 @@ provideTranslateLoader(MyTranslateLoader);
         IonicModule.forRoot({ innerHTMLTemplatesEnabled: true }),
         HttpClientModule,
         SharedModule,
-        TranslateModule.forRoot({
-            loader: { provide: TranslateLoader, useClass: MyTranslateLoader },
-            fallbackLang: Language.EN.key,
-        }),
         UserModule,
     ],
     providers: [
+        provideTranslateService({
+            loader: provideTranslateLoader(MyTranslateLoader),
+            fallbackLang: Language.EN.key,
+        }),
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
         CookieService,
         { provide: ErrorHandler, useClass: MyErrorHandler },

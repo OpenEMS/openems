@@ -26,7 +26,7 @@ import io.openems.edge.predictor.lstm.preprocessing.DataModification;
  * annotations. Ensure that the necessary data and model files are accessible in
  * the specified path before executing the tests.
  */
-public class StandAlonePredictorTest {
+class StandAlonePredictorTest {
 
 	public static final String CSV = "1.csv";
 	public static final ZonedDateTime GLOBAL_DATE = ZonedDateTime.of(2022, 6, 16, 0, 0, 0, 0,
@@ -37,7 +37,7 @@ public class StandAlonePredictorTest {
 	 * Prediction testing.
 	 */
 	// @Test
-	public void predictionTest() {
+	void predictionTest() {
 
 		ArrayList<ArrayList<Double>> predictedSeasonality = new ArrayList<ArrayList<Double>>();
 		ArrayList<Double> predictedTrend = new ArrayList<Double>();

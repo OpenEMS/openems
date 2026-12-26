@@ -1,16 +1,16 @@
 package io.openems.edge.common.jsonapi;
 
 import static java.util.Collections.emptyList;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
@@ -23,10 +23,10 @@ import io.openems.common.jsonrpc.base.JsonrpcResponseError;
 import io.openems.common.jsonrpc.serialization.EmptyObject;
 import io.openems.common.utils.FunctionUtils;
 
-public class JsonApiBuilderTest {
+class JsonApiBuilderTest {
 
 	@Test
-	public void testAddMethodHandler() {
+	void testAddMethodHandler() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -38,7 +38,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testAddMethodHandler2() {
+	void testAddMethodHandler2() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -54,7 +54,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testAddMethodHandler3() {
+	void testAddMethodHandler3() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -72,7 +72,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testAddMethodHandler4() {
+	void testAddMethodHandler4() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -91,7 +91,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testAddMethodHandler5() {
+	void testAddMethodHandler5() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -109,7 +109,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testDelegate() throws Exception {
+	void testDelegate() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -138,7 +138,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testDelegateRunsGuards() throws Exception {
+	void testDelegateRunsGuards() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -160,13 +160,13 @@ public class JsonApiBuilderTest {
 				new GenericJsonrpcRequest(testMethod, new JsonObject()));
 		builder.handle(testCall);
 
-		assertFalse("A failing guard must stop the delegated request", isMethod2Called.get());
-		assertNotNull("A failing guard must produce an error response", testCall.getResponse());
+		assertFalse(isMethod2Called.get(), "A failing guard must stop the delegated request");
+		assertNotNull(testCall.getResponse(), "A failing guard must produce an error response");
 		assertTrue(testCall.getResponse() instanceof JsonrpcResponseError);
 	}
 
 	@Test
-	public void testCallEndpoint() {
+	void testCallEndpoint() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -186,7 +186,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testRemoveEndpoint() throws Exception {
+	void testRemoveEndpoint() {
 		final var builder = new JsonApiBuilder();
 
 		final var testMethod = "method";
@@ -199,7 +199,7 @@ public class JsonApiBuilderTest {
 	}
 
 	@Test
-	public void testAddBuilder() throws Exception {
+	void testAddBuilder() {
 		final var builder = new JsonApiBuilder();
 		final var subBuilder = new JsonApiBuilder();
 

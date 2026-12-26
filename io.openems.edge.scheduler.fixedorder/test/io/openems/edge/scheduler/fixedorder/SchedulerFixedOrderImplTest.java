@@ -13,7 +13,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.scheduler.api.Scheduler;
 
-public class SchedulerFixedOrderImplTest {
+class SchedulerFixedOrderImplTest {
 
 	private static final String SCHEDULER_ID = "scheduler0";
 
@@ -24,7 +24,7 @@ public class SchedulerFixedOrderImplTest {
 	private static final String CTRL4_ID = "ctrl4";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final SchedulerFixedOrder sut = new SchedulerFixedOrderImpl();
 		var test = new ComponentTest(sut) //
 				.addComponent(new DummyController(CTRL0_ID)) //

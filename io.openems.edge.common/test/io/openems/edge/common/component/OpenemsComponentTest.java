@@ -65,7 +65,7 @@ class OpenemsComponentTest {
 	}
 
 	@Test
-	void testUpdateConfigurationProperty() throws Exception {
+	void testUpdateConfigurationProperty() {
 		final var cm = new DummyConfigurationAdmin();
 		final var config = cm.getOrCreateEmptyConfiguration("pid0").addProperty("existing", "value");
 
@@ -73,6 +73,10 @@ class OpenemsComponentTest {
 		assertTrue(OpenemsComponent.updateConfigurationProperty(cm, "pid0", "prop", "newValue"));
 		assertEquals("newValue", config.getProperties().get("prop"));
 		assertEquals("value", config.getProperties().get("existing"));
+		assertEquals(1, config.getChangeCount());
+
+		// unchanged value -> false, no CM update
+		assertFalse(OpenemsComponent.updateConfigurationProperty(cm, "pid0", "prop", "newValue"));
 		assertEquals(1, config.getChangeCount());
 
 		// error -> false

@@ -1,17 +1,17 @@
 package io.openems.edge.predictor.lstm.util;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.utilities.UtilityConversion;
 
-public class LstmTest {
+class LstmTest {
 	@Test
-	public void findGlobalMinima() {
+	void findGlobalMinima() {
 
 		double[] errorList = { 1, 2, 3, 4, 5, 6, 3, 4, 0, 0.05, -5, 10 };
 		int val = Lstm.findGlobalMinima(UtilityConversion.to1DArrayList(errorList));

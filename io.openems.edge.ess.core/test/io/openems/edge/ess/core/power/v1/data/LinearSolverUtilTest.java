@@ -6,26 +6,29 @@ import static io.openems.edge.ess.power.api.Pwr.ACTIVE;
 import static io.openems.edge.ess.power.api.Relationship.EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.GREATER_OR_EQUALS;
 import static io.openems.edge.ess.power.api.Relationship.LESS_OR_EQUALS;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.ess.power.api.Coefficients;
 import io.openems.edge.ess.power.api.Constraint;
 
-public class LinearSolverUtilTest {
+class LinearSolverUtilTest {
 
-	@Test(expected = OpenemsException.class)
-	public void testCoefficientOfThrowsException() throws OpenemsException {
-		createSimpleConstraint(new Coefficients(), //
-				"Dummy#1", "ess0", ALL, ACTIVE, EQUALS, 0);
+	@Test
+	void testCoefficientOfThrowsException() throws OpenemsException {
+		assertThrows(OpenemsException.class, () -> {
+			createSimpleConstraint(new Coefficients(), //
+					"Dummy#1", "ess0", ALL, ACTIVE, EQUALS, 0);
+		});
 	}
 
 	@Test
-	public void testConvertToLinearConstraints() throws OpenemsException {
+	void testConvertToLinearConstraints() throws OpenemsException {
 		final var coefficients = new Coefficients();
 		coefficients.initialize(false, Set.of("ess0"));
 		var constraints = List.<Constraint>of(//

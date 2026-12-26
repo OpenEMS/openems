@@ -4,24 +4,24 @@ import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.DAY_O
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.IS_WORKING_DAY;
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.LABEL;
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.LABEL_LAG_1_DAY;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.meta.types.SubdivisionCode;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.transformer.OneHotEncoder;
 
-public class FeatureEngineeringServiceTest {
+class FeatureEngineeringServiceTest {
 
 	private DataFrame<LocalDate> dataframe;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		var index = List.of(//
 				LocalDate.of(2025, 7, 7), // Monday
 				LocalDate.of(2025, 7, 8), // Tuesday
@@ -44,7 +44,7 @@ public class FeatureEngineeringServiceTest {
 	}
 
 	@Test
-	public void testTransformForTraining_ShouldProduceExpectedFeatureMatrix() {
+	void testTransformForTraining_ShouldProduceExpectedFeatureMatrix() {
 		var service = new FeatureEngineeringService(() -> SubdivisionCode.DE_BY);
 
 		var result = service.transformForTraining(this.dataframe);
@@ -85,7 +85,7 @@ public class FeatureEngineeringServiceTest {
 	}
 
 	@Test
-	public void testTransformBaseFeatureMatrixForPrediction_ShouldProduceExpectedFeatureMatrix() {
+	void testTransformBaseFeatureMatrixForPrediction_ShouldProduceExpectedFeatureMatrix() {
 		var service = new FeatureEngineeringService(() -> SubdivisionCode.DE_BY);
 
 		var featureMatrix = service.transformBaseFeatureMatrixForPrediction(this.dataframe);
@@ -117,7 +117,7 @@ public class FeatureEngineeringServiceTest {
 	}
 
 	@Test
-	public void testTransformForPrediction_ShouldProduceExpectedFeatureMatrix() {
+	void testTransformForPrediction_ShouldProduceExpectedFeatureMatrix() {
 		var service = new FeatureEngineeringService(() -> SubdivisionCode.DE_BY);
 
 		var oneHotEncoder = new OneHotEncoder<LocalDate>(//

@@ -1,9 +1,9 @@
 package io.openems.edge.weather.openmeteo.forecast;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -19,12 +19,12 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
@@ -46,8 +46,8 @@ import io.openems.edge.weather.openmeteo.data.HourlyWeatherVariables;
 import io.openems.edge.weather.openmeteo.data.QuarterlyWeatherVariables;
 import io.openems.edge.weather.openmeteo.data.WeatherDataParser;
 
-@RunWith(MockitoJUnitRunner.class)
-public class WeatherForecastServiceTest {
+@ExtendWith(MockitoExtension.class)
+class WeatherForecastServiceTest {
 
 	private static final String DUMMY_API_KEY = "dummy-api-key";
 
@@ -62,8 +62,8 @@ public class WeatherForecastServiceTest {
 
 	private WeatherForecastService weatherForecastService;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.weatherForecastService = new WeatherForecastService(//
 				this.parent, //
 				this.httpBridge, //
@@ -74,7 +74,7 @@ public class WeatherForecastServiceTest {
 	}
 
 	@Test
-	public void testSubscribeToWeatherForecast_ShouldReturn_WhenNoCoordinates() {
+	void testSubscribeToWeatherForecast_ShouldReturn_WhenNoCoordinates() {
 		this.weatherForecastService.subscribeToWeatherForecast(//
 				mock(WeatherForecastDelayTimeProvider.class), //
 				null, //
@@ -87,7 +87,7 @@ public class WeatherForecastServiceTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testSubscribeToWeatherForecast_ShouldUpdateForecasts_WhenResponseSuccessful() throws Exception {
+	void testSubscribeToWeatherForecast_ShouldUpdateForecasts_WhenResponseSuccessful() throws Exception {
 		var delayTimeProvider = mock(WeatherForecastDelayTimeProvider.class);
 		var onResultCaptor = ArgumentCaptor.forClass(ThrowingConsumer.class);
 		var clock = new TimeLeapClock();
@@ -152,14 +152,14 @@ public class WeatherForecastServiceTest {
 
 		// Assert last update
 		assertEquals(clock.instant(), this.weatherForecastService.getLastUpdate());
-		
+
 		// Assert callback
 		verify(callback).run();
 	}
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testSubscribeToWeatherForecast_ShouldSetHttpStatusCode_WhenErrorOccurs() throws Exception {
+	void testSubscribeToWeatherForecast_ShouldSetHttpStatusCode_WhenErrorOccurs() throws Exception {
 		var delayTimeProvider = mock(WeatherForecastDelayTimeProvider.class);
 		var onErrorCaptor = ArgumentCaptor.forClass(Consumer.class);
 		var clock = new TimeLeapClock();
@@ -195,7 +195,7 @@ public class WeatherForecastServiceTest {
 	}
 
 	@Test
-	public void testBuildForecastUrl_ShouldBuildCorrectUrl_WhenApiKey() {
+	void testBuildForecastUrl_ShouldBuildCorrectUrl_WhenApiKey() {
 		var coordinates = new Coordinates(52.52, 13.405);
 		var zone = ZoneId.of("Europe/Berlin");
 		String url = this.weatherForecastService.buildForecastUrl(coordinates, zone);
@@ -213,7 +213,7 @@ public class WeatherForecastServiceTest {
 	}
 
 	@Test
-	public void testBuildForecastUrl_ShouldBuildCorrectUrl_WhenNoApiKey() {
+	void testBuildForecastUrl_ShouldBuildCorrectUrl_WhenNoApiKey() {
 		this.weatherForecastService = new WeatherForecastService(//
 				this.parent, //
 				this.httpBridge, //

@@ -426,6 +426,7 @@ public class GoodWeBatteryInverterImpl extends AbstractGoodWe implements GoodWeB
 	 *                   or {@link #run(Battery, int, int)}
 	 * @throws OpenemsNamedException on error
 	 */
+	@SuppressWarnings("deprecation") // intentional migration of deprecated config properties
 	private void applyGoodWeConfigIfNotSet(Config config, ApplyEvent applyEvent) throws OpenemsNamedException {
 
 		// Default Work-Mode

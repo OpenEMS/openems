@@ -1,5 +1,5 @@
 // @ts-strict-ignore
-import { AfterViewChecked, ChangeDetectorRef, Component, effect, inject, Input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, computed, } from "@angular/core";
+import { AfterViewChecked, ChangeDetectorRef, Component, effect, inject, Input, OnDestroy, OnInit, ViewChild, computed, ChangeDetectionStrategy, } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { MenuController, ModalController, NavController } from "@ionic/angular";
 import { Subject } from "rxjs";
@@ -11,6 +11,7 @@ import { UserService } from "../../service/user.service";
 import { Service, Websocket } from "../../shared";
 import { NavigationService } from "../navigation/service/navigation.service";
 import { PickDateComponent } from "../pickdate/pickdate.component";
+import { StatusSingleComponent } from "../status/single/status.component";
 
 @Component({
     selector: "header",
@@ -35,6 +36,7 @@ export class HeaderComponent implements OnInit, OnDestroy, AfterViewChecked {
     private ngUnsubscribe: Subject<void> = new Subject<void>();
     private _customBackUrl: string | null = null;
     private userService: UserService = inject(UserService);
+    private readonly navigationService: NavigationService = inject(NavigationService);
 
     constructor(
         private cdRef: ChangeDetectorRef,
@@ -44,7 +46,6 @@ export class HeaderComponent implements OnInit, OnDestroy, AfterViewChecked {
         public routeService: RouteService,
         public service: Service,
         public websocket: Websocket,
-        protected navigationService: NavigationService,
         protected navCtrl: NavController,
         private menuCtrl: MenuController,
     ) {
@@ -186,6 +187,13 @@ export class HeaderComponent implements OnInit, OnDestroy, AfterViewChecked {
             this.navCtrl.navigateRoot(["/device/" + this.service.currentEdge().id + "/history"]);
             this.cdRef.detectChanges();
         }
+    }
+
+    async presentSingleStatusModal() {
+        const modal = await this.modalCtrl.create({
+            component: StatusSingleComponent,
+        });
+        return await modal.present();
     }
 
     ngOnDestroy() {

@@ -24,9 +24,8 @@ export class CurrentData {
                 ),
                 0,
             );
-        } else {
-            return null;
         }
+        return null;
     }
 
     /**

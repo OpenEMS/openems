@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { AbstractHistoryChartOverview } from "src/app/shared/components/chart/abstractHistoryChartOverview";
 import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
 import { HistoryDataErrorModule } from "src/app/shared/components/history-data-error/history-data-error.module";
@@ -15,11 +15,11 @@ import { ControllerModbusTcpApiChartComponent } from "../chart/chart";
     imports: [
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         PickdateComponentModule,
         HistoryDataErrorModule,
         ControllerModbusTcpApiChartComponent,
+        TranslatePipe,
     ],
 })
 export class ControllerModbusTcpApiOverviewComponent extends AbstractHistoryChartOverview {}

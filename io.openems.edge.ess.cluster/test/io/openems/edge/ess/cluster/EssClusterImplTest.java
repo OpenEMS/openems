@@ -24,10 +24,10 @@ import io.openems.edge.ess.test.DummyManagedAsymmetricEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class EssClusterImplTest {
+class EssClusterImplTest {
 
 	@Test
-	public void testCluster() throws Exception {
+	void testCluster() throws Exception {
 		final var ess = new EssClusterImpl();
 		new ComponentTest(ess) //
 				.addReference("power", new DummyPower()) //
@@ -66,7 +66,7 @@ public class EssClusterImplTest {
 	}
 
 	@Test
-	public void testGridMode() throws Exception {
+	void testGridMode() throws Exception {
 		new ComponentTest(new EssClusterImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("addEss", new DummyManagedSymmetricEss("ess1")) //
@@ -99,7 +99,7 @@ public class EssClusterImplTest {
 	}
 
 	@Test
-	public void testSoc() throws Exception {
+	void testSoc() throws Exception {
 		new ComponentTest(new EssClusterImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("addEss", new DummyManagedSymmetricEss("ess1").withCapacity(50000)) //
@@ -126,7 +126,7 @@ public class EssClusterImplTest {
 	}
 
 	@Test
-	public void testStartStop() throws Exception {
+	void testStartStop() throws Exception {
 		new ComponentTest(new EssClusterImpl()) //
 				.addReference("power", new DummyPower()) //
 				.addReference("addEss", new DummyManagedSymmetricEss("ess1")) //
@@ -157,7 +157,7 @@ public class EssClusterImplTest {
 	}
 
 	@Test
-	public void testCalculateMinPowerPrecision() {
+	void testCalculateMinPowerPrecision() {
 		assertEquals(1, EssClusterImpl.calculateMinPowerPrecision(List.of(//
 				new DummyManagedSymmetricEss("ess0") //
 						.withPowerPrecision(0), //

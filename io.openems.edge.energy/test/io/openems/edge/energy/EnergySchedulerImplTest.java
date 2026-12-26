@@ -70,7 +70,7 @@ import io.openems.edge.timedata.test.DummyTimedata;
 import io.openems.edge.timeofusetariff.test.DummyTariffManager;
 import io.openems.edge.timeofusetariff.test.DummyTimeOfUseTariffProvider;
 
-public class EnergySchedulerImplTest {
+class EnergySchedulerImplTest {
 
 	@Test
 	void test() throws Exception {

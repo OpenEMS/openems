@@ -15,11 +15,17 @@ export class ModalButtonsComponent extends AbstractModalLine {
     public _buttons!: ButtonLabel[];
 
     @Input({ required: true }) set buttons(value: ButtonLabel[]) {
-        this._buttons = value.map((button) => ({
-            ...button,
-            icon: button.icon ? (Array.isArray(button.icon) ? button.icon : [button.icon]) : [],
-            callback: button.callback ?? (() => {}),
-        }));
+        this._buttons = value.map((button) => {
+            let icon: Icon[] = [];
+            if (button.icon) {
+                icon = Array.isArray(button.icon) ? button.icon : [button.icon];
+            }
+            return {
+                ...button,
+                icon,
+                callback: button.callback ?? (() => {}),
+            };
+        });
     }
 }
 

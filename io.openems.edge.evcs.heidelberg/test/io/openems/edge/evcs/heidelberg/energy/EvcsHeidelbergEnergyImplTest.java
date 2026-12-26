@@ -1,6 +1,6 @@
 package io.openems.edge.evcs.heidelberg.energy;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -9,10 +9,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evcs.api.Evcs;
 import io.openems.edge.meter.api.PhaseRotation;
 
-public class EvcsHeidelbergEnergyImplTest {
+class EvcsHeidelbergEnergyImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new EvcsHeidelbergEnergyImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

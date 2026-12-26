@@ -3,7 +3,7 @@ package io.openems.edge.timedata.influxdb;
 import static io.openems.common.channel.PersistencePriority.MEDIUM;
 import static io.openems.shared.influxdb.QueryLanguageConfig.INFLUX_QL;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.oem.DummyOpenemsEdgeOem;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -11,10 +11,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyCycle;
 
-public class TimedataInfluxDbImplTest {
+class TimedataInfluxDbImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new TimedataInfluxDbImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("cycle", new DummyCycle(1000)) //

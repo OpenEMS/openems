@@ -6,7 +6,7 @@ import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT0;
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT1;
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT2;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -14,10 +14,10 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerGenericJsonLogicImplTest2 {
+class ControllerGenericJsonLogicImplTest2 {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerGenericJsonLogicImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummySum()) //

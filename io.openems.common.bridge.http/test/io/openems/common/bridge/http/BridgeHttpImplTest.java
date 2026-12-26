@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpExecutor;
 import io.openems.common.bridge.http.dummy.DummyEndpointFetcher;
 
-public class BridgeHttpImplTest {
+class BridgeHttpImplTest {
 
 	@Test
 	void setMaximumPoolSize() {

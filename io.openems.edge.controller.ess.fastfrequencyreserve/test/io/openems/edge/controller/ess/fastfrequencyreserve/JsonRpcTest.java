@@ -1,7 +1,6 @@
 package io.openems.edge.controller.ess.fastfrequencyreserve;
 
 import java.net.URI;
-//import org.junit.Test;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -19,7 +18,7 @@ import io.openems.edge.controller.ess.fastfrequencyreserve.jsonrpc.SetActivateFa
  * the B2bWebsocket component via Apache Felix. Afterwards uncomment the "@Test"
  * annotations below and execute the Tests.
  */
-public class JsonRpcTest {
+class JsonRpcTest {
 
 	private static final String URI = "ws://localhost:8076";
 	private static final String USERNAME = "user";
@@ -43,7 +42,7 @@ public class JsonRpcTest {
 	 * @throws InterruptedException interrupted exception.
 	 */
 	// @Test
-	public void testActivateFastFreqReserveSchedule() throws URISyntaxException, InterruptedException {
+	void testActivateFastFreqReserveSchedule() throws URISyntaxException, InterruptedException {
 		var client = JsonRpcTest.prepareTestClient();
 
 		var request = new SetActivateFastFreqReserveRequest("edge0");

@@ -13,7 +13,7 @@ public enum ResponseStatusCode {
 	FILE_ERROR, //
 	ERROR_DURING_UPDATE, //
 	UPDATE_FINISHED, //
-
+	DUPLICATE_FILE_PACKAGE, //
 	;
 
 	public int getStatusCode() {

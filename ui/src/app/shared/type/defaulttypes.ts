@@ -239,24 +239,25 @@ export namespace DefaultTypes {
                         ", " +
                         format(new Date(), translate.instant("GENERAL.DATE_FORMAT"))
                     );
-                } else if (isSameDay(this.from, subDays(new Date(), 1))) {
+                }
+                if (isSameDay(this.from, subDays(new Date(), 1))) {
                     // Selected YESTERDAY
                     return (
                         translate.instant("EDGE.HISTORY.YESTERDAY") +
                         ", " +
                         format(this.from, translate.instant("GENERAL.DATE_FORMAT"))
                     );
-                } else {
-                    // Selected one single day
-                    return (
-                        HistoryPeriod.getTranslatedDayString(translate, this.from) +
-                        ", " +
-                        translate.instant("EDGE.HISTORY.SELECTED_DAY", {
-                            value: format(this.from, translate.instant("GENERAL.DATE_FORMAT")),
-                        })
-                    );
                 }
-            } else if (
+                // Selected one single day
+                return (
+                    HistoryPeriod.getTranslatedDayString(translate, this.from) +
+                    ", " +
+                    translate.instant("EDGE.HISTORY.SELECTED_DAY", {
+                        value: format(this.from, translate.instant("GENERAL.DATE_FORMAT")),
+                    })
+                );
+            }
+            if (
                 isSameMonth(this.from, this.to) &&
                 isSameDay(this.from, startOfMonth(this.from)) &&
                 isSameDay(this.to, endOfMonth(this.to))
@@ -265,18 +266,17 @@ export namespace DefaultTypes {
                 return HistoryPeriod.getTranslatedMonthString(translate, this.from) + " " + getYear(this.from);
             }
             // Selected one year
-            else if (
+            if (
                 isSameYear(this.from, this.to) &&
                 isSameDay(this.from, startOfYear(this.from)) &&
                 isSameDay(this.to, endOfYear(this.to))
             ) {
                 return getYear(this.from).toString();
-            } else {
-                return translate.instant("GENERAL.PERIOD_FROM_TO", {
-                    value1: format(this.from, translate.instant("GENERAL.DATE_FORMAT")),
-                    value2: format(this.to, translate.instant("GENERAL.DATE_FORMAT")),
-                });
             }
+            return translate.instant("GENERAL.PERIOD_FROM_TO", {
+                value1: format(this.from, translate.instant("GENERAL.DATE_FORMAT")),
+                value2: format(this.to, translate.instant("GENERAL.DATE_FORMAT")),
+            });
         }
 
         /**
