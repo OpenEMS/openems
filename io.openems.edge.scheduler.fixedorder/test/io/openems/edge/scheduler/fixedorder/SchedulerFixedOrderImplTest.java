@@ -43,6 +43,30 @@ class SchedulerFixedOrderImplTest {
 		test.deactivate();
 	}
 
+	@Test
+	void testConfigChangeDuringIteration() throws Exception {
+		var scheduler = new SchedulerFixedOrderImpl();
+		var test = new ComponentTest(scheduler) //
+				.activate(MyConfig.create() //
+						.setId(SCHEDULER_ID) //
+						.setControllersIds(CTRL0_ID, CTRL1_ID) //
+						.build());
+		try {
+			var cycle = scheduler.getControllers().iterator();
+			assertEquals(CTRL0_ID, cycle.next());
+
+			test.modified(MyConfig.create() //
+					.setId(SCHEDULER_ID) //
+					.setControllersIds(CTRL2_ID) //
+					.build());
+
+			assertEquals(CTRL1_ID, cycle.next());
+			assertEquals(List.of(CTRL2_ID), getControllerIds(scheduler));
+		} finally {
+			test.deactivate();
+		}
+	}
+
 	private static List<String> getControllerIds(Scheduler scheduler) throws OpenemsNamedException {
 		return scheduler.getControllers().stream() //
 				.collect(Collectors.toList());
