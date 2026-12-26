@@ -47,6 +47,7 @@ public class GocBuilder {
 	private ComponentManager componentManager;
 	private Meta meta;
 	private Environment environment;
+	private Integer essRoundTripEfficiency;
 	private ImmutableList<EnergyScheduleHandler> eshs;
 	private Sum sum;
 	private PredictorManager predictorManager;
@@ -86,6 +87,21 @@ public class GocBuilder {
 	 */
 	public GocBuilder setEnvironment(Environment environment) {
 		this.environment = environment;
+		return this;
+	}
+
+	/**
+	 * The round-trip efficiency of the ESS.
+	 *
+	 * @param essRoundTripEfficiency the round-trip efficiency in [%] (AC to AC);
+	 *                               values outside 1..100 use the built-in
+	 *                               charging efficiency model
+	 * @return myself
+	 */
+	public GocBuilder setEssRoundTripEfficiency(int essRoundTripEfficiency) {
+		this.essRoundTripEfficiency = essRoundTripEfficiency > 0 && essRoundTripEfficiency <= 100 //
+				? essRoundTripEfficiency //
+				: null;
 		return this;
 	}
 
@@ -248,7 +264,8 @@ public class GocBuilder {
 				essInitialEnergy, //
 				essCapacity, //
 				abs(maxChargePower), //
-				maxDischargePower);
+				maxDischargePower, //
+				this.essRoundTripEfficiency);
 	}
 
 	private Periods buildPeriods(//

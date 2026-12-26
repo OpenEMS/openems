@@ -20,5 +20,10 @@ import io.openems.edge.energy.api.LogVerbosity;
 	@AttributeDefinition(name = "Environment", description = "")
 	Environment environment() default Environment.PRODUCTION;
 
+	@AttributeDefinition(name = "ESS round-trip efficiency [%]", description = "Round-trip efficiency of the ESS "
+			+ "(AC to AC) in percent, e.g. measured over a longer period. Energy charged from the grid is then valued "
+			+ "with 100 / efficiency. 0 = use the built-in model (90 % at 0.2 C, losses depending on the charge power)")
+	int essRoundTripEfficiency() default 0;
+
 	String webconsole_configurationFactory_nameHint() default "Core Energy Scheduler";
 }

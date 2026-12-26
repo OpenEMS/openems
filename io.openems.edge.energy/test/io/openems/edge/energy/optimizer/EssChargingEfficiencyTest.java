@@ -31,6 +31,25 @@ class EssChargingEfficiencyTest {
 		assertEquals(expectedFactor, result, 1e-3);
 	}
 
+	@ParameterizedTest(name = "round-trip efficiency {0} % -> efficiency factor {1}")
+	@CsvSource({ //
+			"100, 1.0", //
+			"90,  1.111", //
+			"78,  1.282", //
+			"50,  2.0" //
+	})
+	void shouldCalculateEfficiencyFactorForRoundTripEfficiency(int roundTripEfficiency, double expectedFactor) {
+		assertEquals(expectedFactor, EssChargingEfficiency.calculateEfficiencyFactor(roundTripEfficiency), 1e-3);
+	}
+
+	@ParameterizedTest(name = "round-trip efficiency {0} % is rejected")
+	@CsvSource({ "0", "-10", "101" })
+	void shouldRejectInvalidRoundTripEfficiency(int roundTripEfficiency) {
+		assertThrows(//
+				IllegalArgumentException.class, //
+				() -> EssChargingEfficiency.calculateEfficiencyFactor(roundTripEfficiency));
+	}
+
 	@Test
 	void shouldRejectNegativeChargePower() {
 		assertThrows(//

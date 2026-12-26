@@ -142,6 +142,7 @@ public class EnergySchedulerImpl extends AbstractOpenemsComponent
 				.setComponentManager(this.componentManager) //
 				.setMeta(this.meta) //
 				.setEnvironment(this.config.environment()) //
+				.setEssRoundTripEfficiency(this.config.essRoundTripEfficiency()) //
 				.setEnergyScheduleHandlers(eshs) //
 				.setSum(this.sum) //
 				.setPredictorManager(this.predictorManager) //

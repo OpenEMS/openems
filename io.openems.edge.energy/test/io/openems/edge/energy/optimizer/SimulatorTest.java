@@ -351,6 +351,24 @@ public class SimulatorTest {
 	}
 
 	@Test
+	void testSimulation_shouldUseConfiguredRoundTripEfficiency_whenChargingFromGrid() {
+		final double builtInModel = getChargeFromGridCost(null);
+		final double lossless = getChargeFromGridCost(100);
+		final double lowEfficiency = getChargeFromGridCost(50);
+
+		assertTrue(lossless < builtInModel);
+		assertTrue(lowEfficiency > builtInModel);
+	}
+
+	private static double getChargeFromGridCost(Integer roundTripEfficiency) {
+		final var goc = createSinglePeriodContextWithGridBuyPrice(100.0, roundTripEfficiency);
+		final var modeCombinations = ModeCombinations.fromGlobalOptimizationContext(goc);
+		final int chargeGridModeIndex = findModeCombinationIndex(modeCombinations, "CHARGE_FROM_GRID_25");
+		return SimulationResult.fromQuarters(goc, new int[] { chargeGridModeIndex }, 0, 0) //
+				.fitness().gridBuyCostScore();
+	}
+
+	@Test
 	void testSimulate_shouldCallPreProcessPeriodOnlyOncePerPeriod() {
 		final var preProcessCalls = new AtomicInteger();
 		final var beforeMode = new AtomicReference<Esh2State>();
@@ -405,6 +423,11 @@ public class SimulatorTest {
 	}
 
 	private static GlobalOptimizationContext createSinglePeriodContextWithGridBuyPrice(double price) {
+		return createSinglePeriodContextWithGridBuyPrice(price, null);
+	}
+
+	private static GlobalOptimizationContext createSinglePeriodContextWithGridBuyPrice(double price,
+			Integer roundTripEfficiency) {
 		final var eshs = ImmutableList.<EnergyScheduleHandler>of(ESH0, ESH_ESS_SINGLE_CTRL);
 		final var periods = Periods.builder(Environment.TEST) //
 				.addPeriodIfValid(//
@@ -432,7 +455,8 @@ public class SimulatorTest {
 						2_200, //
 						22_000, //
 						16_000, //
-						16_000), //
+						16_000, //
+						roundTripEfficiency), //
 				periods);
 	}
 }
