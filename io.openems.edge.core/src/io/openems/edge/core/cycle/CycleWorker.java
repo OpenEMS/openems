@@ -131,17 +131,20 @@ public class CycleWorker extends AbstractWorker {
 	 * @param required the required verbosity to measure this step
 	 * @param name     the name for the measurement log
 	 * @param runnable the task to execute
+	 * @return {@code true} if the step completed without throwing an exception
 	 */
-	private void executeCycleStep(CycleLogVerbosity current, CycleLogVerbosity required, String name,
+	private boolean executeCycleStep(CycleLogVerbosity current, CycleLogVerbosity required, String name,
 			ThrowingRunnable<Exception> runnable) {
 		try {
 			if (current.ordinal() < required.ordinal()) {
 				runnable.run();
-				return;
+			} else {
+				DebugUtils.measure(this.log, name, runnable);
 			}
-			DebugUtils.measure(this.log, name, runnable);
+			return true;
 		} catch (Exception e) {
 			this.log.warn("Error in Cycle-Step [" + name + "]: " + e.getMessage(), e);
+			return false;
 		}
 	}
 
@@ -182,9 +185,9 @@ public class CycleWorker extends AbstractWorker {
 					}
 
 					try {
-						this.executeCycleStep(verbosity, CycleLogVerbosity.CONTROLLERS,
+						var success = this.executeCycleStep(verbosity, CycleLogVerbosity.CONTROLLERS,
 								"Controller [" + controller.id() + "]", controller::run);
-						controller._setRunFailed(false);
+						controller._setRunFailed(!success);
 
 					} catch (Exception e) {
 						this.parent.logWarn(this.log, "Error in Controller [" + controller.id() + "]. "
