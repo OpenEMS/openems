@@ -1,0 +1,7 @@
+= Octopus Energy Dynamic (Grid-Buy)
+
+Retrieves the account-specific quarter-hourly prices of the dynamic tariff from the Octopus Energy Kraken GraphQL API (`Tariff.Octopus.Dynamic.GridBuy`). Login uses the Octopus account email and password; the API token is obtained automatically and renewed when it expires. If the configured credentials are rejected, the next attempt is made after 12 hours or when the configuration is changed.
+
+Currently only Germany is supported; the other countries are prepared but not yet tested.
+
+https://github.com/OpenEMS/openems/tree/develop/io.openems.edge.timeofusetariff.octopus[Source Code icon:github[]]
