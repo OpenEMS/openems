@@ -225,6 +225,7 @@ class EvseEnergySchedulerTest {
 				cmp -> EvseEnergyScheduler.buildEnergyScheduleHandler(cmp, () -> clock,
 						() -> EvseEnergyScheduler.ClusterEshConfig.from(DistributionStrategy.EQUAL_POWER,
 								LogVerbosity.NONE,
+								false, // surplusEssHasPriority
 								ImmutableList.of(capped.getParams(), fixed.getParams(), stopped.getParams()))));
 		final var period = EnergyScheduleTester.from(ctrl.getEnergyScheduleHandler()).simulatePeriodIndex(0, 0);
 
