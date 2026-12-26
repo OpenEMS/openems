@@ -70,4 +70,14 @@ public class LinearSolverUtil {
 		Arrays.fill(cos, 1);
 		return new LinearObjectiveFunction(cos, 0);
 	}
+
+	/**
+	 * Gets a zero objective function for feasibility checks.
+	 *
+	 * @param noOfCoefficients the number of coefficients
+	 * @return a {@link LinearObjectiveFunction} with all zero coefficients
+	 */
+	public static LinearObjectiveFunction getZeroObjectiveFunction(int noOfCoefficients) {
+		return new LinearObjectiveFunction(LinearSolverUtil.generateEmptyCoefficientsArray(noOfCoefficients), 0);
+	}
 }
