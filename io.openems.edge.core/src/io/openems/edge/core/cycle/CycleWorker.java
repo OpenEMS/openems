@@ -135,14 +135,29 @@ public class CycleWorker extends AbstractWorker {
 	private void executeCycleStep(CycleLogVerbosity current, CycleLogVerbosity required, String name,
 			ThrowingRunnable<Exception> runnable) {
 		try {
-			if (current.ordinal() < required.ordinal()) {
-				runnable.run();
-				return;
-			}
-			DebugUtils.measure(this.log, name, runnable);
+			this.executeCycleStepOrThrow(current, required, name, runnable);
 		} catch (Exception e) {
 			this.log.warn("Error in Cycle-Step [" + name + "]: " + e.getMessage(), e);
 		}
+	}
+
+	/**
+	 * Executes a Cycle-Step with optional measurement and propagates errors to the
+	 * caller.
+	 * 
+	 * @param current  the current cycle log verbosity
+	 * @param required the required verbosity to measure this step
+	 * @param name     the name for the measurement log
+	 * @param runnable the task to execute
+	 * @throws Exception on error in the task
+	 */
+	private void executeCycleStepOrThrow(CycleLogVerbosity current, CycleLogVerbosity required, String name,
+			ThrowingRunnable<Exception> runnable) throws Exception {
+		if (current.ordinal() < required.ordinal()) {
+			runnable.run();
+			return;
+		}
+		DebugUtils.measure(this.log, name, runnable);
 	}
 
 	private void triggerEvent(CycleLogVerbosity verbosity, String topic) {
@@ -182,7 +197,7 @@ public class CycleWorker extends AbstractWorker {
 					}
 
 					try {
-						this.executeCycleStep(verbosity, CycleLogVerbosity.CONTROLLERS,
+						this.executeCycleStepOrThrow(verbosity, CycleLogVerbosity.CONTROLLERS,
 								"Controller [" + controller.id() + "]", controller::run);
 						controller._setRunFailed(false);
 
