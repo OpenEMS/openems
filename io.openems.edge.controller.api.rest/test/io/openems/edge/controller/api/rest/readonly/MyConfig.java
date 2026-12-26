@@ -5,7 +5,7 @@ import io.openems.common.test.AbstractComponentConfig;
 @SuppressWarnings("all")
 public class MyConfig extends AbstractComponentConfig implements Config {
 
-	protected static class Builder {
+	public static class Builder {
 		private String id;
 		private boolean enabled;
 		private int port;
@@ -45,7 +45,12 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		}
 	}
 
-	protected static Builder create() {
+	/**
+	 * Creates a Config builder.
+	 *
+	 * @return a {@link Builder}
+	 */
+	public static Builder create() {
 		return new Builder();
 	}
 
