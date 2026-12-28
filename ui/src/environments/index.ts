@@ -7,6 +7,7 @@ import { DefaultTypes } from "../app/shared/type/defaulttypes";
 export { environment } from "./dummy";
 
 export type Theme = "OpenEMS" | "FENECON" | "FENECONBeta" | "Heckert";
+export type EdgeLogin = "PasswordOnly" | "UsernameAndPassword";
 export type BaseMeta = Pick<Environment, "icons" | "api" | "links" | "images">;
 
 export interface Environment {
@@ -19,6 +20,7 @@ export interface Environment {
 
     readonly url: string;
     readonly backend: DefaultTypes.Backend;
+    readonly edgeLogin?: EdgeLogin;
 
     readonly production: boolean;
     debugMode: boolean;

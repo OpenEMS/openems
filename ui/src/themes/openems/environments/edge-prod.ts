@@ -1,14 +1,14 @@
-import { Environment , getWebsocketScheme } from "src/environments";
+import { Environment, getWebsocketScheme } from "src/environments";
 import { theme } from "./theme";
 
 export const environment: Environment = {
-    ...theme, ...{
-
+    ...theme,
+    ...{
         backend: "OpenEMS Edge",
         url: `${getWebsocketScheme()}://${location.hostname}:8075`,
 
         production: true,
         debugMode: false,
-        fullLogin: false
+        edgeLogin: "PasswordOnly",
     },
 };
