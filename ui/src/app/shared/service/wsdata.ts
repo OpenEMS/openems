@@ -1,19 +1,19 @@
-// @ts-strict-ignore
 import { format } from "date-fns";
 import { WebSocketSubject } from "rxjs/webSocket";
 import { environment } from "src/environments";
-import { JsonrpcNotification, JsonrpcRequest, JsonrpcResponse, JsonrpcResponseError, JsonrpcResponseSuccess, } from "../jsonrpc/base";
+import { JsonrpcMessage, JsonrpcNotification, JsonrpcRequest, JsonrpcResponse, JsonrpcResponseError, JsonrpcResponseSuccess, } from "../jsonrpc/base";
 import { AuthenticateWithPasswordRequest } from "../jsonrpc/request/authenticateWithPasswordRequest";
 import { EdgeRpcRequest } from "../jsonrpc/request/edgeRpcRequest";
 
 export class WsData {
     // Holds Promises for JSON-RPC Requests. Id is a UUID.
-    private requestPromises: {
-        [id: string]: {
-            resolve: (value?: JsonrpcResponseSuccess | PromiseLike<JsonrpcResponseSuccess>) => void;
-            reject: (reason?: JsonrpcResponseError) => void;
-        };
-    } = {};
+    private requestPromises: Record<
+        string,
+        {
+            resolve: (value: JsonrpcResponseSuccess) => void;
+            reject: (reason?: unknown) => void;
+        }
+    > = {};
 
     /**
      * Sends a JSON-RPC request to a Websocket and registers a callback.
@@ -22,7 +22,7 @@ export class WsData {
      * @param request
      */
     public sendRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
-        ws: WebSocketSubject<any>,
+        ws: WebSocketSubject<JsonrpcMessage>,
         request: JsonrpcRequest,
     ): Promise<T> {
         if (environment.debugMode) {
@@ -46,38 +46,41 @@ export class WsData {
         const sanitizedRequest: Exclude<JsonrpcRequest, "requiredState"> = request;
 
         // create Promise
-        let promiseResolve: (value?: JsonrpcResponseSuccess | PromiseLike<JsonrpcResponseSuccess>) => void;
-        let promiseReject: (reason?: any) => void;
         const promise = new Promise<T>((resolve, reject) => {
-            promiseResolve = resolve;
-            promiseReject = reject;
-        });
-
-        // check for existing Promise with this JSON-RPC Request ID
-        if (sanitizedRequest.id in this.requestPromises) {
-            promiseReject("ID already exists"); // TODO JSONRPC_ID_NOT_UNIQUE(4000)
-        } else {
-            this.requestPromises[sanitizedRequest.id] = { resolve: promiseResolve, reject: promiseReject };
-            ws.next(sanitizedRequest);
-        }
-
-        promise.then((response) => {
-            if (environment.debugMode) {
-                if (sanitizedRequest instanceof EdgeRpcRequest) {
-                    console.info(
-                        this.getLogPrefix() +
-                            " Response     [" +
-                            sanitizedRequest.params.payload.method +
-                            ":" +
-                            sanitizedRequest.params.edgeId +
-                            "]",
-                        response.result["payload"]["result"],
-                    );
-                } else {
-                    console.info(this.getLogPrefix() + " Response     [" + request.method + "]", response.result);
-                }
+            // check for existing Promise with this JSON-RPC Request ID
+            if (sanitizedRequest.id in this.requestPromises) {
+                reject("ID already exists"); // TODO JSONRPC_ID_NOT_UNIQUE(4000)
+            } else {
+                this.requestPromises[sanitizedRequest.id] = {
+                    resolve: (value) => resolve(value as T),
+                    reject,
+                };
+                ws.next(sanitizedRequest);
             }
         });
+
+        promise.then(
+            (response) => {
+                if (environment.debugMode) {
+                    if (sanitizedRequest instanceof EdgeRpcRequest) {
+                        console.info(
+                            this.getLogPrefix() +
+                                " Response     [" +
+                                sanitizedRequest.params.payload.method +
+                                ":" +
+                                sanitizedRequest.params.edgeId +
+                                "]",
+                            this.getEdgeRpcResult(response.result),
+                        );
+                    } else {
+                        console.info(this.getLogPrefix() + " Response     [" + request.method + "]", response.result);
+                    }
+                }
+            },
+            () => {
+                // Rejection is propagated to callers via the returned promise
+            },
+        );
 
         return promise;
     }
@@ -88,7 +91,7 @@ export class WsData {
      * @param ws
      * @param notification
      */
-    public sendNotification(ws: WebSocketSubject<any>, notification: JsonrpcNotification) {
+    public sendNotification(ws: WebSocketSubject<JsonrpcMessage>, notification: JsonrpcNotification) {
         ws.next(notification);
     }
 
@@ -122,6 +125,18 @@ export class WsData {
             // TODO throw exception
             console.warn("Got Response without Request", response);
         }
+    }
+
+    private getEdgeRpcResult(result: object): unknown {
+        if (
+            "payload" in result &&
+            typeof result.payload === "object" &&
+            result.payload !== null &&
+            "result" in result.payload
+        ) {
+            return result.payload.result;
+        }
+        return result;
     }
 
     private getLogPrefix(): string {

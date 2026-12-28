@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { inject, Injectable, Injector, signal, WritableSignal } from "@angular/core";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
@@ -18,7 +17,7 @@ import { Service, Websocket } from "./shared/shared";
 export class PlatFormService {
     public static readonly platform: string = Capacitor.getPlatform();
 
-    public static isActive: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(null);
+    public static isActive: BehaviorSubject<boolean | null> = new BehaviorSubject<boolean | null>(null);
     public static notifications: Map<string, { subscribe: JsonrpcRequest; unsubscribe: JsonrpcRequest }> = new Map();
 
     public isActiveAgain: WritableSignal<boolean> = signal(false);
@@ -210,7 +209,7 @@ class Device {
     public async sendRequest(
         req: GetSetupProtocolRequest,
         websocket: Websocket,
-    ): Promise<Base64PayloadResponse> | null {
+    ): Promise<Base64PayloadResponse | null> {
         if (!this.hasFileWritePermissions()) {
             return null;
         }

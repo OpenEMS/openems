@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit } from "@angular/core";
 import { Meta, Title } from "@angular/platform-browser";
 import { Router } from "@angular/router";
@@ -15,6 +14,7 @@ import { UserService } from "./shared/service/user.service";
 import { Service, UserPermission, Websocket } from "./shared/shared";
 import { TutorialTargetId } from "./shared/tour/tutorial-target-id";
 import { Language } from "./shared/type/language";
+import { JsonUtils } from "./shared/utils/json/json-utils";
 
 @Component({
     selector: "app-root",
@@ -23,12 +23,9 @@ import { Language } from "./shared/type/language";
     standalone: false,
 })
 export class AppComponent implements OnInit, OnDestroy {
-    public environment = environment;
-    public backUrl: string | boolean = "/";
-    public enableSideMenu: boolean;
-    public isSystemLogEnabled: boolean = false;
-
-    protected isSmartphone: boolean = false;
+    private readonly environment = environment;
+    private isSystemLogEnabled: boolean = false;
+    private isSmartphone: boolean = false;
 
     private readonly tutorialTargetId = TutorialTargetId;
     private ngUnsubscribe: Subject<void> = new Subject<void>();
@@ -53,17 +50,17 @@ export class AppComponent implements OnInit, OnDestroy {
 
     constructor(
         private platform: Platform,
-        public menu: MenuController,
-        public modalCtrl: ModalController,
-        public router: Router,
-        public service: Service,
-        public toastController: ToastController,
-        public websocket: Websocket,
+        private menu: MenuController,
+        private modalCtrl: ModalController,
+        private router: Router,
+        private service: Service,
+        private toastController: ToastController,
+        private websocket: Websocket,
         private meta: Meta,
         private appService: PlatFormService,
         private title: Title,
-        protected navigationService: NavigationService,
-        protected navCtrl: NavController,
+        private navigationService: NavigationService,
+        private navCtrl: NavController,
         private routeService: RouteService,
         private layoutRefresh: LayoutRefreshService,
     ) {
@@ -96,25 +93,16 @@ export class AppComponent implements OnInit, OnDestroy {
         SplashScreen.hide();
     }
 
-    public navigateToUser() {
-        const prev = this.routeService.getCurrentUrl();
-        const base = prev.replace(/^\//, "");
-        const userUrl = base + "/user";
-
-        this.navCtrl.navigateRoot(userUrl);
-        this.menu.close();
-    }
-
-    ngOnDestroy() {
+    public ngOnDestroy(): void {
         this.ngUnsubscribe.next();
         this.ngUnsubscribe.complete();
         this.subscription.unsubscribe();
     }
 
-    ngOnInit() {
-        // Checks if sessionStorage is not null, undefined or empty string
-        if (localStorage.getItem("DEBUGMODE")) {
-            this.environment.debugMode = JSON.parse(localStorage.getItem("DEBUGMODE"));
+    public ngOnInit(): void {
+        const debugMode = JsonUtils.safeJsonParse<boolean>(localStorage.getItem("DEBUGMODE"));
+        if (typeof debugMode === "boolean") {
+            this.environment.debugMode = debugMode;
         }
 
         this.service.notificationEvent.pipe(takeUntil(this.ngUnsubscribe)).subscribe(async (notification) => {
@@ -143,11 +131,20 @@ export class AppComponent implements OnInit, OnDestroy {
         this.title.setTitle(environment.edgeShortName);
     }
 
+    private navigateToUser(): void {
+        const prev = this.routeService.getCurrentUrl() ?? "";
+        const base = prev.replace(/^\//, "");
+        const userUrl = base + "/user";
+
+        this.navCtrl.navigateRoot(userUrl);
+        this.menu.close();
+    }
+
     /**
      * Called by the router-outlet (activate) event on every route change. Triggers a delayed window resize so chart
      * components recalculate their dimensions (WCAG 1.4.4 compliance).
      */
-    private onActivate(_event: any): void {
+    private onActivate(_event: unknown): void {
         this.layoutRefresh.request(300);
     }
 }
