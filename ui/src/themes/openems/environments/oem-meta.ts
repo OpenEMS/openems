@@ -1,4 +1,4 @@
-import { alertCircleOutline, analyticsOutline, bagCheckOutline, calendarOutline, checkmarkDoneCircleOutline, cogOutline, flame, heart, heartOutline, homeOutline, informationCircleOutline, personOutline, removeOutline, reorderThreeOutline, timerOutline, warningOutline, } from "ionicons/icons";
+import { alertCircleOutline, analytics, analyticsOutline, bagCheckOutline, calendar, calendarOutline, checkmarkDoneCircleOutline, cogOutline, flame, heart, heartOutline, home, homeOutline, informationCircleOutline, person, personOutline, removeOutline, reorderThreeOutline, timerOutline, warningOutline, } from "ionicons/icons";
 import { BaseMeta } from "src/environments";
 
 export const OemMeta: BaseMeta = {
@@ -12,8 +12,10 @@ export const OemMeta: BaseMeta = {
     icons: {
         COMMON: {
             USER: personOutline,
+            USER_FILLED: person,
             SETTINGS: cogOutline,
             COCKPIT: homeOutline,
+            COCKPIT_FILLED: home,
             CONSUMPTION: "assets/img/icon/consumption.svg",
             SELFCONSUMPTION: bagCheckOutline,
             GENERATOR: "assets/img/icon/generator.svg",
@@ -25,6 +27,7 @@ export const OemMeta: BaseMeta = {
             PRODUCTION: "assets/img/icon/production.svg",
             STORAGE: "assets/img/icon/storage.svg",
             SCHEDULE: analyticsOutline,
+            SCHEDULE_FILLED: analytics,
             WEATHER: {
                 CLEAR_DAY: "assets/img/icon/clear_day.svg",
                 CLEAR_NIGHT: "assets/img/icon/clear_night.svg",
@@ -64,6 +67,7 @@ export const OemMeta: BaseMeta = {
         },
         BATTERY_EXTENSION: null,
         ENERGY_JOURNEY: calendarOutline,
+        ENERGY_JOURNEY_FILLED: calendar,
         WRAP_UP: null,
     },
     images: {
@@ -179,8 +183,6 @@ export const OemMeta: BaseMeta = {
             CONTROLLER_API_REST_READ: "io.openems.edge.controller.api.rest/readme.adoc",
             CONTROLLER_API_REST_READWRITE: "io.openems.edge.controller.api.rest/readme.adoc",
             EVCS_KEBA: "io.openems.edge.evse.chargepoint.keba/readme.adoc",
-            EVCS_KEBA_HELP:
-                "https://github.com/OpenEMS/openems/blob/develop/io.openems.edge.evse.chargepoint.keba/readme.adoc",
             EVCS_HARDY_BARTH: "io.openems.edge.evse.chargepoint.hardybarth/readme.adoc",
             EVCS_MENNEKES: "io.openems.edge.evse.chargepoint.mennekes/readme.adoc",
             EVSE_ALFEN: "io.openems.edge.evse.chargepoint.alfen/readme.adoc",

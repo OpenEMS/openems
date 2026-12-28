@@ -1,14 +1,14 @@
 package io.openems.edge.ess.core.power.v1;
 
 import static io.openems.edge.ess.power.api.SolverStrategy.OPTIMIZE_BY_KEEPING_ALL_NEAR_EQUAL;
-import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.Level;
 import io.openems.common.test.DummyConfigurationAdmin;
@@ -20,23 +20,23 @@ import io.openems.edge.ess.core.power.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class KeepAllNearEqualTest {
+class KeepAllNearEqualTest {
 
 	private static AtomicInteger openCallbacks;
 	private static final int MAX_POWER = 92000; // in Watts
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		openCallbacks = new AtomicInteger(0);
 	}
 
-	@After
-	public void after() {
-		assertEquals("Not all Callbacks were actually called", 0, openCallbacks.get());
+	@AfterEach
+	void after() {
+		assertEquals(0, openCallbacks.get(), "Not all Callbacks were actually called");
 	}
 
 	@Test
-	public void testNearEqualStrategy() throws Exception {
+	void testNearEqualStrategy() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -230,7 +230,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testFaultConditions() throws Exception {
+	void testFaultConditions() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -348,7 +348,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testExtremePowerLimits() throws Exception {
+	void testExtremePowerLimits() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -407,7 +407,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testZeroPowerScenarios() throws Exception {
+	void testZeroPowerScenarios() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -464,7 +464,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testAsymmetricPowerLimits() throws Exception {
+	void testAsymmetricPowerLimits() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -523,7 +523,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testSingleEssCluster() throws Exception {
+	void testSingleEssCluster() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
@@ -570,7 +570,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testScenarioOne() throws Exception {
+	void testScenarioOne() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		// Test extreme asymmetric limits
@@ -614,7 +614,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testUndefinedSoc() throws Exception {
+	void testUndefinedSoc() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		// Test extreme asymmetric limits
@@ -659,7 +659,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testExtremeCasesOfEssLimits() throws Exception {
+	void testExtremeCasesOfEssLimits() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		// Test extreme asymmetric limits
@@ -739,7 +739,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testEqualDistributionWithSimilarLimits() throws Exception {
+	void testEqualDistributionWithSimilarLimits() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 
 		var p1 = calculateAllowedPower(50); // [-46000, 46000]
@@ -790,8 +790,8 @@ public class KeepAllNearEqualTest {
 		openCallbacks.incrementAndGet();
 		ess.withSymmetricApplyPowerCallback(record -> {
 			openCallbacks.decrementAndGet();
-			assertEquals(description + " for " + ess.id(), p, record.activePower());
-			assertEquals(description + " for " + ess.id(), q, record.reactivePower());
+			assertEquals(p, record.activePower(), description + " for " + ess.id());
+			assertEquals(q, record.reactivePower(), description + " for " + ess.id());
 		});
 	}
 
@@ -818,7 +818,7 @@ public class KeepAllNearEqualTest {
 	}
 
 	@Test
-	public void testCalculateAllowedPower() throws Exception {
+	void testCalculateAllowedPower() throws Exception {
 		var p = calculateAllowedPower(50);
 		var expected = new int[] { -46000, 46000 };
 		assertArrayEquals(expected, p);

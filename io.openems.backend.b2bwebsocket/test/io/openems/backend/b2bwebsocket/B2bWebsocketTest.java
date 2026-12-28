@@ -1,9 +1,9 @@
 package io.openems.backend.b2bwebsocket;
 
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -22,8 +22,8 @@ import io.openems.common.types.ChannelAddress;
  * the B2bWebsocket component via Apache Felix. Afterwards run this App via
  * main().
  */
-@Ignore("Not a test, but a test application for B2B Websocket API; Only works if OpenEMS Backend is running")
-public class B2bWebsocketTest {
+@Disabled("Not a test, but a test application for B2B Websocket API; Only works if OpenEMS Backend is running")
+class B2bWebsocketTest {
 
 	private static Logger log = LoggerFactory.getLogger(B2bWebsocketTest.class);
 
@@ -32,7 +32,7 @@ public class B2bWebsocketTest {
 	private static final String PASSWORD = "password";
 
 	@Test
-	public void getEdgesStatusRequest() throws Exception {
+	void getEdgesStatusRequest() throws Exception {
 		var request = new GetEdgesStatusRequest("edge0");
 		try (final var client = TestClient.prepareAndStart(URI, USERNAME, PASSWORD)) {
 			var response = client.sendRequest(request).get();
@@ -42,7 +42,7 @@ public class B2bWebsocketTest {
 	}
 
 	@Test
-	public void getEdgeConfigRequest() throws Exception {
+	void getEdgeConfigRequest() throws Exception {
 		var request = new EdgeRpcRequest("edge0", new GetEdgeConfigRequest());
 		try (final var client = TestClient.prepareAndStart(URI, USERNAME, PASSWORD)) {
 			var response = client.sendRequest(request).get();
@@ -52,7 +52,7 @@ public class B2bWebsocketTest {
 	}
 
 	@Test
-	public void getEdgesChannelsValuesRequest() throws Exception {
+	void getEdgesChannelsValuesRequest() throws Exception {
 		var request = new GetEdgesChannelsValuesRequest();
 		request.addEdgeId("edge0");
 		request.addChannel(new ChannelAddress("_sum", "EssSoc"));
@@ -65,7 +65,7 @@ public class B2bWebsocketTest {
 	}
 
 	@Test
-	public void subscribeEdgesChannelsRequest() throws Exception {
+	void subscribeEdgesChannelsRequest() throws Exception {
 		var request = new SubscribeEdgesChannelsRequest(0);
 		request.addEdgeId("edge0");
 		request.addChannel(new ChannelAddress("_sum", "EssSoc"));
@@ -81,7 +81,7 @@ public class B2bWebsocketTest {
 	}
 
 	@Test
-	public void setGridConnSchedule() throws Exception {
+	void setGridConnSchedule() throws Exception {
 		var request = new SetGridConnScheduleRequest("edge0");
 		var now = System.currentTimeMillis() / 1000;
 		request.addScheduleEntry(new GridConnSchedule(now, 60, 0));

@@ -6,7 +6,7 @@ import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_
 import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_L2;
 import static io.openems.edge.meter.api.ElectricityMeter.ChannelId.ACTIVE_POWER_L3;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
@@ -15,10 +15,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerAsymmetricPeakShavingImplTest {
+class ControllerAsymmetricPeakShavingImplTest {
 
 	@Test
-	public void symmetricMeterTest() throws Exception {
+	void symmetricMeterTest() throws Exception {
 		new ControllerTest(new ControllerAsymmetricPeakShavingImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummyElectricityMeter("meter0")) //
@@ -91,7 +91,7 @@ public class ControllerAsymmetricPeakShavingImplTest {
 	}
 
 	@Test
-	public void asymmetricMeterTest() throws Exception {
+	void asymmetricMeterTest() throws Exception {
 		new ControllerTest(new ControllerAsymmetricPeakShavingImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummyElectricityMeter("meter0")) //

@@ -15,11 +15,11 @@ import { ChannelAddress, Edge, EdgeConfig, Service, Websocket } from "src/app/sh
 import { Language } from "src/app/shared/type/language";
 import { Role } from "src/app/shared/type/role";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
-import { FormUtils, OeFormControl } from "src/app/shared/utils/form/form.utils";
+import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { LiveDataService } from "../../../../livedataservice";
 import { CommonGridBuyLimitScheduleComponent } from "./buy-limit";
 import { GridLimitPayload } from "./grid-limit-payload";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -51,17 +51,7 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
 
     constructor() {
         super();
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -150,7 +140,8 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
         ];
         return {
             title: translate.instant("GRID_BUY_LIMIT.TITLE"),
-            lines: lines,
+            useCiFont: true,
+            lines,
             component: new EdgeConfig.Component("_meta"),
         };
     }
@@ -180,9 +171,7 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
         const isLimitConfigured = tasks.length > 0 || softFallback != null;
 
         return new FormGroup({
-            [CommonGridBuyLimitHomeComponent.SHOULD_CONFIGURE_POWER_LIMIT]: new OeFormControl<boolean>(
-                isLimitConfigured,
-            ).setIgnore(true),
+            [CommonGridBuyLimitHomeComponent.SHOULD_CONFIGURE_POWER_LIMIT]: new FormControl(isLimitConfigured),
             [CommonGridBuyLimitHomeComponent.SOFT_FALLBACK]: new FormControl<number | null>(softFallback),
         });
     }
@@ -195,31 +184,46 @@ export class CommonGridBuyLimitHomeComponent extends AbstractFormlyComponent<Set
         _edge: Edge | null,
     ): Promise<void> {
         fg.markAllAsTouched();
-        const edge = service.currentEdge();
+        if (fg.invalid) {
+            return;
+        }
+
+        const isToggleOn =
+            FormUtils.findFormControlsValueSafely<boolean>(
+                fg,
+                CommonGridBuyLimitHomeComponent.SHOULD_CONFIGURE_POWER_LIMIT,
+            ) ?? false;
         const buyLimitControlValue = FormUtils.findFormControlsValueSafely<number>(
             fg,
             CommonGridBuyLimitHomeComponent.SOFT_FALLBACK,
         );
 
-        if (fg.invalid || buyLimitControlValue == null) {
-            return;
-        }
-
-        const properties = [
-            {
-                name: "staticGridBuySoftLimit",
-                value: buyLimitControlValue,
-            },
+        const properties: { name: string; value: number | string }[] = [
+            { name: "staticGridBuySoftLimit", value: isToggleOn ? (buyLimitControlValue ?? -1) : -1 },
         ];
 
-        const [updateAppErr] = await JsonRpcUtils.handle(edge.updateAppConfig(websocket, "_meta", properties));
-        if (updateAppErr) {
-            this.service.toast(
-                this.translate.instant("EDGE.CONFIG.APP.FAIL_UPDATE", { error: updateAppErr.message || updateAppErr }),
+        const tasks: JsCalendar.Task<GridLimitTaskPayload>[] = isToggleOn
+            ? []
+            : await this.taskService.fetchTasks<GridLimitTaskPayload>("_meta");
+
+        const [err] = await JsonRpcUtils.handle(
+            Promise.all([
+                service.currentEdge().updateAppConfig(websocket, "_meta", properties),
+                this.taskService.deleteTasks(
+                    "_meta",
+                    tasks.map((el) => el.uid).filter((uid): uid is string => uid != null),
+                ),
+            ]),
+        );
+
+        if (err) {
+            service.toast(
+                this.translate.instant("EDGE.CONFIG.APP.FAIL_UPDATE", { error: err.message || err }),
                 "danger",
             );
             return;
         }
-        this.service.toast(this.translate.instant("JS_SCHEDULE.ADD_SUCCESS"), "success");
+
+        service.toast(this.translate.instant("EDGE.CONFIG.APP.SUCCESS_UPDATE"), "success");
     }
 }

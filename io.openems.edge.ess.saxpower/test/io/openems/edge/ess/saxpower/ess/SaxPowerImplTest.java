@@ -12,10 +12,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.ess.api.SymmetricEss;
 
-public class SaxPowerImplTest {
+class SaxPowerImplTest {
 
 	@Test
-	public void testTimeoutIsPushedToDevice() throws Exception {
+	void testTimeoutIsPushedToDevice() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -38,7 +38,7 @@ public class SaxPowerImplTest {
 	}
 
 	@Test
-	public void testApplyPower() throws Exception {
+	void testApplyPower() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -66,7 +66,7 @@ public class SaxPowerImplTest {
 	}
 
 	@Test
-	public void testNoRewriteWhenValuesAlreadyCorrect() throws Exception {
+	void testNoRewriteWhenValuesAlreadyCorrect() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -94,7 +94,7 @@ public class SaxPowerImplTest {
 	}
 
 	@Test
-	public void testSwitchMode() throws Exception {
+	void testSwitchMode() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -129,7 +129,7 @@ public class SaxPowerImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -148,7 +148,7 @@ public class SaxPowerImplTest {
 	}
 
 	@Test
-	public void testGetModbusSlaveTable() throws Exception {
+	void testGetModbusSlaveTable() throws Exception {
 		var sut = new SaxPowerImpl();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //

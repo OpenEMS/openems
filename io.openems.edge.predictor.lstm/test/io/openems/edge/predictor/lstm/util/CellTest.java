@@ -1,10 +1,10 @@
 package io.openems.edge.predictor.lstm.util;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.openems.edge.predictor.lstm.utilities.MathUtils;
 
-public class CellTest {
+class CellTest {
 	private double wi = 1;
 	private double wo = 1;
 	private double wz = 1;
@@ -24,7 +24,7 @@ public class CellTest {
 	 * forwardPropagationTest.
 	 */
 	// @Test
-	public void forwardPropagationTest() {
+	void forwardPropagationTest() {
 		this.obj.setCtMinusOne(this.ctMinusOne);
 		this.obj.setYtMinusOne(this.ytMinusOne);
 		this.obj.forwardPropogation();
@@ -63,8 +63,7 @@ public class CellTest {
 	 * Backpropagation.
 	 */
 	// @Test
-	public void backwardPropogationTest() {
-
+	void backwardPropogationTest() {
 		this.obj.setCtMinusOne(this.ctMinusOne);
 		this.obj.setYtMinusOne(this.ytMinusOne);
 		this.obj.setDlByDc(0.0);

@@ -28,7 +28,7 @@ import io.openems.edge.evse.api.common.ApplySetPoint;
 class PhaseSwitchHandlerTest {
 
 	@Test
-	void testInternalToThreePhase() throws IllegalArgumentException {
+	void testInternalToThreePhase() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -86,7 +86,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testInternalToThreePhaseKeepsSwitchWithOneShotAction() throws IllegalArgumentException {
+	void testInternalToThreePhaseKeepsSwitchWithOneShotAction() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -138,7 +138,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testInternalToThreePhaseRequiresAbilityChangeAndActivePower() throws IllegalArgumentException {
+	void testInternalToThreePhaseRequiresAbilityChangeAndActivePower() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -192,7 +192,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testInternalToSinglePhase() throws IllegalArgumentException {
+	void testInternalToSinglePhase() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -258,7 +258,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testToThreePhase() throws IllegalArgumentException {
+	void testToThreePhase() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -362,7 +362,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testToThreePhaseWithoutZeroSetPoint() throws IllegalArgumentException {
+	void testToThreePhaseWithoutZeroSetPoint() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -423,7 +423,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testInternalTimeout() throws IllegalArgumentException {
+	void testInternalTimeout() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();
@@ -472,7 +472,7 @@ class PhaseSwitchHandlerTest {
 	}
 
 	@Test
-	void testTimeout() throws IllegalArgumentException {
+	void testTimeout() {
 		final var clock = createDummyClock();
 		final var singleSut = generateSingleSut(clock, 0, config -> config.setLogVerbosity(LogVerbosity.DEBUG_LOG));
 		final var ctrl = singleSut.ctrlSingle();

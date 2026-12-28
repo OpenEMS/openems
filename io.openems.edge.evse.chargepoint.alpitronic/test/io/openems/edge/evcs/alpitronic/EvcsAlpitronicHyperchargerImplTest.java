@@ -12,14 +12,14 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evse.chargepoint.alpitronic.enums.Connector;
 
-public class EvcsAlpitronicHyperchargerImplTest {
+class EvcsAlpitronicHyperchargerImplTest {
 
 	/**
 	 * Basic smoke test for component activation.
 	 */
 	@Test
 	@DisplayName("Test basic activation")
-	public void testBasicActivation() throws Exception {
+	void testBasicActivation() throws Exception {
 		new ComponentTest(new EvcsAlpitronicImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
@@ -38,7 +38,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test activation with different connectors")
-	public void testActivationWithDifferentConnectors() throws Exception {
+	void testActivationWithDifferentConnectors() throws Exception {
 		for (Connector slot : Connector.values()) {
 			var component = new EvcsAlpitronicImpl();
 			new ComponentTest(component) //
@@ -61,7 +61,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test power configuration")
-	public void testPowerConfiguration() throws Exception {
+	void testPowerConfiguration() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -85,7 +85,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test charge power limit application")
-	public void testChargePowerLimitApplication() throws Exception {
+	void testChargePowerLimitApplication() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -108,7 +108,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test pause charge process")
-	public void testPauseChargeProcess() throws Exception {
+	void testPauseChargeProcess() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -131,7 +131,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test apply display text")
-	public void testApplyDisplayText() throws Exception {
+	void testApplyDisplayText() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -154,7 +154,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test minimum time till charging limit taken")
-	public void testMinimumTimeTillChargingLimitTaken() throws Exception {
+	void testMinimumTimeTillChargingLimitTaken() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -177,7 +177,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test debug log")
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -203,7 +203,7 @@ public class EvcsAlpitronicHyperchargerImplTest {
 	 */
 	@Test
 	@DisplayName("Test charge state handler")
-	public void testChargeStateHandler() throws Exception {
+	void testChargeStateHandler() throws Exception {
 		var component = new EvcsAlpitronicImpl();
 		new ComponentTest(component) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

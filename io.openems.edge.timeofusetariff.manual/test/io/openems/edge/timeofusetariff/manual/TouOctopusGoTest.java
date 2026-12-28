@@ -2,21 +2,21 @@ package io.openems.edge.timeofusetariff.manual;
 
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.DAILY;
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.test.TestUtils;
 import io.openems.edge.timeofusetariff.api.TouManualHelper;
 
-public class TouOctopusGoTest {
+class TouOctopusGoTest {
 
 	// Octopus Go constants
 	private static final double GO_STANDARD_PRICE = 24.8;
@@ -25,8 +25,8 @@ public class TouOctopusGoTest {
 
 	private Clock clock;
 
-	@Before
-	public void setup() {
+	@BeforeEach
+	void setup() {
 		this.clock = TestUtils.createDummyClock();
 
 		// Setup Octopus Go schedule
@@ -42,28 +42,28 @@ public class TouOctopusGoTest {
 
 	// Octopus Go Tests
 	@Test
-	public void testGoStandardPriceOutsideSchedule() {
+	void testGoStandardPriceOutsideSchedule() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(10));
 		var price = this.goHelper.getPrices().getAt(testTime);
 		assertEquals(GO_STANDARD_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testGoLowPriceDuringSchedule() {
+	void testGoLowPriceDuringSchedule() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(2));
 		var price = this.goHelper.getPrices().getAt(testTime);
 		assertEquals(GO_LOW_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testGoBoundaryStartOfLowPricePeriod() {
+	void testGoBoundaryStartOfLowPricePeriod() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(0));
 		var price = this.goHelper.getPrices().getAt(testTime);
 		assertEquals(GO_LOW_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testGoBoundaryEndOfLowPricePeriod() {
+	void testGoBoundaryEndOfLowPricePeriod() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(5));
 		var price = this.goHelper.getPrices().getAt(testTime);
 		assertEquals(GO_STANDARD_PRICE, price, 0.001);

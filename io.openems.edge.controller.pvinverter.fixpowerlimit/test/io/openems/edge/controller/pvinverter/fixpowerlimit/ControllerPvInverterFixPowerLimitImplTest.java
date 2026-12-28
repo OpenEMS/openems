@@ -1,14 +1,14 @@
 package io.openems.edge.controller.pvinverter.fixpowerlimit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerPvInverterFixPowerLimitImplTest {
+class ControllerPvInverterFixPowerLimitImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerPvInverterFixPowerLimitImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //

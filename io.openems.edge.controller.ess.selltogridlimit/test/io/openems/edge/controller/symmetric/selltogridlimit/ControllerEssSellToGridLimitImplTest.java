@@ -11,10 +11,10 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerEssSellToGridLimitImplTest {
+class ControllerEssSellToGridLimitImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerEssSellToGridLimitImpl()) //
 				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //
 				.addReference("meter", new DummyElectricityMeter("meter0")) //

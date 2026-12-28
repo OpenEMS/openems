@@ -26,12 +26,16 @@ function darkenColor(color: string): string {
         throw new Error(`Unsupported mode chart color: ${color}`);
     }
     const { r, g, b } = parsedColor.rgb;
-    return chartColor({
+    const darkenedColor = chartColor({
         r: Math.round(r * 0.8),
         g: Math.round(g * 0.8),
         b: Math.round(b * 0.8),
         a: 1,
     }).rgbString();
+    if (darkenedColor === undefined) {
+        throw new Error(`Could not convert darkened mode chart color to RGB: ${color}`);
+    }
+    return darkenedColor;
 }
 
 export function createForecastPattern(color: string, backgroundColor: string): CanvasPattern {
@@ -110,6 +114,7 @@ export abstract class ScheduleModeChartComponent extends ScheduleChartComponent 
         };
         this.options.scales[ChartAxis.LEFT] = {
             type: "linear",
+            position: "left",
             min: 0,
             max: 1,
             stacked: true,

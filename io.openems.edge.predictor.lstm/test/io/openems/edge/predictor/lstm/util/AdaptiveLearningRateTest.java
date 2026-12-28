@@ -1,15 +1,15 @@
 package io.openems.edge.predictor.lstm.util;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 
-public class AdaptiveLearningRateTest {
+class AdaptiveLearningRateTest {
 
 	@Test
-	public void scheduleTest() {
+	void scheduleTest() {
 		AdaptiveLearningRate obj = new AdaptiveLearningRate();
 		HyperParameters hyperParameter = new HyperParameters();
 
@@ -27,8 +27,7 @@ public class AdaptiveLearningRateTest {
 	}
 
 	@Test
-
-	public void adagradOptimizerTest() {
+	void adagradOptimizerTest() {
 		AdaptiveLearningRate obj = new AdaptiveLearningRate();
 		double globalLearningRate = 0.001;
 		double localLearningRate = 0.1;

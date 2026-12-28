@@ -1,6 +1,6 @@
 package io.openems.edge.bosch.bpts5hybrid.core;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpBundle;
@@ -9,10 +9,10 @@ import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class BoschBpts5HybridCoreImplTest {
+class BoschBpts5HybridCoreImplTest {
 
 	@Test
-	public void testDisabled() throws Exception {
+	void testDisabled() throws Exception {
 		new ComponentTest(new BoschBpts5HybridCoreImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("httpBridgeFactory", DummyBridgeHttpFactory.ofDummyBridge()) //
@@ -27,7 +27,7 @@ public class BoschBpts5HybridCoreImplTest {
 	}
 
 	@Test
-	public void testEnabled() throws Exception {
+	void testEnabled() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 
 		// Provide the initial connect response with WUI_SID

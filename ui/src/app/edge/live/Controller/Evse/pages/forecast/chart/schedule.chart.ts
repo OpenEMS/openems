@@ -25,7 +25,7 @@ export class ScheduleChartComponent extends AbstractHistoryChart implements OnIn
     @Input({ required: true }) public override edge!: Edge;
     @Input({ required: true }) public component!: EdgeConfig.Component;
 
-    private currencyLabel: Currency.Label = Currency.Label.CENT_PER_KWH; // Default
+    private currency: Currency.Code | null = null;
     private currencyUnit: Currency.Unit = Currency.Unit.CENT; // Default
 
     constructor(
@@ -49,9 +49,8 @@ export class ScheduleChartComponent extends AbstractHistoryChart implements OnIn
             )
             .subscribe((config) => {
                 const meta: EdgeConfig.Component = config?.getComponent("_meta");
-                const currency: string | null = config?.getPropertyFromComponent<string>(meta, "currency");
-                this.currencyLabel = Currency.getCurrencyLabelByCurrency(currency ?? "  ");
-                this.currencyUnit = Currency.getChartCurrencyUnitLabel(currency ?? "");
+                this.currency = config?.getPropertyFromComponent<Currency.Code>(meta, "currency");
+                this.currencyUnit = Currency.getChartCurrencyUnitLabel(this.currency);
             });
         this.updateChart();
     }
@@ -174,7 +173,7 @@ export class ScheduleChartComponent extends AbstractHistoryChart implements OnIn
                 const label = item.dataset.label;
                 const value = item.dataset.data[item.dataIndex];
 
-                return label + ": " + Formatter.FORMAT_CURRENCY_PER_KWH(value, this.currencyLabel);
+                return label + ": " + Formatter.FORMAT_CURRENCY_PER_KWH(value, this.currency);
             };
         }
 

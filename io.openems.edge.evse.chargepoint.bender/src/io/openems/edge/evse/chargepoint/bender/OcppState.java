@@ -20,7 +20,11 @@ public enum OcppState implements OptionsEnum {
 	 */
 	SUSPENDED_EV(5, "SuspendedEV", true), //
 	FINISHING(6, "Finishing", false), //
-	RESERVED(7, "Reserved", false), //
+	/**
+	 * Mennekes Professional TwinCharge reports a state of "Reserved" when the EV is
+	 * connected but it can not charge because we are sending a charge limit of 0A.
+	 */
+	RESERVED(7, "Reserved", true), //
 	UNAVAILABLE(8, "Unavailable", false), //
 	FAULTED(9, "Faulted", false); //
 

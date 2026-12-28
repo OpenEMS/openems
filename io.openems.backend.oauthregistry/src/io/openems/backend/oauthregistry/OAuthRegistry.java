@@ -1,6 +1,7 @@
 package io.openems.backend.oauthregistry;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 public interface OAuthRegistry {
@@ -20,6 +21,13 @@ public interface OAuthRegistry {
 	 * @return the metadata
 	 */
 	CompletableFuture<OAuthInitMetadata> getInitMetadata(String identifier);
+
+	/**
+	 * Gets all registered OAuth redirect uris.
+	 *
+	 * @return the redirect uris
+	 */
+	Set<String> getRedirectUris();
 
 	/**
 	 * Fetches tokens from a refresh accessToken.

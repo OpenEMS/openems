@@ -15,18 +15,16 @@ import io.openems.edge.common.userevent.ScheduledUserEvent;
  * active at a time. Events can be marked as completed, which will cause the
  * schedule to skip them in future periods and use the next available event.
  *
- * @param <RUN_CONTEXT> the context used to check and execute events
- * @param <ESH_CONTEXT> the context used to build energy schedule handler
- *                      details
+ * @param <EVENT> the type of the scheduled events
  */
-public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
+public interface EshSchedule<EVENT extends ScheduledUserEvent> {
 
 	/**
 	 * Gets all events in the schedule, including completed events.
 	 *
 	 * @return the list of all events
 	 */
-	List<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> getEvents();
+	List<EVENT> getEvents();
 
 	/**
 	 * Marks all occurrences of the given event instance as completed, starting at
@@ -36,7 +34,7 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @param event                the event instance to mark as completed
 	 * @throws IndexOutOfBoundsException if the period index is outside the schedule
 	 */
-	void markEventAsCompleted(int completedPeriodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event);
+	void markEventAsCompleted(int completedPeriodIndex, EVENT event);
 
 	/**
 	 * Marks all occurrences of the given event instance as completed, starting at
@@ -46,7 +44,7 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @param event                the event instance to mark as completed
 	 * @throws IndexOutOfBoundsException if the period index is outside the schedule
 	 */
-	void markEventAsCompleted(IndexRange completedPeriodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event);
+	void markEventAsCompleted(IndexRange completedPeriodIndex, EVENT event);
 
 	/**
 	 * Gets the completion state of the given event instance in a period.
@@ -57,7 +55,7 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 *         scheduled in the period
 	 * @throws IndexOutOfBoundsException if the period index is outside the schedule
 	 */
-	boolean isEventCompleted(int periodIndex, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event);
+	boolean isEventCompleted(int periodIndex, EVENT event);
 
 	/**
 	 * Gets the first non-null, uncompleted event in a period.
@@ -66,7 +64,7 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @return the first available event, or {@code null} if there is none
 	 * @throws IndexOutOfBoundsException if the period index is outside the schedule
 	 */
-	ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getEventByPeriod(int periodIndex);
+	EVENT getEventByPeriod(int periodIndex);
 
 	/**
 	 * Selects an event from the inclusive period range. Considers the first
@@ -78,9 +76,8 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @throws IndexOutOfBoundsException if an inspected period is outside the
 	 *                                   schedule
 	 */
-	public default ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getEventByPeriod(IndexRange indexRange) {
-		var foundEvents = new ArrayList<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>>(
-				indexRange.to() - indexRange.from() + 1);
+	public default EVENT getEventByPeriod(IndexRange indexRange) {
+		var foundEvents = new ArrayList<EVENT>(indexRange.to() - indexRange.from() + 1);
 
 		for (int idx = indexRange.from(); idx <= indexRange.to(); idx++) {
 			var event = this.getEventByPeriod(idx);
@@ -97,6 +94,44 @@ public interface EshSchedule<RUN_CONTEXT, ESH_CONTEXT> {
 		}
 
 		return foundEvents.isEmpty() ? null : foundEvents.getFirst();
+	}
+
+	/**
+	 * Returns an empty {@link EshSchedule}.
+	 *
+	 * @param <EVENT> the type of the scheduled events
+	 * @return an empty {@link EshSchedule}
+	 */
+	@SuppressWarnings("unchecked")
+	public static <EVENT extends ScheduledUserEvent> EshSchedule<EVENT> empty() {
+		return (EshSchedule<EVENT>) EmptyEshSchedule.INSTANCE;
+	}
+
+	final class EmptyEshSchedule {
+		private static final EshSchedule<?> INSTANCE = new EshSchedule<>() {
+			@Override
+			public List<ScheduledUserEvent> getEvents() {
+				return List.of();
+			}
+
+			@Override
+			public void markEventAsCompleted(int completedPeriodIndex, ScheduledUserEvent event) {
+			}
+
+			@Override
+			public void markEventAsCompleted(IndexRange completedPeriodIndex, ScheduledUserEvent event) {
+			}
+
+			@Override
+			public boolean isEventCompleted(int periodIndex, ScheduledUserEvent event) {
+				return false;
+			}
+
+			@Override
+			public ScheduledUserEvent getEventByPeriod(int periodIndex) {
+				return null;
+			}
+		};
 	}
 
 }

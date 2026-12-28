@@ -4,7 +4,7 @@ import java.net.Proxy.Type;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.channel.PersistencePriority;
 import io.openems.common.oem.DummyOpenemsEdgeOem;
@@ -15,10 +15,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyCycle;
 
-public class ControllerApiBackendImplTest {
+class ControllerApiBackendImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 
 		try (final var server = DummyWebsocketServer.create() //
 				.build()) {

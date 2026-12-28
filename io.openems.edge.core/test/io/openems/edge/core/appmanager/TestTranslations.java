@@ -167,6 +167,7 @@ class TestTranslations {
 							"https://push.clever-pv.com/api/v1/first-id/electricMeters/fenecon/"
 									+ "second-id?code=code") //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.ortsnetzAuslastung(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadOnly(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadWrite(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("API_TIMEOUT", 60) //
@@ -189,6 +190,7 @@ class TestTranslations {
 					.addProperty("PLACE_NAME", "") //
 					.addProperty("GRID_FEED_IN_LIMITATION_TYPE", GridFeedInLimitationType.NO_LIMITATION) //
 					.addProperty("MAXIMUM_GRID_FEED_IN_LIMIT", 0) //
+					.addProperty("INSTALLED_PV_PEAK_POWER", 120_000) //
 					.addProperty("POSTCODE", "12345") //
 					.addProperty("LATITUDE", -1) //
 					.addProperty("LONGITUDE", -1) //

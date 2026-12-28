@@ -10,6 +10,8 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private String inputChannelAddress1;
 		private String inputChannelAddress2;
 		private String inputChannelAddress3;
+		private String essId = "";
+		private String meterId = "";
 
 		private Builder() {
 		}
@@ -26,6 +28,16 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setInputChannelAddress3(String inputChannelAddress3) {
 			this.inputChannelAddress3 = inputChannelAddress3;
+			return this;
+		}
+
+		public Builder setEssId(String essId) {
+			this.essId = essId;
+			return this;
+		}
+
+		public Builder setMeterId(String meterId) {
+			this.meterId = meterId;
 			return this;
 		}
 
@@ -69,4 +81,15 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	public String inputChannelAddress3() {
 		return this.builder.inputChannelAddress3;
 	}
+
+	@Override
+	public String ess_id() {
+		return this.builder.essId;
+	}
+
+	@Override
+	public String meter_id() {
+		return this.builder.meterId;
+	}
+
 }

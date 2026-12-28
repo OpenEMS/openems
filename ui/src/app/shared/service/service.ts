@@ -78,6 +78,8 @@ export class Service extends AbstractService {
 
     /** @deprecated */
     private isSmartphoneResolution = signal<boolean>(this.computeIsSmartphoneResolution());
+    // Holds the pending GetEdgeRequests, identified by edge id
+    private readonly pendingEdgeRequests = new Map<string, Promise<Edge>>();
 
     constructor(
         private router: Router,
@@ -219,9 +221,16 @@ export class Service extends AbstractService {
         });
     }
 
-    public onLogout() {
+    public clearCurrentEdge(): void {
+        this.currentEdge()?.destroy(this.websocket);
         this.currentEdge.set(null);
+        if (States.isAtLeast(this.websocket.state(), States.EDGE_SELECTED)) {
+            this.websocket.state.set(States.AUTHENTICATED);
+        }
+    }
 
+    public onLogout() {
+        this.clearCurrentEdge();
         this.metadata.next(null);
         this.websocket.state.set(States.NOT_AUTHENTICATED);
         this.router.navigate(["/login"]);
@@ -396,54 +405,35 @@ export class Service extends AbstractService {
     }
 
     /**
-     * Updates the currentEdge in metadata
+     * Gets an edge by ID from the metadata cache.
+     *
+     * @param edgeId The edge ID
+     * @returns The edge, or null if not found in cache
+     */
+    public getEdge(edgeId: string): Edge | null {
+        return this.metadata.value?.edges[edgeId] ?? null;
+    }
+
+    /**
+     * Updates the currentEdge in metadata, fetching it if not yet cached.
      *
      * @param edgeId The edgeId
-     * @returns A empty Promise
+     * @returns A Promise with the selected Edge
      */
-    public updateCurrentEdge(edgeId: string): Promise<Edge> {
-        // TODO INTERSOLAR
-        if (this.metadata.getValue()?.user.id === "intersolar@fenecon.de") {
-            if (edgeId === "fems17289") {
-                this.setLang(Language.EN);
-            } else {
-                this.setLang(Language.DE);
-            }
+    public async updateCurrentEdge(edgeId: string): Promise<Edge> {
+        const existingEdge = this.metadata.value?.edges[edgeId];
+        if (existingEdge) {
+            return this.activateEdge(existingEdge);
         }
 
-        return new Promise<Edge>((resolve, reject) => {
-            const existingEdge = this.metadata.value?.edges[edgeId];
-            if (existingEdge) {
-                this.currentEdge.set(existingEdge);
-                resolve(existingEdge);
-                return;
-            }
+        // Concurrent calls share the pending request, so that the Edge is created only once
+        let request = this.pendingEdgeRequests.get(edgeId);
+        if (request == null) {
+            request = this.fetchEdge(edgeId).finally(() => this.pendingEdgeRequests.delete(edgeId));
+            this.pendingEdgeRequests.set(edgeId, request);
+        }
 
-            this.websocket
-                .sendStatefulRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId: edgeId }))
-                .then((response) => {
-                    const edgeData = (response as GetEdgeResponse).result.edge;
-                    const value = this.metadata.value;
-                    const currentEdge = new Edge(
-                        edgeData.id,
-                        this.updateCommentForDemoUser(value.user.id, edgeData.id, edgeData.comment),
-                        edgeData.producttype,
-                        "version" in edgeData ? edgeData["version"] : "0.0.0",
-                        Role.getRole(edgeData.role.toString()),
-                        edgeData.isOnline,
-                        edgeData.lastmessage,
-                        edgeData.sumState,
-                        DateUtils.stringToDate(edgeData.firstSetupProtocol?.toString()),
-                        edgeData.settings ?? null,
-                    );
-                    this.currentEdge.set(currentEdge);
-                    value.edges[edgeData.id] = currentEdge;
-                    this.metadata.next(value);
-                    this.websocket.state.set(States.EDGE_SELECTED);
-                    resolve(currentEdge);
-                })
-                .catch(reject);
-        });
+        return this.activateEdge(await request);
     }
 
     /**
@@ -485,6 +475,53 @@ export class Service extends AbstractService {
             id: "toast-container",
         });
         toast.present();
+    }
+
+    /**
+     * Requests the Edge and stores it in metadata.
+     *
+     * @param edgeId The edgeId
+     * @returns A Promise with the Edge
+     */
+    private async fetchEdge(edgeId: string): Promise<Edge> {
+        const response = await this.websocket.sendStatefulRequest<GetEdgeResponse>(new GetEdgeRequest({ edgeId }));
+        const edgeData = response.result.edge;
+
+        const value = this.metadata.value;
+        const edge = new Edge(
+            edgeData.id,
+            value != null
+                ? this.updateCommentForDemoUser(value.user.id, edgeData.id, edgeData.comment)
+                : edgeData.comment,
+            edgeData.producttype,
+            "version" in edgeData ? edgeData["version"] : "0.0.0",
+            Role.getRole(edgeData.role.toString()),
+            edgeData.isOnline,
+            edgeData.lastmessage,
+            edgeData.sumState,
+            DateUtils.stringToDate(edgeData.firstSetupProtocol?.toString()),
+            edgeData.settings ?? null,
+        );
+        if (value != null) {
+            value.edges[edgeData.id] = edge;
+            this.metadata.next(value);
+        }
+        return edge;
+    }
+
+    private activateEdge(edge: Edge): Edge {
+        const previousEdge = this.currentEdge();
+        if (previousEdge != null && previousEdge.id !== edge.id) {
+            void previousEdge.unsubscribeSchedule(this.websocket);
+        }
+        this.currentEdge.set(edge);
+        if (
+            States.isAtLeast(this.websocket.state(), States.AUTHENTICATED) &&
+            (previousEdge?.id !== edge.id || !States.isAtLeast(this.websocket.state(), States.EDGE_SELECTED))
+        ) {
+            this.websocket.state.set(States.EDGE_SELECTED);
+        }
+        return edge;
     }
 
     private computeIsSmartphoneResolution() {

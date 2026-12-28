@@ -519,12 +519,13 @@ public class AppManagerAppHelperImpl implements AppManagerAppHelper {
 						var dependencyDeclaration = dc.config.dependencies().stream() //
 								.filter(t -> t.key.equals(dependency.key)).findFirst() //
 								.orElse(null);
-						if (dependencyDeclaration != null) {
-							var specificConfig = this.determineDependencyConfig(dependencyDeclaration.appConfigs);
-							if (specificConfig != null && specificConfig.specificInstanceId != null
-									&& !specificConfig.specificInstanceId.equals(dependency.instanceId)) {
-								continue;
-							}
+						if (dependencyDeclaration == null) {
+							continue;
+						}
+						var specificConfig = this.determineDependencyConfig(dependencyDeclaration.appConfigs);
+						if (specificConfig != null && specificConfig.specificInstanceId != null
+								&& !specificConfig.specificInstanceId.equals(dependency.instanceId)) {
+							continue;
 						}
 						// check if dependency is not already added
 						if (dependencies.stream().anyMatch(d -> d.key.equals(dependency.key))) {

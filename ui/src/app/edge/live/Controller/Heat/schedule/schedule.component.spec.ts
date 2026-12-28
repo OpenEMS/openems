@@ -2,13 +2,12 @@ import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { ActivatedRoute, Params } from "@angular/router";
 import { AngularDelegate, ModalController } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { Subject, Observable, of } from "rxjs";
 import { PlatFormService } from "src/app/platform.service";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
-
 import { HeatScheduleComponent } from "./schedule.component";
 
 describe("ControllerHeatScheduleComponent", () => {
@@ -50,8 +49,9 @@ describe("ControllerHeatScheduleComponent", () => {
 
         await TestBed.configureTestingModule({
             teardown: { destroyAfterEach: false },
-            imports: [HeatScheduleComponent, TranslateModule.forRoot()],
+            imports: [HeatScheduleComponent],
             providers: [
+                provideTranslateService(),
                 { provide: Websocket, useValue: {} },
                 { provide: ActivatedRoute, useValue: { params: of({ componentId: "heat0" }) } },
                 { provide: Service, useValue: serviceMock },

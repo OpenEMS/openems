@@ -11,11 +11,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 
 import io.openems.backend.common.metadata.User;
+import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcNotification;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponseSuccess;
+import io.openems.common.jsonrpc.request.ComponentJsonApiRequest;
 import io.openems.common.jsonrpc.request.SubscribeScheduleRequest;
 import io.openems.common.jsonrpc.request.SubscribeSystemLogRequest;
+import io.openems.common.jsonrpc.serialization.EndpointRequestType;
 import io.openems.common.session.Role;
 import io.openems.common.types.ChannelAddress;
 
@@ -32,7 +35,7 @@ public interface EdgeManager {
 	 * @param request the {@link JsonrpcRequest}
 	 * @return the JSON-RPC Success Response Future
 	 */
-	public CompletableFuture<JsonrpcResponseSuccess> send(String edgeId, User user, Role role, JsonrpcRequest request);
+	CompletableFuture<JsonrpcResponseSuccess> send(String edgeId, User user, Role role, JsonrpcRequest request);
 
 	/**
 	 * Send a JSON-RPC Notification to an Edge.
@@ -41,7 +44,31 @@ public interface EdgeManager {
 	 * @param notification the JsonrpcNotification
 	 * @return true if sending was successful; false otherwise
 	 */
-	public boolean send(String edgeId, JsonrpcNotification notification);
+	boolean send(String edgeId, JsonrpcNotification notification);
+
+	/**
+	 * Send an authenticated JSON-RPC Request to a Component of an Edge via
+	 * Websocket and expect a JSON-RPC Response.
+	 *
+	 * @param <REQUEST>    the type of the request object
+	 * @param <RESPONSE>   the type of the response object
+	 * @param edgeId       the Edge-ID
+	 * @param user         the authenticated {@link User}
+	 * @param role         the role of the user on this edge
+	 * @param endpointType the {@link EndpointRequestType} of the request
+	 * @param componentId  the Component-ID
+	 * @param request      the request object
+	 * @return the JSON-RPC Success Response Future
+	 */
+	default <REQUEST, RESPONSE> CompletableFuture<RESPONSE> sendComponentRequest(String edgeId, User user, Role role,
+			EndpointRequestType<REQUEST, RESPONSE> endpointType, String componentId, REQUEST request) {
+		return this
+				.send(edgeId, user, role,
+						new ComponentJsonApiRequest(componentId,
+								new GenericJsonrpcRequest(endpointType.getMethod(),
+										endpointType.getRequestSerializer().serialize(request).getAsJsonObject()))) //
+				.thenApply(response -> endpointType.getResponseSerializer().deserialize(response.getResult()));
+	}
 
 	/**
 	 * Handles a {@link SubscribeSystemLogRequest}.
@@ -53,8 +80,8 @@ public interface EdgeManager {
 	 * @param request     the {@link SubscribeSystemLogRequest}
 	 * @return a reply
 	 */
-	public CompletableFuture<JsonrpcResponseSuccess> handleSubscribeSystemLogRequest(String edgeId, User user,
-			Role role, UUID websocketId, SubscribeSystemLogRequest request);
+	CompletableFuture<JsonrpcResponseSuccess> handleSubscribeSystemLogRequest(String edgeId, User user, Role role,
+			UUID websocketId, SubscribeSystemLogRequest request);
 
 	/**
 	 * Handles a {@link SubscribeScheduleRequest}.
@@ -66,7 +93,7 @@ public interface EdgeManager {
 	 * @param request     the {@link SubscribeScheduleRequest}
 	 * @return a reply
 	 */
-	public CompletableFuture<JsonrpcResponseSuccess> handleSubscribeScheduleRequest(String edgeId, User user, Role role,
+	CompletableFuture<JsonrpcResponseSuccess> handleSubscribeScheduleRequest(String edgeId, User user, Role role,
 			UUID websocketId, SubscribeScheduleRequest request);
 
 	/**
@@ -76,7 +103,7 @@ public interface EdgeManager {
 	 * @param channelAddresses The {@link ChannelAddress}es
 	 * @return the values; possibly {@link JsonNull}
 	 */
-	public SortedMap<ChannelAddress, JsonElement> getChannelValues(String edgeId, Set<ChannelAddress> channelAddresses);
+	SortedMap<ChannelAddress, JsonElement> getChannelValues(String edgeId, Set<ChannelAddress> channelAddresses);
 
 	/**
 	 * Gets the {@link EdgeCache} of the WebSocket connection for an Edge-ID. If
@@ -85,7 +112,7 @@ public interface EdgeManager {
 	 * @param edgeId the Edge-ID
 	 * @return the {@link EdgeCache} or null if the client does not exist
 	 */
-	public EdgeCache getEdgeCacheForEdgeId(String edgeId);
+	EdgeCache getEdgeCacheForEdgeId(String edgeId);
 
 	/**
 	 * Gets the {@link EdgeClient} of the WebSocket connection for an Edge-ID. If
@@ -94,6 +121,6 @@ public interface EdgeManager {
 	 * @param edgeId the Edge-ID
 	 * @return the {@link EdgeClient} or null if the client does not exist.
 	 */
-	public EdgeClient getEdgeClientForEdgeId(String edgeId);
+	EdgeClient getEdgeClientForEdgeId(String edgeId);
 
 }

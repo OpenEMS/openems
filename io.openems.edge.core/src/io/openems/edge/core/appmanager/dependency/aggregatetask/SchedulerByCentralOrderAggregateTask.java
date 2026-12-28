@@ -30,4 +30,18 @@ public interface SchedulerByCentralOrderAggregateTask extends AggregateTask<Sche
 			List<SchedulerByCentralOrderConfiguration.SchedulerComponent> additionalSchedulerComponents)
 			throws OpenemsError.OpenemsNamedException;
 
+	/**
+	 * Adds the given
+	 * {@link SchedulerByCentralOrderConfiguration.SchedulerComponent}s to the
+	 * scheduler at their central order position if they exist and are not yet
+	 * present in the scheduler, without reordering already configured components.
+	 *
+	 * @param user       the user to perform the action
+	 * @param components the scheduler components to add if missing
+	 * @throws OpenemsError.OpenemsNamedException if the scheduler cannot be updated
+	 */
+	void addMissingSchedulerComponents(User user,
+			List<SchedulerByCentralOrderConfiguration.SchedulerComponent> components)
+			throws OpenemsError.OpenemsNamedException;
+
 }

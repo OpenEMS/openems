@@ -17,7 +17,7 @@ public class ChargeDisabledHandler extends StateHandler<EvseSingleState, Context
 
 	@Override
 	public EvseSingleState runAndGetNextState(Context context) {
-		if (!context.actions.abilities().isReadyForCharging() || !context.actions.abilities().isEvConnected()) {
+		if (!context.actions.abilities().isEvConnected()) {
 			return EvseSingleState.UNDEFINED;
 		}
 

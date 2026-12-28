@@ -13,12 +13,14 @@ import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.openems.backend.metrics.prometheus.httpbridge.HttpBridgePrometheusMetricServiceDefinition;
 import io.openems.backend.tariff.manager.BackendSpotTariffProvider;
 import io.openems.backend.tariff.provider.AbstractMirroredSpotTariffProviderComponent;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.logger.DebugLoggable;
 import io.openems.common.tariff.api.TariffProvider;
 import io.openems.common.tariff.api.spottariff.SpotTariffProvider;
+import io.openems.common.tariff.smard.SmardApi;
 import io.openems.common.tariff.smard.SmardTariffConfig;
 import io.openems.common.tariff.smard.SmardTariffProvider;
 import io.openems.common.types.BiddingZone;
@@ -58,7 +60,8 @@ public class BackendSmardTariffProviderImpl extends AbstractMirroredSpotTariffPr
 				+ "]");
 
 		final var providerConfig = new SmardTariffConfig(config.service_ranking());
-		this.provider = new SmardTariffProvider(providerConfig, this.bridgeHttpFactory, this.clock, config.id());
+		this.provider = new SmardTariffProvider(providerConfig, this.bridgeHttpFactory, this.clock, config.id(),
+				new HttpBridgePrometheusMetricServiceDefinition(config.id(), SmardApi::getMetricsIdentifier));
 		this.provider.activate();
 	}
 

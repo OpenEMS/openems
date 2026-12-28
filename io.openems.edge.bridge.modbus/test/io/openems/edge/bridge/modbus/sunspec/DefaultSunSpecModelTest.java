@@ -4,10 +4,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class DefaultSunSpecModelTest {
+class DefaultSunSpecModelTest {
 
 	@Test
-	public void test() {
+	void test() {
 		// This is just to test initialization of the enum
 		var e = DefaultSunSpecModel.S_1;
 		assertEquals("Common", e.label);

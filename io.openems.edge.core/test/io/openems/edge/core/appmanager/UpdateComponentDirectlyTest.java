@@ -17,11 +17,11 @@ import io.openems.common.utils.JsonUtils;
 import io.openems.edge.core.appmanager.AppManagerTestBundle.PseudoComponentManagerFactory;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppConfig;
 
-public class UpdateComponentDirectlyTest {
+class UpdateComponentDirectlyTest {
 	private AppManagerTestBundle appManagerTestBundle;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.appManagerTestBundle = new AppManagerTestBundle(null, null, _ -> {
 			return ImmutableList.of(//
 
@@ -30,7 +30,7 @@ public class UpdateComponentDirectlyTest {
 	}
 
 	@Test
-	public void testAdminOnlyAsInstaller() throws OpenemsNamedException {
+	void testAdminOnlyAsInstaller() throws OpenemsNamedException {
 		final var testTest = List.of(new UpdateComponentConfigRequest.Property("id", "evcs1"),
 				new UpdateComponentConfigRequest.Property("debugMode", false));
 		this.appManagerTestBundle.componentManger.handleCreateComponentConfigRequestGuarded(DUMMY_ADMIN,

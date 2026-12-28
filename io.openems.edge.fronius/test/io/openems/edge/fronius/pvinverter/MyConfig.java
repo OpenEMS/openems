@@ -1,6 +1,7 @@
 package io.openems.edge.fronius.pvinverter;
 
 import io.openems.common.test.AbstractComponentConfig;
+import io.openems.edge.common.type.Phase.SingleOrAllPhase;
 
 @SuppressWarnings("all")
 public class MyConfig extends AbstractComponentConfig implements Config {
@@ -10,6 +11,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean readOnly;
 		private String modbusId = null;
 		private int modbusUnitId;
+		private SingleOrAllPhase phase;
 
 		private Builder() {
 		}
@@ -31,6 +33,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setModbusUnitId(int modbusUnitId) {
 			this.modbusUnitId = modbusUnitId;
+			return this;
+		}
+
+		public Builder setPhase(SingleOrAllPhase phase) {
+			this.phase = phase;
 			return this;
 		}
 
@@ -68,5 +75,10 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public int modbusUnitId() {
 		return this.builder.modbusUnitId;
+	}
+
+	@Override
+	public SingleOrAllPhase phase() {
+		return this.builder.phase;
 	}
 }

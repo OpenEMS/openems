@@ -8,17 +8,17 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.controller.test.DummyController;
 import io.openems.edge.energy.api.test.EnergyScheduleTester;
 
-public class EnergySchedulerTest {
+class EnergySchedulerTest {
 
 	@Test
-	public void testNull() {
+	void testNull() {
 		var esh = buildEnergyScheduleHandler(new DummyController("ctrl0"), () -> null);
 		var t = EnergyScheduleTester.from(esh);
 		assertEquals(4000 /* no discharge limitation */, t.simulatePeriod().ef().commitEss(4000));
 	}
 
 	@Test
-	public void testMinSoc() {
+	void testMinSoc() {
 		var esh = buildEnergyScheduleHandler(new DummyController("ctrl0"),
 				() -> new EnergyScheduler.Config(20 /* [%] */));
 		assertEquals("", esh.getParentFactoryPid());

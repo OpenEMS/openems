@@ -13,7 +13,7 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
 /** Regression for nested ESS clusters with BMS-enforced minimum power. */
-public class NestedClusterCompatibilityTest {
+class NestedClusterCompatibilityTest {
 
 	private static DummyManagedSymmetricEss ess(String id, int min, int max, int apparent) {
 		return new DummyManagedSymmetricEss(id) //
@@ -43,7 +43,7 @@ public class NestedClusterCompatibilityTest {
 
 	@ParameterizedTest
 	@ValueSource(ints = { -5000, 0, 3000, 5000, 8000, 16000 })
-	public void testNestedClusterWithForcedBmsMaintainsFeasibleAggregate(int target) {
+	void testNestedClusterWithForcedBmsMaintainsFeasibleAggregate(int target) {
 		var pd = nested(target, 4000);
 		var a = output(pd, "a");
 		var b = output(pd, "b");
@@ -57,7 +57,7 @@ public class NestedClusterCompatibilityTest {
 	}
 
 	@Test
-	public void testNestedClusterWithForcedSubClusterMinimum() {
+	void testNestedClusterWithForcedSubClusterMinimum() {
 		var a = ess("a", -10000, 10000, 10000);
 		var b = ess("b", -10000, 10000, 10000);
 		var c = ess("c", -10000, 10000, 10000);

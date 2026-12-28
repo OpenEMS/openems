@@ -195,3 +195,7 @@ a.getB()
  .doSomething();
 ```
 
+5. **Keep type-specific behavior on the domain object (Tell, Don't Ask)**
+
+Put subtype-specific logic on the object itself via polymorphism rather than extracting data into helper DTOs and handling it in a central orchestrator. Similarly, avoid callback indirection when the caller can invoke the action directly.
+

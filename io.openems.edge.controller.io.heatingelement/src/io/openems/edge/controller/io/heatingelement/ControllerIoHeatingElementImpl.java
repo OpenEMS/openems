@@ -424,10 +424,9 @@ public class ControllerIoHeatingElementImpl extends AbstractOpenemsComponent
 
 		if (ot == null && this.lastTask != null && now.isAfter(this.lastTask.end())
 				&& this.timestampTaskFinished == null) {
-				this.timestampTaskFinished = now;
-				this.resetProps();
-			}
-
+			this.timestampTaskFinished = now;
+			this.resetProps();
+		}
 
 		boolean lastTaskJustFinished = this.timestampTaskFinished != null //
 				&& now.isBefore(this.timestampTaskFinished.plusSeconds(SHOWING_DONE_FOR_HALF_AN_HOUR.getSeconds()));

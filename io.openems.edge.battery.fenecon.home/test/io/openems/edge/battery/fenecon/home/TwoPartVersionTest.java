@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
-public class TwoPartVersionTest {
+class TwoPartVersionTest {
 
 	@Test
-	public void testFromString() {
+	void testFromString() {
 		var version11 = TwoPartVersion.fromString("1.1");
 		var version12 = TwoPartVersion.fromString("1.2");
 		var version117 = TwoPartVersion.fromString("1.17");
@@ -29,7 +29,7 @@ public class TwoPartVersionTest {
 	}
 
 	@Test
-	public void testIsAtLeast() {
+	void testIsAtLeast() {
 		assertTrue(fromString("6").isAtLeast(fromString("5")));
 		assertFalse(fromString("4").isAtLeast(fromString("5")));
 
@@ -39,7 +39,7 @@ public class TwoPartVersionTest {
 	}
 
 	@Test
-	public void testToString() {
+	void testToString() {
 		assertEquals("1.2", TwoPartVersion.fromString("1.2").toString());
 		assertEquals("2.0", TwoPartVersion.fromString("2").toString());
 		assertEquals("1.9", TwoPartVersion.fromRegisterValue(0x109).toString());

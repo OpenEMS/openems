@@ -2,21 +2,21 @@ package io.openems.edge.timeofusetariff.manual;
 
 import static io.openems.common.jscalendar.JSCalendar.RecurrenceFrequency.DAILY;
 import static io.openems.common.utils.DateUtils.roundDownToQuarter;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.test.TestUtils;
 import io.openems.edge.timeofusetariff.api.TouManualHelper;
 
-public class TouOctopusHeatTest {
+class TouOctopusHeatTest {
 
 	// Octopus Heat constants
 	private static final double HEAT_HIGHER_PRICE = 32.5;
@@ -26,8 +26,8 @@ public class TouOctopusHeatTest {
 
 	private Clock clock;
 
-	@Before
-	public void setup() {
+	@BeforeEach
+	void setup() {
 		this.clock = TestUtils.createDummyClock();
 
 		// Setup Octopus Heat schedule
@@ -56,77 +56,77 @@ public class TouOctopusHeatTest {
 
 	// Octopus Heat Tests
 	@Test
-	public void testHeatStandardPriceOutsideSchedule() {
+	void testHeatStandardPriceOutsideSchedule() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(8));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_STANDARD_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatStandardPriceOutsideScheduleWithMinutes() {
+	void testHeatStandardPriceOutsideScheduleWithMinutes() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(8).withMinute(15));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_STANDARD_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatLowerPriceMorning() {
+	void testHeatLowerPriceMorning() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(3));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_LOWER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatLowerPriceAfternoon() {
+	void testHeatLowerPriceAfternoon() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(14));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_LOWER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatHigherPriceEvening() {
+	void testHeatHigherPriceEvening() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(19));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_HIGHER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryMorningLowerPriceStart() {
+	void testHeatBoundaryMorningLowerPriceStart() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(2));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_LOWER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryMorningLowerPriceEnd() {
+	void testHeatBoundaryMorningLowerPriceEnd() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(6));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_STANDARD_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryAfternoonLowerPriceStart() {
+	void testHeatBoundaryAfternoonLowerPriceStart() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(12));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_LOWER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryAfternoonLowerPriceEnd() {
+	void testHeatBoundaryAfternoonLowerPriceEnd() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(16));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_STANDARD_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryHigherPriceStart() {
+	void testHeatBoundaryHigherPriceStart() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(18));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_HIGHER_PRICE, price, 0.001);
 	}
 
 	@Test
-	public void testHeatBoundaryHigherPriceEnd() {
+	void testHeatBoundaryHigherPriceEnd() {
 		var testTime = roundDownToQuarter(ZonedDateTime.now(this.clock).withHour(21));
 		var price = this.heatHelper.getPrices().getAt(testTime);
 		assertEquals(HEAT_STANDARD_PRICE, price, 0.001);

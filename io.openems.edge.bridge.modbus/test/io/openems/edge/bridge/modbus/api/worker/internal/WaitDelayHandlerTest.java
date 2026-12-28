@@ -10,13 +10,13 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Lists;
 
-public class WaitDelayHandlerTest {
+class WaitDelayHandlerTest {
 
 	private static Runnable NO_OP = () -> doNothing();
 	private static Consumer<Long> CYCLE_DELAY = _ -> doNothing();
 
 	@Test
-	public void test() {
+	void test() {
 		var ticker = new FakeTicker();
 		var sut = new WaitDelayHandler(ticker, NO_OP, CYCLE_DELAY);
 
@@ -30,7 +30,7 @@ public class WaitDelayHandlerTest {
 	}
 
 	@Test
-	public void testGenerateWaitDelayTask() {
+	void testGenerateWaitDelayTask() {
 		// 12 - BUFFER_MS -> 0
 		var possibleDelays = Lists.newArrayList(5L, 20L, 100L);
 		assertEquals(0, WaitDelayHandler.generateWaitDelayTask(possibleDelays, NO_OP).initialDelay);

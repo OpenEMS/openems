@@ -14,10 +14,10 @@ import io.openems.edge.phoenixcontact.plcnext.common.data.PlcNextGdsDataMappingD
 import io.openems.edge.phoenixcontact.plcnext.ess.PlcNextEssGdsDataReadMappingDefinition;
 import io.openems.edge.phoenixcontact.plcnext.meter.PlcNextMeterGdsDataReadMappingDefinition;
 
-public class PlcNextMappingDefinitionHelperTest {
+class PlcNextMappingDefinitionHelperTest {
 
 	@Test
-	public void testJoinTwoMappingsWithPrefix() {
+	void testJoinTwoMappingsWithPrefix() {
 		// prep
 		int expectedMappingCount = PlcNextEssGdsDataReadMappingDefinition.values().length
 				+ PlcNextMeterGdsDataReadMappingDefinition.values().length;
@@ -34,7 +34,7 @@ public class PlcNextMappingDefinitionHelperTest {
 	}
 
 	@Test
-	public void testJoinTwoMappingsWithEmptyPrefix() {
+	void testJoinTwoMappingsWithEmptyPrefix() {
 		// prep
 		int expectedMappingCount = PlcNextEssGdsDataReadMappingDefinition.values().length
 				+ PlcNextMeterGdsDataReadMappingDefinition.values().length;
@@ -55,7 +55,7 @@ public class PlcNextMappingDefinitionHelperTest {
 	}
 
 	@Test
-	public void testJoinTwoMappingsWithPrefixNull() {
+	void testJoinTwoMappingsWithPrefixNull() {
 		// prep
 		int expectedMappingCount = PlcNextEssGdsDataReadMappingDefinition.values().length
 				+ PlcNextMeterGdsDataReadMappingDefinition.values().length;
@@ -72,7 +72,7 @@ public class PlcNextMappingDefinitionHelperTest {
 	}
 
 	@Test
-	public void testJoinTwoMappingsWithEmptyBaseMapping() {
+	void testJoinTwoMappingsWithEmptyBaseMapping() {
 		// prep
 		int expectedMappingCount = PlcNextMeterGdsDataReadMappingDefinition.values().length;
 		String mappingPrefix = "electricityMeter";
@@ -92,7 +92,7 @@ public class PlcNextMappingDefinitionHelperTest {
 	}
 
 	@Test
-	public void testJoinTwoMappingsWithBaseMappingNull() {
+	void testJoinTwoMappingsWithBaseMappingNull() {
 		// prep
 		int expectedMappingCount = PlcNextMeterGdsDataReadMappingDefinition.values().length;
 		String mappingPrefix = "electricityMeter";
@@ -112,7 +112,7 @@ public class PlcNextMappingDefinitionHelperTest {
 	}
 
 	@Test
-	public void testJoinTwoMappingsWithJoinSourceMappingNull() {
+	void testJoinTwoMappingsWithJoinSourceMappingNull() {
 		// prep
 		int expectedMappingCount = PlcNextEssGdsDataReadMappingDefinition.values().length;
 		String mappingPrefix = "electricityMeter";

@@ -6,8 +6,8 @@
           <ion-card>
             <ion-item lines="full" color="light">
               <ion-icon size="large" slot="start" name="globe-outline" color="primary"></ion-icon>
-              <ion-label> {{ form.name === "eth0" ? "LAN" : form.name + " (INTERNAL)" }}</ion-label>
-              <ion-text translate>EDGE.NETWORK.ADVANCED_MODE</ion-text>
+              <ion-label>{{ form.name === "eth0" ? "LAN" : form.name + " (INTERNAL)" }}</ion-label>
+              <ion-text>{{ "EDGE.NETWORK.ADVANCED_MODE" | translate }}</ion-text>
               <ion-toggle button tabindex="0" mode="md" slot="end" (keydown.enter)="form.model.advancedMode = !form.model.advancedMode; hideOrShowFields(form)" (ionChange)="form.model.advancedMode = !form.model.advancedMode; hideOrShowFields(form)" [checked]="form.model.advancedMode"></ion-toggle>
               <oe-help-button slot="end" key="REDIRECT.SETTINGS_NETWORK_CONFIGURATION"></oe-help-button>
             </ion-item>

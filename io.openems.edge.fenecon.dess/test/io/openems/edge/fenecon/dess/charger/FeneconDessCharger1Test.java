@@ -1,6 +1,6 @@
 package io.openems.edge.fenecon.dess.charger;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -8,10 +8,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.fenecon.dess.ess.FeneconDessEssImpl;
 import io.openems.edge.fenecon.dess.ess.MyEssConfig;
 
-public class FeneconDessCharger1Test {
+class FeneconDessCharger1Test {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var ess = new FeneconDessEssImpl();
 		new ComponentTest(ess) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

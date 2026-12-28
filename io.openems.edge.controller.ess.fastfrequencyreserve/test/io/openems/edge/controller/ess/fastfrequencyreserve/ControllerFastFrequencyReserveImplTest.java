@@ -11,14 +11,14 @@ import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.MILLIS;
 import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.time.temporal.ChronoUnit.SECONDS;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.test.DummyConfigurationAdmin;
@@ -34,10 +34,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerFastFrequencyReserveImplTest {
+class ControllerFastFrequencyReserveImplTest {
 
 	@Test
-	public void testFfrController() throws Exception {
+	void testFfrController() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2023-07-13T08:45:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerFastFrequencyReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -185,7 +185,7 @@ public class ControllerFastFrequencyReserveImplTest {
 	}
 
 	@Test
-	public void testInvalidJsonSchedule() throws Exception {
+	void testInvalidJsonSchedule() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerFastFrequencyReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -208,7 +208,7 @@ public class ControllerFastFrequencyReserveImplTest {
 	}
 
 	@Test
-	public void testInvalidJsonSchedule1() throws Exception {
+	void testInvalidJsonSchedule1() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerFastFrequencyReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -268,7 +268,7 @@ public class ControllerFastFrequencyReserveImplTest {
 			""";
 
 	@Test
-	public void testFromMethod() throws OpenemsNamedException {
+	void testFromMethod() throws OpenemsNamedException {
 		var scheduleArray = JsonUtils.parseToJsonArray(MY_JSON);
 		try {
 			List<ActivateFastFreqReserveSchedule> scheduleList = ActivateFastFreqReserveSchedule.from(scheduleArray);

@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.production.linearmodel.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -13,11 +13,11 @@ import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.predictor.api.common.PredictionException;
 import io.openems.edge.predictor.production.linearmodel.ColumnNames;
@@ -25,8 +25,8 @@ import io.openems.edge.predictor.production.linearmodel.prediction.PredictionErr
 import io.openems.edge.weather.api.QuarterlyWeatherSnapshot;
 import io.openems.edge.weather.api.Weather;
 
-@RunWith(MockitoJUnitRunner.class)
-public class PredictionDataServiceTest {
+@ExtendWith(MockitoExtension.class)
+class PredictionDataServiceTest {
 
 	@Mock
 	private Weather weather;
@@ -34,8 +34,8 @@ public class PredictionDataServiceTest {
 	private ZonedDateTime now;
 	private PredictionDataService sut;
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach
+	void setUp() throws Exception {
 		this.now = ZonedDateTime.of(2025, 9, 10, 15, 30, 0, 0, ZoneId.of("Europe/Berlin"));
 
 		var weatherData = List.of(//
@@ -69,7 +69,7 @@ public class PredictionDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureMatrix_ShouldReturnExpectedMatrix() throws Exception {
+	void testPrepareFeatureMatrix_ShouldReturnExpectedMatrix() throws Exception {
 		var result = this.sut.prepareFeatureMatrix(1);
 
 		verify(this.weather).getQuarterlyWeatherForecast(eq(1));
@@ -94,7 +94,7 @@ public class PredictionDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureMatrix_ShouldThrowException_WhenNoWeatherDataAvailable() throws Exception {
+	void testPrepareFeatureMatrix_ShouldThrowException_WhenNoWeatherDataAvailable() throws Exception {
 		// Case 1
 		when(this.weather.getQuarterlyWeatherForecast(anyInt()))//
 				.thenReturn(null);
@@ -115,8 +115,7 @@ public class PredictionDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureMatrix_ShouldThrowException_WhenWeatherDataHasGapsOrMissingIntervals()
-			throws Exception {
+	void testPrepareFeatureMatrix_ShouldThrowException_WhenWeatherDataHasGapsOrMissingIntervals() throws Exception {
 		// Case 1
 		when(this.weather.getQuarterlyWeatherForecast(anyInt()))//
 				.thenReturn(List.of(//

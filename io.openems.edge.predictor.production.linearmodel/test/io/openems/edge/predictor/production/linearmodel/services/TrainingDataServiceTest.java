@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.production.linearmodel.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -15,11 +15,11 @@ import java.util.List;
 import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.predictor.api.common.TrainingException;
@@ -29,8 +29,8 @@ import io.openems.edge.timedata.test.DummyTimedata;
 import io.openems.edge.weather.api.QuarterlyWeatherSnapshot;
 import io.openems.edge.weather.api.Weather;
 
-@RunWith(MockitoJUnitRunner.class)
-public class TrainingDataServiceTest {
+@ExtendWith(MockitoExtension.class)
+class TrainingDataServiceTest {
 
 	private static final ChannelAddress PRODUCTION_CHANNEL_ADDRESS = new ChannelAddress("_sum", "ProductionChannel");
 
@@ -41,8 +41,8 @@ public class TrainingDataServiceTest {
 	private DummyTimedata timedata;
 	private TrainingDataService sut;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		this.from = ZonedDateTime.of(2025, 9, 10, 15, 30, 0, 0, ZoneId.of("Europe/Berlin"));
 
 		this.timedata = new DummyTimedata("timedata0");
@@ -109,7 +109,7 @@ public class TrainingDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureTargetMatrix_ShouldReturnExpectedMatrix() throws Exception {
+	void testPrepareFeatureTargetMatrix_ShouldReturnExpectedMatrix() throws Exception {
 		var to = this.from.plusDays(1);
 		var result = this.sut.prepareFeatureTargetMatrix(this.from, to);
 
@@ -137,7 +137,7 @@ public class TrainingDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureMatrix_ShouldThrowException_WhenNoWeatherDataAvailable() {
+	void testPrepareFeatureMatrix_ShouldThrowException_WhenNoWeatherDataAvailable() {
 		var to = this.from.plusDays(1);
 
 		// Case 1
@@ -160,7 +160,7 @@ public class TrainingDataServiceTest {
 	}
 
 	@Test
-	public void testPrepareFeatureMatrix_ShouldThrowException_WhenNoProductionDataAvailable() throws Exception {
+	void testPrepareFeatureMatrix_ShouldThrowException_WhenNoProductionDataAvailable() throws Exception {
 		final var to = this.from.plusDays(1);
 
 		this.timedata = mock(DummyTimedata.class);

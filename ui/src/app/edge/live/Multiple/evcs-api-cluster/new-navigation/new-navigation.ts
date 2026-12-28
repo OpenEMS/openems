@@ -3,7 +3,6 @@ import { Component } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
@@ -17,7 +16,7 @@ import { ChartComponent } from "../modal/chart/chart";
     selector: "oe-evcs-cluster-home",
     standalone: true,
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
 })
 export class EvcsApiClusterHomeComponent extends AbstractFormlyComponent {

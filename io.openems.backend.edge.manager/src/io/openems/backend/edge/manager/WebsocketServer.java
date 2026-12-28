@@ -2,13 +2,14 @@ package io.openems.backend.edge.manager;
 
 import java.util.Objects;
 
-import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
 
 import io.openems.common.websocket.AbstractWebsocketServer;
+import io.openems.common.websocket.OnRequest;
 
 public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
+	private final OnHandshake onHandshake;
 	private final OnOpen onOpen;
 	private final OnRequest onRequest;
 	private final OnNotification onNotification;
@@ -17,10 +18,9 @@ public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
 	public WebsocketServer(EdgeManagerImpl parent, String name, int port, int poolSize) {
 		super(name, port, poolSize);
+		this.onHandshake = new OnHandshake(name, parent);
 		this.onOpen = new OnOpen(name, parent);
-		this.onRequest = new OnRequest(//
-				name, //
-				parent);
+		this.onRequest = parent.onRequestHandler.withParams(parent, name);
 		this.onNotification = new OnNotification(//
 				name, //
 				() -> parent.eventAdmin, //
@@ -37,8 +37,8 @@ public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 	}
 
 	@Override
-	protected WsData createWsData(WebSocket ws) {
-		return new WsData(ws);
+	protected OnHandshake getOnHandshake() {
+		return this.onHandshake;
 	}
 
 	/**

@@ -1,16 +1,16 @@
 package io.openems.edge.common.linecharacteristic;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.utils.JsonUtils;
 
-public class PolyLineTest {
+class PolyLineTest {
 
 	@Test
-	public void test() throws OpenemsNamedException {
+	void test() throws OpenemsNamedException {
 		var lineConfig = JsonUtils.buildJsonArray()//
 				.add(JsonUtils.buildJsonObject()//
 						.addProperty("xCoord", 0.9) //
@@ -49,7 +49,7 @@ public class PolyLineTest {
 	}
 
 	@Test
-	public void testEmpty() throws OpenemsNamedException {
+	void testEmpty() throws OpenemsNamedException {
 		var lineConfig = JsonUtils.buildJsonArray().build();
 
 		var polyline = new PolyLine("xCoord", "yCoord", lineConfig);

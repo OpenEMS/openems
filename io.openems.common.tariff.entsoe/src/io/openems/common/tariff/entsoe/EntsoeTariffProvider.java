@@ -5,6 +5,7 @@ import java.util.List;
 
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
+import io.openems.common.bridge.http.api.HttpBridgeServiceDefinition;
 import io.openems.common.bridge.http.time.HttpBridgeTimeService;
 import io.openems.common.bridge.http.time.HttpBridgeTimeServiceDefinition;
 import io.openems.common.tariff.api.TariffUpdateStatus;
@@ -22,6 +23,7 @@ public class EntsoeTariffProvider implements SpotTariffProvider {
 	private final BridgeHttpFactory bridgeHttpFactory;
 	private final Clock clock;
 	private final String componentId;
+	private final HttpBridgeServiceDefinition<?> metricServiceDefinition;
 
 	private final BehaviorSubject<List<LoadedTariffInfo>> infosAboutLoadedTariffs = new BehaviorSubject<>(List.of());
 
@@ -30,15 +32,24 @@ public class EntsoeTariffProvider implements SpotTariffProvider {
 
 	public EntsoeTariffProvider(EntsoeTariffConfig config, BridgeHttpFactory bridgeHttpFactory, Clock clock,
 			String componentId) {
+		this(config, bridgeHttpFactory, clock, componentId, null);
+	}
+
+	public EntsoeTariffProvider(EntsoeTariffConfig config, BridgeHttpFactory bridgeHttpFactory, Clock clock,
+			String componentId, HttpBridgeServiceDefinition<?> metricServiceDefinition) {
 		this.config = config;
 		this.bridgeHttpFactory = bridgeHttpFactory;
 		this.clock = clock;
 		this.componentId = componentId;
+		this.metricServiceDefinition = metricServiceDefinition;
 	}
 
 	public void activate() {
 		this.httpBridge = this.bridgeHttpFactory.get();
 		this.timeService = this.httpBridge.createService(HttpBridgeTimeServiceDefinition.INSTANCE);
+		if (this.metricServiceDefinition != null) {
+			this.httpBridge.createService(this.metricServiceDefinition);
+		}
 	}
 
 	public void deactivate() {

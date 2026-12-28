@@ -114,13 +114,12 @@ export class FormlySafeInputWrapperComponent extends FieldWrapper implements OnI
                 .map((e) => options.find((option) => option.value === e))
                 .map((option) => getTitleFromOptionConfig(option, this.field))
                 .join(", ");
-        } else {
-            const option = options.find((option) => option.value === value);
-            if (!option) {
-                return null;
-            }
-            return getTitleFromOptionConfig(option, this.field);
         }
+        const option = options.find((option) => option.value === value);
+        if (!option) {
+            return null;
+        }
+        return getTitleFromOptionConfig(option, this.field);
     }
 
     private getFields(): FormlyFieldConfig[] {

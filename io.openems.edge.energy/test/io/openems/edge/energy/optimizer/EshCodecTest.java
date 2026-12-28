@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 import org.junit.jupiter.api.Test;
 
-public class EshCodecTest {
+class EshCodecTest {
 
 	@Test
-	public void testNulls() {
+	void testNulls() {
 		final var simulator = DUMMY_SIMULATOR;
 		final var goc = simulator.goc;
 		final var mc = simulator.modeCombinations;
@@ -25,7 +25,7 @@ public class EshCodecTest {
 	}
 
 	@Test
-	public void testPreviousResult() {
+	void testPreviousResult() {
 		final var simulator = DUMMY_SIMULATOR;
 		final var goc = simulator.goc;
 		final var mc = simulator.modeCombinations;

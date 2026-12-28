@@ -1,25 +1,25 @@
 package io.openems.edge.predictor.api.mlcore.classification;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class BernoulliNaiveBayesClassifierTest {
+class BernoulliNaiveBayesClassifierTest {
 
 	private DataFrame<Integer> features;
 	private Series<Integer> labels;
 
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		var index = Arrays.asList(0, 1, 2);
 		var columnNames = Arrays.asList("feature1", "feature2");
 		var values = Arrays.asList(//
@@ -36,7 +36,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testFitAndPredict_ShouldPredictCorrectly() {
+	void testFitAndPredict_ShouldPredictCorrectly() {
 		var index = List.of(0, 1, 2, 3, 4, 5, 6, 7);
 		var columnNames = List.of("feature1", "feature2");
 		var values = List.of(//
@@ -78,7 +78,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testFit_ShouldThrowException_WhenMismatchedIndices() {
+	void testFit_ShouldThrowException_WhenMismatchedIndices() {
 		var wrongIndex = List.of(1, 2, 3);
 		var wrongLabels = new Series<>(wrongIndex, List.of(0.0, 0.0, 1.0));
 
@@ -88,7 +88,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testFit_ShouldThrowException_WhenNonBinaryFeatures() {
+	void testFit_ShouldThrowException_WhenNonBinaryFeatures() {
 		var invalidValues = Arrays.asList(//
 				Arrays.asList(1.0, 2.0), // 2.0 is not binary
 				Arrays.asList(0.0, 1.0), //
@@ -101,7 +101,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testFit_ShouldThrowException_WhenNullLabels() {
+	void testFit_ShouldThrowException_WhenNullLabels() {
 		var nullLabelValues = Arrays.asList(0.0, null, 1.0);
 		var nullLabels = new Series<>(List.of(0, 1, 2), nullLabelValues);
 
@@ -111,7 +111,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testPredict_ShouldThrowException_WhenIncorrectFeatureCount() {
+	void testPredict_ShouldThrowException_WhenIncorrectFeatureCount() {
 		var classifier = BernoulliNaiveBayesClassifier.fit(this.features, this.labels);
 
 		var invalidTestValues = List.of(List.of(1.0, 0.0, 1.0)); // 3 features instead of 2
@@ -125,7 +125,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testPredict_ShouldHandleSingleSample() {
+	void testPredict_ShouldHandleSingleSample() {
 		var classifier = BernoulliNaiveBayesClassifier.fit(this.features, this.labels);
 
 		var sample = List.of(1.0, 0.0);
@@ -135,7 +135,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testPredict_ShouldHandleUnseenFeatureCombination() {
+	void testPredict_ShouldHandleUnseenFeatureCombination() {
 		var classifier = BernoulliNaiveBayesClassifier.fit(this.features, this.labels);
 
 		var unseen = List.of(List.of(0.0, 0.0));
@@ -148,7 +148,7 @@ public class BernoulliNaiveBayesClassifierTest {
 	}
 
 	@Test
-	public void testPredict_ShouldNotFailDueToLaplaceSmoothing_WhenZeroFeatureCount() {
+	void testPredict_ShouldNotFailDueToLaplaceSmoothing_WhenZeroFeatureCount() {
 		var index = List.of(0, 1);
 		var columnNames = List.of("feature1");
 		var values = List.of(List.of(0.0), List.of(1.0));

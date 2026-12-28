@@ -74,7 +74,10 @@
             "VALIDATION_ERROR_6": "Sluttiden måste ligga efter starttiden"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energigräns"
+            "ENERGY_LIMIT": "Energigräns",
+            "STORAGE_PRIORITY": "Prioritera lagring",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV-överskott används i första hand för att ladda lagringssystemet i stället för fordonet. Detta gäller överskottsladdning i grundlägena PV-överskott och PV-överskott med garanterad laddning. Den garanterade laddningen bibehålls.",
+            "STORAGE_PRIORITY_SHARED": "Denna inställning gäller alla installerade laddstationer."
         }
     }
 }

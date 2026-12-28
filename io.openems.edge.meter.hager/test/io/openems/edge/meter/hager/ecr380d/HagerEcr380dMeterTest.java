@@ -2,11 +2,11 @@ package io.openems.edge.meter.hager.ecr380d;
 
 import static io.openems.edge.meter.hager.ecr380d.HagerEcr380dMeter.DEVICE_START_ADDRESS;
 import static io.openems.edge.meter.hager.ecr380d.HagerEcr380dMeter.INSTANTANEOUS_MEASURES_START_ADDRESS;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.types.MeterType;
@@ -18,7 +18,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
 /**
  * minimal smoke test with {@link DummyModbusBridge}.
  */
-public class HagerEcr380dMeterTest {
+class HagerEcr380dMeterTest {
 
 	private static final String CID = "meter0";
 	private static final String MID = "modbus0";
@@ -30,8 +30,8 @@ public class HagerEcr380dMeterTest {
 
 	private ComponentTest componentTest;
 
-	@Before
-	public void before() throws Exception {
+	@BeforeEach
+	void before() throws Exception {
 		final DummyModbusBridge bridge = new DummyModbusBridge(MID) //
 				.withRegister(DEVICE_START_ADDRESS | 0x0020, 0x0203) //
 				.withRegister(DEVICE_START_ADDRESS | 0x0021, 0x0000) //
@@ -109,8 +109,8 @@ public class HagerEcr380dMeterTest {
 				.addReference("setModbus", bridge);
 	}
 
-	@After
-	public void after() throws Exception {
+	@AfterEach
+	void after() throws Exception {
 		if (this.componentTest != null) {
 			this.componentTest.deactivate();
 		}
@@ -118,7 +118,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void activateDeactivateTest() throws Exception {
+	void activateDeactivateTest() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()) //
@@ -128,7 +128,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testVoltage() throws Exception {
+	void testVoltage() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//
@@ -142,7 +142,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testFrequency() throws Exception {
+	void testFrequency() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//
@@ -151,7 +151,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testCurrent() throws Exception {
+	void testCurrent() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//
@@ -163,7 +163,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testPower() throws Exception {
+	void testPower() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//
@@ -185,7 +185,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testEnergy() throws Exception {
+	void testEnergy() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//
@@ -199,7 +199,7 @@ public class HagerEcr380dMeterTest {
 	}
 
 	@Test
-	public void testEnergyPerPhase() throws Exception {
+	void testEnergyPerPhase() throws Exception {
 		this.componentTest //
 				.activate(CONFIG) //
 				.next(new TestCase()//

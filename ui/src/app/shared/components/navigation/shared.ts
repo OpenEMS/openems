@@ -59,7 +59,9 @@ type IconColor =
 export type PartialedIcon = TPartialBy<
     Pick<Omit<Icon, "size" | "color"> & { color: IconColor }, "color" | "name">,
     "color"
->;
+> & {
+    filledName?: string;
+};
 
 export type NavigationTreeOptions = {
     showOrder?: "VERY_HIGH" | "HIGH" | "LOW" | "HIDE";

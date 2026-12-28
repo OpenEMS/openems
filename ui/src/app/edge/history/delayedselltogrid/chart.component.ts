@@ -71,11 +71,11 @@ export class DelayedSellToGridChartComponent extends AbstractHistoryChart implem
                             const data = result.data[meterIdActivePower].map((value) => {
                                 if (value == null) {
                                     return null;
-                                } else if (value < 0) {
-                                    return (value * -1) / 1000; // convert to kW + positive GridSell values;
-                                } else {
-                                    return 0;
                                 }
+                                if (value < 0) {
+                                    return (value * -1) / 1000; // convert to kW + positive GridSell values;
+                                }
+                                return 0;
                             });
                             datasets.push({
                                 label: this.translate.instant("GENERAL.GRID_SELL"),
@@ -91,11 +91,11 @@ export class DelayedSellToGridChartComponent extends AbstractHistoryChart implem
                             const data = result.data[sellToGridPowerLimit].map((value) => {
                                 if (value == null) {
                                     return null;
-                                } else if (value == 0) {
-                                    return 0;
-                                } else {
-                                    return value / 1000; // convert to kW
                                 }
+                                if (value == 0) {
+                                    return 0;
+                                }
+                                return value / 1000; // convert to kW
                             });
                             datasets.push({
                                 label: this.translate.instant(
@@ -114,11 +114,11 @@ export class DelayedSellToGridChartComponent extends AbstractHistoryChart implem
                             const data = result.data[continuousSellToGridPower].map((value) => {
                                 if (value == null) {
                                     return null;
-                                } else if (value == 0) {
-                                    return 0;
-                                } else {
-                                    return value / 1000; // convert to kW
                                 }
+                                if (value == 0) {
+                                    return 0;
+                                }
+                                return value / 1000; // convert to kW
                             });
                             datasets.push({
                                 label: this.translate.instant(
@@ -151,11 +151,11 @@ export class DelayedSellToGridChartComponent extends AbstractHistoryChart implem
                             const chargeData = effectivePower.map((value) => {
                                 if (value == null) {
                                     return null;
-                                } else if (value < 0) {
-                                    return value / -1000; // convert to kW;
-                                } else {
-                                    return 0;
                                 }
+                                if (value < 0) {
+                                    return value / -1000; // convert to kW;
+                                }
+                                return 0;
                             });
                             datasets.push({
                                 label: this.translate.instant("GENERAL.CHARGE"),
@@ -172,11 +172,11 @@ export class DelayedSellToGridChartComponent extends AbstractHistoryChart implem
                             const dischargeData = effectivePower.map((value) => {
                                 if (value == null) {
                                     return null;
-                                } else if (value > 0) {
-                                    return value / 1000; // convert to kW
-                                } else {
-                                    return 0;
                                 }
+                                if (value > 0) {
+                                    return value / 1000; // convert to kW
+                                }
+                                return 0;
                             });
                             datasets.push({
                                 label: this.translate.instant("GENERAL.DISCHARGE"),

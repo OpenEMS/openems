@@ -92,29 +92,31 @@ export namespace SharedControllerEnerixControl {
     export const getFormlySharedModeAndStateLines = (
         translate: TranslateService,
         component: EdgeConfig.Component,
-    ): OeFormlyView<EnerixControlViewModel>["lines"] => [
-        {
-            type: "value-from-channels-line",
-            name: translate.instant("GENERAL.STATE"),
-            channelsToSubscribe: getModeAndStateChannels(component),
-            value: (currentData: CurrentData) => {
-                const status = getEnerixStatus(currentData, component);
-                return CONVERT_ENERIX_CONTROL_STATE(translate)(status.state);
-            },
-        },
-        {
-            type: "value-from-channels-line",
-            name: translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.OVERWRITE_MODE"),
-            channelsToSubscribe: getModeAndStateChannels(component),
-            value: (currentData: CurrentData) => {
-                const status = getEnerixStatus(currentData, component);
-                if (status.remoteControlMode == null) {
+    ): OeFormlyView<EnerixControlViewModel>["lines"] => {
+        return [
+            {
+                type: "value-from-channels-line",
+                name: translate.instant("GENERAL.STATE"),
+                channelsToSubscribe: getModeAndStateChannels(component),
+                value: (currentData: CurrentData) => {
+                    const status = getEnerixStatus(currentData, component);
                     return CONVERT_ENERIX_CONTROL_STATE(translate)(status.state);
-                }
-                return getOverwriteLabel(status.remoteControlMode, status.state, translate);
+                },
             },
-        },
-    ];
+            {
+                type: "value-from-channels-line",
+                name: translate.instant("EDGE.INDEX.WIDGETS.ENERIX_CONTROL.OVERWRITE_MODE"),
+                channelsToSubscribe: getModeAndStateChannels(component),
+                value: (currentData: CurrentData) => {
+                    const status = getEnerixStatus(currentData, component);
+                    if (status.remoteControlMode == null) {
+                        return CONVERT_ENERIX_CONTROL_STATE(translate)(status.state);
+                    }
+                    return getOverwriteLabel(status.remoteControlMode, status.state, translate);
+                },
+            },
+        ];
+    };
 
     const getFormlySharedLines = (translate: TranslateService): OeFormlyView<EnerixControlViewModel>["lines"] => [
         {

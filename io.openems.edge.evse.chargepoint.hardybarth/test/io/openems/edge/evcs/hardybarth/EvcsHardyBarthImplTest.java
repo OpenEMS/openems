@@ -328,8 +328,7 @@ class EvcsHardyBarthImplTest {
 
 	/**
 	 * Lightweight check that {@link HardyBarth#hasPhaseSwitchingApi()} is available
-	 * on this
-	 * architecture too; the detailed mapping/interpretation is covered by
+	 * on this architecture too; the detailed mapping/interpretation is covered by
 	 * {@code EvseChargePointHardyImplTest}.
 	 */
 	@Test
@@ -354,8 +353,9 @@ class EvcsHardyBarthImplTest {
 		var rh = ReflectionUtils.<EvcsHandler>getValueViaReflection(sut, "handler");
 
 		test.next(new TestCase() //
-				.onBeforeProcessImage(
-						() -> rh.handleGetApiCallResponse(HttpResponse.ok(PHASE_SWITCHING_STATUS_IDLE), phaseRotation)));
+				.onBeforeProcessImage(//
+						() -> rh.handleGetApiCallResponse(HttpResponse.ok(PHASE_SWITCHING_STATUS_IDLE),
+								phaseRotation)));
 		assertTrue(sut.hasPhaseSwitchingApi());
 		assertEquals("idle", sut.getSaliaPhaseSwitchingStatus().get());
 		assertEquals(false, sut.channel(HardyBarth.ChannelId.PHASE_SWITCHING_NOT_SLAVE).value().get());

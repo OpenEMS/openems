@@ -18,12 +18,12 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class CharacteristicImplTest {
+class CharacteristicImplTest {
 
 	private static final ChannelAddress METER_VOLTAGE = new ChannelAddress("meter0", "Voltage");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2020-10-05T14:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssActivePowerVoltageCharacteristicImpl())//
 				.addReference("componentManager", new DummyComponentManager(clock)) //
