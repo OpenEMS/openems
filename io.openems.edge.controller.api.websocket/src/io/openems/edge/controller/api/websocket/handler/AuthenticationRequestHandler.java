@@ -1,5 +1,8 @@
 package io.openems.edge.controller.api.websocket.handler;
 
+import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
+import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
+
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -39,8 +42,8 @@ public class AuthenticationRequestHandler implements JsonApi {
 
 	private final Map<String, String /* userid */> sessionTokens = new ConcurrentHashMap<>();
 
-	@Reference
-	private UserService userService;
+	@Reference(policy = DYNAMIC, policyOption = GREEDY)
+	private volatile UserService userService;
 
 	@Override
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
