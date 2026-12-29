@@ -7,8 +7,6 @@ import org.osgi.annotation.versioning.ProviderType;
 import io.openems.common.channel.Level;
 import io.openems.common.channel.PersistencePriority;
 import io.openems.edge.common.channel.Doc;
-import io.openems.edge.common.channel.StateChannel;
-import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 
 @ProviderType
@@ -29,34 +27,6 @@ public interface Scheduler extends OpenemsComponent {
 		public Doc doc() {
 			return this.doc;
 		}
-	}
-
-	/**
-	 * Gets the Channel for {@link ChannelId#CONTROLLER_IS_MISSING}.
-	 *
-	 * @return the Channel
-	 */
-	public default StateChannel getControllerIsMissingChannel() {
-		return this.channel(ChannelId.CONTROLLER_IS_MISSING);
-	}
-
-	/**
-	 * Gets the Run-Failed State. See {@link ChannelId#CONTROLLER_IS_MISSING}.
-	 *
-	 * @return the Channel {@link Value}
-	 */
-	public default Value<Boolean> getControllerIsMissing() {
-		return this.getControllerIsMissingChannel().value();
-	}
-
-	/**
-	 * Internal method to set the 'nextValue' on
-	 * {@link ChannelId#CONTROLLER_IS_MISSING} Channel.
-	 *
-	 * @param value the next value
-	 */
-	public default void _setControllerIsMissing(boolean value) {
-		this.getControllerIsMissingChannel().setNextValue(value);
 	}
 
 	/**
