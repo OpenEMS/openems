@@ -9,6 +9,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+import io.openems.edge.common.channel.StateChannel;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyEventAdmin;
@@ -45,13 +46,14 @@ class CycleWorkerTest {
 		var scheduler = new TestScheduler().setControllers(first.id(), second.id());
 		cycle.addScheduler(scheduler);
 		var worker = new CycleWorker(cycle);
+		final StateChannel controllerIsMissingChannel = scheduler.channel(Scheduler.ChannelId.CONTROLLER_IS_MISSING);
 
 		for (int i = 1; i <= 2; i++) {
 			worker.forever();
 
 			assertTrue(first.getRunFailedChannel().getNextValue().get());
 			assertFalse(second.getRunFailedChannel().getNextValue().get());
-			assertFalse(scheduler.getControllerIsMissingChannel().getNextValue().get());
+			assertFalse(controllerIsMissingChannel.getNextValue().get());
 			assertEquals(i, runs.get());
 		}
 
