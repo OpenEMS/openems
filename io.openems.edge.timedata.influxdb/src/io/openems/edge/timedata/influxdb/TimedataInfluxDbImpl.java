@@ -224,7 +224,7 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 					return Optional.empty();
 				}
 			} catch (Exception e) {
-				this.log.warn("Unable to query [" + channelAddress + "] from InfluxDB: " + e.getMessage());
+				this.log.warn("Unable to query [{}] from InfluxDB: {}", channelAddress, e.getMessage());
 				throw new CompletionException("Unable to query [" + channelAddress + "] from InfluxDB", e);
 			}
 			return Optional.empty();
