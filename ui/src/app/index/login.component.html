@@ -23,7 +23,7 @@
                             <ion-text class="ion-text-wrap" color="medium" translate> LOGIN.PREAMBLE </ion-text>
                           </ion-item>
                           <ion-item>
-                            <ion-input #username required autocomplete="on" [label]="'LOGIN.USER' | translate" label-placement="floating" [placeholder]="'LOGIN.USER' | translate"></ion-input>
+                            <ion-input #username required autocomplete="username" [label]="'LOGIN.USER' | translate" label-placement="floating" [placeholder]="'LOGIN.USER' | translate"></ion-input>
                           </ion-item>
                           <ion-item>
                             <ion-input #password required type="password" autocomplete="current-password" [label]="'LOGIN.PASSWORD_LABEL' | translate" label-placement="floating" [placeholder]="'LOGIN.PASSWORD_LABEL' | translate"></ion-input>
@@ -45,7 +45,7 @@
                             <ion-text class="ion-text-wrap" color="medium">{{ "LOGIN.PREAMBLE" | translate }}</ion-text>
                           </ion-item>
                           <ion-item>
-                            <ion-input #password required type="password" [label]="'LOGIN.PASSWORD_LABEL' | translate" label-placement="floating" [placeholder]="'LOGIN.PASSWORD_LABEL' | translate" value="user"></ion-input>
+                            <ion-input #password required type="password" autocomplete="current-password" [label]="'LOGIN.PASSWORD_LABEL' | translate" label-placement="floating" [placeholder]="'LOGIN.PASSWORD_LABEL' | translate" value="user"></ion-input>
                           </ion-item>
                           <!-- workaround for submit with enter key https://github.com/ionic-team/ionic-framework/issues/19368 -->
                           <input type="submit" style="visibility: hidden; position: absolute; position: -999px" />
@@ -64,7 +64,7 @@
                 <ion-card-content>
                   <form (ngSubmit)="doLogin({ username: username.value, password: password.value })">
                     <ion-item>
-                      <ion-input #username required type="input" autocomplete="on" [placeholder]="'E-Mail / ' + ('LOGIN.USER' | translate)" [label]="'E-Mail / ' + ('LOGIN.USER' | translate)" label-placement="floating"> </ion-input>
+                      <ion-input #username required type="input" autocomplete="username" [placeholder]="'E-Mail / ' + ('LOGIN.USER' | translate)" [label]="'E-Mail / ' + ('LOGIN.USER' | translate)" label-placement="floating"> </ion-input>
                     </ion-item>
                     <ion-item>
                       <ion-input #password required type="password" autocomplete="current-password" [placeholder]="'LOGIN.PASSWORD_LABEL' | translate" label-placement="floating" [label]="'LOGIN.PASSWORD_LABEL' | translate"> </ion-input>
