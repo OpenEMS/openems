@@ -1,13 +1,13 @@
 package io.openems.edge.evcs.api;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class PhasesTest {
+class PhasesTest {
 
 	@Test
-	public void calculateLimitsTest() {
+	void calculateLimitsTest() {
 
 		var limit = Evcs.DEFAULT_MAXIMUM_HARDWARE_POWER;
 		assertEquals(22_080, Phases.THREE_PHASE.getFromThreePhase(limit));

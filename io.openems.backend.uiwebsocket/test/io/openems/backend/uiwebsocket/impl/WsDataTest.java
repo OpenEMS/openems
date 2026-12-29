@@ -10,12 +10,12 @@ import org.junit.jupiter.api.Test;
 import io.openems.backend.common.test.DummyUser;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 
-public class WsDataTest {
+class WsDataTest {
 
 	private static final String TOKEN = "token";
 
 	@Test
-	public void test() throws OpenemsNamedException {
+	void test() throws OpenemsNamedException {
 		var sut = new WsData(null, 10);
 		assertEquals(Optional.empty(), sut.getUser(null));
 		assertThrows(OpenemsNamedException.class, () -> sut.assertToken());

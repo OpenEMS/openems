@@ -1,21 +1,21 @@
 package io.openems.backend.b2brest.servlet;
 
 import static io.openems.common.utils.FunctionUtils.doNothing;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class PathRequestHandlerTest {
+class PathRequestHandlerTest {
 
 	@Test
-	public void testDispatchesToMatchingRouteWithPathVariables() {
+	void testDispatchesToMatchingRouteWithPathVariables() {
 		var sut = new PathRequestHandler();
 		var pathVariables = new AtomicReference<Map<String, String>>();
 
@@ -30,7 +30,7 @@ public class PathRequestHandlerTest {
 	}
 
 	@Test
-	public void testReturnsFalseForUnknownRoute() {
+	void testReturnsFalseForUnknownRoute() {
 		var sut = new PathRequestHandler();
 		var calls = new AtomicInteger();
 
@@ -45,7 +45,7 @@ public class PathRequestHandlerTest {
 	}
 
 	@Test
-	public void testRejectsEmptyPathVariableName() {
+	void testRejectsEmptyPathVariableName() {
 		var sut = new PathRequestHandler();
 
 		assertThrows(IllegalArgumentException.class, //

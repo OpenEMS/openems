@@ -51,7 +51,7 @@
           @if (app.instanceIds.length === 0 && app.status.name !== "INSTALLABLE") {
             <ion-accordion>
               <ion-item slot="header" color="light">
-                <ion-label style="white-space: initial; text-align: center"> {{ "EDGE.CONFIG.APP.NOT_AVAILABLE" | translate }}</ion-label>
+                <ion-label style="white-space: initial; text-align: center">{{ "EDGE.CONFIG.APP.NOT_AVAILABLE" | translate }}</ion-label>
               </ion-item>
               <div class="ion-padding" slot="content" (ngDomChange)="onDomChange($event, app.appId)">
                 <ion-label>
@@ -88,7 +88,7 @@
       <ion-row>
         <ion-col size="12">
           <ion-item lines="none">
-            <ion-label class="ion-text-center"> {{ "EDGE.CONFIG.APP.NAME" | translate }} </ion-label>
+            <ion-label class="ion-text-center">{{ "EDGE.CONFIG.APP.NAME" | translate }}</ion-label>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -105,7 +105,7 @@
             <ion-item lines="full" color="light">
               <ion-icon slot="start" size="large" name="information-outline"></ion-icon>
               <ion-text text-nowrap>
-                <a routerLink="/device/{{ edge.id }}/settings/system" text-nowrap translate>{{
+                <a routerLink="/device/{{ edge.id }}/settings/system" text-nowrap>{{
                   "EDGE.CONFIG.APP.UPDATE_AVAILABLE"
                     | translate
                       : {
@@ -122,7 +122,7 @@
           <ion-card id="redeemKeyCard" style="cursor: pointer" (click)="redeemKey()">
             <ion-item lines="full" color="primary" id="bottom-start">
               <ion-icon slot="start" name="bag-add-outline"></ion-icon>
-              <ion-text translate>EDGE.CONFIG.APP.KEY.USE_KEY</ion-text>
+              <ion-text>{{ "EDGE.CONFIG.APP.KEY.USE_KEY" | translate }}</ion-text>
               @if (numberOfUnusedRegisteredKeys() !== 0) {
                 <ion-badge slot="end" color="dark">{{ numberOfUnusedRegisteredKeys() }}</ion-badge>
               }
@@ -130,7 +130,7 @@
           </ion-card>
           <ion-popover #hasKeyPopover [isOpen]="showPopover()" side="bottom" alignment="center">
             <ng-template>
-              <ion-content class="ion-padding" text-nowrap translate>EDGE.CONFIG.APP.UNUSED_REGISTERED_KEY_AVAILABLE</ion-content>
+              <ion-content class="ion-padding" text-nowrap>{{ "EDGE.CONFIG.APP.UNUSED_REGISTERED_KEY_AVAILABLE" | translate }}</ion-content>
             </ng-template>
           </ion-popover>
         </ion-col>
@@ -138,7 +138,7 @@
           <ion-card style="cursor: pointer" (click)="registerKey()">
             <ion-item lines="full" color="primary">
               <ion-icon slot="start" name="key-outline"></ion-icon>
-              <ion-text translate>EDGE.CONFIG.APP.KEY.REGISTER_KEY</ion-text>
+              <ion-text>{{ "EDGE.CONFIG.APP.KEY.REGISTER_KEY" | translate }}</ion-text>
             </ion-item>
           </ion-card>
         </ion-col>
@@ -169,7 +169,7 @@
                 <ion-col size="12">
                   <ion-card>
                     <ion-item lines="full" color="primary">
-                      <ion-label style="text-align: center"> {{ appList.name | translate }} </ion-label>
+                      <ion-label style="text-align: center">{{ appList.name | translate }}</ion-label>
                     </ion-item>
                   </ion-card>
                 </ion-col>

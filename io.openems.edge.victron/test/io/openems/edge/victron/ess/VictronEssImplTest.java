@@ -18,7 +18,7 @@ import io.openems.edge.victron.battery.VictronBatteryImplTest;
 /**
  * Tests for {@link VictronEssImpl}.
  */
-public class VictronEssImplTest {
+class VictronEssImplTest {
 
 	private static final String ESS_ID = "ess0";
 	private static final String MODBUS_ID = "modbus0";
@@ -36,7 +36,7 @@ public class VictronEssImplTest {
 	};
 
 	@Test
-	public void test() throws OpenemsException, Exception {
+	void test() throws OpenemsException, Exception {
 		new ComponentTest(new VictronEssImpl()) //
 				.addReference("battery", VictronBatteryImplTest.createVictronBattery().sut) //
 				.activate(MyConfig.create() //
@@ -57,7 +57,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testChannelIdCount() {
+	void testChannelIdCount() {
 		// Verify that all ChannelIds are defined
 		var channelIds = VictronEss.ChannelId.values();
 		assertNotNull(channelIds);
@@ -66,7 +66,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testChannelIdDoc() {
+	void testChannelIdDoc() {
 		// Verify that all ChannelIds have a doc
 		for (var channelId : VictronEss.ChannelId.values()) {
 			assertNotNull(channelId.doc(), "ChannelId " + channelId.name() + " should have a doc");
@@ -74,7 +74,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testConfigBuilder() {
+	void testConfigBuilder() {
 		var config = MyConfig.create() //
 				.setId(ESS_ID) //
 				.setAlias("Victron ESS") //
@@ -101,7 +101,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testConfigSinglePhaseL1() {
+	void testConfigSinglePhaseL1() {
 		var config = MyConfig.create() //
 				.setId(ESS_ID) //
 				.setPhase(SingleOrAllPhase.L1) //
@@ -111,7 +111,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testConfigSinglePhaseL2() {
+	void testConfigSinglePhaseL2() {
 		var config = MyConfig.create() //
 				.setId(ESS_ID) //
 				.setPhase(SingleOrAllPhase.L2) //
@@ -121,7 +121,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testConfigSinglePhaseL3() {
+	void testConfigSinglePhaseL3() {
 		var config = MyConfig.create() //
 				.setId(ESS_ID) //
 				.setPhase(SingleOrAllPhase.L3) //
@@ -131,7 +131,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testConfigReadOnlyMode() {
+	void testConfigReadOnlyMode() {
 		var config = MyConfig.create() //
 				.setId(ESS_ID) //
 				.setReadOnlyMode(true) //
@@ -141,19 +141,19 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testVictronEssConstructor() {
+	void testVictronEssConstructor() {
 		var victronEss = new VictronEssImpl();
 		assertNotNull(victronEss);
 	}
 
 	@Test
-	public void testGetPowerPrecision() {
+	void testGetPowerPrecision() {
 		var victronEss = new VictronEssImpl();
 		assertEquals(100, victronEss.getPowerPrecision());
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_chargeWithAcOutLoad() {
+	void testCalculateAcInSetpoint_chargeWithAcOutLoad() {
 		// Issue #3573: Charge request of 3kW with 5kW AC-out load
 		// Battery should charge at 3kW, so AC-in must be 8kW
 		var result = VictronEssImpl.calculateAcInSetpoint(-3000, 5000, 3000, 3000);
@@ -161,7 +161,7 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_chargeExceedsMaxWithAcOut() {
+	void testCalculateAcInSetpoint_chargeExceedsMaxWithAcOut() {
 		// Charge request of 5kW exceeds maxChargePower of 3kW, with 2kW AC-out
 		// Should clamp to -3kW charge, then subtract 2kW AC-out => -5kW
 		var result = VictronEssImpl.calculateAcInSetpoint(-5000, 2000, 3000, 3000);
@@ -169,28 +169,28 @@ public class VictronEssImplTest {
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_chargeWithinLimitsNoAcOut() {
+	void testCalculateAcInSetpoint_chargeWithinLimitsNoAcOut() {
 		// Charge request of 2kW, no AC-out, maxCharge 3kW
 		var result = VictronEssImpl.calculateAcInSetpoint(-2000, 0, 3000, 3000);
 		assertEquals(-2000, result);
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_dischargeWithinLimits() {
+	void testCalculateAcInSetpoint_dischargeWithinLimits() {
 		// Discharge request of 2kW, maxDischarge 3kW
 		var result = VictronEssImpl.calculateAcInSetpoint(2000, 1000, 3000, 3000);
 		assertEquals(2000, result);
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_dischargeExceedsMax() {
+	void testCalculateAcInSetpoint_dischargeExceedsMax() {
 		// Discharge request of 5kW, maxDischarge 3kW => clamped to 3kW
 		var result = VictronEssImpl.calculateAcInSetpoint(5000, 0, 3000, 3000);
 		assertEquals(3000, result);
 	}
 
 	@Test
-	public void testCalculateAcInSetpoint_zeroPower() {
+	void testCalculateAcInSetpoint_zeroPower() {
 		// Zero power target, should remain zero
 		var result = VictronEssImpl.calculateAcInSetpoint(0, 5000, 3000, 3000);
 		assertEquals(0, result);
@@ -203,7 +203,7 @@ public class VictronEssImplTest {
 	 * It must not enqueue any hardware write in Read-Only-Mode.
 	 */
 	@Test
-	public void testApplyPowerSymmetricDoesNotWriteInReadOnlyMode() throws Exception {
+	void testApplyPowerSymmetricDoesNotWriteInReadOnlyMode() throws Exception {
 		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
 
 		ess.applyPower(1000, 0);
@@ -216,7 +216,7 @@ public class VictronEssImplTest {
 	 * overload.
 	 */
 	@Test
-	public void testApplyPowerAsymmetricDoesNotWriteInReadOnlyMode() throws Exception {
+	void testApplyPowerAsymmetricDoesNotWriteInReadOnlyMode() throws Exception {
 		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
 
 		ess.applyPower(1000, 0, 1000, 0, 1000, 0);
@@ -229,7 +229,7 @@ public class VictronEssImplTest {
 	 * must also be suppressed in Read-Only-Mode.
 	 */
 	@Test
-	public void testApplyPowerZeroDoesNotWriteInReadOnlyMode() throws Exception {
+	void testApplyPowerZeroDoesNotWriteInReadOnlyMode() throws Exception {
 		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
 
 		ess.applyPower(0, 0);
@@ -248,7 +248,7 @@ public class VictronEssImplTest {
 	 * either.
 	 */
 	@Test
-	public void testApplyPowerSymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
+	void testApplyPowerSymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
 		var ess = activatedEss(SingleOrAllPhase.ALL, false, false);
 
 		ess.applyPower(1000, 0);
@@ -261,7 +261,7 @@ public class VictronEssImplTest {
 	 * {@code applyPower(p1, q1, p2, q2, p3, q3)} overload.
 	 */
 	@Test
-	public void testApplyPowerAsymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
+	void testApplyPowerAsymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
 		var ess = activatedEss(SingleOrAllPhase.ALL, false, false);
 
 		ess.applyPower(1000, 0, 1000, 0, 1000, 0);

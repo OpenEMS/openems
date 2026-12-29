@@ -1,13 +1,13 @@
 package io.openems.edge.solaredge.ess;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class AverageCalculatorTest {
+class AverageCalculatorTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() {
 		var pvProductionAverageCalculator = new AverageCalculator(120); // use 120 average values
 
 		for (int i = 0; i < 60; i++) {

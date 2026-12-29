@@ -18,12 +18,12 @@ import org.junit.jupiter.api.Test;
 import io.openems.backend.metadata.odoo.Field.EdgeDevice;
 import io.openems.common.exceptions.OpenemsException;
 
-public class EdgeCacheTest {
+class EdgeCacheTest {
 
 	private EdgeCache edgeCache;
 
 	@BeforeEach
-	public void setUp() {
+	void setUp() {
 		this.edgeCache = new EdgeCache(mock(MetadataOdoo.class));
 	}
 
@@ -37,7 +37,7 @@ public class EdgeCacheTest {
 	}
 
 	@Test
-	public void testInvalidKeysReturnNull() {
+	void testInvalidKeysReturnNull() {
 		assertNull(this.edgeCache.getEdgeFromEdgeId(null));
 		assertNull(this.edgeCache.getEdgeForApikey(null));
 		assertNull(this.edgeCache.getEdgeFromEdgeId("unknown0"));
@@ -45,7 +45,7 @@ public class EdgeCacheTest {
 	}
 
 	@Test
-	public void testAddOrUpdate() throws SQLException, OpenemsException {
+	void testAddOrUpdate() throws SQLException, OpenemsException {
 		final var edge0 = this.edgeCache.addOrUpdate(resultSet("edge0", "apikey0", "comment0"));
 		final var edge1first = this.edgeCache.addOrUpdate(resultSet("edge1", "apikey1", "old"));
 		final var edge1second = this.edgeCache.addOrUpdate(resultSet("edge1", "apikey1", "new"));
@@ -61,7 +61,7 @@ public class EdgeCacheTest {
 	}
 
 	@Test
-	public void testAddOrUpdateWithNullApikeyIsRejected() throws SQLException {
+	void testAddOrUpdateWithNullApikeyIsRejected() throws SQLException {
 		final var rs = resultSet("edge2", null, "comment2");
 
 		assertThrows(OpenemsException.class, () -> this.edgeCache.addOrUpdate(rs));

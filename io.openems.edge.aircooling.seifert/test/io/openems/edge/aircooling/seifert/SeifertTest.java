@@ -13,10 +13,10 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SeifertTest {
+class SeifertTest {
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		final var seifert = new SeifertImpl();
 		var test = new ComponentTest(seifert) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //

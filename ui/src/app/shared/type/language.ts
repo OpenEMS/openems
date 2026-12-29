@@ -191,7 +191,7 @@ export class Language {
      * @returns Translations params
      */
     public static async normalizeAdditionalTranslationFiles(
-        translations: Partial<Record<LanguageKeyUnion, Translation>>,
+        translations: Record<LanguageKeyUnion, Translation>,
     ): Promise<{ lang: LanguageKeyUnion; translation: Translation; shouldMerge: boolean }[]> {
         return Object.entries(translations).map(([lang, translation]) => ({
             lang: lang as LanguageKeyUnion,

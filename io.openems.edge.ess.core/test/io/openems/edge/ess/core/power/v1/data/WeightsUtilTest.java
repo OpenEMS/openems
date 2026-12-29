@@ -1,19 +1,19 @@
 package io.openems.edge.ess.core.power.v1.data;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.power.api.Inverter;
 import io.openems.edge.ess.power.api.ThreePhaseInverter;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class WeightsUtilTest {
+class WeightsUtilTest {
 
 	private static List<ManagedSymmetricEss> esss;
 	private static List<Inverter> inverters;
@@ -26,8 +26,8 @@ public class WeightsUtilTest {
 	private static ThreePhaseInverter inverter2;
 	private static ThreePhaseInverter inverter3;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		ess0 = new DummyManagedSymmetricEss("ess0").withSoc(50);
 		ess1 = new DummyManagedSymmetricEss("ess1").withSoc(70);
 		ess2 = new DummyManagedSymmetricEss("ess2").withSoc(40);
@@ -42,7 +42,7 @@ public class WeightsUtilTest {
 	}
 
 	@Test
-	public void testSortByWeight() {
+	void testSortByWeight() {
 		WeightsUtil.updateWeightsFromSoc(inverters, esss);
 		WeightsUtil.sortByWeights(inverters);
 
@@ -53,7 +53,7 @@ public class WeightsUtilTest {
 	}
 
 	@Test
-	public void testAdjustSortingByWeights() {
+	void testAdjustSortingByWeights() {
 		WeightsUtil.updateWeightsFromSoc(inverters, esss);
 		WeightsUtil.sortByWeights(inverters);
 

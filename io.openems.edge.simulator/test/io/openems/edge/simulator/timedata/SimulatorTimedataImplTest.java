@@ -7,7 +7,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.simulator.CsvFormat;
 
-public class SimulatorTimedataImplTest {
+class SimulatorTimedataImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

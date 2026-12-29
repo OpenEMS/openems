@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Fördröj urladdning",
                         "DISCHARGE_CONSUMPTION": "Urladdning till förbrukning",
                         "DISCHARGE_GRID": "Urladdning till nätet",
+                        "FUSE_PROTECTION": "Säkringsskydd",
                         "LIMIT_CHARGE": "Begränsa laddning",
                         "PEAK_SHAVING": "Topputjämning"
                     }
@@ -1108,6 +1109,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Säkringsskydd",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",

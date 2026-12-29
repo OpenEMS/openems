@@ -28,24 +28,24 @@ import io.openems.edge.bridge.modbus.test.ModbusSlaveMock;
 import io.openems.edge.bridge.modbus.test.SerialConnectionMock;
 import io.openems.edge.common.update.ProgressPublisher;
 
-public class UpdateHandlerTests {
+class UpdateHandlerTests {
 	static final int BATTERY_UNIT_ID = 1;
 	static final BatteryFeneconHomeHardwareType BATTERY_TYPE = BatteryFeneconHomeHardwareType.BATTERY_52;
 
 	@Test
-	public void testHardwareTypeProtocol() {
+	void testHardwareTypeProtocol() {
 		assertEquals(BatteryUpdateProtocol.V1, BatteryFeneconHomeHardwareType.BATTERY_52.updateProtocol);
 		assertEquals(BatteryUpdateProtocol.V2, BatteryFeneconHomeHardwareType.BATTERY_71.updateProtocol);
 	}
 
 	@ParameterizedTest
 	@EnumSource(BatteryUpdateProtocol.class)
-	public void testUpdate(BatteryUpdateProtocol protocol) throws Exception {
+	void testUpdate(BatteryUpdateProtocol protocol) throws Exception {
 		this.runUpdate(protocol, -1);
 	}
 
 	@Test
-	public void testUpdateWithDuplicateFrameV2() throws Exception {
+	void testUpdateWithDuplicateFrameV2() throws Exception {
 		this.runUpdate(BatteryUpdateProtocol.V2, 3);
 	}
 

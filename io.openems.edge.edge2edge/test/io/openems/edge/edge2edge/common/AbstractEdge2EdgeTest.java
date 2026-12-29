@@ -1,9 +1,9 @@
 package io.openems.edge.edge2edge.common;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -16,10 +16,10 @@ import io.openems.edge.common.modbusslave.ModbusRecordUint64;
 import io.openems.edge.common.modbusslave.ModbusType;
 import io.openems.edge.edge2edge.ess.Edge2EdgeEssImpl;
 
-public class AbstractEdge2EdgeTest {
+class AbstractEdge2EdgeTest {
 
 	@Test
-	public void testIsHashEqual() {
+	void testIsHashEqual() {
 		assertTrue(Edge2EdgeEssImpl.isHashEqual(0x6201, "OpenEMS"));
 		assertTrue(Edge2EdgeEssImpl.isHashEqual(0xb3dc, "OpenemsComponent"));
 		assertFalse(Edge2EdgeEssImpl.isHashEqual(null, "_sum"));
@@ -27,7 +27,7 @@ public class AbstractEdge2EdgeTest {
 	}
 
 	@Test
-	public void testGetConverterForType() {
+	void testGetConverterForType() {
 		{
 			final var converter = AbstractEdge2Edge.getConverterForType(ModbusType.FLOAT32);
 			assertNull(converter.elementToChannel(null));

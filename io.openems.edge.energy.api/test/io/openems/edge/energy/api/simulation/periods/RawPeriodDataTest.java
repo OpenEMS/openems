@@ -7,14 +7,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-public class RawPeriodDataTest {
+class RawPeriodDataTest {
 
 	@Nested
 	@DisplayName("isCompatibleWith()")
-	public class IsCompatibleWithTest {
+	class IsCompatibleWithTest {
 
 		@Test
-		public void shouldReturnTrue_whenCompatible() {
+		void shouldReturnTrue_whenCompatible() {
 			final var base = allOptionalValuesPresent();
 			final var candidate = allOptionalValuesPresentVariant();
 
@@ -24,7 +24,7 @@ public class RawPeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnFalse_whenOptionalValueMissing() {
+		void shouldReturnFalse_whenOptionalValueMissing() {
 			final var base = allOptionalValuesPresent();
 			final var candidate = missingOneOptionalValue();
 
@@ -34,7 +34,7 @@ public class RawPeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnTrue_whenMoreOptionalValues() {
+		void shouldReturnTrue_whenMoreOptionalValues() {
 			final var base = noOptionalValuesPresent();
 			final var candidate = allOptionalValuesPresent();
 
@@ -46,10 +46,10 @@ public class RawPeriodDataTest {
 
 	@Nested
 	@DisplayName("hasNoOptionalValues()")
-	public class HasNoOptionalValuesTest {
+	class HasNoOptionalValuesTest {
 
 		@Test
-		public void shouldReturnTrue_whenNoOptionalValues() {
+		void shouldReturnTrue_whenNoOptionalValues() {
 			final var data = noOptionalValuesPresent();
 
 			final boolean result = data.hasNoOptionalValues();
@@ -58,7 +58,7 @@ public class RawPeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnFalse_whenOptionalValues() {
+		void shouldReturnFalse_whenOptionalValues() {
 			final var data = missingOneOptionalValue();
 
 			final boolean result = data.hasNoOptionalValues();

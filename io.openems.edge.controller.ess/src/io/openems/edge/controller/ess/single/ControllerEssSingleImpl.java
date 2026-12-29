@@ -113,7 +113,6 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 	};
 
 	@Reference(policy = ReferencePolicy.DYNAMIC)
-	@SuppressWarnings("unused")
 	private synchronized void bindMeta(Meta meta) {
 		if (this.meta != null) {
 			this.removeMetaPermissionCallbacks(this.meta);
@@ -156,7 +155,6 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 			cardinality = MULTIPLE, policy = DYNAMIC, policyOption = GREEDY, //
 			target = "(&(ess.id=${config.ess_id})(enabled=true))"//
 	)
-	@SuppressWarnings("unused")
 	private synchronized void bindLimitController(EssController.WithLimit<?, ?> controller) {
 		this.limitControllers = this.limitControllers.withController(controller);
 		this.triggerReschedule("ControllerEssSingleImpl::bindLimitController()");
@@ -177,7 +175,6 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 			cardinality = MULTIPLE, policy = DYNAMIC, policyOption = GREEDY, //
 			target = "(&(ess.id=${config.ess_id})(enabled=true))"//
 	)
-	@SuppressWarnings("unused")
 	private synchronized void bindSetPointController(EssController.WithSetPoint<?, ?> controller) {
 		this.setPointControllers = this.setPointControllers.withController(controller);
 		this.triggerReschedule("ControllerEssSingleImpl::bindSetPointController()");
@@ -196,7 +193,6 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	@Reference(cardinality = MULTIPLE, policy = DYNAMIC, policyOption = GREEDY, //
 			target = "(&(ess.id=${config.ess_id})(enabled=true))")
-	@SuppressWarnings("unused")
 	private synchronized void bindRunController(EssRunControl controller) {
 		this.runControllers.add(controller);
 		if (this.isActive) {

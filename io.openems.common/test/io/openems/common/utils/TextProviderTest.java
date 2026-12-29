@@ -1,15 +1,15 @@
 package io.openems.common.utils;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
 import io.openems.common.session.Language;
 
-public class TextProviderTest {
+class TextProviderTest {
 
 	@Test
-	public void testTextProvider() {
+	void testTextProvider() {
 		var translationProvider = TextProvider.byTranslation(TextProviderTest.class, "Testing");
 		assertEquals("Das ist ein deutscher Text", translationProvider.getText(Language.DE));
 		assertEquals("This is an English test", translationProvider.getText(Language.EN));

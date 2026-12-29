@@ -614,6 +614,7 @@
                         "DELAY_DISCHARGE": "Delay discharge",
                         "DISCHARGE_CONSUMPTION": "Discharge to consumption",
                         "DISCHARGE_GRID": "Discharge to grid",
+                        "FUSE_PROTECTION": "Fuse protection",
                         "LIMIT_CHARGE": "Limit charge",
                         "PEAK_SHAVING": "Peak shaving"
                     }
@@ -1108,6 +1109,7 @@
                 "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
                 "FORCE_CHARGE": "Manual charging",
                 "FORCE_DISCHARGE": "Manual discharging",
+                "FUSE_PROTECTION": "Fuse protection",
                 "GRID_BUY_LIMIT": "Peak shaving",
                 "GRID_SELL_LIMIT": "Avoid feed-in limit",
                 "LIMIT_CHARGE": "Grid-optimized charging",

@@ -6,6 +6,7 @@ import org.apache.commons.math3.exception.MathIllegalStateException;
 import org.apache.commons.math3.optim.PointValuePair;
 import org.apache.commons.math3.optim.linear.LinearConstraint;
 import org.apache.commons.math3.optim.linear.LinearConstraintSet;
+import org.apache.commons.math3.optim.linear.LinearObjectiveFunction;
 import org.apache.commons.math3.optim.linear.PivotSelectionRule;
 import org.apache.commons.math3.optim.linear.SimplexSolver;
 import org.apache.commons.math3.optim.nonlinear.scalar.GoalType;
@@ -25,8 +26,30 @@ public class LinearConstraintsSolver {
 	 */
 	public static PointValuePair solve(Coefficients coefficients, List<LinearConstraint> constraints)
 			throws MathIllegalStateException {
-		var objectiveFunction = LinearSolverUtil.getDefaultObjectiveFunction(coefficients.getNoOfCoefficients());
+		return solveWithObjective(constraints,
+				LinearSolverUtil.getDefaultObjectiveFunction(coefficients.getNoOfCoefficients()));
+	}
 
+	/**
+	 * Solves a feasibility problem without optimizing a variable.
+	 *
+	 * <p>
+	 * A zero objective avoids an artificial unbounded objective when variables
+	 * that are not part of the fixed candidate have no lower bound.
+	 *
+	 * @param coefficients the {@link Coefficients}
+	 * @param constraints  a list of {@link LinearConstraint}s
+	 * @return a feasible solution as {@link PointValuePair}
+	 * @throws MathIllegalStateException if not solvable
+	 */
+	public static PointValuePair solveFeasibility(Coefficients coefficients, List<LinearConstraint> constraints)
+			throws MathIllegalStateException {
+		return solveWithObjective(constraints,
+				LinearSolverUtil.getZeroObjectiveFunction(coefficients.getNoOfCoefficients()));
+	}
+
+	private static PointValuePair solveWithObjective(List<LinearConstraint> constraints,
+			LinearObjectiveFunction objectiveFunction) throws MathIllegalStateException {
 		var solver = new SimplexSolver();
 		return solver.optimize(//
 				objectiveFunction, //

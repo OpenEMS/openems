@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SimulatorBatteryImplTest {
+class SimulatorBatteryImplTest {
 
 	@Test
 	void test() throws Exception {

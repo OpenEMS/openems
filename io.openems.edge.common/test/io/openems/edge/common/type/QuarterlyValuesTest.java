@@ -4,19 +4,20 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.type.QuarterlyValues.streamQuartersExclusive;
 import static io.openems.edge.common.type.QuarterlyValues.streamQuartersInclusive;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-public class QuarterlyValuesTest {
+class QuarterlyValuesTest {
 
 	private static class MyQuarterlyValues extends QuarterlyValues<Double> {
 
@@ -33,15 +34,17 @@ public class QuarterlyValuesTest {
 		}
 	}
 
-	@Test(expected = IllegalArgumentException.class)
-	public void testExpectError() {
-		var time = Instant.now(createDummyClock());
-		new MyQuarterlyValues(ImmutableSortedMap.of(//
-				time.plus(1, MINUTES), 0.1));
+	@Test
+	void testExpectError() {
+		assertThrows(IllegalArgumentException.class, () -> {
+			var time = Instant.now(createDummyClock());
+			new MyQuarterlyValues(ImmutableSortedMap.of(//
+					time.plus(1, MINUTES), 0.1));
+		});
 	}
 
 	@Test
-	public void testEmpty() {
+	void testEmpty() {
 		var time = Instant.now(createDummyClock());
 		var sut = new MyQuarterlyValues(time);
 		assertTrue(sut.isEmpty());
@@ -55,7 +58,7 @@ public class QuarterlyValuesTest {
 	}
 
 	@Test
-	public void test() {
+	void test() {
 		final var time0 = Instant.now(createDummyClock());
 		final var time15 = time0.plus(15, MINUTES);
 		final var time23 = time0.plus(23, MINUTES);
@@ -83,7 +86,7 @@ public class QuarterlyValuesTest {
 	}
 
 	@Test
-	public void test2() {
+	void test2() {
 		var time = Instant.now(createDummyClock());
 		var sut = new MyQuarterlyValues(time, 0.1, 0.2, null, 0.3);
 		assertEquals(3, sut.asArray().length);

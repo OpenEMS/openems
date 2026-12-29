@@ -7,7 +7,7 @@ import java.util.function.Consumer;
 
 import org.junit.jupiter.api.Test;
 
-public class PowerDistributionTest {
+class PowerDistributionTest {
 
 	@Test
 	void testEmpty() {

@@ -6,10 +6,10 @@ import static io.openems.edge.timeofusetariff.api.TouManualHelper.EMPTY_TOU_MANU
 import static io.openems.edge.timeofusetariff.manual.octopus.Utils.getPrices;
 import static io.openems.edge.timeofusetariff.manual.octopus.Utils.getStandardPrice;
 import static io.openems.edge.timeofusetariff.manual.octopus.Utils.parseScheduleFromConfig;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -19,14 +19,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.edge.timeofusetariff.api.TouManualHelper;
 
-public class UtilsTest {
+class UtilsTest {
 
 	private static final int EUROCENT_CONVERSION = 10;
 	private List<String> logMessages;
@@ -34,15 +34,15 @@ public class UtilsTest {
 
 	private Clock clock;
 
-	@Before
-	public void setup() {
+	@BeforeEach
+	void setup() {
 		this.clock = createDummyClock();
 		this.logMessages = new ArrayList<>();
 		this.logWarn = msg -> this.logMessages.add(msg);
 	}
 
 	@Test
-	public void testGetStandardPriceWithValidDso() throws OpenemsNamedException {
+	void testGetStandardPriceWithValidDso() throws OpenemsNamedException {
 		var ancillaryCosts = buildJsonObject() //
 				.addProperty("dso", "BAYERNWERK") //
 				.build() //
@@ -51,12 +51,12 @@ public class UtilsTest {
 
 		var result = getStandardPrice(ancillaryCosts, time);
 
-		assertTrue("Should return a valid price", result >= 0);
-		assertTrue("No warning should be logged", this.logMessages.isEmpty());
+		assertTrue(result >= 0, "Should return a valid price");
+		assertTrue(this.logMessages.isEmpty(), "No warning should be logged");
 	}
 
 	@Test
-	public void testGetStandardPriceWithInvalidDsoAndEmptyConfiguration() throws OpenemsNamedException {
+	void testGetStandardPriceWithInvalidDsoAndEmptyConfiguration() throws OpenemsNamedException {
 		var ancillaryCosts = buildJsonObject() //
 				.addProperty("dso", "INVALID_DSO") //
 				.build() //
@@ -64,16 +64,16 @@ public class UtilsTest {
 		var time = ZonedDateTime.now(this.clock);
 		var result = getStandardPrice(ancillaryCosts, time);
 
-		assertEquals("Should return 0 for invalid DSO", 0.0, result, 0.001);
+		assertEquals(0.0, result, 0.001, "Should return 0 for invalid DSO");
 
 		ancillaryCosts = "{}";
 		result = getStandardPrice(ancillaryCosts, time);
 
-		assertEquals("Should return 0 for empty configuration", 0.0, result, 0.001);
+		assertEquals(0.0, result, 0.001, "Should return 0 for empty configuration");
 	}
 
 	@Test
-	public void testGetStandardPriceWithCustomSchedule() throws OpenemsNamedException {
+	void testGetStandardPriceWithCustomSchedule() throws OpenemsNamedException {
 		var ancillaryCosts = """
 				{
 				schedule: [{
@@ -87,11 +87,11 @@ public class UtilsTest {
 		var time = ZonedDateTime.now(this.clock).withYear(2024);
 		var result = getStandardPrice(ancillaryCosts, time);
 
-		assertEquals("Should return standard price from schedule", 8.75, result, 0.001);
+		assertEquals(8.75, result, 0.001, "Should return standard price from schedule");
 	}
 
 	@Test
-	public void testGetCombinedPricesWithEmptyHelper() {
+	void testGetCombinedPricesWithEmptyHelper() {
 		final var clock = createDummyClock();
 		final var octopusHelper = createTestOctopusHelper(clock);
 		final var ancillaryHelper = EMPTY_TOU_MANUAL_HELPER;
@@ -101,12 +101,12 @@ public class UtilsTest {
 
 		var result = getPrices(clock, octopusHelper, ancillaryHelper, ancillaryConfig, this.logWarn);
 
-		assertNotNull("Should return prices even without ancillary helper", result);
-		assertTrue("Should return original octopus prices", !result.isEmpty());
+		assertNotNull(result, "Should return prices even without ancillary helper");
+		assertTrue(!result.isEmpty(), "Should return original octopus prices");
 	}
 
 	@Test
-	public void testGetCombinedPricesWithValidCalculation() throws OpenemsNamedException {
+	void testGetCombinedPricesWithValidCalculation() throws OpenemsNamedException {
 		final var clock = createDummyClock();
 		final var octopusHelper = createTestOctopusHelper(clock);
 		final var ancillaryConfig = buildJsonObject() //
@@ -119,8 +119,8 @@ public class UtilsTest {
 
 		final var result = getPrices(clock, octopusHelper, ancillaryHelper, ancillaryConfig, this.logWarn);
 
-		assertNotNull("Should return adjusted prices", result);
-		assertTrue("Should have adjusted prices", !result.isEmpty());
+		assertNotNull(result, "Should return adjusted prices");
+		assertTrue(!result.isEmpty(), "Should have adjusted prices");
 
 		final var testTime = ZonedDateTime.now(this.clock).withHour(10).withMinute(0);
 		final var octopusPrice = octopusHelper.getPrices().getAt(testTime);
@@ -128,11 +128,11 @@ public class UtilsTest {
 		final var ancillaryStandardPrice = getStandardPrice(ancillaryConfig, testTime);
 		final var expectedPrice = octopusPrice - (ancillaryStandardPrice - ancillaryActualPrice);
 
-		assertEquals("Price should be correctly adjusted", expectedPrice, result.getAt(testTime), 0.001);
+		assertEquals(expectedPrice, result.getAt(testTime), 0.001, "Price should be correctly adjusted");
 	}
 
 	@Test
-	public void testGetCombinedPricesWithInvalidConfig() throws OpenemsNamedException {
+	void testGetCombinedPricesWithInvalidConfig() throws OpenemsNamedException {
 		final var clock = createDummyClock();
 		final var octopusHelper = createTestOctopusHelper(clock);
 		final var invalidAncillaryConfig = "invalid json";
@@ -151,7 +151,7 @@ public class UtilsTest {
 
 		var result = getPrices(clock, octopusHelper, ancillaryHelper, invalidAncillaryConfig, this.logWarn);
 
-		assertNotNull("Should return prices even with configuration error", result);
+		assertNotNull(result, "Should return prices even with configuration error");
 
 		final var invalidAncillaryConfig2 = "";
 		ancillarySchedule = parseScheduleFromConfig(this.clock, invalidAncillaryConfig2);
@@ -159,7 +159,7 @@ public class UtilsTest {
 
 		result = getPrices(clock, octopusHelper, ancillaryHelper, invalidAncillaryConfig, this.logWarn);
 
-		assertNotNull("Should return prices even with configuration error", result);
+		assertNotNull(result, "Should return prices even with configuration error");
 	}
 
 	// Helper methods

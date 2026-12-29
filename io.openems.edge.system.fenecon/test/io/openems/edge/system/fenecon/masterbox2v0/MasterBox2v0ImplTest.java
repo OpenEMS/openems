@@ -12,10 +12,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.system.fenecon.masterbox2v0.enums.GridState;
 import io.openems.edge.system.fenecon.masterbox2v0.enums.StateEnergyMeter;
 
-public class MasterBox2v0ImplTest {
+class MasterBox2v0ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MasterBox2v0Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //

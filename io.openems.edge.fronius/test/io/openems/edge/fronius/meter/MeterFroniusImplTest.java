@@ -12,7 +12,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class MeterFroniusImplTest {
+class MeterFroniusImplTest {
 
 	private static ComponentTest prepareTest(boolean invert) throws OpenemsException, Exception {
 		return new ComponentTest(new MeterFroniusImpl()) //

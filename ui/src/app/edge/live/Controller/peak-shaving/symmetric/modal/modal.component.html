@@ -17,7 +17,7 @@
         @if (component.properties["meter.id"]; as meterId) {
           <table class="full_width">
             <tr>
-              <td style="width: 65%" translate>GENERAL.MEASURED_VALUE</td>
+              <td style="width: 65%">{{ "GENERAL.MEASURED_VALUE" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 @if (currentData[meterId + "/ActivePower"] || true; as value) {
                   {{ (value >= 0 ? value : 0) | unitvalue: "W" }}
@@ -33,7 +33,7 @@
         <form [formGroup]="formGroup">
           <table class="full_width">
             <tr>
-              <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.PEAKSHAVING.PEAKSHAVING_POWER</td>
+              <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.PEAKSHAVING.PEAKSHAVING_POWER" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 <ion-item lines="inset" class="noPadding">
                   <ion-input class="regularFont" type="number" formControlName="peakShavingPower" style="text-align: end" label="&nbsp;W"></ion-input>
@@ -43,7 +43,7 @@
           </table>
           <table class="full_width">
             <tr>
-              <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.PEAKSHAVING.RECHARGE_POWER</td>
+              <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.PEAKSHAVING.RECHARGE_POWER" | translate }}</td>
               <td style="width: 35%" class="align_right">
                 <ion-item lines="inset" class="noPadding">
                   <ion-input class="regularFont" type="number" formControlName="rechargePower" style="text-align: end" label="&nbsp;W"></ion-input>

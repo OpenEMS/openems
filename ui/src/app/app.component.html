@@ -25,7 +25,7 @@
                 <ion-item color="light">
                   <ion-icon slot="start" name="wifi-outline"></ion-icon>
                   <ion-label class="ion-text-wrap">
-                    <h2 translate>INDEX.CONNECTION_IN_PROGRESS</h2>
+                    <h2>{{ "INDEX.CONNECTION_IN_PROGRESS" | translate }}</h2>
                   </ion-label>
                 </ion-item>
               }
@@ -34,7 +34,7 @@
                 <ion-item color="light">
                   <ion-icon slot="start" name="close-circle-outline"></ion-icon>
                   <ion-label class="ion-text-wrap">
-                    <h2 translate [translateParams]="{ value: environment.edgeShortName }">INDEX.CONNECTION_FAILED</h2>
+                    <h2>{{ "INDEX.CONNECTION_FAILED" | translate: { value: environment.edgeShortName } }}</h2>
                     <p color="light">{{ environment.url }}</p>
                   </ion-label>
                 </ion-item>

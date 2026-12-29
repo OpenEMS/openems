@@ -36,7 +36,7 @@ import io.openems.edge.core.appmanager.jsonrpc.DeleteAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppInstance;
 
 @ExtendWith(MockitoExtension.class)
-public class SwitchEvcsEvseTest {
+class SwitchEvcsEvseTest {
 
 	private OpenemsApp kebaApp;
 	private AppManagerTestBundle amtb;
@@ -48,7 +48,7 @@ public class SwitchEvcsEvseTest {
 	private ComponentManager cmSpy;
 
 	@BeforeEach
-	public void setup() throws Exception {
+	void setup() throws Exception {
 		this.amtb = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					this.kebaApp = Apps.kebaEvcs(t), //
@@ -72,7 +72,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testCanSwitch() throws Exception {
+	void testCanSwitch() throws Exception {
 		this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new Request(this.kebaApp.getAppId(), null, "testApp", JsonUtils.buildJsonObject()//
 						.addProperty("ARCHITECTURE_TYPE", "EVCS") //
@@ -94,7 +94,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testCanSwitchOld() throws Exception {
+	void testCanSwitchOld() throws Exception {
 		this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new Request(this.hardyApp.getAppId(), null, "testApp", JsonUtils.buildJsonObject()//
 						.addProperty("NUMBER_OF_CHARGING_STATIONS", 1) //
@@ -112,7 +112,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testHardyEvcsToEvse() throws Exception {
+	void testHardyEvcsToEvse() throws Exception {
 		this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new Request(this.hardyApp.getAppId(), null, "testApp", JsonUtils.buildJsonObject()//
 						.addProperty("ARCHITECTURE_TYPE", "EVCS") //
@@ -144,7 +144,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testHardyEvseToEvcs() throws Exception {
+	void testHardyEvseToEvcs() throws Exception {
 		var vehicleAppInstance = this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
 						// TODO: make vehicle generic app free of charge
@@ -190,7 +190,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testMixedEvseToEvcs() throws Exception {
+	void testMixedEvseToEvcs() throws Exception {
 		var vehicleAppInstance = this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
 						// TODO: make vehicle generic app free of charge
@@ -250,7 +250,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testUpdatingKebaVehicleKeepsNewVehicleProtectedFromDelete() throws Exception {
+	void testUpdatingKebaVehicleKeepsNewVehicleProtectedFromDelete() throws Exception {
 		var vehicleAppInstance1 = this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN, //
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic", "0000-0000-0000", "EV1",
 						JsonUtils.buildJsonObject().build()));
@@ -297,7 +297,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testMixedEvcsToEvse() throws Exception {
+	void testMixedEvcsToEvse() throws Exception {
 		this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new Request(this.hardyApp.getAppId(), null, "testApp", JsonUtils.buildJsonObject()//
 						.addProperty("ARCHITECTURE_TYPE", "EVCS") //
@@ -337,7 +337,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testEvseToEvcs2() throws Exception {
+	void testEvseToEvcs2() throws Exception {
 		var vehicleAppInstance = this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
 						// TODO: make vehicle generic app free of charge
@@ -388,7 +388,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testEvseToEvcs() throws Exception {
+	void testEvseToEvcs() throws Exception {
 		var vehicleAppInstance = this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
 						// TODO: make vehicle generic app free of charge
@@ -437,7 +437,7 @@ public class SwitchEvcsEvseTest {
 	}
 
 	@Test
-	public void testEvcsToEvse() throws OpenemsNamedException, IOException {
+	void testEvcsToEvse() throws OpenemsNamedException, IOException {
 		this.amtb.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new Request(this.kebaApp.getAppId(), null, "testApp", JsonUtils.buildJsonObject()//
 						.addProperty("ARCHITECTURE_TYPE", "EVCS") //

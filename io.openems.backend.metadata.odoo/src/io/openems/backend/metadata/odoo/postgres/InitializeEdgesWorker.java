@@ -116,7 +116,8 @@ public class InitializeEdgesWorker {
 	}
 
 	/**
-	 * UPDATE {} SET openems_is_connected = FALSE WHERE openems_is_connected = TRUE;.
+	 * UPDATE {} SET openems_is_connected = FALSE WHERE openems_is_connected =
+	 * TRUE;.
 	 *
 	 * @param connection the {@link Connection}
 	 * @return the {@link PreparedStatement}

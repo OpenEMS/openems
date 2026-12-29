@@ -1,18 +1,18 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class NegativeValueCleanerTest {
+class NegativeValueCleanerTest {
 
 	@Test
-	public void testTransformSeries_ShouldReplaceNegativeValues() {
+	void testTransformSeries_ShouldReplaceNegativeValues() {
 		var index = List.of(0, 1, 2, 3);
 		var values = List.of(1.0, -2.0, 3.0, -4.0);
 
@@ -26,7 +26,7 @@ public class NegativeValueCleanerTest {
 	}
 
 	@Test
-	public void testTransformSeries_ShouldIgnoreNullValues() {
+	void testTransformSeries_ShouldIgnoreNullValues() {
 		var index = List.of(0, 1, 2);
 		var values = Arrays.asList(1.0, null, -1.0);
 

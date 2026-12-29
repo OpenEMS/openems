@@ -16,10 +16,10 @@ import io.openems.edge.bridge.modbus.api.element.ModbusElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedDoublewordElement;
 import io.openems.edge.bridge.modbus.api.element.UnsignedWordElement;
 
-public class FC16WriteRegistersTaskTest {
+class FC16WriteRegistersTaskTest {
 
 	@Test
-	public void testMergeWriteRegisters() throws OpenemsException, IllegalArgumentException {
+	void testMergeWriteRegisters() throws OpenemsException, IllegalArgumentException {
 		final var element0 = new UnsignedWordElement(0);
 		final var element1 = new UnsignedWordElement(1);
 		final var element2 = new UnsignedWordElement(2);
@@ -57,7 +57,7 @@ public class FC16WriteRegistersTaskTest {
 	}
 
 	@Test
-	public void testToLogMessage() throws OpenemsException {
+	void testToLogMessage() throws OpenemsException {
 		var component = new DummyModbusComponent();
 		var task = new FC16WriteRegistersTask(30, new UnsignedDoublewordElement(30));
 		task.setParent(component);

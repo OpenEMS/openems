@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.sma.ess.enums.PvString;
 
-public class SmaStpSeDcChargerImplTest {
+class SmaStpSeDcChargerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new SmaStpSeDcChargerImpl()) //
 				.activate(MyConfig.create() //
 						.setId("charger0") //

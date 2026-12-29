@@ -1,16 +1,16 @@
 package io.openems.edge.common.jsonapi;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.FunctionUtils;
 
-public class MultipleJsonApiBinderTest {
+class MultipleJsonApiBinderTest {
 
 	@Test
-	public void testBindJsonApi() {
+	void testBindJsonApi() {
 		final var binder = new MultipleJsonApiBinder();
 
 		binder.bindJsonApi(new DummyJsonApi(new JsonApiBuilder().rpc("method1", FunctionUtils::doNothing)));
@@ -27,7 +27,7 @@ public class MultipleJsonApiBinderTest {
 	}
 
 	@Test
-	public void testUnbindJsonApi() {
+	void testUnbindJsonApi() {
 		final var binder = new MultipleJsonApiBinder();
 
 		final var dummyApi1 = new DummyJsonApi(new JsonApiBuilder().rpc("method1", FunctionUtils::doNothing));

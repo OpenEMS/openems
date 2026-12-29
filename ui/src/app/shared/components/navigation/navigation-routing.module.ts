@@ -707,6 +707,27 @@ export const newNavigationRoutes: Routes = [
         matcher: suffixMatcher("navigation-info"),
         component: NavigationInfoComponent,
     },
+    {
+        path: "appcenter",
+        loadComponent: () => import("src/app/edge/settings/app/index.component").then((m) => m.IndexComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/install",
+        loadComponent: () => import("src/app/edge/settings/app/install.component").then((m) => m.InstallAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/update",
+        loadComponent: () => import("src/app/edge/settings/app/update.component").then((m) => m.UpdateAppComponent),
+        runGuardsAndResolvers: "always",
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single",
+        loadComponent: () => import("src/app/edge/settings/app/single.component").then((m) => m.SingleAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
 ];
 
 @NgModule({

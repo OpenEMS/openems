@@ -4,26 +4,26 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.edge.common.currency.Currency.EUR;
 import static io.openems.edge.timeofusetariff.api.GermanDSO.GERMAN_ZONE_ID;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 import io.openems.edge.timeofusetariff.api.GermanDSO;
 
-public class TouAncillaryCostsTest {
+class TouAncillaryCostsTest {
 
 	private static final String COMPONENT_ID = "tou0";
 	private static final int YEAR = 2026;
 
 	@Test
-	public void testBasicActivation() throws Exception {
+	void testBasicActivation() throws Exception {
 		var ac = new TouAncillaryCostsImpl();
 		var clock = Clock.fixed(Instant.parse(YEAR + "-01-01T10:00:00.00Z"), GERMAN_ZONE_ID);
 
@@ -46,7 +46,7 @@ public class TouAncillaryCostsTest {
 	}
 
 	@Test
-	public void testBayernWerkWithFixedTariff() throws Exception {
+	void testBayernWerkWithFixedTariff() throws Exception {
 		final double fixedPrice = 1.0;
 		final var ac = new TouAncillaryCostsImpl();
 
@@ -97,7 +97,7 @@ public class TouAncillaryCostsTest {
 	}
 
 	@Test
-	public void testWithCustomSchedule() throws Exception {
+	void testWithCustomSchedule() throws Exception {
 		final var fixedTariff = 10.0;
 		final var customScheduleJson = """
 				{
@@ -152,7 +152,7 @@ public class TouAncillaryCostsTest {
 	}
 
 	@Test
-	public void testWithInvalidAncillaryCosts() throws Exception {
+	void testWithInvalidAncillaryCosts() throws Exception {
 		var ac = new TouAncillaryCostsImpl();
 		var test = new ComponentTest(ac) //
 				.addReference("meta", new DummyMeta() //

@@ -4,6 +4,7 @@ import { GestureController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import { SharedEssModes } from "src/app/edge/live/common/storage/shared/ess-mode";
 import { PlatFormService } from "src/app/platform.service";
+import { JsonRpcUtils } from "src/app/shared/jsonrpc/jsonrpcutils";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { UserService } from "src/app/shared/service/user.service";
@@ -40,7 +41,6 @@ export class NavigationService {
     private readonly platFormService = inject(PlatFormService);
     private isInitialized = signal<boolean>(false);
     private readonly gestureCtrl = inject(GestureController);
-    private readonly translateService: TranslateService;
     private readonly injector = inject(Injector);
 
     constructor(
@@ -50,7 +50,6 @@ export class NavigationService {
         private router: Router,
         translate: TranslateService,
     ) {
-        this.translateService = translate;
         this.setGestures();
 
         effect(() => {
@@ -78,7 +77,11 @@ export class NavigationService {
 
             untracked(() => {
                 currentEdge?.getFirstValidConfig(service.websocket).then(async (config: EdgeConfig) => {
-                    this.updateNavigationNodes(_currentUrl, currentEdge, translate);
+                    this.updateNavigationNodes(
+                        untracked(() => this.routeService.currentUrl()) ?? _currentUrl,
+                        currentEdge,
+                        translate,
+                    );
                 });
             });
         });
@@ -250,7 +253,7 @@ export class NavigationService {
                 continue;
             }
 
-            const result = NavigationService.getNavigationIds(candidate, url, false);
+            const result = NavigationService.getNavigationId(candidate, url, false);
             if (result != null) {
                 return result;
             }
@@ -259,7 +262,7 @@ export class NavigationService {
         return null;
     }
 
-    private static getNavigationIds(
+    private static getNavigationId(
         tree: NavigationTree | null,
         url: string | null,
         searchParent = true,
@@ -327,7 +330,7 @@ export class NavigationService {
         this.executeNavigationCallbacks(navigationTree);
         this.navigationTree.set(navigationTree);
 
-        this.initNavigation(
+        await this.initNavigation(
             currentUrl,
             untracked(() => this.navigationTree()),
         );
@@ -411,13 +414,13 @@ export class NavigationService {
             return;
         }
         const newSegments = [...link.routerLink.baseString.split("/")];
-        const currentNavigationNode = NavigationService.getNavigationIds(
+        const currentNavigationNode = NavigationService.getNavigationId(
             untracked(() => this.navigationTree()),
             link.routerLink.baseString,
         );
 
         if (!currentNavigationNode) {
-            return;
+            return Promise.reject(new Error("Navigation node not found"));
         }
 
         // Navigate forward
@@ -469,7 +472,7 @@ export class NavigationService {
 
         const _nodes = NavigationTree.of(node);
         const flattenedNavigationTree: NavigationTree | null = _nodes;
-        const currentNavigationNode = NavigationService.getNavigationIds(
+        const currentNavigationNode = NavigationService.getNavigationId(
             flattenedNavigationTree as NavigationTree,
             cleanedCurrentUrl,
         );
@@ -513,11 +516,46 @@ export class NavigationService {
      * Initializes the navigation service
      *
      * @param currentUrl The current url
-     * @param nodes The navigation tree
+     * @param navigationTree The navigation tree
      */
     private async initNavigation(currentUrl: string | null, navigationTree: NavigationTree | null) {
-        this.setActiveNavigationTreeNode(currentUrl, navigationTree);
+        const favoritesFallback = this.getMissingFavoritesFallback(currentUrl, navigationTree);
+        if (favoritesFallback != null) {
+            const [err] = await JsonRpcUtils.handle(this.navigateAbsolute(favoritesFallback));
+            if (err) {
+                return;
+            }
+            this.setActiveNavigationTreeNode(favoritesFallback.routerLink.baseString, navigationTree);
+        } else {
+            this.setActiveNavigationTreeNode(currentUrl, navigationTree);
+        }
+        this.setPosition();
         this.isInitialized.set(true);
+    }
+
+    private getMissingFavoritesFallback(
+        currentUrl: string | null,
+        navigationTree: NavigationTree | null,
+    ): NavigationTree | null {
+        if (currentUrl == null || navigationTree == null) {
+            return null;
+        }
+        if (this.findActiveNavigationTreeNode(navigationTree, currentUrl) != null) {
+            return null;
+        }
+
+        const favoritesNode = NavigationTree.findById(navigationTree, NavigationId.FAVORITES);
+        if (favoritesNode == null) {
+            return null;
+        }
+
+        const currentSegments = currentUrl.split(/[?#]/, 1)[0].split("/").filter(Boolean);
+        const favoritesSegments = favoritesNode.routerLink.baseString.split("/").filter(Boolean);
+        const isFavoritesSubRoute =
+            currentSegments.length > favoritesSegments.length &&
+            favoritesSegments.every((segment, index) => currentSegments[index] === segment);
+
+        return isFavoritesSubRoute ? favoritesNode : null;
     }
 
     /**

@@ -9,10 +9,10 @@ import io.openems.edge.core.appmanager.AppManagerTestBundle;
 import io.openems.edge.core.appmanager.Apps;
 import io.openems.edge.core.appmanager.MyConfig;
 
-public class HardyBarthEvcsTest {
+class HardyBarthEvcsTest {
 
 	@Test
-	public void testPropertyToComponentMapping() throws Exception {
+	void testPropertyToComponentMapping() throws Exception {
 		final var testBundle = new AppManagerTestBundle(JsonUtils.parseToJsonObject("""
 				{
 				    "ctrlEvseCluster0": {

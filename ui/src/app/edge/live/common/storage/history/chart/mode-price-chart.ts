@@ -25,6 +25,7 @@ export class StorageModePriceChartComponent extends AbstractHistoryChart {
         const modeDefinitions = SharedEssModes.getModeDefinitions(translate);
         const chartModes: readonly EssMode[] = [
             EssMode.GridBuyLimit,
+            EssMode.FuseProtection,
             EssMode.GridSellLimit,
             EssMode.EmergencyCapacityReserve,
             EssMode.Balancing,

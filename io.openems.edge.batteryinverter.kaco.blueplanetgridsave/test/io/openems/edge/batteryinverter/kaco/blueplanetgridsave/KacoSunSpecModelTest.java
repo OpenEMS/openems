@@ -8,15 +8,15 @@ import org.junit.jupiter.api.Test;
 
 import io.openems.common.session.Language;
 
-public class KacoSunSpecModelTest {
+class KacoSunSpecModelTest {
 
 	@Test
-	public void testS64201StVndTranslationsDe() {
+	void testS64201StVndTranslationsDe() {
 		assertS64201StVndTranslations(Language.DE);
 	}
 
 	@Test
-	public void testS64201StVndTranslationsEn() {
+	void testS64201StVndTranslationsEn() {
 		assertS64201StVndTranslations(Language.EN);
 	}
 

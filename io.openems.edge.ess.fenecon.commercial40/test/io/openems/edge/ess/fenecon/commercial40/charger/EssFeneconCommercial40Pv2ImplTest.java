@@ -1,6 +1,6 @@
 package io.openems.edge.ess.fenecon.commercial40.charger;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -8,10 +8,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.ess.fenecon.commercial40.EssFeneconCommercial40Impl;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 
-public class EssFeneconCommercial40Pv2ImplTest {
+class EssFeneconCommercial40Pv2ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var ess = new EssFeneconCommercial40Impl();
 		new ManagedSymmetricEssTest(ess) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

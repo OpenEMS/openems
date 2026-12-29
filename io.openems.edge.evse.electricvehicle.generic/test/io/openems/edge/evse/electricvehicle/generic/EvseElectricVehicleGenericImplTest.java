@@ -2,17 +2,17 @@ package io.openems.edge.evse.electricvehicle.generic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 import io.openems.edge.evse.api.electricvehicle.Profile.ElectricVehicleAbilities;
 
-public class EvseElectricVehicleGenericImplTest {
+class EvseElectricVehicleGenericImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		{
 			var eva = getElectricVehicleAbilities(64000, 1000, 3000, 2000, 4000);
 			assertEquals(64000, eva.capacity());

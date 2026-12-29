@@ -11,7 +11,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.victron.dccharger.VictronDcCharger;
 import io.openems.edge.victron.dccharger.VictronDcChargerImpl;
 
-public class VictronDcChargerImplTest {
+class VictronDcChargerImplTest {
 
 	private static final String CHARGER_ID = "charger0";
 	private static final String MODBUS_ID = "modbus0";
@@ -21,7 +21,7 @@ public class VictronDcChargerImplTest {
 	private static final ChannelAddress CURRENT = new ChannelAddress(CHARGER_ID, "Current");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new VictronDcChargerImpl()) //
 				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID) //
 						.withRegisters(771,
@@ -125,7 +125,7 @@ public class VictronDcChargerImplTest {
 	}
 
 	@Test
-	public void testChannelIds() {
+	void testChannelIds() {
 		var channelIds = VictronDcCharger.ChannelId.values();
 		for (var channelId : channelIds) {
 			assertNotNull(channelId.doc(), "ChannelId " + channelId.name() + " should have a doc");
@@ -133,7 +133,7 @@ public class VictronDcChargerImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		var charger = new VictronDcChargerImpl();
 		assertNotNull(charger);
 	}

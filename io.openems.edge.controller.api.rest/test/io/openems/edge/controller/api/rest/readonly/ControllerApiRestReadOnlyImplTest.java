@@ -1,16 +1,18 @@
 package io.openems.edge.controller.api.rest.readonly;
 
 import static io.openems.common.test.TestUtils.findRandomOpenPortOnAllLocalInterfaces;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Base64;
 import java.util.Map;
 import java.util.concurrent.ExecutionException;
 
-import org.junit.AfterClass;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.opentest4j.AssertionFailedError;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -32,9 +34,8 @@ import io.openems.edge.common.test.DummyUserService;
 import io.openems.edge.controller.api.rest.DummyJsonRpcRestHandlerFactory;
 import io.openems.edge.controller.api.rest.JsonRpcRestHandler;
 import io.openems.edge.controller.test.ControllerTest;
-import junit.framework.AssertionFailedError;
 
-public class ControllerApiRestReadOnlyImplTest {
+class ControllerApiRestReadOnlyImplTest {
 
 	private static final Map<String, String> ADMIN_AUTHENTICATION = Map.of("Authorization",
 			"Basic " + Base64.getEncoder().encodeToString("admin:admin".getBytes()));
@@ -49,8 +50,8 @@ public class ControllerApiRestReadOnlyImplTest {
 	 *
 	 * @throws Exception on error
 	 */
-	@BeforeClass
-	public static void beforeClass() throws Exception {
+	@BeforeAll
+	static void beforeClass() throws Exception {
 		sum = new DummySum() //
 				.withEssSoc(69) //
 				.withGridActivePower(300);
@@ -84,16 +85,17 @@ public class ControllerApiRestReadOnlyImplTest {
 	 *
 	 * @throws Exception on error
 	 */
-	@AfterClass
-	public static void afterClass() throws Exception {
+	@AfterAll
+	static void afterClass() throws Exception {
 		test.deactivate();
 		test = null;
 		bridgeHttp = null;
 		sum = null;
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannel() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannel() throws Exception {
 		final var result = bridgeHttp
 				.requestJson(new BridgeHttp.Endpoint("http://localhost:" + port + "/rest/channel/_sum/EssSoc",
 						HttpMethod.GET, BridgeHttp.DEFAULT_CONNECT_TIMEOUT, BridgeHttp.DEFAULT_READ_TIMEOUT, null,
@@ -105,8 +107,9 @@ public class ControllerApiRestReadOnlyImplTest {
 				ChannelRecord.serializer().deserialize(result.data()));
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelRegexOr() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelRegexOr() throws Exception {
 		final var result = bridgeHttp.requestJson(new BridgeHttp.Endpoint(//
 				UrlBuilder.parse("http://localhost") //
 						.withPort(port) //
@@ -126,8 +129,9 @@ public class ControllerApiRestReadOnlyImplTest {
 				new JsonPrimitive(300))));
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelRegexArea() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelRegexArea() throws Exception {
 		final var result = bridgeHttp.requestJson(new BridgeHttp.Endpoint(//
 				UrlBuilder.parse("http://localhost") //
 						.withPort(port) //
@@ -142,8 +146,9 @@ public class ControllerApiRestReadOnlyImplTest {
 		assertEquals(3, channels.size());
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelRegexEscape() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelRegexEscape() throws Exception {
 		// "%5C" -> \
 		final var result = bridgeHttp.requestJson(new BridgeHttp.Endpoint(
 				"http://localhost:" + port + "/rest/channel/_sum/EssActivePowerL%5Cd", HttpMethod.GET,
@@ -155,8 +160,9 @@ public class ControllerApiRestReadOnlyImplTest {
 		assertEquals(3, channels.size());
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelRegexWildcard() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelRegexWildcard() throws Exception {
 		final var result = bridgeHttp.requestJson(new BridgeHttp.Endpoint(//
 				UrlBuilder.parse("http://localhost") //
 						.withPort(port) //
@@ -171,8 +177,9 @@ public class ControllerApiRestReadOnlyImplTest {
 		assertEquals(sum.channels().size(), channels.size());
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelInvalidPatternStar() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelInvalidPatternStar() throws Exception {
 		try {
 			bridgeHttp.requestJson(new BridgeHttp.Endpoint(//
 					UrlBuilder.parse("http://localhost") //
@@ -189,8 +196,9 @@ public class ControllerApiRestReadOnlyImplTest {
 		}
 	}
 
-	@Test(timeout = 5_000)
-	public void testGetChannelInvalidPatternBrackets() throws Exception {
+	@Test
+	@Timeout(5)
+	void testGetChannelInvalidPatternBrackets() throws Exception {
 		try {
 			bridgeHttp.requestJson(new BridgeHttp.Endpoint(//
 					UrlBuilder.parse("http://localhost") //

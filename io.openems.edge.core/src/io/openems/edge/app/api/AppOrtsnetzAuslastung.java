@@ -67,8 +67,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
  * </pre>
  */
 @Component(name = "App.Cloud.OrtsnetzAuslastung")
-public class AppOrtsnetzAuslastung
-		extends AbstractOpenemsAppWithProps<AppOrtsnetzAuslastung, Property, BundleParameter>
+public class AppOrtsnetzAuslastung extends AbstractOpenemsAppWithProps<AppOrtsnetzAuslastung, Property, BundleParameter>
 		implements OpenemsApp {
 
 	private static final String FACTORY_ID = "Controller.Ortsnetz-Auslastung";
@@ -80,7 +79,7 @@ public class AppOrtsnetzAuslastung
 				.setTranslatedLabelWithAppPrefix(".meterId.label") //
 				.setTranslatedDescriptionWithAppPrefix(".meterId.description") //
 				.setDefaultValue("") //
-				.setField(JsonFormlyUtil::buildSelectFromNameable, (app, property, l, parameter, field) -> {
+				.setField(JsonFormlyUtil::buildSelectFromNameable, (app, _, _, parameter, field) -> {
 					final var meters = app.getComponentUtil().getEnabledComponentsOfType(ElectricityMeter.class)
 							.stream() //
 							.sorted(Comparator.comparing(OpenemsComponent::id)) //
@@ -105,14 +104,16 @@ public class AppOrtsnetzAuslastung
 					}
 					field.setOptions(options.build());
 				}))), //
-		DATA_PROTECTION_HINT(AppDef.copyOfGeneric(CommonProps.installationHint((app, property, l, parameter) -> {
-			return translate(parameter.bundle(), "App.Cloud.OrtsnetzAuslastung.dataProtectionHint");
-		}), def -> def //
-				.setRequired(true) //
-				.wrapField((app, property, l, parameter, field) -> {
-					field.requireTrue(l);
-					field.onlyShowIf(Exp.currentModelValue(CONTROLLER_ID).isNull());
-				}))), //
+		DATA_PROTECTION_HINT(AppDef.copyOfGeneric(CommonProps //
+				.installationHint((_, _, _, parameter) -> {
+					return translate(parameter.bundle(), "App.Cloud.OrtsnetzAuslastung.dataProtectionHint");
+				}), //
+				def -> def //
+						.setRequired(true) //
+						.wrapField((_, _, l, _, field) -> {
+							field.requireTrue(l);
+							field.onlyShowIf(Exp.currentModelValue(CONTROLLER_ID).isNull());
+						}))), //
 		;
 
 		private final AppDef<? super AppOrtsnetzAuslastung, ? super Property, ? super BundleParameter> def;

@@ -1,17 +1,17 @@
 package io.openems.edge.goodwe.charger.twostring;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.Optional;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 @SuppressWarnings("deprecation")
-public class RuleOfThreeTest {
+class RuleOfThreeTest {
 
 	@Test
-	public void calculateByRuleOfThreeTest() {
+	void calculateByRuleOfThreeTest() {
 		final var totalValue = Optional.of(2000); // e.g. W
 		final var divisor = Optional.of(32); // e.g. A
 
@@ -45,7 +45,7 @@ public class RuleOfThreeTest {
 	}
 
 	@Test
-	public void calculateByRuleOfThreeWithZeroDivisorTest() {
+	void calculateByRuleOfThreeWithZeroDivisorTest() {
 		final var totalValue = Optional.of(10000);
 		final var divisor = Optional.of(0);
 		final var value = Optional.of(10);
@@ -56,7 +56,7 @@ public class RuleOfThreeTest {
 	}
 
 	@Test
-	public void calculateByRuleOfThreeWithGreaterResultTest() {
+	void calculateByRuleOfThreeWithGreaterResultTest() {
 		final var totalValue = Optional.of(1000);
 		final var divisor = Optional.of(20);
 		final var value = Optional.of(40);
@@ -68,7 +68,7 @@ public class RuleOfThreeTest {
 	}
 
 	@Test
-	public void calculateByRuleOfThreeWithEmptyValuesTest() {
+	void calculateByRuleOfThreeWithEmptyValuesTest() {
 		final Optional<Integer> totalValue = Optional.empty();
 		final Optional<Integer> divisor = Optional.empty();
 		final Optional<Integer> value = Optional.empty();

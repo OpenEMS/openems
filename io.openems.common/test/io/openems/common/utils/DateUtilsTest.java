@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.test.TestUtils;
 
-public class DateUtilsTest {
+class DateUtilsTest {
 
 	@Test
 	void testIsBetween() {

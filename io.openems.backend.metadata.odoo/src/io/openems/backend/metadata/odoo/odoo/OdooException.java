@@ -4,6 +4,7 @@ import java.io.Serial;
 import java.io.Serializable;
 
 import com.google.gson.JsonArray;
+
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.SensitiveRuntimeException;
 

@@ -1,16 +1,16 @@
 package io.openems.common.types;
 
 import static io.openems.common.types.SemanticVersion.fromString;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class SemanticVersionTest {
+class SemanticVersionTest {
 
 	@Test
-	public void testFromString() {
+	void testFromString() {
 		var version2018110Snapshot = SemanticVersion.fromString("2018.11.0-SNAPSHOT");
 		var version2018100Snapshot = SemanticVersion.fromString("2018.10.0-SNAPSHOT");
 		var version2018100 = SemanticVersion.fromString("2018.10.0");
@@ -37,7 +37,7 @@ public class SemanticVersionTest {
 	}
 
 	@Test
-	public void testIsAtLeast() {
+	void testIsAtLeast() {
 		assertTrue(fromString("6").isAtLeast(fromString("5")));
 		assertFalse(fromString("4").isAtLeast(fromString("5")));
 
@@ -54,7 +54,7 @@ public class SemanticVersionTest {
 	}
 
 	@Test
-	public void testToString() {
+	void testToString() {
 		assertEquals("2018.11.0-SNAPSHOT", SemanticVersion.fromString("2018.11.0-SNAPSHOT").toString());
 		assertEquals("2018.11.0", SemanticVersion.fromString("2018.11.0").toString());
 	}

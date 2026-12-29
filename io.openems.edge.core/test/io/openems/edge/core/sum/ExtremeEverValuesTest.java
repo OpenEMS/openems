@@ -20,10 +20,10 @@ import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class ExtremeEverValuesTest {
+class ExtremeEverValuesTest {
 
 	@Test
-	public void test() throws OpenemsException, Exception {
+	void test() throws OpenemsException, Exception {
 		final var clock = createDummyClock();
 		var cm = new DummyConfigurationAdmin();
 		var sum = new SumImpl();

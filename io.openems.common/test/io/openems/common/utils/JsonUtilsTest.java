@@ -82,13 +82,13 @@ import static io.openems.common.utils.JsonUtils.toJson;
 import static io.openems.common.utils.JsonUtils.toJsonArray;
 import static io.openems.common.utils.JsonUtils.toJsonObject;
 import static java.util.Optional.empty;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.Inet4Address;
 import java.net.UnknownHostException;
@@ -105,8 +105,8 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Stream;
 
-import org.junit.Test;
-import org.junit.function.ThrowingRunnable;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.function.Executable;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.gson.JsonArray;
@@ -121,17 +121,16 @@ import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.types.OpenemsType;
 
-public class JsonUtilsTest {
+class JsonUtilsTest {
 
-	private static final void assertOpenemsError(OpenemsError error, ThrowingRunnable... runnable) {
+	private static final void assertOpenemsError(OpenemsError error, Executable... runnable) {
 		for (var run : runnable) {
 			var exeption = assertThrows(OpenemsNamedException.class, run);
 			assertEquals(error, exeption.getError());
 		}
 	}
 
-	private static final <T extends Throwable> void assertAllThrow(Class<T> expectedThrowable,
-			ThrowingRunnable... runnable) {
+	private static final <T extends Throwable> void assertAllThrow(Class<T> expectedThrowable, Executable... runnable) {
 		for (var run : runnable) {
 			assertThrows(expectedThrowable, run);
 		}
@@ -194,7 +193,7 @@ public class JsonUtilsTest {
 			.build();
 
 	@Test
-	public void testJsonArrayCollector() throws OpenemsNamedException {
+	void testJsonArrayCollector() throws OpenemsNamedException {
 		var j = buildJsonArray() //
 				.add(true) //
 				.add("String") //
@@ -208,7 +207,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testJsonObjectCollector() throws OpenemsNamedException {
+	void testJsonObjectCollector() throws OpenemsNamedException {
 		final var map = ImmutableMap.<String, JsonElement>builder() //
 				.put("1", new JsonPrimitive("1")) //
 				.put("2", new JsonPrimitive(2)) //
@@ -226,7 +225,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testBuilder() throws OpenemsNamedException {
+	void testBuilder() throws OpenemsNamedException {
 		final var array = buildJsonArray(JSON_ARRAY).build();
 		assertNotNull(array);
 		assertEquals(JSON_ARRAY, array);
@@ -237,7 +236,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testToJson() {
+	void testToJson() {
 		assertEquals(INSTANCE, toJson((Boolean) null));
 		assertEquals(new JsonPrimitive(true), toJson(true));
 
@@ -252,7 +251,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsPrimitive() throws OpenemsNamedException {
+	void testGetAsPrimitive() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(new JsonPrimitive("value"), getAsPrimitive(JSON_STRING));
 		assertOpenemsError(JSON_NO_PRIMITIVE, //
@@ -267,7 +266,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetSubElement() throws OpenemsNamedException {
+	void testGetSubElement() throws OpenemsNamedException {
 		// -> Sub-Element
 		assertEquals(new JsonPrimitive("value"), getSubElement(JSON_OBJECT, "String"));
 		assertEquals(new JsonObject(), getSubElement(JSON_OBJECT, "EmptyObject"));
@@ -282,7 +281,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsJsonObject() throws OpenemsNamedException {
+	void testGetAsJsonObject() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(JSON_OBJECT, getAsJsonObject(JSON_OBJECT));
 		assertOpenemsError(JSON_NO_OBJECT, //
@@ -306,7 +305,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsJsonArray() throws OpenemsNamedException {
+	void testGetAsJsonArray() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(JSON_ARRAY, getAsJsonArray(JSON_ARRAY));
 		assertOpenemsError(JSON_NO_ARRAY, //
@@ -330,7 +329,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsString() throws OpenemsNamedException {
+	void testGetAsString() throws OpenemsNamedException {
 		// -> Element
 		assertEquals("value", getAsString(JSON_STRING));
 		assertOpenemsError(JSON_NO_STRING, //
@@ -358,7 +357,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsStringArray() throws OpenemsNamedException {
+	void testGetAsStringArray() throws OpenemsNamedException {
 		var j1 = buildJsonArray() //
 				.add("foo") //
 				.add("bar") //
@@ -374,7 +373,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsBoolean() throws OpenemsNamedException {
+	void testGetAsBoolean() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(true, getAsBoolean(JSON_BOOLEAN));
 		assertOpenemsError(JSON_NO_BOOLEAN, //
@@ -398,7 +397,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsShort() throws OpenemsNamedException {
+	void testGetAsShort() throws OpenemsNamedException {
 		// -> Element
 		assertEquals((short) 123, getAsShort(JSON_NUMBER));
 		assertOpenemsError(JSON_NO_SHORT, //
@@ -421,7 +420,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsInt() throws OpenemsNamedException {
+	void testGetAsInt() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(123, getAsInt(JSON_NUMBER));
 		assertOpenemsError(JSON_NO_INTEGER, //
@@ -444,7 +443,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsLong() throws OpenemsNamedException {
+	void testGetAsLong() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(123L, getAsLong(JSON_NUMBER));
 		assertOpenemsError(JSON_NO_LONG, //
@@ -467,7 +466,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsDouble() throws OpenemsNamedException {
+	void testGetAsDouble() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(123.0, getAsDouble(JSON_NUMBER), 0.1);
 		assertOpenemsError(JSON_NO_DOUBLE, //
@@ -490,7 +489,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsFloat() throws OpenemsNamedException {
+	void testGetAsFloat() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(123.0, getAsFloat(JSON_NUMBER), 0.1);
 		assertOpenemsError(JSON_NO_FLOAT, //
@@ -513,7 +512,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsEnum() throws OpenemsNamedException {
+	void testGetAsEnum() throws OpenemsNamedException {
 		// -> Element
 		assertEquals(Unit.WATT, getAsEnum(Unit.class, JSON_ENUM));
 		assertOpenemsError(JSON_NO_ENUM, //
@@ -536,7 +535,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsInet4Address() throws OpenemsNamedException, UnknownHostException {
+	void testGetAsInet4Address() throws OpenemsNamedException, UnknownHostException {
 		final var ip = Inet4Address.getByName("192.168.1.2");
 		final var invalidHost = new JsonPrimitive("value.");
 		final var invalidHostObject = buildJsonObject() //
@@ -565,7 +564,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsUuid() throws OpenemsNamedException, UnknownHostException {
+	void testGetAsUuid() throws OpenemsNamedException, UnknownHostException {
 		final var uuid = UUID.fromString("c48e2e28-09be-41d5-8e58-260d162991cc");
 
 		// -> Element
@@ -590,7 +589,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsJsonElement() throws UnknownHostException {
+	void testGetAsJsonElement() throws UnknownHostException {
 		assertEquals(INSTANCE, getAsJsonElement(null));
 		assertEquals(INSTANCE, getAsJsonElement(empty()));
 		assertEquals(new JsonPrimitive(123), getAsJsonElement(Optional.of(123)));
@@ -616,7 +615,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetArrayAsInt() throws OpenemsNamedException {
+	void testGetArrayAsInt() throws OpenemsNamedException {
 		var arr = buildJsonArray() //
 				.add(10) //
 				.add(20) //
@@ -630,7 +629,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsBestType() throws OpenemsNamedException {
+	void testGetAsBestType() throws OpenemsNamedException {
 		assertEquals(Object[].class, getAsBestType(new JsonArray()).getClass());
 		assertEquals(true, ((boolean[]) getAsBestType(buildJsonArray().add(true).add(false).build()))[0]);
 		assertEquals(123, ((int[]) getAsBestType(buildJsonArray().add(123).add(456).build()))[0]);
@@ -649,7 +648,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsType1() throws OpenemsNamedException {
+	void testGetAsType1() throws OpenemsNamedException {
 		assertEquals(Integer.class, getAsType(Integer.class, new JsonPrimitive(123)).getClass());
 		assertEquals(Long.class, getAsType(Long.class, new JsonPrimitive(123)).getClass());
 		assertEquals(Boolean.class, getAsType(Boolean.class, new JsonPrimitive(true)).getClass());
@@ -669,7 +668,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsType2() throws OpenemsNamedException {
+	void testGetAsType2() throws OpenemsNamedException {
 		assertEquals((Boolean) null, getAsType(OpenemsType.BOOLEAN, null));
 		assertEquals((Boolean) null, getAsType(OpenemsType.BOOLEAN, INSTANCE));
 		assertEquals(true, getAsType(OpenemsType.BOOLEAN, new JsonPrimitive(true)));
@@ -687,7 +686,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsTypeOptional() throws OpenemsNamedException {
+	void testGetAsTypeOptional() throws OpenemsNamedException {
 		assertAllThrow(NotImplementedException.class, //
 				() -> getAsType(empty(), null), //
 				() -> getAsType(empty(), new JsonPrimitive("foo")));
@@ -695,7 +694,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsZonedDateTime() throws OpenemsNamedException {
+	void testGetAsZonedDateTime() throws OpenemsNamedException {
 		var j = buildJsonObject() //
 				.addProperty("date", "2000-12-30") //
 				.addProperty("foo", "bar") //
@@ -713,7 +712,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsInstant() throws OpenemsNamedException {
+	void testGetAsInstant() throws OpenemsNamedException {
 		var j = buildJsonObject() //
 				.addProperty("instant", Instant.now(createDummyClock())) //
 				.build();
@@ -722,7 +721,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsLocalDateTime() throws OpenemsNamedException {
+	void testGetAsLocalDateTime() throws OpenemsNamedException {
 		assertEquals("1900-01-01T00:00", getAsLocalDateTime(JSON_OBJECT, "LocalDateTime").toString());
 
 		assertEquals("1900-01-01T00:00", getAsOptionalLocalDateTime(JSON_OBJECT, "LocalDateTime").get().toString());
@@ -731,24 +730,24 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGetAsLocalDate() throws OpenemsNamedException {
+	void testGetAsLocalDate() throws OpenemsNamedException {
 		// TODO Implement getAsLocalDate and getAsOptionalLocalDate
 		assertEquals("1900-01-01", getAsString(JSON_OBJECT, "LocalDate").toString());
 	}
 
 	@Test
-	public void testGetAsLocalTime() throws OpenemsNamedException {
+	void testGetAsLocalTime() throws OpenemsNamedException {
 		assertEquals("15:45:30", getAsString(JSON_OBJECT, "LocalTime"));
 	}
 
 	@Test
-	public void testGetDuration() throws OpenemsNamedException {
+	void testGetDuration() throws OpenemsNamedException {
 		// TODO Implement getAsDuration
 		assertEquals("PT0S", getAsString(JSON_OBJECT, "Duration").toString());
 	}
 
 	@Test
-	public void testParse() throws OpenemsNamedException {
+	void testParse() throws OpenemsNamedException {
 		assertEquals(buildJsonObject().addProperty("foo", "bar").build(), parse("{\"foo\": \"bar\"}"));
 
 		assertOpenemsError(JSON_PARSE_FAILED, //
@@ -757,17 +756,17 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testParseToJsonObject() throws OpenemsNamedException {
+	void testParseToJsonObject() throws OpenemsNamedException {
 		assertEquals(buildJsonObject().addProperty("foo", "bar").build(), parseToJsonObject("{\"foo\": \"bar\"}"));
 	}
 
 	@Test
-	public void testParseToJsonArray() throws OpenemsNamedException {
+	void testParseToJsonArray() throws OpenemsNamedException {
 		assertEquals(buildJsonArray().add("foo").build(), parseToJsonArray("[\"foo\"]"));
 	}
 
 	@Test
-	public void testPrettyToString() throws OpenemsNamedException {
+	void testPrettyToString() throws OpenemsNamedException {
 		assertEquals("""
 				{
 				  "Hello": "World",
@@ -792,7 +791,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testIsEmptyJsonObject() throws OpenemsNamedException {
+	void testIsEmptyJsonObject() throws OpenemsNamedException {
 		assertTrue(isEmptyJsonObject(new JsonObject()));
 		assertFalse(isEmptyJsonObject(JSON_OBJECT));
 		assertFalse(isEmptyJsonObject(new JsonArray()));
@@ -800,7 +799,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testIsEmptyJsonArray() throws OpenemsNamedException {
+	void testIsEmptyJsonArray() throws OpenemsNamedException {
 		assertTrue(isEmptyJsonArray(new JsonArray()));
 		assertFalse(isEmptyJsonArray(JSON_ARRAY));
 		assertFalse(isEmptyJsonArray(new JsonObject()));
@@ -808,7 +807,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testGenerateJsonArray() {
+	void testGenerateJsonArray() {
 		assertNull(generateJsonArray(null));
 		assertEquals(JsonNull.INSTANCE, generateJsonArray(List.of(JsonNull.INSTANCE)).get(0));
 
@@ -819,7 +818,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testHidePassword() {
+	void testHidePassword() {
 		var json = buildJsonObject() //
 				.addProperty("email", "max@example.com") //
 				.addProperty("password", "Secret123!") //
@@ -861,7 +860,7 @@ public class JsonUtilsTest {
 	}
 
 	@Test
-	public void testSanitize() {
+	void testSanitize() {
 		var json = buildJsonObject() //
 				.addProperty("email", "max@example.com") //
 				.addProperty("password", "Secret123!") //

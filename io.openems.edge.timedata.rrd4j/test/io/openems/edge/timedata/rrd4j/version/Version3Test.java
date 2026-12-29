@@ -1,16 +1,16 @@
 package io.openems.edge.timedata.rrd4j.version;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.time.Instant;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.rrd4j.ConsolFun;
 import org.rrd4j.core.RrdBackendFactory;
 import org.rrd4j.core.RrdDb;
@@ -53,8 +53,8 @@ public class Version3Test {
 	private RrdBackendFactory factory;
 	private Version3 version3;
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach
+	void setUp() throws Exception {
 		this.factory = new RrdMemoryBackendFactory();
 		this.version3 = createDummyVersion3();
 	}
@@ -86,14 +86,14 @@ public class Version3Test {
 	}
 
 	@Test
-	public void testCreateNewCumulatedDb() throws Exception {
+	void testCreateNewCumulatedDb() throws Exception {
 		try (var database = this.createDb()) {
 			assertNotNull(database);
 		}
 	}
 
 	@Test
-	public void testMigrateAverageDb() throws Exception {
+	void testMigrateAverageDb() throws Exception {
 		final var version2 = createDummyVersion2();
 		final var config = this.createDefaultDatabaseConfigForAverageValues();
 		try (final var db = version2.createNewDb(config)) {
@@ -117,7 +117,7 @@ public class Version3Test {
 	}
 
 	@Test
-	public void testMigrateCumulatedDb() throws Exception {
+	void testMigrateCumulatedDb() throws Exception {
 		final var version2 = createDummyVersion2();
 		final var config = this.createDefaultDatabaseConfigForCumulatedValues();
 		try (final var db = version2.createNewDb(config)) {
@@ -162,7 +162,7 @@ public class Version3Test {
 					continue;
 				}
 
-				assertTrue("Got: " + data + ", expected NaN.", Double.isNaN(data));
+				assertTrue(Double.isNaN(data), "Got: " + data + ", expected NaN.");
 			}
 			// check if the written hour values match the expected hour values
 			assertEquals(4.0, hour4Value, 0.0);
