@@ -122,6 +122,14 @@ export class ChartComponent extends AbstractHistoryChart {
                         order: 2,
                     },
                     {
+                        name: this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.FUSE_PROTECTION"),
+                        converter: () =>
+                            this.getDataset(data, TimeOfUseTariffUtils.State.FuseProtection, edgeId, userId),
+                        color: ChartConstants.Colors.ESS_MODE_FUSE_PROTECTION,
+                        stack: 1,
+                        order: 2,
+                    },
+                    {
                         name: this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DELAY_CHARGE"),
                         converter: () => this.getDataset(data, TimeOfUseTariffUtils.State.DelayCharge, edgeId, userId),
                         color: ChartConstants.Colors.ESS_MODE_DELAY_CHARGE,
@@ -228,7 +236,10 @@ export class ChartComponent extends AbstractHistoryChart {
             const displayValues = AbstractHistoryChart.fillChart(this.chartType, this.chartObject, dataResponse);
 
             // Hide certain datasets if they contain no data
-            [this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING")].forEach((label) => {
+            [
+                this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
+                this.translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.FUSE_PROTECTION"),
+            ].forEach((label) => {
                 const dataset = displayValues.datasets.find((ds) => ds.label === label);
                 if (dataset && dataset.data.every((value: any) => value === null)) {
                     displayValues.datasets = displayValues.datasets.filter((ds) => ds.label !== label);

@@ -425,6 +425,8 @@ export class Utils {
                     return translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.AVOID_GRID_SELL_LIMIT");
                 case 9:
                     return translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.DISCHARGE_CONSUMPTION");
+                case 10:
+                    return translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.FUSE_PROTECTION");
                 default: // Usually "1"
                     return translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.BALANCING");
             }
@@ -901,6 +903,7 @@ export namespace TimeOfUseTariffUtils {
         LimitCharge = 7,
         AvoidGridSellLimit = 8,
         DischargeConsumption = 9,
+        FuseProtection = 10,
     }
 
     /**

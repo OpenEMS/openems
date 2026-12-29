@@ -6,7 +6,7 @@
       <ion-row>
         <ion-col size="12">
           <ion-item lines="none">
-            <ion-label class="ion-text-center"> {{ "MENU.USER" | translate }} </ion-label>
+            <ion-label class="ion-text-center">{{ "MENU.USER" | translate }}</ion-label>
           </ion-item>
         </ion-col>
       </ion-row>
@@ -70,9 +70,9 @@
             <ion-item lines="full" color="light">
               <ion-icon slot="start" size="large" color="primary" name="oe-user"></ion-icon>
               <ion-label class="ion-text-wrap">
-                <span translate> REGISTER.FORM.CONTACT_DETAILS </span>
+                {{ "REGISTER.FORM.CONTACT_DETAILS" | translate }}
                 @if (companyInformationFields.length > 0) {
-                  (<span translate>REGISTER.FORM.PRIVATE</span>)
+                  ({{ "REGISTER.FORM.PRIVATE" | translate }})
                 }
               </ion-label>
             </ion-item>
@@ -96,7 +96,7 @@
           <ion-card>
             <ion-item lines="full" color="light">
               <ion-icon slot="start" size="large" color="primary" name="oe-user"></ion-icon>
-              <ion-label class="ion-text-wrap"> {{ "REGISTER.FORM.CONTACT_DETAILS" | translate }} ({{ "REGISTER.FORM.COMPANY" | translate }}) </ion-label>
+              <ion-label class="ion-text-wrap">{{ "REGISTER.FORM.CONTACT_DETAILS" | translate }} ({{ "REGISTER.FORM.COMPANY" | translate }})</ion-label>
             </ion-item>
             <ion-card-content>
               <oe-formly-skeleton-wrapper [show]="showInformation" [form]="form?.formGroup" [fields]="companyInformationFields" [model]="form?.model"></oe-formly-skeleton-wrapper>
@@ -119,12 +119,12 @@
             <p class="ion-padding" [innerHTML]="'ABOUT.DESCRIPTION' | translate"></p>
             <ul>
               <li>
-                <a class="ion-link" target="_blank" href="https://openems.io" translate>ABOUT.OPEN_EMS</a>
+                <a class="ion-link" target="_blank" href="https://openems.io">{{ "ABOUT.OPEN_EMS" | translate }}</a>
               </li>
             </ul>
             @if ((service.metadata | async)?.user?.globalRole; as role) {
               <div>
-                <p class="ion-padding" translate>ABOUT.BUILD</p>
+                <p class="ion-padding">{{ "ABOUT.BUILD" | translate }}</p>
                 <ul>
                   <li>
                     <a class="ion-link" routerLinkActive="active" href="" (click)="navigateToChangelog($event)">{{ uiVersion | version: role }}</a>

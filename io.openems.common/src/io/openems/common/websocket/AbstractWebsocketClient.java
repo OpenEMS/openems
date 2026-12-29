@@ -31,7 +31,7 @@ import io.openems.common.utils.FunctionUtils;
  *
  * @param <T> the type of websocket attachments inheriting {@link WsData}
  */
-public abstract class AbstractWebsocketClient<T extends WsData> extends AbstractWebsocket<T> {
+public abstract class AbstractWebsocketClient<T extends WsData> extends AbstractWebsocket {
 
 	public static final Map<String, String> NO_HTTP_HEADERS = new HashMap<>();
 	public static final Proxy NO_PROXY = null;
@@ -179,6 +179,15 @@ public abstract class AbstractWebsocketClient<T extends WsData> extends Abstract
 			this.ws.setProxy(proxy);
 		}
 	}
+
+	/**
+	 * Creates an empty WsData object that is attached to the given
+	 * {@link WebSocket} as early as possible.
+	 * 
+	 * @param ws the {@link WebSocket}
+	 * @return the typed {@link WsData}
+	 */
+	protected abstract T createWsData(WebSocket ws);
 
 	protected void onWebsocketHandshakeSent(ClientHandshake request) {
 		// nothing

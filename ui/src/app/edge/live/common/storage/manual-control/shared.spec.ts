@@ -7,6 +7,7 @@ import { TestContext, TestingUtils } from "src/app/shared/components/shared/test
 import { EdgeConfig } from "src/app/shared/shared";
 import { Role } from "src/app/shared/type/role";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
+import { EssMode } from "../shared/ess-mode";
 import de from "../shared/i18n/de.json";
 import { SharedStorage } from "../shared/shared";
 import { EssOneShotFormModel, SharedEssOneShot } from "./shared";
@@ -376,8 +377,41 @@ describe("SharedEssOneShot", () => {
         expect(stopLine?.hide?.(activeModel)).toBeFalse();
         expect(currentPowerLine?.hide?.(activeModel)).toBeFalse();
         expect(currentPowerLine?.hide?.({ ...activeModel, hasActiveTask: false })).toBeTrue();
-        expect(currentPowerLine?.converter?.(-3000)).not.toBe("0 kW");
-        expect(currentPowerLine?.converter?.(-3000)).toContain("3");
+        expect(currentPowerLine?.converter?.(-3000)).toBe(`${Converter.POSITIVE_POWER_IN_KILO_WATT(3000)} (Beladung)`);
+        expect(currentPowerLine?.converter?.(2470)).toBe(`${Converter.POSITIVE_POWER_IN_KILO_WATT(2470)} (Entladung)`);
+        expect(currentPowerLine?.converter?.(0)).toBe(Converter.POSITIVE_POWER_IN_KILO_WATT(0));
+    });
+
+    it("formats active status text with actual controller mode when overridden", () => {
+        const chargeTask = SharedEssOneShot.buildManualOneShotTask("CHARGE", 3000, 100);
+        const dischargeTask = SharedEssOneShot.buildManualOneShotTask("DISCHARGE", 3000, 20);
+        const smartTask = SharedEssOneShot.buildSmartOneShotTask("07:00", 80, new Date(2026, 10, 27, 22, 0, 0))!;
+
+        expect(SharedEssOneShot.formatActiveStatusText(testContext.translate, chargeTask, EssMode.ForceCharge)).toBe(
+            "Manuelle Beladung",
+        );
+        expect(SharedEssOneShot.formatActiveStatusText(testContext.translate, chargeTask, EssMode.FuseProtection)).toBe(
+            "Manuelle Beladung (Sicherungsschutz)",
+        );
+        expect(SharedEssOneShot.formatActiveStatusText(testContext.translate, chargeTask, null)).toBe(
+            "Manuelle Beladung",
+        );
+        expect(
+            SharedEssOneShot.formatActiveStatusText(testContext.translate, dischargeTask, EssMode.ForceDischarge),
+        ).toBe("Manuelle Entladung");
+        expect(
+            SharedEssOneShot.formatActiveStatusText(
+                testContext.translate,
+                dischargeTask,
+                EssMode.EmergencyCapacityReserve,
+            ),
+        ).toBe("Manuelle Entladung (Notstromvorhaltung)");
+        expect(SharedEssOneShot.formatActiveStatusText(testContext.translate, smartTask, EssMode.FuseProtection)).toBe(
+            "Smartes Beladen (Sicherungsschutz)",
+        );
+
+        const channels = SharedEssOneShot.getChannelAddresses("ess0", null, "ctrlEssSingle0");
+        expect(channels.map((c) => c.toString())).toContain("ctrlEssSingle0/ActualMode");
     });
 
     it("formats active one-shot summary text for SmartOneShot and ManualOneShot tasks", () => {

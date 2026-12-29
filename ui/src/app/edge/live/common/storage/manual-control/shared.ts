@@ -7,6 +7,7 @@ import { OeFormlyAdvancedFields, OeFormlyView } from "src/app/shared/components/
 import { ChannelAddress, Edge, EdgeConfig } from "src/app/shared/shared";
 import { OeFormControl } from "src/app/shared/utils/form/form.utils";
 import { JsonUtils } from "src/app/shared/utils/json/json-utils";
+import { EssMode, SharedEssModes } from "../shared/ess-mode";
 
 export type OneShotDirection = "CHARGE" | "DISCHARGE";
 export type OneShotType = "MANUAL" | "SMART";
@@ -253,13 +254,64 @@ export namespace SharedEssOneShot {
         return isHybridEss ? "DcDischargePower" : "ActivePower";
     }
 
-    export function getChannelAddresses(essId: string, config?: EdgeConfig | null): ChannelAddress[] {
-        return [
+    export function formatCurrentPower(translate: TranslateService, raw: number | string | null): string {
+        return Converter.IF_NUMBER(raw, (value) => {
+            const formatted = Converter.POSITIVE_POWER_IN_KILO_WATT(value);
+            if (value < 0) {
+                return `${formatted} (${translate.instant("GENERAL.CHARGE")})`;
+            }
+            if (value > 0) {
+                return `${formatted} (${translate.instant("GENERAL.DISCHARGE")})`;
+            }
+            return formatted;
+        });
+    }
+
+    export function formatActiveStatusText(
+        translate: TranslateService,
+        activeTask: JsCalendar.Task<EssOneShotPayload>,
+        actualMode: number | null,
+    ): string {
+        const payload = activeTask["openems.io:payload"];
+        if (payload == null) {
+            return translate.instant("GENERAL.OFF");
+        }
+
+        let baseText: string;
+        let expectedMode: EssMode | null = null;
+        if (isSmartOneShotTask(activeTask)) {
+            baseText = translate.instant("STORAGE_MANUAL_CONTROL.SMART_CHARGE");
+        } else {
+            baseText =
+                payload.direction === "CHARGE"
+                    ? translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_CHARGE")
+                    : translate.instant("STORAGE.ESS_SINGLE.MODES.FORCE_DISCHARGE");
+            expectedMode = payload.direction === "CHARGE" ? EssMode.ForceCharge : EssMode.ForceDischarge;
+        }
+
+        if (actualMode == null || actualMode === EssMode.Undefined || actualMode === expectedMode) {
+            return baseText;
+        }
+
+        const actualModeLabel = SharedEssModes.createModeLabelConverter(translate)(actualMode);
+        return `${baseText} (${actualModeLabel})`;
+    }
+
+    export function getChannelAddresses(
+        essId: string,
+        config?: EdgeConfig | null,
+        singleControllerId?: string | null,
+    ): ChannelAddress[] {
+        const channels: ChannelAddress[] = [
             new ChannelAddress(essId, "Soc"),
             new ChannelAddress(essId, getPowerChannelId(config, essId)),
             new ChannelAddress("_meta", CHANNEL_ID_META_IS_ESS_CHARGE_FROM_GRID_ALLOWED),
             new ChannelAddress("_meta", CHANNEL_ID_META_IS_ESS_DISCHARGE_TO_GRID_ALLOWED),
         ];
+        if (singleControllerId != null) {
+            channels.push(new ChannelAddress(singleControllerId, "ActualMode"));
+        }
+        return channels;
     }
 
     export function getFormGroup(): FormGroup {
@@ -341,7 +393,7 @@ export namespace SharedEssOneShot {
                     type: "channel-line",
                     name: translate.instant("STORAGE_MANUAL_CONTROL.CURRENT_POWER"),
                     channel: new ChannelAddress(essId, powerChannelId).toString(),
-                    converter: Converter.POSITIVE_POWER_IN_KILO_WATT,
+                    converter: (value) => formatCurrentPower(translate, value),
                     hide: hideWhenNoActiveTask,
                 },
                 {

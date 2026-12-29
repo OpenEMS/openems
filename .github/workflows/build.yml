@@ -37,6 +37,9 @@ jobs:
       - name: Validate EdgeApp.bndrun
         run: git diff --exit-code io.openems.edge.application/EdgeApp.bndrun
 
+      - name: Verify SBOM (cnf/pom.xml)
+        run: ./gradlew verifyPomSbom --console=colored --warn
+
       - name: Generate JaCoCo Code-coverage-report
         run: ./gradlew jacocoLogAggregatedCoverage
 

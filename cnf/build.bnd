@@ -5,6 +5,7 @@
 		snapshotUrl=https://central.sonatype.com/repository/maven-snapshots/; \
 		pom=${build}/pom.xml; \
 		readOnly=true; \
+		transitive=false; \
 		name="Maven Central"
 
 -plugin.8.Templates: \
@@ -30,36 +31,34 @@
 
 # OpenEMS bnd.bnd defaults
 buildpath: \
-	com.google.gson;version='2.15.0',\
-	com.google.guava;version='33.8.0.jre',\
-	com.google.guava.failureaccess;version='1.0.3',\
-	org.ops4j.pax.logging.pax-logging-api;version='2.2.1',\
-	org.osgi.service.cm;version='1.6.1',\
-	org.osgi.service.component;version='1.5.1',\
-	org.osgi.service.component.annotations;version='1.5.1',\
-	org.osgi.service.event;version='1.4.1',\
-	org.osgi.service.metatype;version='1.4.1',\
-	org.osgi.service.metatype.annotations;version='1.4.1',\
-	org.osgi.util.promise;version='1.2.0',\
-	osgi.annotation;version='8.1.0',\
-	osgi.core;version='8.0.0',\
+	com.google.gson,\
+	com.google.guava,\
+	com.google.guava.failureaccess,\
+	org.ops4j.pax.logging.pax-logging-api,\
+	org.osgi.service.cm,\
+	org.osgi.service.component,\
+	org.osgi.service.component.annotations,\
+	org.osgi.service.event,\
+	org.osgi.service.metatype,\
+	org.osgi.service.metatype.annotations,\
+	org.osgi.util.promise,\
+	osgi.annotation,\
+	osgi.core,\
 
 testpath: \
-	junit-jupiter-api;version=6.1.3,\
-	junit-jupiter-engine;version=6.1.3,\
-	junit-jupiter-params;version=6.1.3,\
-	junit-platform-commons;version=6.1.3,\
-	junit-platform-engine;version=6.1.3,\
-	junit-platform-launcher;version=6.1.3,\
-	net.bytebuddy.byte-buddy-agent;version=1.18.17,\
-	net.bytebuddy.byte-buddy;version=1.18.17,\
-	org.hamcrest;version=3.0,\
-	org.apiguardian.api;version=1.1.2,\
-	org.mockito.junit-jupiter;version=5.25.0,\
-	org.mockito.mockito-core;version=5.25.0,\
-	org.objenesis;version=3.6,\
-	org.opentest4j;version=1.3.0,\
-	slf4j.simple,\
+	junit-jupiter-api,\
+	junit-jupiter-engine,\
+	junit-jupiter-params,\
+	junit-platform-commons,\
+	junit-platform-engine,\
+	junit-platform-launcher,\
+	net.bytebuddy.byte-buddy,\
+	org.apiguardian.api,\
+	org.hamcrest,\
+	org.mockito.junit-jupiter,\
+	org.mockito.mockito-core,\
+	org.objenesis,\
+	org.opentest4j,\
 
 # OpenEMS Eclipse IDE Workingsets
 -workingset =  \

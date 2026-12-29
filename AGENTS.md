@@ -20,7 +20,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 6 (Jupiter), Angular/Ion
 - Use the existing Utils classes where possible (e.g. `io.openems.common.utils.*` like `JsonUtils`, `TextProvider`, `ReflectionUtils`, or `io.openems.edge.common.channel.ChannelUtils`) instead of hand-rolled helpers; this applies to production code and tests.
 - Run the narrowest relevant validation for the changed area.
 - Do not bump dependencies, wrappers, plugins, or introduce new frameworks unless explicitly requested.
-- `cnf/pom.xml` must explicitly declare every Maven dependency that is actually used in compile or runtime, including transitive ones, so it acts as a complete and reliable SBOM of the packages in use. When adding a dependency, also add its compile- and runtime-scope transitive dependencies at the same version (skip `optional`, `provided`, and `test` scopes) and verify with the app resolve tasks (e.g. `.\gradlew.bat :io.openems.backend.application:resolve.BackendApp`).
+- `cnf/pom.xml` is the allowlist of all Maven dependencies: the BndPomRepository in `cnf/build.bnd` runs with `transitive=false`, so only artifacts declared there are resolvable. Declare every dependency actually used in compile, test or runtime explicitly (skip `optional` and `provided` scopes), at most one version per `groupId:artifactId` (bnd collapses duplicate declarations, last one wins). Bundle `bnd.bnd` references are version-free and follow the version declared here automatically; do not add version pins to bnd files. Verify with the app resolve tasks (e.g. `.\gradlew.bat :io.openems.backend.application:resolve.BackendApp`) and `.\gradlew.bat verifyPomSbom`, which fails the build if resolved dependencies and declarations do not match exactly (undeclared usage or unused declarations; entries whose pom.xml comment contains `verifyPomSbom: exempt` are excluded from the unused check).
 
 ## Git
 
@@ -61,6 +61,6 @@ Use JUnit 6 (Jupiter) for all Java tests. Use dedicated skills for detailed test
 ## Validation
 
 - Java: use the Gradle wrapper and prefer single-bundle tasks, for example `.\gradlew.bat :bundle.name:test` and `.\gradlew.bat :bundle.name:checkstyleMain` on Windows PowerShell.
-- Java pre-PR checks: `.\gradlew.bat checkstyleAll`; use `.\gradlew.bat buildEdge` or `.\gradlew.bat buildBackend` when shared APIs/interfaces or app assembly/resolve behavior are affected.
+- Java pre-PR checks: `.\gradlew.bat checkstyleAll`; use `.\gradlew.bat buildEdge` or `.\gradlew.bat buildBackend` when shared APIs/interfaces or app assembly/resolve behavior are affected. Run `.\gradlew.bat verifyPomSbom` after changing dependencies; it fails the build on any undeclared usage or unused declaration.
 - App `.bndrun` files (`EdgeApp`, `BackendApp`, `BackendEdgeApp`) must keep their `buildpath`-style lists (`-runrequires`, `-runbundles`) sorted (`LC_ALL=C`, by bundle name). `tools/prepare-commit.sh` re-sorts and re-resolves them; after running a `resolve.*` task directly, check `git diff` for entries appended out of order and re-sort them.
 - Avoid blocking long-running/watch commands unless explicitly requested.
