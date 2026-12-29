@@ -37,7 +37,7 @@
                       </form>
                     </ion-card-content>
                   }
-                  @default {
+                  @case ("PasswordOnly") {
                     <ion-card-content>
                       <form (ngSubmit)="doLogin({ password: password.value })">
                         <div class="ion-padding">
@@ -56,6 +56,7 @@
                       </form>
                     </ion-card-content>
                   }
+                  @default never;
                 }
               }
               <!-- OpenEMS Backend Login -->

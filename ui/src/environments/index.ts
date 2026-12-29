@@ -20,7 +20,7 @@ export interface Environment {
 
     readonly url: string;
     readonly backend: DefaultTypes.Backend;
-    readonly edgeLogin?: EdgeLogin;
+    readonly edgeLogin: EdgeLogin;
 
     readonly production: boolean;
     debugMode: boolean;
