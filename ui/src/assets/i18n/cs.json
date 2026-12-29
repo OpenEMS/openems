@@ -770,12 +770,12 @@
             "DECEMBER": "Prosinec",
             "FEBRUARY": "Únor",
             "JANUARY": "Leden",
-            "JULY": "Cervenec",
-            "JUNE": "Cerven",
+            "JULY": "Červenec",
+            "JUNE": "Červen",
             "MARCH": "Březen",
             "MAY": "Květen",
             "NOVEMBER": "Listopad",
-            "OCTOBER": "Ríjen",
+            "OCTOBER": "Říjen",
             "SEPTEMBER": "Září"
         },
         "MORE": "Další",
@@ -1012,7 +1012,7 @@
             "CONFIRM_EMAIL": "potvrdit e-mail",
             "CONFIRM_PASSWORD": "Potvrzení hesla",
             "CONTACT_DETAILS": "Kontaktní údaje",
-            "COUNTRY": "Město",
+            "COUNTRY": "Země",
             "EMAIL": "E-Mailem",
             "FIRSTNAME": "jméno",
             "INSTALLER": {
@@ -1028,7 +1028,7 @@
             "USER": {
                 "ACCEPT_PRIVACY_POLICY": "Vytvořením účtu prohlašuji, že jsem si přečetl(a) <a target=\"_blank\" href={{link}}>zásady ochrany osobních údajů</a> a podmínky použití a souhlasím s nimi.*"
             },
-            "ZIP": "Ulice"
+            "ZIP": "PSČ"
         },
         "SEGMENT": {
             "INSTALLER": "Instalatér",
