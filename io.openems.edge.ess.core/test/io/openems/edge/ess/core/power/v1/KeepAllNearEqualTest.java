@@ -136,40 +136,40 @@ class KeepAllNearEqualTest {
 		ess0.setActivePowerEqualsWithoutFilter(-8000);
 		componentTest.next(new TestCase("#3"));
 
-		expect("#4.1", ess1, -91999, 0);
-		expect("#4.2", ess2, -91999, 0);
+		expect("#4.1", ess1, -92000, 0);
+		expect("#4.2", ess2, -92000, 0);
 		expect("#4.3", ess3, -92000, 0);
 		expect("#4.4", ess4, -92000, 0);
-		expect("#4.5", ess5, -91999, 0);
+		expect("#4.5", ess5, -92000, 0);
 		expect("#4.6", ess6, -92000, 0);
-		expect("#4.7", ess7, -91999, 0);
-		expect("#4.8", ess8, -91999, 0);
+		expect("#4.7", ess7, -92000, 0);
+		expect("#4.8", ess8, -92000, 0);
 
 		// charging with 1 MW
 		ess0.setActivePowerEqualsWithoutFilter(-1000000);
 		componentTest.next(new TestCase("#4"));
 
-		expect("#5.1", ess1, -91999, 0);
-		expect("#5.2", ess2, -91999, 0);
+		expect("#5.1", ess1, -92000, 0);
+		expect("#5.2", ess2, -92000, 0);
 		expect("#5.3", ess3, -92000, 0);
 		expect("#5.4", ess4, -92000, 0);
-		expect("#5.5", ess5, -91999, 0);
+		expect("#5.5", ess5, -92000, 0);
 		expect("#5.6", ess6, -92000, 0);
-		expect("#5.7", ess7, -91999, 0);
-		expect("#5.8", ess8, -91999, 0);
+		expect("#5.7", ess7, -92000, 0);
+		expect("#5.8", ess8, -92000, 0);
 
 		// Charging with 4 W less the maximum
 		ess0.setActivePowerEqualsWithoutFilter(-735996);
 		componentTest.next(new TestCase("#5"));
 
-		expect("#6.1", ess1, -91999, 0);
-		expect("#6.2", ess2, -91999, 0);
+		expect("#6.1", ess1, -92000, 0);
+		expect("#6.2", ess2, -92000, 0);
 		expect("#6.3", ess3, -92000, 0);
 		expect("#6.4", ess4, -92000, 0);
-		expect("#6.5", ess5, -91999, 0);
+		expect("#6.5", ess5, -92000, 0);
 		expect("#6.6", ess6, -92000, 0);
-		expect("#6.7", ess7, -91999, 0);
-		expect("#6.8", ess8, -91999, 0);
+		expect("#6.7", ess7, -92000, 0);
+		expect("#6.8", ess8, -92000, 0);
 
 		// Charging with maximum power
 		ess0.setActivePowerEqualsWithoutFilter(-736000);
