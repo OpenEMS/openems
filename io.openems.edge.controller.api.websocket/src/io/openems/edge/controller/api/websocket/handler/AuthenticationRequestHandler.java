@@ -58,8 +58,13 @@ public class AuthenticationRequestHandler implements JsonApi {
 		builder.handleRequest(AuthenticateWithPasswordRequest.METHOD, call -> {
 			final var request = AuthenticateWithPasswordRequest.from(call.getRequest());
 
+			final var user = request.usernameOpt
+					.map(username -> this.userService.authenticate(username, request.password))
+					.orElseGet(() -> this.userService.authenticate(request.password))
+					.orElse(null);
+
 			return this.handleAuthentication(call.get(OnRequest.WS_DATA_KEY), request.getId(),
-					this.userService.authenticate(request.password).orElse(null), UUID.randomUUID().toString());
+					user, UUID.randomUUID().toString());
 		});
 
 		builder.handleRequest(LogoutRequest.METHOD, endpoint -> {

@@ -15,6 +15,7 @@ This directory contains the Angular/Ionic frontend for OpenEMS/FEMS.
 
 - Follow `.editorconfig` and `eslint.config.mjs`.
 - Use Angular control-flow syntax (`@if`, `@for`, `@switch`) in templates; do not add new `*ngIf`, `*ngFor`, or `*ngSwitch` structural directives.
+- When using `@switch` on a union-typed value, always terminate with `@default never;` instead of `@default { ... }`. This enables Angular's compile-time exhaustiveness checking: if the union type is later extended, the build fails until all new values are handled. The switched expression must be a simple property/signal reference (not a computed expression) for type narrowing to work.
 - For new components, `changeDetection: ChangeDetectionStrategy.OnPush` is recommended (with signals/inputs driving template updates).
 - Format every file you change with Prettier (`npx prettier --write <file>`); changed files must be Prettier-clean (`npx prettier --check <file>`), even if that reformats pre-existing lines in the file.
 - Do not leave obsolete whitespace immediately inside element tags in templates: write `>{{ value }}</ion-text>` not `> {{ value }} </ion-text>`. Prettier preserves these spaces when collapsing multi-line content to one line, so clean them up manually. Exception: whitespace _between_ inline elements (e.g. `{{ factory.name }} <small>...</small>`) is intentional and must be kept.
