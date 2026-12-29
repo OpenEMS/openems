@@ -7,6 +7,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
+import org.osgi.service.component.annotations.ReferencePolicy;
+import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,8 +41,8 @@ public class AuthenticationRequestHandler implements JsonApi {
 
 	private final Map<String, String /* userid */> sessionTokens = new ConcurrentHashMap<>();
 
-	@Reference
-	private UserService userService;
+	@Reference(policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
+	private volatile UserService userService;
 
 	@Override
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
