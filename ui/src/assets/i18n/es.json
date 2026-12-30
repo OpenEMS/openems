@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "Activo",
-        "ACTUAL_POWER": "e-car Carga",
+        "ACTUAL_POWER": "Potencia de carga del VE",
         "ADDRESS": {
             "CITY": "Localidad",
             "COUNTRY": "País",

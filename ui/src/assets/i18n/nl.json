@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "Actief",
-        "ACTUAL_POWER": "e-car Laad vermogen",
+        "ACTUAL_POWER": "Laadvermogen elektrisch voertuig",
         "ADDRESS": {
             "CITY": "Plaats",
             "COUNTRY": "Land",

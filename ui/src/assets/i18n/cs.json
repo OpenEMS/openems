@@ -369,7 +369,7 @@
                     },
                     "OPTIMIZED_CHARGE_MODE": {
                         "CHARGING_PRIORITY": {
-                            "CAR": "Car",
+                            "CAR": "Auto",
                             "INFO": "V závislosti na prioritizaci bude vybraná komponenta načtena jako první",
                             "STORAGE": "Úložiště"
                         },
@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "aktivně",
-        "ACTUAL_POWER": "E-Car Nabíjecí výkon",
+        "ACTUAL_POWER": "Nabíjecí výkon elektromobilu",
         "ADDRESS": {
             "CITY": "Město",
             "COUNTRY": "Země",

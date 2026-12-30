@@ -465,7 +465,7 @@
                         "PASSED_END_TIME": "限られた充電の終了時間を超えました",
                         "STORAGE_ALREADY_FULL": "すでに満員の蓄電池"
                     },
-                    "STORAGE_CAPACITY": "storagecapacity（管理者のみ見える）"
+                    "STORAGE_CAPACITY": "ストレージ容量（管理者のみ表示）"
                 },
                 "HEAT": {
                     "CHANGES_MY_PV_INFO": "AC-Thor加熱素子の設定の変更は、MyPVアプリで行うことができます。",
@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "有効",
-        "ACTUAL_POWER": "e-car充電",
+        "ACTUAL_POWER": "EV充電電力",
         "ADDRESS": {
             "CITY": "街",
             "COUNTRY": "国",

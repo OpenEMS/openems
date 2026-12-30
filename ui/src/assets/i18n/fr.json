@@ -148,7 +148,7 @@
                 "LEVEL": "Level",
                 "MESSAGE": "Message",
                 "SOURCE": "Source",
-                "TIMESTAMP": "Timestamp"
+                "TIMESTAMP": "Horodatage"
             },
             "MORE": {
                 "MANUALPQ_POWER_SPECIFICATION": "Spécification de puissance",
@@ -157,7 +157,7 @@
                 "MANUAL_COMMAND": "Commande Manuelle",
                 "REFU_INVERTER": "REFU Inverter",
                 "REFU_START": "Start",
-                "REFU_START_STOP": "Start/Stop inverter",
+                "REFU_START_STOP": "Démarrer/Arrêter l'onduleur",
                 "REFU_STOP": "Stop",
                 "SEND": "Envoyer"
             },
@@ -168,7 +168,7 @@
                 "ALWAYS": "Toujours",
                 "CLASS": "Class:",
                 "CONTACT": "Ceci ne devrait pas arriver. merci de contacter <a href=\"mailto: {{ value }}\">{{ value }}</a>.",
-                "NEW_SCHEDULER": "New scheduler...",
+                "NEW_SCHEDULER": "Nouveau planificateur...",
                 "NOT_IMPLEMENTED": "Formulaire non implanté: "
             }
         },
@@ -283,7 +283,7 @@
                 "AUTARCHY_INFO": "L'AUtarcie indique le pourcentage de la puissance actuelle qui peut être couverte par la production et la décharge du stockage.",
                 "CHANNELTRESHOLD": {
                     "ACTIVE_TIME_OVER_PERIOD": "Temps actif",
-                    "OUTPUT": "Output",
+                    "OUTPUT": "Sortie",
                     "TITLE": "Contrôleur de seuil de canal"
                 },
                 "CHP": {
@@ -326,7 +326,7 @@
                     "CABLE_NOT_CONNECTED": "Le câble n'est pas connecté",
                     "CAR_FULL": "CLa voiture est remplie",
                     "CHARGE_LIMIT_REACHED": "Limite de charge atteinte",
-                    "CHARGE_TARGET": "Charge target",
+                    "CHARGE_TARGET": "Objectif de charge",
                     "CHARGING": "En charge",
                     "CHARGING_LIMIT": "Limite de recharge",
                     "CHARGING_POWER": "Puissance de recharge",
@@ -340,7 +340,7 @@
                     "CLUSTER_CONFIG_ERROR": "Une erreur s'est produite dans la configuration du cluster de stations de recharge",
                     "CURRENT_CHARGE": "Reharge actuelle",
                     "ENERGY_LIMIT": "Limite d'énergie",
-                    "ENERGY_SINCE_BEGINNING": "Energie depuis le début de la dernière recharge",
+                    "ENERGY_SINCE_BEGINNING": "Énergie depuis le début de la dernière recharge",
                     "ENFORCE_CHARGING": "Appliquer la charge",
                     "ERROR": "Erreur",
                     "FORCE_CHARGE": "Charge rapide",
@@ -357,7 +357,7 @@
                     "HYSTERESIS": "Temps minimal de commutation de la borne de recharge actif",
                     "HYSTERESIS_INFO": "Pour éviter les interruptions de charge dues à des démarrages/pauses trop fréquents du processus de charge, le mode de charge actuellement sélectionné se poursuivra pendant les prochaines minutes.",
                     "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
-                    "MAX_ENERGY_RESTRICTION": "Energie maximum par recharge",
+                    "MAX_ENERGY_RESTRICTION": "Énergie maximum par recharge",
                     "MINIMUM": "Surplus photovoltaïque avec charge garantie",
                     "NOT_AUTHORIZED": "Pas Authorisé",
                     "NOT_CHARGING": "Pas en charge",
@@ -386,7 +386,7 @@
                     "PRIORITIZATION": "Priorisation",
                     "READY_FOR_CHARGING": "Prêt pour la recharge",
                     "STARTING": "Démarrage",
-                    "STATUS": "Status",
+                    "STATUS": "État",
                     "SURPLUS": "Surplus photovoltaïque",
                     "TASKS": "Tâches",
                     "TOTAL_CHARGE": "Recharge totale",
@@ -482,7 +482,7 @@
                 "HEATINGELEMENT": {
                     "ACTIVED_FORCED_LIMIT": "Actif (énergie supplémentaire)",
                     "ACTIVE_FORCED": "Actif (Minimum runtime)",
-                    "ACTIVE_LEVEL": "Active level",
+                    "ACTIVE_LEVEL": "Niveau actif",
                     "CALIBRATION": "Calibrage",
                     "CALIBRATION_DESCRIPTION": "L'élément chauffant est calibré pour obtenir la puissance des différents niveaux du compteur",
                     "DONE": "Terminé",
@@ -514,7 +514,7 @@
                     "PV_SURPLUS_DESCRIPTION": "La résistance adapte automatiquement sa puissance de chauffage au surplus photovoltaïque disponible.",
                     "SET_ENDTIME": "Définir l'heure de fin",
                     "TIME": "Time",
-                    "TIME_COUNTDOWN": "time until start",
+                    "TIME_COUNTDOWN": "Temps avant le début",
                     "UNREACHABLE": "Injoignable"
                 },
                 "HEAT_PUMP": {
@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "Activé",
-        "ACTUAL_POWER": "Puissance de décharge VE",
+        "ACTUAL_POWER": "Puissance de charge VE",
         "ADDRESS": {
             "CITY": "Ville",
             "COUNTRY": "Pays",
@@ -693,7 +693,7 @@
         "AUTOMATIC": "Automatiquement",
         "BACK": "Retour",
         "BASE_MODE": "Mode de base",
-        "CANCEL": "cancel",
+        "CANCEL": "Annuler",
         "CAPACITY": "Capacité",
         "CHANGE_ACCEPTED": "Changement accepté",
         "CHANGE_FAILED": "Changement échoué",
@@ -797,16 +797,16 @@
         "POWER": "Puissance",
         "PRODUCTION": "Production",
         "RENAME": "Renommer",
-        "REPORT": "rapport",
+        "REPORT": "Rapport",
         "REPORT_VALUE": "Signaler des données corrompues",
-        "RESET": "Reset",
+        "RESET": "Réinitialiser",
         "RESTART": "Redémarrer",
-        "SAVE": "sauvegarder",
+        "SAVE": "Sauvegarder",
         "SEARCH": "Recherche",
         "SELF_CONSUMPTION": "Auto Consommation",
-        "SOC": "état de charge",
+        "SOC": "État de charge",
         "SO_FAR": "Jusqu'à présent",
-        "STATE": "Etat",
+        "STATE": "État",
         "STATE_MACHINE": {
             "ERROR": "Erreur",
             "GO_RUNNING": "Démarrage...",
