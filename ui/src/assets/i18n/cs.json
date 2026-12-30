@@ -374,7 +374,7 @@
                             "STORAGE": "Úložiště"
                         },
                         "INFO": "V tomto režimu je zatížení vozidla přizpůsobeno aktuální výrobě a spotřebě.",
-                        "MIN_CHARGE_POWER": "nakládací sazba",
+                        "MIN_CHARGE_POWER": "Nabíjecí výkon",
                         "MIN_CHARGING": "Garance minimálního poplatku",
                         "MIN_INFO": "Pokud chcete zabránit tomu, aby se auto nenabíjelo v noci, můžete nastavit minimální poplatek.",
                         "NAME": "Optimalizované zatížení",

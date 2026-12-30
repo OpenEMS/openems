@@ -2,9 +2,9 @@
     "ABOUT": {
         "BUILD": "Cette version",
         "CONTACT": "Pour toute question ou remarque, veuillez visiter le <a target=\"_blank\" href=\"https://community.openems.io/\">forum communautaire OpenEMS</a>.",
-        "CURRENT_DEVELOPMENTS": "Développement actuels",
+        "CURRENT_DEVELOPMENTS": "Développements actuels",
         "DESCRIPTION": "Ce système de gestion de l'énergie est basé sur OpenEMS &ndash; le système de gestion de l'énergie open source. OpenEMS est une plateforme modulaire pour la surveillance et le contrôle des dispositifs énergétiques. Le développement est coordonné par l'OpenEMS Association e.V.",
-        "DEVELOPED": "Cet interface utilisateur est développé en tant que logiciel libre.",
+        "DEVELOPED": "Cette interface utilisateur est développé en tant que logiciel libre.",
         "ENERGY_MANAGEMENT": "Système de gestion de l'énergie",
         "FAQ": "Questions fréquemment posées (FAQ)",
         "LANGUAGE": "Sélectionnez la langue:",
@@ -49,7 +49,7 @@
                 "CATEGORY": "Catégorie",
                 "CREATE_APP": "Installer l'application",
                 "DELETE_APP": "Supprimer l'application",
-                "DELETE_CONFIRM": "désinstaller",
+                "DELETE_CONFIRM": "Désinstaller",
                 "DELETE_CONFIRM_DESCRIPTION": "La désinstallation de l'application supprimera tous ses composants et effacera tous les paramètres qu'elle a définis.",
                 "DELETE_CONFIRM_HEADLINE": "Êtes-vous sûr de vouloir désinstaller l'application ?",
                 "ERROR_COMPATIBLE": "Erreurs de compatibilité",
@@ -66,19 +66,19 @@
                     "ENTER_KEY": "Saisissez la clé de licence que vous avez reçue lors de la commande de l'application",
                     "FAILED_LOADING_REGISTER_KEY": "Impossible de récupérer les clés déjà enregistrées",
                     "FAILED_REGISTER_KEY": "Échec de l'enregistrement de la clé",
-                    "INVALID": "la clé de licence n'est pas valide",
+                    "INVALID": "La clé de licence n'est pas valide",
                     "INVALID_PATTERN": "La saisie n'est pas valide",
-                    "KEY": "clé de licence",
+                    "KEY": "Clé de licence",
                     "KEY_TYPO_MESSAGE_HINT": "<br><span class=\"warning\">Remarque</span> : Lors de la saisie de la clé de licence, attention aux fautes de frappe possibles : <ul><li>petit « l » ou grand « I » </li><li>zéro « 0 » ou grand « O »</li></ul>Nous recommandons toujours de copier la clé de licence depuis le bon de livraison et de la coller dans le champ ci-dessus plutôt que de la saisir manuellement.<br>",
                     "MASTER_KEY_HINT": "<br><span class=\"warning\">Remarque</span> : La clé maître est utilisée en arrière-plan. Aucune clé n'est affichée. Si une clé de licence est disponible, veuillez l'utiliser.<br>",
                     "REGISTERED_KEY": "Clés de licence enregistrées",
-                    "REGISTER_KEY": "enregistrer la clé de licence",
+                    "REGISTER_KEY": "Enregistrer la clé de licence",
                     "SUCCESS_REGISTER_KEY": "Clé enregistrée avec succès",
-                    "USE_KEY": "utiliser la clé de licence",
+                    "USE_KEY": "Utiliser la clé de licence",
                     "USE_MASTER_KEY": "Utiliser la clé maître",
                     "USE_REGISTERED_KEY": "Utiliser une clé de licence déjà enregistrée ?",
-                    "VALID": "la clé de licence est valide",
-                    "VALIDATE_KEY": "valider la clé de licence"
+                    "VALID": "La clé de licence est valide",
+                    "VALIDATE_KEY": "Valider la clé de licence"
                 },
                 "MODIFY_APP": "Modifier l'application",
                 "NAME": "Centre d'apps",
@@ -105,7 +105,7 @@
                 "UNKNOWN_INSTALLATION_STEP": "Étape d'installation inconnue : {{ step }}",
                 "UNUSED_REGISTERED_KEY_AVAILABLE": "Une application est encore disponible à l'installation ! Vous pouvez l'installer en cliquant sur le bouton « utiliser la clé de licence ».",
                 "UPDATE_APP": "Mise à jour de l'application",
-                "UPDATE_AVAILABLE": "Une nouvelle version {{ edgeShortName }} est disponible. version est disponible ! Veuillez mettre à jour le {{ edgeShortName }} pour que tous les nouveaux {{ edgeShortName }} soient affichés. Apps soient affichées dans l'App Center."
+                "UPDATE_AVAILABLE": "Une nouvelle version de {{ edgeShortName }} est disponible ! Veuillez mettre à jour {{ edgeShortName }} afin que toutes les nouvelles applications soient affichées dans l'App Center."
             },
             "BRIDGE": {
                 "NEW_CONNECTION": "Nouvelle connexion...",
@@ -117,15 +117,15 @@
                 "PRIORITY": "Priorité:"
             },
             "INDEX": {
-                "ADD_COMPONENTS": "Installez des componsants",
+                "ADD_COMPONENTS": "Installez des composants",
                 "ADJUST_COMPONENTS": "Configurez des composants",
                 "ALERTING": "Alerte",
-                "BRIDGE": "Connections et appareils",
+                "BRIDGE": "Connexions et appareils",
                 "COMMENT": "Commentaire",
                 "CONFIGURATION": "Configuration",
                 "CONTROLLER": "Applications",
-                "DATA_STORAGE": "Donnée du stockage",
-                "EXECUTE_SIMULATOR": "Executez les simulations",
+                "DATA_STORAGE": "Données de stockage",
+                "EXECUTE_SIMULATOR": "Exécutez les simulations",
                 "EXPORT": "Exporter",
                 "EXPORT_CHANNELS": "Exporter les canaux",
                 "GENERAL_DATA": "Données générales",
@@ -140,25 +140,25 @@
                 "SIMULATOR": "Simulateur",
                 "SYSTEM": "Système",
                 "SYSTEM_EXECUTE": "Exécutez une commande système",
-                "SYSTEM_PROFILE": "System Profile"
+                "SYSTEM_PROFILE": "Profil système"
             },
             "LOG": {
                 "AUTOMATIC_UPDATING": "Mise à jour automatique",
                 "CONDENSED_OUTPUT": "Sortie condensée",
-                "LEVEL": "Level",
+                "LEVEL": "Niveau",
                 "MESSAGE": "Message",
                 "SOURCE": "Source",
                 "TIMESTAMP": "Horodatage"
             },
             "MORE": {
                 "MANUALPQ_POWER_SPECIFICATION": "Spécification de puissance",
-                "MANUALPQ_RESET": "Reset",
+                "MANUALPQ_RESET": "Réinitialiser",
                 "MANUALPQ_SUBMIT": "Soumettre",
                 "MANUAL_COMMAND": "Commande Manuelle",
                 "REFU_INVERTER": "REFU Inverter",
-                "REFU_START": "Start",
+                "REFU_START": "Démarrer",
                 "REFU_START_STOP": "Démarrer/Arrêter l'onduleur",
-                "REFU_STOP": "Stop",
+                "REFU_STOP": "Arrêter",
                 "SEND": "Envoyer"
             },
             "PROFILE": {
@@ -166,14 +166,14 @@
             },
             "SCHEDULER": {
                 "ALWAYS": "Toujours",
-                "CLASS": "Class:",
-                "CONTACT": "Ceci ne devrait pas arriver. merci de contacter <a href=\"mailto: {{ value }}\">{{ value }}</a>.",
+                "CLASS": "Classe :",
+                "CONTACT": "Ceci ne devrait pas arriver. Merci de contacter <a href=\"mailto: {{ value }}\">{{ value }}</a>.",
                 "NEW_SCHEDULER": "Nouveau planificateur...",
-                "NOT_IMPLEMENTED": "Formulaire non implanté: "
+                "NOT_IMPLEMENTED": "Formulaire non implémenté : "
             }
         },
         "FOOTER": {
-            "REFRESHED_LAST": "mis à jour il y a {{period}}"
+            "REFRESHED_LAST": "Mis à jour il y a {{period}}"
         },
         "HISTORY": {
             "ACTIVE_DURATION": "Durée active",
@@ -186,7 +186,7 @@
             "DAY": "Jour",
             "DEC": "Dec",
             "END_DATE": "Sélectionnez la date de fin",
-            "EXPORT": "télécharger sous format excel",
+            "EXPORT": "Télécharger au format Excel",
             "EXPORT_LOADING": "Chargement du rapport - merci de votre patience",
             "EXTERNAL_LIMITATION": "Limitation externe",
             "FEB": "Fév",
@@ -195,7 +195,7 @@
             "JAN": "Jan",
             "JUL": "Jul",
             "JUN": "Jun",
-            "LAST_MONTH": "Le mois passé",
+            "LAST_MONTH": "Le mois dernier",
             "LAST_WEEK": "Semaine dernière",
             "LAST_YEAR": "L'année passée",
             "MAR": "Mar",
@@ -203,13 +203,13 @@
             "MON": "Lun",
             "MONTH": "Mois",
             "NOV": "Nov",
-            "NO_DATA": "Pas de données disponible",
+            "NO_DATA": "Pas de données disponibles",
             "NO_LOCAL_DATA_INFO": "Les données historiques ne sont actuellement pas disponibles localement",
             "NO_LOCAL_DATA_NOTICE": "",
             "OCT": "Oct",
             "OTHER_PERIOD": "Autre période",
             "PERIOD": "Période",
-            "PHASE_ACCURATE": "précis par phase",
+            "PHASE_ACCURATE": "Précis par phase",
             "SAT": "Sam",
             "SELECTED_DAY": "{{ value }}",
             "SELECTED_PERIOD": "Période sélectionnée:",
@@ -219,7 +219,7 @@
             "TODAY": "Aujourd'hui",
             "TOMORROW": "Demain",
             "TOTAL": "Total",
-            "TRY_AGAIN": "réessayez plus tard...",
+            "TRY_AGAIN": "Réessayez plus tard...",
             "TUE": "Mar",
             "VOLTAGE": "Tension",
             "WED": "Mer",
@@ -229,17 +229,17 @@
         },
         "INDEX": {
             "EMERGENCY_RESERVE": {
-                "EMERGENCY_RESERVE": "réserve d'urgence",
+                "EMERGENCY_RESERVE": "Réserve d'urgence",
                 "INFO_FOR_EMERGENCY_RESERVE_SLIDER": "En activant la réserve d'énergie de secours, la valeur peut être librement choisie entre 5 % et 100 %."
             },
             "ENERGYMONITOR": {
-                "ACTIVE_POWER": "Puissance Active",
+                "ACTIVE_POWER": "Puissance active",
                 "CONSUMPTION_WARNING": "Consommation & production inconnue",
                 "ERROR_TEMPORARY": "Erreur lors de la récupération des données. Veuillez réessayer plus tard.",
                 "ERROR_TOO_LONG": "",
-                "GRID_METER": "Compteur Réseau",
+                "GRID_METER": "Compteur réseau",
                 "PRODUCTION_METER": "Compteur production",
-                "REACTIVE_POWER": "Puissance Réactive",
+                "REACTIVE_POWER": "Puissance réactive",
                 "STORAGE": "Stockage",
                 "STORAGE_CHARGE": "Stockage-Charge",
                 "STORAGE_DISCHARGE": "Stockage-Décharge",
@@ -280,7 +280,7 @@
             },
             "SYSTEMUPDATE": "Mise à jour du système",
             "WIDGETS": {
-                "AUTARCHY_INFO": "L'AUtarcie indique le pourcentage de la puissance actuelle qui peut être couverte par la production et la décharge du stockage.",
+                "AUTARCHY_INFO": "L'Autarcie indique le pourcentage de la puissance actuelle qui peut être couverte par la production et la décharge du stockage.",
                 "CHANNELTRESHOLD": {
                     "ACTIVE_TIME_OVER_PERIOD": "Temps actif",
                     "OUTPUT": "Sortie",
@@ -313,18 +313,18 @@
                     "READ_ONLY": "Lecture seule"
                 },
                 "EVCS": {
-                    "ACTIVATE_CHARGING": "Activer la sation de recharge",
+                    "ACTIVATE_CHARGING": "Activer la station de recharge",
                     "ADMINISTRATION": {
                         "CAR_ADMINISTRATION": "Gestion des voitures",
                         "CUSTOM_CAR_INFO": "Si c'est le cas, votre voiture ne peut être chargée efficacement qu'à partir d'une certaine puissance. En confirmant via ce bouton, cela sera pris en compte dans vos options de configuration ainsi que dans les calculs de charge automatique.",
                         "RENAULT_ZOE": "Une Renault Zoe est-elle principalement chargée sur cette borne de recharge ?"
                     },
-                    "AMOUNT_OF_CHARGING_STATIONS": "Quantité de stations de rehcarge",
+                    "AMOUNT_OF_CHARGING_STATIONS": "Quantité de stations de recharge",
                     "AUTOMATIC_SWITCHING": "Commutation automatique des phases",
                     "AUTOMATIC_SWITCHING_DESCRIPTION": "La commutation automatique des phases nécessite que le véhicule comme le point de recharge prennent techniquement en charge cette fonction. Le processus de commutation des phases peut durer quelques minutes, pendant lesquelles le véhicule ne charge pas.",
                     "CABLE": "Cable",
                     "CABLE_NOT_CONNECTED": "Le câble n'est pas connecté",
-                    "CAR_FULL": "CLa voiture est remplie",
+                    "CAR_FULL": "La voiture est pleine",
                     "CHARGE_LIMIT_REACHED": "Limite de charge atteinte",
                     "CHARGE_TARGET": "Objectif de charge",
                     "CHARGING": "En charge",
@@ -338,7 +338,7 @@
                     "CHARGING_STATION_PLUGGED_IN_EVLOCKED": "Station de recharge + EV branchée + Verrouillée",
                     "CHARGING_STATION_PLUGGED_IN_LOCKED": "Station de recharge branchée + verrouillée.",
                     "CLUSTER_CONFIG_ERROR": "Une erreur s'est produite dans la configuration du cluster de stations de recharge",
-                    "CURRENT_CHARGE": "Reharge actuelle",
+                    "CURRENT_CHARGE": "Recharge actuelle",
                     "ENERGY_LIMIT": "Limite d'énergie",
                     "ENERGY_SINCE_BEGINNING": "Énergie depuis le début de la dernière recharge",
                     "ENFORCE_CHARGING": "Appliquer la charge",
@@ -350,7 +350,7 @@
                         "MAX_CHARGING_DETAILS": "Si la voiture ne peut accepter la valeur maximum, la puissance sera automatiquement limitée.",
                         "MAX_CHARGING_PER_PHASE": "Puissance de recharge maximale par phase",
                         "NAME": "Recharge forcée",
-                        "SHORT_NAME": "Mannuellement"
+                        "SHORT_NAME": "Manuellement"
                     },
                     "FORCE_SINGLE_PHASE": "Monophasé",
                     "FORCE_THREE_PHASE": "Triphasé",
@@ -359,13 +359,13 @@
                     "KEBA_WARNING": "En cas de problèmes de connexion entre votre wallbox KEBA P40 et {{ edgeShortName }}, KEBA et {{ edgeLongName }} recommandent de mettre à jour le firmware de votre wallbox vers la version 1.5.4. Vous pouvez obtenir le firmware correspondant via votre compte KEBA.",
                     "MAX_ENERGY_RESTRICTION": "Énergie maximum par recharge",
                     "MINIMUM": "Surplus photovoltaïque avec charge garantie",
-                    "NOT_AUTHORIZED": "Pas Authorisé",
+                    "NOT_AUTHORIZED": "Non autorisé",
                     "NOT_CHARGING": "Pas en charge",
                     "NOT_READY_FOR_CHARGING": "Pas prêt pour la recharge",
                     "NO_CONNECTION": {
                         "DESCRIPTION": "Pas de connection à la station de recharge.",
-                        "HELP1": "Vérifiez si la station de recharge est allimée et qu'elle peut être atteinte via le réseau.",
-                        "HELP1_1": "L'IP de la station de recharge apparait lorsqu'elle s'allume de nouveau"
+                        "HELP1": "Vérifiez si la station de recharge est allumée et qu'elle peut être atteinte via le réseau.",
+                        "HELP1_1": "L'IP de la station de recharge apparaît lorsqu'elle s'allume de nouveau"
                     },
                     "OPTIMIZED_CHARGE_MODE": {
                         "CHARGING_PRIORITY": {
@@ -373,14 +373,14 @@
                             "INFO": "En fonction de la priorisation, le composant sélectionné sera rechargé en premier",
                             "STORAGE": "Stockage"
                         },
-                        "INFO": "Dans ce mode la charge de la voiture est ajustée à la productione t consommation actuelle.",
-                        "MIN_CHARGE_POWER": "taux de charge minimum",
+                        "INFO": "Dans ce mode la charge de la voiture est ajustée à la production et consommation actuelle.",
+                        "MIN_CHARGE_POWER": "Taux de charge minimum",
                         "MIN_CHARGING": "Recharge minimum garantie",
                         "MIN_INFO": "Si vous voulez éviter que la voiture ne charge pas durant la nuit, vous pouvez régler une charge minimum.",
                         "NAME": "Recharge Optimisée",
                         "SHORT_NAME": "Automatiquement"
                     },
-                    "OVERVIEW_CHARGING_STATIONS": "Appercu des stations de recharge",
+                    "OVERVIEW_CHARGING_STATIONS": "Aperçu des stations de recharge",
                     "PHASE_SWITCHING": "Commutation des phases",
                     "PHASE_SWITCHING_INFO": "Avec combien de phases le véhicule doit-il être chargé ?",
                     "PRIORITIZATION": "Priorisation",
@@ -458,14 +458,14 @@
                         "AVOID_LOW_CHARGING": "Faible charge évitée",
                         "CHARGE_LIMIT_ACTIVE": "Limite de chargement active",
                         "END_TIME_NOT_CALCULATED": "Heure de fin non calculée",
-                        "GRID_FEED_IN_LIMITATION_IS_AVOIDED": "La limitation Grid-Feed-in est évitée",
+                        "GRID_FEED_IN_LIMITATION_IS_AVOIDED": "La limitation d'injection réseau est évitée",
                         "NOT_DEFINED": "Non défini",
                         "NO_LIMIT_ACTIVE": "Aucune limite de chargement active",
                         "NO_LIMIT_POSSIBLE": "Aucune limitation possible (limitée par des contrôles de priorité plus élevée)",
                         "PASSED_END_TIME": "Heure de fin du chargement limité dépassée",
                         "STORAGE_ALREADY_FULL": "Mémoire déjà pleine"
                     },
-                    "STORAGE_CAPACITY": "capacité de stockage (visible seulement pour admin)"
+                    "STORAGE_CAPACITY": "Capacité de stockage (visible seulement pour admin)"
                 },
                 "HEAT": {
                     "CHANGES_MY_PV_INFO": "Vous pouvez modifier les paramètres de votre élément chauffant AC-Thor dans votre app MyPV.",
@@ -481,13 +481,13 @@
                 },
                 "HEATINGELEMENT": {
                     "ACTIVED_FORCED_LIMIT": "Actif (énergie supplémentaire)",
-                    "ACTIVE_FORCED": "Actif (Minimum runtime)",
+                    "ACTIVE_FORCED": "Actif (durée minimale de fonctionnement)",
                     "ACTIVE_LEVEL": "Niveau actif",
                     "CALIBRATION": "Calibrage",
                     "CALIBRATION_DESCRIPTION": "L'élément chauffant est calibré pour obtenir la puissance des différents niveaux du compteur",
                     "DONE": "Terminé",
-                    "ENDTIME": "Endtime",
-                    "ENERGY": "Energy",
+                    "ENDTIME": "Heure de fin",
+                    "ENERGY": "Énergie",
                     "ENERGY_SINCE_BEGINNING": "Énergie depuis le début",
                     "FAST_HEAT": "Chauffage rapide",
                     "FAST_HEAT_DESCRIPTION": "La résistance chauffe au niveau de chauffage maximal disponible.",
@@ -495,7 +495,7 @@
                     "GUARANTEE_MINIMUM_HEATING": "Garantir un chauffage minimum",
                     "GUARANTEE_MODE": "Mode de garantie",
                     "GUARANTEE_NONE": "Aucun",
-                    "HEATINGELEMENT": "Heating element",
+                    "HEATINGELEMENT": "Élément chauffant",
                     "HEATING_POWER": "Puissance de chauffage",
                     "LEVEL_FIVE": "Niveau 5",
                     "LEVEL_FOUR": "Niveau 4",
@@ -504,18 +504,18 @@
                     "LEVEL_THREE": "Niveau 3",
                     "LEVEL_TWO": "Niveau 2",
                     "MESSAGE_UNREACHABLE": "La limite d'énergie ne peut pas être atteinte à temps",
-                    "MINIMAL_ENERGY_AMOUNT": "Minimal charge amount",
+                    "MINIMAL_ENERGY_AMOUNT": "Quantité de charge minimale",
                     "MINIMAL_ENERGY_LIMIT": "Limite d'énergie minimale",
                     "MINIMUM_DURATION": "Durée minimale",
                     "MINIMUM_ENERGY": "Énergie minimale",
-                    "MINIMUM_RUN_TIME": "Minimum runtime",
+                    "MINIMUM_RUN_TIME": "Durée minimale de fonctionnement",
                     "NO_HEATING_DESCRIPTION": "La résistance reste éteinte.",
-                    "PRIORITY": "Priority",
+                    "PRIORITY": "Priorité",
                     "PV_SURPLUS_DESCRIPTION": "La résistance adapte automatiquement sa puissance de chauffage au surplus photovoltaïque disponible.",
                     "SET_ENDTIME": "Définir l'heure de fin",
-                    "TIME": "Time",
+                    "TIME": "Temps",
                     "TIME_COUNTDOWN": "Temps avant le début",
-                    "UNREACHABLE": "Injoignable"
+                    "UNREACHABLE": "Inaccessible"
                 },
                 "HEAT_PUMP": {
                     "ABOVE_SOC": "et de l'état de charge de",
@@ -528,17 +528,17 @@
                         "SWITCH_ON_REC": "Une fois activée, la pompe à chaleur augmente sa puissance et utilise plus intensivement l'énergie disponible pour la production de chaleur."
                     },
                     "BELOW_SOC": "et en charge de",
-                    "GRID_BUY": "De l achat du réseau de",
-                    "GRID_SELL": "Par excès d alimentatio de",
+                    "GRID_BUY": "De l'achat du réseau de",
+                    "GRID_SELL": "Par excès d'alimentation de",
                     "HEAT_PUMP": "Pompe à chaleur",
-                    "LOCK": "Fermer à clé",
+                    "LOCK": "Verrouillage",
                     "MORE_THAN_HP_POWER": "La valeur ne doit pas être inférieure à la puissance maximale de la pompe à chaleur",
                     "NORMAL_OPERATION": "Fonctionnement normal",
                     "NORMAL_OPERATION_SHORT": "Normal",
                     "OPERATING_STATUS": "État de fonctionnement",
                     "RELATION_ERROR": "La valeur excédentaire de la commande de mise en marche doit être supérieure à la valeur recommandée de mise en marche",
                     "SWITCH_ON_COM": "Commande de mise en marche",
-                    "SWITCH_ON_COM_SHORT": "Commenade",
+                    "SWITCH_ON_COM_SHORT": "Commande",
                     "SWITCH_ON_REC": "Recommandation de mise en marche",
                     "SWITCH_ON_REC_SHORT": "Recommandation",
                     "UNDEFINED": "Indéfinie"
@@ -550,17 +550,17 @@
                     "END_DATE": "Date de fin",
                     "END_TIME": "Heure de fin",
                     "HYSTERESIS_SO_C": "Seuil d'état de charge",
-                    "MOST_STRESSED_PHASE": "Most stressed phase",
-                    "PEAKSHAVING": "Peak-Shaving",
-                    "PEAKSHAVING_POWER": "Discharge above",
+                    "MOST_STRESSED_PHASE": "Phase la plus sollicitée",
+                    "PEAKSHAVING": "Écrêtage des pointes",
+                    "PEAKSHAVING_POWER": "Décharge au-dessus",
                     "RECHARGE": "Puissance de charge",
-                    "RECHARGE_POWER": "Charge below",
-                    "RELATION_ERROR": "Discharge limit must be greater than or equal to the load limit",
+                    "RECHARGE_POWER": "Charge en dessous",
+                    "RELATION_ERROR": "La limite de décharge doit être supérieure ou égale à la limite de charge",
                     "START_DATE": "Date de début",
                     "START_TIME": "Heure de début",
                     "START_TIME_CHARGE": "Heure de début du chargement"
                 },
-                "PHASES_INFO": "Pour des raisons technique, la somme des phases individuelles peut être légerement différente de la somme totale.",
+                "PHASES_INFO": "Pour des raisons techniques, la somme des phases individuelles peut être légèrement différente de la somme totale.",
                 "SCHEDULE": {
                     "CHART_TITLE_ADMIN": "Planification prévue (réservée aux administrateurs)"
                 },
@@ -592,8 +592,8 @@
                     "GRID_CHARGE_NOT_ALLOWED_INFO": "Votre réserve de secours n'est pas maintenue par une charge depuis le réseau. Si vous le souhaitez, vous pouvez activer l'autorisation dans les paramètres du réseau.",
                     "GRID_CHARGE_WARNING": "Le système de stockage peut se recharger activement depuis le réseau afin de maintenir la réserve de secours définie et ainsi compenser les pertes dues à la consommation propre interne en cas d'absence prolongée de production. <br/><br/>ATTENTION : La charge active de la batterie depuis le réseau au-delà de la charge d'entretien techniquement nécessaire nécessite un enregistrement approprié du système de stockage. En cas de doute, veuillez vérifier auprès de votre installateur. En appuyant sur le bouton bleu « Enregistrer », vous confirmez que cette vérification a été effectuée.<br/><br/>Sachez-le : la condition préalable au bénéfice de la subvention selon la loi allemande sur l'expansion des énergies renouvelables (EEG) est que seule l'énergie issue de sources renouvelables et/ou de gaz de mine soit stockée dans la batterie. En activant cette fonction, la batterie est chargée avec de l'énergie du réseau. Selon le contrat d'approvisionnement individuel, cette énergie est probablement produite à partir de sources fossiles et/ou de centrales nucléaires. C'est pourquoi nous ne pouvons pas garantir que la batterie ne soit chargée qu'avec de l'énergie issue de sources renouvelables et/ou de gaz de mine.",
                     "INVERTER": "Onduleur",
-                    "TOTAL_AC": "Total AC",
-                    "TOTAL_DC": "Total DC"
+                    "TOTAL_AC": "Total CA",
+                    "TOTAL_DC": "Total CC"
                 },
                 "TIME_OF_USE_TARIFF": {
                     "CHARGE_FROM_GRID_ACTIVATE": "Activer la charge depuis le réseau",
@@ -619,7 +619,7 @@
                         "PEAK_SHAVING": "Écrêtage des pointes"
                     }
                 },
-                "TWO_WAY_INFO_GRID": "Les valeurs négatives correspondent à l'alimentation du réseau, Les valeurs positives correspondent à l'alimentation secteur"
+                "TWO_WAY_INFO_GRID": "Les valeurs négatives correspondent à l'injection dans le réseau, les valeurs positives correspondent à la consommation du réseau"
             }
         },
         "NETWORK": {
@@ -816,7 +816,7 @@
             "UNDEFINED": "Inconnu"
         },
         "STATUS": "État",
-        "STILL_EXPECTED": "encore attendu",
+        "STILL_EXPECTED": "Encore attendu",
         "STORAGE_SYSTEM": "Système de stockage",
         "SUFFIX": {
             "HOUR": "h"
