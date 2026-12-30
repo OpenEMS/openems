@@ -4,6 +4,7 @@ import { ChannelAddress } from "../../shared";
 import { TEnumKeys } from "../../type/utility";
 import { WidgetFactory } from "../../type/widget";
 import { Widgets } from "../../type/widgets";
+import { ArrayUtils } from "../../utils/array/array.utils";
 import { ObjectUtils } from "../../utils/object/object-utils";
 import { Edge } from "./edge";
 
@@ -488,6 +489,7 @@ export class EdgeConfig {
                 result.push(...this.getComponentsImplementingNature("io.openems.edge.meter.api.SymmetricMeter"));
         }
 
+        ArrayUtils.sortAlphabetically(result, (component) => component.alias);
         return result;
     }
 
@@ -723,9 +725,8 @@ export class EdgeConfig {
                 // remove Components from list that have already been listed before
                 .filter((component) => !ignoreComponentIds.includes(component.id))
                 // remove duplicates
-                .filter((e, i, arr) => arr.indexOf(e) === i)
-                // sort by ID
-                .sort((c1, c2) => c1.id.localeCompare(c2.id));
+                .filter((e, i, arr) => arr.indexOf(e) === i);
+            ArrayUtils.sortAlphabetically(components, (component) => component.alias);
             if (components.length > 0) {
                 components.forEach((component) => {
                     ignoreComponentIds.push(component.id);
@@ -912,6 +913,13 @@ export class EdgeConfig {
 
                 // Complete 'factories' map
                 factory.componentIds.push(componentId);
+            }
+
+            for (const factory of Object.values(this.factories)) {
+                ArrayUtils.sortAlphabetically(
+                    factory.componentIds,
+                    (componentId) => this.components[componentId].alias,
+                );
             }
         }
 
