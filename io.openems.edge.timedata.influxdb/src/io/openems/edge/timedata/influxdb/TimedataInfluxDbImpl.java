@@ -31,6 +31,7 @@ import com.influxdb.client.write.Point;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
+import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.oem.OpenemsEdgeOem;
 import io.openems.common.timedata.Resolution;
 import io.openems.common.types.ChannelAddress;
@@ -173,7 +174,7 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 			throws OpenemsNamedException {
 		// ignore edgeId as Points are also written without Edge-ID
 		Optional<Integer> influxEdgeId = Optional.empty();
-		return this.influxConnector.queryHistoricData(influxEdgeId, fromDate, toDate, channels, resolution,
+		return this.getInfluxConnector().queryHistoricData(influxEdgeId, fromDate, toDate, channels, resolution,
 				this.config.measurement());
 	}
 
@@ -182,7 +183,7 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 			ZonedDateTime toDate, Set<ChannelAddress> channels) throws OpenemsNamedException {
 		// ignore edgeId as Points are also written without Edge-ID
 		Optional<Integer> influxEdgeId = Optional.empty();
-		return this.influxConnector.queryHistoricEnergy(influxEdgeId, fromDate, toDate, channels,
+		return this.getInfluxConnector().queryHistoricEnergy(influxEdgeId, fromDate, toDate, channels,
 				this.config.measurement());
 	}
 
@@ -192,8 +193,8 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 			throws OpenemsNamedException {
 		// ignore edgeId as Points are also written without Edge-ID
 		Optional<Integer> influxEdgeId = Optional.empty();
-		return this.influxConnector.queryHistoricEnergyPerPeriod(influxEdgeId, fromDate, toDate, channels, resolution,
-				this.config.measurement());
+		return this.getInfluxConnector().queryHistoricEnergyPerPeriod(influxEdgeId, fromDate, toDate, channels,
+				resolution, this.config.measurement());
 	}
 
 	@Override
@@ -205,9 +206,13 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 
 	@Override
 	public CompletableFuture<Optional<Object>> getLatestValue(ChannelAddress channelAddress) {
+		final var connector = this.influxConnector;
+		if (connector == null) {
+			return CompletableFuture.completedFuture(Optional.empty());
+		}
 		return CompletableFuture.supplyAsync(() -> {
 			try {
-				SortedMap<ChannelAddress, JsonElement> sortedMap = this.influxConnector.queryLastData(Optional.empty(),
+				SortedMap<ChannelAddress, JsonElement> sortedMap = connector.queryLastData(Optional.empty(),
 						channelAddress, this.config.measurement());
 
 				if (sortedMap != null && !sortedMap.isEmpty() && sortedMap.containsKey(channelAddress)) {
@@ -236,5 +241,13 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 			throws OpenemsNamedException {
 		// TODO implement this method
 		return new Timeranges();
+	}
+
+	private InfluxConnector getInfluxConnector() throws OpenemsException {
+		final var connector = this.influxConnector;
+		if (connector == null) {
+			throw new OpenemsException("Timedata.InfluxDB [" + this.id() + "] is not enabled");
+		}
+		return connector;
 	}
 }
