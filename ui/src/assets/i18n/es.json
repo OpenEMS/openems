@@ -680,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "Activo",
-        "ACTUAL_POWER": "e-car Carga",
+        "ACTUAL_POWER": "Potencia de carga del VE",
         "ADDRESS": {
             "CITY": "Localidad",
             "COUNTRY": "País",
@@ -1093,31 +1093,31 @@
             "UPDATE_PROGRESS": "Actualización en curso.",
             "UPDATE_SEARCH": "Buscando actualizaciones...",
             "UPDATE_TIME": "(Puede tardar hasta {{minutes}} minutos)",
-            "WARNING": "El software se reiniciará tras la actualización del sistema. Durante este tiempo no se registran datos ni se controlan componentes. Asegúrese de que todo el sistema esté en un estado seguro."
+            "WARNING": "{{system}} se reiniciará tras la actualización del sistema. Durante este tiempo no se registran datos ni se controlan componentes. Asegúrese de que todo el sistema esté en un estado seguro."
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "FORCE_CHARGE": "Manual charging",
-                "FORCE_DISCHARGE": "Manual discharging",
+                "BALANCING": "Optimización del autoconsumo",
+                "CHARGE_FROM_GRID": "Carga desde la red",
+                "DELAY_CHARGE": "Carga retrasada",
+                "DELAY_DISCHARGE": "Descarga retrasada",
+                "DISCHARGE_CONSUMPTION": "Descarga para autoconsumo",
+                "DISCHARGE_TO_GRID": "Descarga a la red",
+                "EMERGENCY_CAPACITY_RESERVE": "Reserva de capacidad de emergencia",
+                "FORCE_CHARGE": "Carga manual",
+                "FORCE_DISCHARGE": "Descarga manual",
                 "FUSE_PROTECTION": "Protección de fusibles",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "GRID_BUY_LIMIT": "Recorte de picos",
+                "GRID_SELL_LIMIT": "Evitar límite de inyección",
+                "LIMIT_CHARGE": "Carga optimizada de red",
+                "UNDEFINED": "Modo desconocido",
+                "ZERO": "Sin carga ni descarga"
             }
         },
         "FIX_ACTIVE_POWER": {
-            "TITLE": "One-time charge/discharge"
+            "TITLE": "Carga/descarga única"
         }
     }
 }

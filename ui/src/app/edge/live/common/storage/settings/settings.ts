@@ -1111,12 +1111,6 @@ export class CommonStorageSettingsComponent extends AbstractFormlyComponent<any>
                                         essComponent,
                                     )
                                 ],
-                            targetTime:
-                                field[
-                                    CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TARGET_TIME(
-                                        essComponent,
-                                    )
-                                ],
                             targetTimeBuffer:
                                 field[
                                     CommonStorageSettingsComponent.FORMCONTROL_PREPARE_BATTERY_EXTENSION_TERMINATION_BUFFER(
