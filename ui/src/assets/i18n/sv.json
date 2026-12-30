@@ -640,7 +640,7 @@
         },
         "SERVICE": {
             "CELL": {
-                "INSULATION": "Isolation",
+                "INSULATION": "Isolering",
                 "TEMPERATURES": "Celltemperaturer",
                 "VOLTAGES": "Cellspänningar"
             },
@@ -1094,31 +1094,31 @@
             "UPDATE_PROGRESS": "Uppdatering pågår.",
             "UPDATE_SEARCH": "Söker efter uppdateringar...",
             "UPDATE_TIME": "(Detta kan ta upp till {{minutes}} minuter)",
-            "WARNING": "Programvaran kommer att startas om efter systemuppdateringen. Inga data registreras och inga komponenter styrs under denna tid. Se till att hela systemet är i ett säkert tillstånd."
+            "WARNING": "{{system}} kommer att startas om efter systemuppdateringen. Inga data registreras och inga komponenter styrs under denna tid. Se till att hela systemet är i ett säkert tillstånd."
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "FORCE_CHARGE": "Manual charging",
-                "FORCE_DISCHARGE": "Manual discharging",
+                "BALANCING": "Optimering av egenförbrukning",
+                "CHARGE_FROM_GRID": "Ladda från nätet",
+                "DELAY_CHARGE": "Fördröjd laddning",
+                "DELAY_DISCHARGE": "Fördröjd urladdning",
+                "DISCHARGE_CONSUMPTION": "Urladdning för egenförbrukning",
+                "DISCHARGE_TO_GRID": "Urladdning till nätet",
+                "EMERGENCY_CAPACITY_RESERVE": "Nödkapacitetsreserv",
+                "FORCE_CHARGE": "Manuell laddning",
+                "FORCE_DISCHARGE": "Manuell urladdning",
                 "FUSE_PROTECTION": "Säkringsskydd",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "GRID_BUY_LIMIT": "Topputjämning",
+                "GRID_SELL_LIMIT": "Undvik inmatningsbegränsning",
+                "LIMIT_CHARGE": "Nätoptimerad laddning",
+                "UNDEFINED": "Okänt läge",
+                "ZERO": "Ingen laddning eller urladdning"
             }
         },
         "FIX_ACTIVE_POWER": {
-            "TITLE": "One-time charge/discharge"
+            "TITLE": "Engångs laddning/urladdning"
         }
     }
 }

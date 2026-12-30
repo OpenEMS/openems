@@ -1094,31 +1094,31 @@
             "UPDATE_PROGRESS": "Atnaujinimas vyksta.",
             "UPDATE_SEARCH": "Tikrinama, ar yra atnaujinimų...",
             "UPDATE_TIME": "(Tai gali užtrukti iki {{minutes}} minučių)",
-            "WARNING": "Po sistemos atnaujinimo programinė įranga bus paleista iš naujo. Šiuo metu duomenys nėra įrašomi, o komponentai nevaldomi. Įsitikinkite, kad visa sistema yra saugioje būsenoje."
+            "WARNING": "Po sistemos atnaujinimo {{system}} bus paleista iš naujo. Šiuo metu duomenys nėra įrašomi, o komponentai nevaldomi. Įsitikinkite, kad visa sistema yra saugioje būsenoje."
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "FORCE_CHARGE": "Manual charging",
-                "FORCE_DISCHARGE": "Manual discharging",
+                "BALANCING": "Savivarto optimizavimas",
+                "CHARGE_FROM_GRID": "Krovimas iš tinklo",
+                "DELAY_CHARGE": "Uždelstas krovimas",
+                "DELAY_DISCHARGE": "Uždelstas iškrovimas",
+                "DISCHARGE_CONSUMPTION": "Iškrovimas savivarto",
+                "DISCHARGE_TO_GRID": "Iškrovimas į tinklą",
+                "EMERGENCY_CAPACITY_RESERVE": "Avarinė talpos atsarga",
+                "FORCE_CHARGE": "Rankinis krovimas",
+                "FORCE_DISCHARGE": "Rankinis iškrovimas",
                 "FUSE_PROTECTION": "Saugiklių apsauga",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "GRID_BUY_LIMIT": "Pikų ribojimas",
+                "GRID_SELL_LIMIT": "Atidavimo limito vengimas",
+                "LIMIT_CHARGE": "Tinklui optimizuotas krovimas",
+                "UNDEFINED": "Nežinomas režimas",
+                "ZERO": "Nėra krovimo ar iškrovimo"
             }
         },
         "FIX_ACTIVE_POWER": {
-            "TITLE": "One-time charge/discharge"
+            "TITLE": "Vienkartinis krovimas/iškrovimas"
         }
     }
 }

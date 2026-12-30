@@ -7,7 +7,7 @@
         "DEVELOPED": "Toto uživatelské rozhraní bylo vyvinuto jako open-source software.",
         "ENERGY_MANAGEMENT": "Systém pro správu energie",
         "FAQ": "Často kladené otázky (FAQ)",
-        "LANGUAGE": "Select language:",
+        "LANGUAGE": "Vybrat jazyk:",
         "NEW_UI": "Nový design",
         "OPEN_EMS": "Více o OpenEMS",
         "PATCHNOTES": "Změny v monitorování tohoto sestavení",
@@ -30,9 +30,9 @@
     "EDGE": {
         "CONFIG": {
             "ALERTING": {
-                "ACTIVATE": "Activate",
+                "ACTIVATE": "Aktivovat",
                 "DEACTIVATED": "Deaktivováno",
-                "DELAY": "Delay",
+                "DELAY": "Zpoždění",
                 "FAULT": "Upozornění na poruchy",
                 "OFFLINE": "Upozornění na offline stav",
                 "TOAST": {
@@ -193,8 +193,8 @@
             "FRI": "Pát",
             "GO": "Jdi!",
             "JAN": "Led",
-            "JUL": "ČeC",
-            "JUN": "ČeN",
+            "JUL": "Čec",
+            "JUN": "Čen",
             "LAST_MONTH": "Poslední měsíc",
             "LAST_WEEK": "Poslední týden",
             "LAST_YEAR": "Poslední rok",
@@ -371,7 +371,7 @@
                         "CHARGING_PRIORITY": {
                             "CAR": "Car",
                             "INFO": "V závislosti na prioritizaci bude vybraná komponenta načtena jako první",
-                            "STORAGE": "Storage"
+                            "STORAGE": "Úložiště"
                         },
                         "INFO": "V tomto režimu je zatížení vozidla přizpůsobeno aktuální výrobě a spotřebě.",
                         "MIN_CHARGE_POWER": "nakládací sazba",
@@ -682,7 +682,7 @@
         "ACTIVE": "aktivně",
         "ACTUAL_POWER": "E-Car Nabíjecí výkon",
         "ADDRESS": {
-            "CITY": "Místo",
+            "CITY": "Město",
             "COUNTRY": "Země",
             "STREET_ADDRESS": "Ulice / číslo domu",
             "ZIP": "PSČ"
@@ -800,7 +800,7 @@
         "REPORT": "Zpráva",
         "REPORT_VALUE": "Nahlásit nesprávná data",
         "RESET": "Resetovat",
-        "RESTART": "Restart",
+        "RESTART": "Restartovat",
         "SAVE": "Uložit",
         "SEARCH": "Hledat",
         "SELF_CONSUMPTION": "Vlastní spotřeba",
@@ -925,7 +925,7 @@
         "ACCESS_LEVEL": "Úroveň přístupu",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Kokpit",
-        "DASHBOARD": "Dashboard",
+        "DASHBOARD": "Přehled",
         "EDGE_SETTINGS": "Předvolby",
         "EDGE_SYSTEM_SETTINGS": "Nastavení systému",
         "FAVORITES": "Oblíbené",
@@ -940,7 +940,7 @@
         "LOGOUT": "Odhlásit",
         "MENU": "Menu",
         "NAME": "Název",
-        "OPENEMS_ENERGY_MANAGEMENT_SYSTEM": "Open Energy Management System",
+        "OPENEMS_ENERGY_MANAGEMENT_SYSTEM": "OpenEMS – systém pro řízení energie",
         "OTHER_USER": "Další uživatelé",
         "OVERVIEW": "Všechny systémy",
         "PROFILE": "Profil",
@@ -1093,31 +1093,31 @@
             "UPDATE_PROGRESS": "Aktualizace probíhá.",
             "UPDATE_SEARCH": "Vyhledávání aktualizací...",
             "UPDATE_TIME": "(Může to trvat až {{minutes}} minut)",
-            "WARNING": "Po aktualizaci systému se software restartuje. V této době nejsou zaznamenávána data ani nejsou řízeny komponenty. Ujistěte se prosím, že je celý systém v bezpečném stavu."
+            "WARNING": "Po aktualizaci systému se {{system}} restartuje. V této době nejsou zaznamenávána data ani nejsou řízeny komponenty. Ujistěte se prosím, že je celý systém v bezpečném stavu."
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "FORCE_CHARGE": "Manual charging",
-                "FORCE_DISCHARGE": "Manual discharging",
+                "BALANCING": "Optimalizace vlastní spotřeby",
+                "CHARGE_FROM_GRID": "Nabíjení ze sítě",
+                "DELAY_CHARGE": "Zpožděné nabíjení",
+                "DELAY_DISCHARGE": "Zpožděné vybíjení",
+                "DISCHARGE_CONSUMPTION": "Vybíjení pro vlastní spotřebu",
+                "DISCHARGE_TO_GRID": "Vybíjení do sítě",
+                "EMERGENCY_CAPACITY_RESERVE": "Nouzová kapacitní rezerva",
+                "FORCE_CHARGE": "Manuální nabíjení",
+                "FORCE_DISCHARGE": "Manuální vybíjení",
                 "FUSE_PROTECTION": "Ochrana pojistek",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "GRID_BUY_LIMIT": "Stříhání špiček",
+                "GRID_SELL_LIMIT": "Zamezení limitu dodávky",
+                "LIMIT_CHARGE": "Síťově optimalizované nabíjení",
+                "UNDEFINED": "Neznámý režim",
+                "ZERO": "Žádné nabíjení ani vybíjení"
             }
         },
         "FIX_ACTIVE_POWER": {
-            "TITLE": "One-time charge/discharge"
+            "TITLE": "Jednorázové nabití/vybití"
         }
     }
 }

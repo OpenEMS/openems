@@ -1093,31 +1093,31 @@
             "UPDATE_PROGRESS": "進行中の更新。",
             "UPDATE_SEARCH": "アップデートの確認...",
             "UPDATE_TIME": "（これには最大{{minutes}}分かかることがあります）",
-            "WARNING": "システムアップデート後、ソフトウェアは再起動されます。この間、データの記録やコンポーネントの制御は行われません。システム全体が安全な状態にあることを確認してください。"
+            "WARNING": "システムアップデート後、{{system}}は再起動されます。この間、データの記録やコンポーネントの制御は行われません。システム全体が安全な状態にあることを確認してください。"
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "FORCE_CHARGE": "Manual charging",
-                "FORCE_DISCHARGE": "Manual discharging",
+                "BALANCING": "自家消費最適化",
+                "CHARGE_FROM_GRID": "系統からの充電",
+                "DELAY_CHARGE": "遅延充電",
+                "DELAY_DISCHARGE": "遅延放電",
+                "DISCHARGE_CONSUMPTION": "自家消費のための放電",
+                "DISCHARGE_TO_GRID": "系統への放電",
+                "EMERGENCY_CAPACITY_RESERVE": "緊急容量リザーブ",
+                "FORCE_CHARGE": "手動充電",
+                "FORCE_DISCHARGE": "手動放電",
                 "FUSE_PROTECTION": "ヒューズ保護",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "GRID_BUY_LIMIT": "ピークカット",
+                "GRID_SELL_LIMIT": "売電制限の回避",
+                "LIMIT_CHARGE": "系統最適化充電",
+                "UNDEFINED": "不明なモード",
+                "ZERO": "充電も放電もなし"
             }
         },
         "FIX_ACTIVE_POWER": {
-            "TITLE": "One-time charge/discharge"
+            "TITLE": "1回限りの充放電"
         }
     }
 }
