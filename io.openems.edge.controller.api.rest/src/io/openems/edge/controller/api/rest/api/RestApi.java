@@ -1,4 +1,6 @@
-package io.openems.edge.controller.api.rest;
+package io.openems.edge.controller.api.rest.api;
+
+import org.osgi.annotation.versioning.ProviderType;
 
 import io.openems.common.channel.Level;
 import io.openems.edge.common.channel.Doc;
@@ -6,6 +8,7 @@ import io.openems.edge.common.channel.StateChannel;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 
+@ProviderType
 public interface RestApi extends OpenemsComponent {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
@@ -51,4 +54,18 @@ public interface RestApi extends OpenemsComponent {
 	public default void _setUnableToStart(boolean value) {
 		this.getUnableToStartChannel().setNextValue(value);
 	}
+
+	/**
+	 * Registers a custom {@link RestEndpoint} with this REST-Api instance.
+	 *
+	 * @param endpoint the {@link RestEndpoint} to register
+	 */
+	public void addEndpoint(RestEndpoint endpoint);
+
+	/**
+	 * Unregisters a custom {@link RestEndpoint} from this REST-Api instance.
+	 *
+	 * @param endpoint the {@link RestEndpoint} to unregister
+	 */
+	public void removeEndpoint(RestEndpoint endpoint);
 }

@@ -44,7 +44,7 @@ External clients can read all channels and write to channels via POST requests.
 Implements:
 
 * `io.openems.edge.controller.api.rest.readwrite.ControllerApiRestReadWrite`
-* `io.openems.edge.controller.api.rest.RestApi`
+* `io.openems.edge.controller.api.rest.api.RestApi`
 * `io.openems.edge.controller.api.Controller`
 * `io.openems.edge.common.component.OpenemsComponent`
 
@@ -450,6 +450,13 @@ Password must match configured user password in OpenEMS.
   "error": "Channel not found: component/channel"
 }
 ----
+
+== Custom REST Endpoints
+
+Other OSGi components can extend the HTTP server with custom routes below `/rest/` by referencing the `RestApi` service (`io.openems.edge.controller.api.rest.api.RestApi`) and registering a `RestEndpoint` implementation via `addEndpoint(RestEndpoint)` and `removeEndpoint(RestEndpoint)`.
+
+* **Path Routing**: `endpoints()` declares exact path segments below `/rest/` (for example, `List.of("data", "report")` exposes `/rest/data/report`). Optionally override `matches(List<String> targets)` for dynamic or prefix-based routing. The `/rest/channel` and `/jsonrpc` routes remain reserved for built-in handling.
+* **Authentication**: By default, `RestEndpoint.requiresAuthentication()` returns `true`, requiring valid OpenEMS HTTP Basic Auth credentials (`user` is guaranteed non-null). Push-only webhook endpoints that cannot send Basic Auth headers may explicitly override `requiresAuthentication()` to return `false` and validate requests in `handleRest(...)` themselves.
 
 == Client Examples
 

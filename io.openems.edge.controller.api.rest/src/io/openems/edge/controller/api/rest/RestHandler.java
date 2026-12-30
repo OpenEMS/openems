@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutionException;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
@@ -40,11 +41,13 @@ import io.openems.common.utils.StringUtils;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.user.User;
+import io.openems.edge.controller.api.rest.api.RestEndpoint;
 
 public class RestHandler extends Handler.Abstract {
 
 	private final Logger log = LoggerFactory.getLogger(RestHandler.class);
 	private final AbstractRestApi parent;
+	private final List<RestEndpoint> endpoints = new CopyOnWriteArrayList<>();
 
 	public RestHandler(AbstractRestApi parent) {
 		this.parent = parent;
@@ -81,8 +84,8 @@ public class RestHandler extends Handler.Abstract {
 				throw new OpenemsException("Missing arguments to handle request");
 			}
 
-			// Authenticate the user
-			var user = this.authenticate(request);
+			// Authenticate the user when credentials are present; custom endpoints may opt out
+			final var user = this.tryAuthenticate(request);
 
 			var thisTarget = targets.getFirst();
 			var remainingTargets = targets.subList(1, targets.size());
@@ -91,12 +94,16 @@ public class RestHandler extends Handler.Abstract {
 			switch (thisTarget) {
 			case "rest" -> this.handleRest(user, remainingTargets, request, response);
 			case "jsonrpc" -> {
+				final var authenticatedUser = requireAuthenticated(user);
 				switch (this.parent.getAccessMode()) {
 				case READ_ONLY -> throw new OpenemsException("REST-Api is in Read-Only mode");
-				case READ_WRITE, WRITE_ONLY -> this.handleJsonRpc(user, request, response);
+				case READ_WRITE, WRITE_ONLY -> this.handleJsonRpc(authenticatedUser, request, response);
 				}
 			}
-			default -> throw new OpenemsException("Unknown REST endpoint: " + target);
+			default -> {
+				requireAuthenticated(user);
+				throw new OpenemsException("Unknown REST endpoint: " + target);
+			}
 			}
 			callback.succeeded();
 			return true;
@@ -108,6 +115,16 @@ public class RestHandler extends Handler.Abstract {
 			callback.failed(e);
 			return false;
 		}
+	}
+
+	void addEndpoint(RestEndpoint endpoint) {
+		if (endpoint != null && !this.endpoints.contains(endpoint)) {
+			this.endpoints.add(endpoint);
+		}
+	}
+
+	void removeEndpoint(RestEndpoint endpoint) {
+		this.endpoints.remove(endpoint);
 	}
 
 	/**
@@ -144,7 +161,7 @@ public class RestHandler extends Handler.Abstract {
 				.toList();
 	}
 
-	private User authenticate(Request request) throws OpenemsNamedException {
+	private User tryAuthenticate(Request request) {
 		var credentials = JettyUtils.parseCredentials(request);
 		if (credentials != null) {
 			// First try to authenticate using username and password.
@@ -159,24 +176,41 @@ public class RestHandler extends Handler.Abstract {
 				return userOpt.get();
 			}
 		}
-		throw OpenemsError.COMMON_AUTHENTICATION_FAILED.exception();
+		return null;
+	}
+
+	private static User requireAuthenticated(User user) throws OpenemsNamedException {
+		if (user == null) {
+			throw OpenemsError.COMMON_AUTHENTICATION_FAILED.exception();
+		}
+		return user;
 	}
 
 	private boolean handleRest(User user, List<String> targets, Request request, Response response)
 			throws IOException, OpenemsNamedException {
 		if (targets.isEmpty()) {
+			requireAuthenticated(user);
 			throw new OpenemsException("Missing arguments to handle REST-request");
 		}
 
 		var thisTarget = targets.getFirst();
 		var remainingTargets = targets.subList(1, targets.size());
 
-		return switch (thisTarget) {
-		case "channel" //
-			-> this.handleChannel(user, remainingTargets, request, response);
-		default //
-			-> throw new OpenemsException("Unhandled REST target [" + thisTarget + "]");
-		};
+		if ("channel".equals(thisTarget)) {
+			return this.handleChannel(requireAuthenticated(user), remainingTargets, request, response);
+		}
+
+		for (var endpoint : this.endpoints) {
+			if (endpoint.matches(targets)) {
+				if (endpoint.requiresAuthentication()) {
+					requireAuthenticated(user);
+				}
+				return endpoint.handleRest(user, targets, request, response);
+			}
+		}
+
+		requireAuthenticated(user);
+		throw new OpenemsException("Unhandled REST target [" + thisTarget + "]");
 	}
 
 	private boolean handleChannel(User user, List<String> targets, Request request, Response response)

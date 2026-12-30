@@ -24,6 +24,8 @@ import io.openems.edge.common.user.UserService;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.api.common.ApiWorker;
 import io.openems.edge.controller.api.common.handler.ComponentConfigRequestHandler;
+import io.openems.edge.controller.api.rest.api.RestApi;
+import io.openems.edge.controller.api.rest.api.RestEndpoint;
 import io.openems.edge.controller.api.rest.readonly.ControllerApiRestReadOnlyImpl;
 
 public abstract class AbstractRestApi extends AbstractOpenemsComponent
@@ -35,6 +37,7 @@ public abstract class AbstractRestApi extends AbstractOpenemsComponent
 
 	private final Logger log = LoggerFactory.getLogger(ControllerApiRestReadOnlyImpl.class);
 	private final String implementationName;
+	private final RestHandler handler = new RestHandler(this);
 
 	private Server server = null;
 	private boolean isDebugModeEnabled = DEFAULT_DEBUG_MODE;
@@ -80,7 +83,7 @@ public abstract class AbstractRestApi extends AbstractOpenemsComponent
 			final var connector = new ServerConnector(this.server, new HttpConnectionFactory(httpConfig));
 			connector.setPort(port);
 			this.server.addConnector(connector);
-			this.server.setHandler(new RestHandler(this));
+			this.server.setHandler(this.handler);
 			this.server.addBean(new AcceptRateLimit(10, 5, TimeUnit.SECONDS, this.server));
 			this.server.addBean(new NetworkConnectionLimit(connectionlimit, this.server));
 			this.server.start();
@@ -132,6 +135,16 @@ public abstract class AbstractRestApi extends AbstractOpenemsComponent
 
 	protected boolean isDebugModeEnabled() {
 		return this.isDebugModeEnabled;
+	}
+
+	@Override
+	public void addEndpoint(RestEndpoint endpoint) {
+		this.handler.addEndpoint(endpoint);
+	}
+
+	@Override
+	public void removeEndpoint(RestEndpoint endpoint) {
+		this.handler.removeEndpoint(endpoint);
 	}
 
 	/**
