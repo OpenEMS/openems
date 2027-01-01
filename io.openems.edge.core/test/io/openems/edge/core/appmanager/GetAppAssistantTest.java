@@ -7,12 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-public class GetAppAssistantTest {
+class GetAppAssistantTest {
 
 	private AppManagerTestBundle testBundle;
 
 	@BeforeEach
-	public void before() throws Exception {
+	void before() throws Exception {
 		this.testBundle = new AppManagerTestBundle(null, null, t -> {
 			return Apps.of(t, //
 					Apps::feneconHome10, //
@@ -40,7 +40,7 @@ public class GetAppAssistantTest {
 	}
 
 	@Test
-	public void testGetAppAssistantAll() {
+	void testGetAppAssistantAll() {
 		this.testBundle.sut.availableApps.forEach(this::testGetAppAssistant);
 	}
 

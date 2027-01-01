@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { takeUntil } from "rxjs";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyView } from "src/app/shared/components/shared/oe-formly-component";
@@ -16,7 +16,7 @@ import { SharedIoChannelSingleThreshold } from "../shared/shared";
 
 @Component({
     templateUrl: "../../../../../../shared/components/formly/formly-field-modal/template.html",
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     providers: [{ provide: DataService, useClass: LiveDataService }],
     changeDetection: ChangeDetectionStrategy.Eager,
 })

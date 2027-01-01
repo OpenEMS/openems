@@ -327,10 +327,13 @@ public class SumImpl extends AbstractOpenemsComponent implements Sum, OpenemsCom
 	}
 
 	private void calculatePowerDistributionAndSet() {
-		PowerDistribution.of(this.meterHandler.getGridActivePower(),
-				IntUtils.sumInteger(this.meterHandler.getProductionAcActivePower(),
-						this.chargerHandler.getProductionDcActualPower()),
-				this.essHandler.getDcDischargePower()).updateChannels(this);
+		PowerDistribution //
+				.of(//
+						this.meterHandler.getGridActivePower(), //
+						this.meterHandler.getProductionAcActivePower(), //
+						this.chargerHandler.getProductionDcActualPower(), //
+						this.essHandler.getDcDischargePower()) //
+				.updateChannels(this);
 	}
 
 	/**

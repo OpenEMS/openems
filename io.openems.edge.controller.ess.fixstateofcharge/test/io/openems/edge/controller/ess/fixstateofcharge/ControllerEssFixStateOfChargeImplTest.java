@@ -19,7 +19,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
@@ -32,7 +32,7 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class ControllerEssFixStateOfChargeImplTest {
+class ControllerEssFixStateOfChargeImplTest {
 
 	private static final DummyManagedSymmetricEss ESS = new DummyManagedSymmetricEss("ess0") //
 			.withMaxApparentPower(10_000);
@@ -40,7 +40,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	private static final ChannelAddress CTRL_ESS_CAPACITY = new ChannelAddress("ctrl0", "EssCapacity");
 
 	@Test
-	public void testNotRunning() throws Exception {
+	void testNotRunning() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -71,7 +71,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testAllStates() throws Exception {
+	void testAllStates() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2023-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -120,7 +120,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testCapacityCondition() throws Exception {
+	void testCapacityCondition() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2023-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		var timedata = new DummyTimedata("timedata0");
 
@@ -194,7 +194,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testAboveLimit() throws Exception {
+	void testAboveLimit() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -237,7 +237,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testBelowLimit() throws Exception {
+	void testBelowLimit() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-01-01T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -280,7 +280,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testAtLimit() throws Exception {
+	void testAtLimit() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-10-27T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -391,7 +391,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testAtLimitDeadBand() throws Exception {
+	void testAtLimitDeadBand() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-10-27T08:00:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerEssFixStateOfChargeImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
@@ -465,7 +465,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testBoundaries() throws Exception {
+	void testBoundaries() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-10-27T08:00:00.00Z"), ZoneOffset.UTC);
 		/*
 		 * Below target SoC
@@ -631,7 +631,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testLimitWithSpecifiedTimeBelowLimit() throws Exception {
+	void testLimitWithSpecifiedTimeBelowLimit() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-10-27T08:00:00.00Z"), ZoneOffset.ofHours(1));
 		new TimeLeapClock(Instant.parse("2022-10-27T09:00:00.00Z"), ZoneOffset.ofHours(1));
 		final var componentManager = new DummyComponentManager(clock);
@@ -720,7 +720,7 @@ public class ControllerEssFixStateOfChargeImplTest {
 	}
 
 	@Test
-	public void testLimitWithSpecifiedTimeAboveLimit() throws Exception {
+	void testLimitWithSpecifiedTimeAboveLimit() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2022-10-26T22:00:00.00Z"), ZoneOffset.ofHours(1));
 		final var componentManager = new DummyComponentManager(clock);
 

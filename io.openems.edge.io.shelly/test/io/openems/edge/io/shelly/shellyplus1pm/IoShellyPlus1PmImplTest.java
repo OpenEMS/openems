@@ -17,10 +17,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class IoShellyPlus1PmImplTest {
+class IoShellyPlus1PmImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new IoShellyPlus1PmImpl();
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();
@@ -164,7 +164,7 @@ public class IoShellyPlus1PmImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		final var sut = new IoShellyPlus1PmImpl();
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var dummyCycleSubscriber = new DummyCycleSubscriber();

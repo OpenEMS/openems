@@ -234,6 +234,7 @@ public abstract class QueryProxy {
 
 		/**
 		 * Checks if the limit is reached based on the current probability.
+		 * 
 		 * @return true if the limit is reached, false otherwise
 		 */
 		public synchronized boolean limitReached() {

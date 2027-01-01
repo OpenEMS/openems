@@ -1,21 +1,21 @@
 package io.openems.edge.predictor.lstm.validation;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 import io.openems.edge.predictor.lstm.validator.ValidationSeasonalityModel;
 
-public class FindOptimumIndexTest {
+class FindOptimumIndexTest {
 
-	@Ignore
+	@Disabled
 	@Test
-	public void testFindOptimumIndex() {
+	void testFindOptimumIndex() {
 		ArrayList<ArrayList<Double>> matrix = new ArrayList<>(//
 				Arrays.asList(//
 						new ArrayList<>(Arrays.asList(1.0, 2.0, 7.0)), //

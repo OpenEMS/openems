@@ -13,7 +13,7 @@ import { ControllerBraiinsModeComponent } from "./pages/mode/mode";
 import { ControllerBraiinsScheduleComponent } from "./pages/schedule/schedule.component";
 import { ControllerBraiinsAddTaskComponent } from "./pages/schedule/task/add/add";
 import { ControllerBraiinsEditTaskComponent } from "./pages/schedule/task/edit/edit";
-import cz from "./shared/i18n/cz.json";
+import cs from "./shared/i18n/cs.json";
 import de from "./shared/i18n/de.json";
 import en from "./shared/i18n/en.json";
 import es from "./shared/i18n/es.json";
@@ -42,17 +42,7 @@ import sv from "./shared/i18n/sv.json";
 })
 export class ControllerBraiinsModule {
     constructor(private readonly translate: TranslateService) {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }

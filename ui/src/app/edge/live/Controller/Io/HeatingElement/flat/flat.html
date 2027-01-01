@@ -13,7 +13,7 @@
     </ng-container>
     @if (activePower && activePower !== 0 && runState === State.CALIBRATION) {
       <oe-flat-widget-horizontal-line></oe-flat-widget-horizontal-line>
-      <ion-text translate> EDGE.INDEX.WIDGETS.HEATINGELEMENT.CALIBRATION_DESCRIPTION </ion-text>
+      <ion-text>{{ "EDGE.INDEX.WIDGETS.HEATINGELEMENT.CALIBRATION_DESCRIPTION" | translate }}</ion-text>
     }
   </oe-flat-widget>
 }

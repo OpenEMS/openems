@@ -1,16 +1,17 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule } from "@ngx-translate/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
+import { Formatter } from "src/app/shared/components/shared/formatter";
 import { Name } from "src/app/shared/components/shared/name";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
+import { Unit } from "src/app/shared/components/stats/stats";
 import { UserService } from "src/app/shared/service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
@@ -25,7 +26,7 @@ import { ControllerBraiinsManagedConsumptionChartComponent } from "./chart/power
     standalone: true,
     providers: [{ provide: DataService, useClass: LiveDataService }],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
@@ -41,8 +42,8 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
         AssertionUtils.assertIsDefined(component);
         this.component = component;
 
-        const energyScheduler = new EnergyScheduler(config);
-        const lines = await this.getLines(component, edge, energyScheduler);
+        const energyScheduler = new EnergyScheduler(config, edge);
+        const lines = await this.getLines(component, edge, energyScheduler, this.injector);
 
         return {
             title: Name.METER_ALIAS_OR_ID(component),
@@ -90,38 +91,13 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
         component: EdgeConfig.Component,
         edge: Edge,
         energyScheduler: EnergyScheduler,
+        injector: Injector,
     ): Promise<OeFormlyField[]> {
-        await energyScheduler?.updateSchedule(edge, this.service.websocket);
+        await energyScheduler?.updateSchedule(edge, this.service.websocket, injector);
         const user = this.userService.currentUser();
         const lines: OeFormlyField[] = [];
 
         if (energyScheduler.schedule !== GetSchedule.Response.empty) {
-            // TODO INTERSOLAR
-            if (user?.id == "intersolar@fenecon.de" || edge.id == "fems888" || edge.id == "fems4") {
-                const energyToday = energyScheduler.schedule.calculateEnergyFromPower("today", {
-                    eshsId: component.id,
-                });
-                const energyTomorrow = energyScheduler.schedule.calculateEnergyFromPower("tomorrow", {
-                    eshsId: component.id,
-                });
-                lines.push({
-                    type: "stats-line",
-                    stats: [
-                        {
-                            name: this.translate.instant("EDGE.HISTORY.TODAY"),
-                            value: energyToday.history,
-                            unit: "kWh",
-                            predictionValue: energyToday.prediction,
-                        },
-                        {
-                            name: this.translate.instant("EDGE.HISTORY.TOMORROW"),
-                            value: energyTomorrow.prediction,
-                            unit: "kWh",
-                        },
-                    ],
-                });
-            }
-
             lines.push(
                 {
                     type: "component-line",
@@ -176,6 +152,39 @@ export class ControllerBraiinsHomeComponent extends AbstractFormlyComponent {
                     },
                 },
             );
+
+            // TODO INTERSOLAR
+            if (user?.id == "intersolar@fenecon.de" || edge.id == "fems888" || edge.id == "fems4") {
+                const energyToday = energyScheduler.schedule.calculateEnergyFromPower("today", {
+                    eshsId: component.id,
+                });
+                const energyTomorrow = energyScheduler.schedule.calculateEnergyFromPower("tomorrow", {
+                    eshsId: component.id,
+                });
+                lines.push({
+                    type: "stats-line",
+                    stats: [
+                        {
+                            name: this.translate.instant("GENERAL.TODAY"),
+                            value: energyToday.history,
+                            unit: Unit.KILO_WATT_HOURS,
+                            badgeLabel: Formatter.formatSignedValue(energyToday.prediction, {
+                                unit: Unit.KILO_WATT_HOURS,
+                                locale: this.translate.getCurrentLang() ?? "en",
+                                label: this.translate.instant("GENERAL.STILL_EXPECTED"),
+                            }),
+                            badgeValue: energyToday.prediction,
+                            valueLabel: this.translate.instant("GENERAL.SO_FAR"),
+                        },
+                        {
+                            name: this.translate.instant("GENERAL.TOMORROW"),
+                            value: energyTomorrow.prediction,
+                            unit: Unit.KILO_WATT_HOURS,
+                            valueLabel: this.translate.instant("GENERAL.FORECAST"),
+                        },
+                    ],
+                });
+            }
         }
 
         return lines;

@@ -1,15 +1,15 @@
 package io.openems.edge.controller.api.mqtt;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class MqttFilterTest {
+class MqttFilterTest {
 
 	@Test
-	public void checkFilter() {
+	void checkFilter() {
 		assertFalse(MqttTopicFilter.validFilter("foo#"));
 		assertFalse(MqttTopicFilter.validFilter("foo/#/bar"));
 		assertFalse(MqttTopicFilter.validFilter("foo/+/#/bar"));
@@ -29,7 +29,7 @@ public class MqttFilterTest {
 	}
 
 	@Test
-	public void simpleFilterTest() {
+	void simpleFilterTest() {
 		final var filter = MqttTopicFilter.of("foo/bar");
 
 		assertTrue(filter.matches("foo/bar/"));
@@ -40,7 +40,7 @@ public class MqttFilterTest {
 	}
 
 	@Test
-	public void multiLevelWildcardTest() {
+	void multiLevelWildcardTest() {
 		final var filter = MqttTopicFilter.of("foo/#");
 
 		assertTrue(filter.matches("foo/bar/"));
@@ -50,7 +50,7 @@ public class MqttFilterTest {
 	}
 
 	@Test
-	public void singleLevelWildcardTest() {
+	void singleLevelWildcardTest() {
 		final var filter = MqttTopicFilter.of("foo/+");
 
 		assertTrue(filter.matches("foo/bar/"));

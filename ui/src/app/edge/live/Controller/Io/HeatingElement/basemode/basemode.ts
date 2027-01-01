@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyView, ViewContext, } from "src/app/shared/components/shared/oe-formly-component";
@@ -17,7 +17,7 @@ import { HeatingElementComponent, HeatingElementMode } from "../util/utils";
     standalone: true,
     providers: [{ provide: DataService, useClass: LiveDataService }],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class ControllerIoHeatingElementBaseModeComponent extends AbstractFormlyComponent<{
     mode: HeatingElementMode | null;
@@ -31,6 +31,7 @@ export class ControllerIoHeatingElementBaseModeComponent extends AbstractFormlyC
     ): OeFormlyView<{ mode: HeatingElementMode | null }> {
         return {
             title: translate.instant("GENERAL.BASE_MODE"),
+            useCiFont: true,
             icon: { name: "oe-heating-element", color: "var(--ion-color-svg)", size: "small" },
             helpKey: "REDIRECT.CONTROLLER_IO_HEATING_ELEMENT",
             component,

@@ -37,8 +37,8 @@ class IntervalStatistics {
 	 * Gets the {@link Statistics}, scaled by the given divisor.
 	 *
 	 * <p>
-	 * The mean is rounded to the same resolution as the samples, so that min
-	 * &lt;= avg &lt;= max always holds.
+	 * The mean is rounded to the same resolution as the samples, so that min &lt;=
+	 * avg &lt;= max always holds.
 	 *
 	 * @param divisor e.g. 1000 to convert [mV] to [V]
 	 * @return the {@link Statistics} or null if there was no sample

@@ -454,9 +454,8 @@ export function isLabelVisible(label: string, orElse?: boolean): boolean {
     const value = sessionStorage.getItem(labelWithoutUnit);
     if (orElse != null && value == null) {
         return orElse;
-    } else {
-        return value !== "false";
     }
+    return value !== "false";
 }
 
 /**

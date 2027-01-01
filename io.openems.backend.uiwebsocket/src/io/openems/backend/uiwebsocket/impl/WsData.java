@@ -178,12 +178,11 @@ public class WsData extends io.openems.common.websocket.WsData {
 
 	@Override
 	protected String toLogString() {
+		final var remoteAddr = this.getWebsocket() != null ? this.getWebsocket().getRemoteSocketAddress() : null;
+
 		return new StringBuilder("UiWebsocket.WsData [userId=") //
 				.append(this.getUserId().orElse("UNKNOWN")) //
-				.append(", token=") //
-				.append(this.token.isPresent() //
-						? this.token.get().toString() //
-						: "UNKNOWN") //
+				.append(", ip=").append(remoteAddr != null ? remoteAddr.getHostString() : "UNKNOWN") //
 				.append("]") //
 				.toString();
 	}

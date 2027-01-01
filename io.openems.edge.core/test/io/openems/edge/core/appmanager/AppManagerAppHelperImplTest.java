@@ -30,7 +30,7 @@ import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.DeleteAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppInstance;
 
-public class AppManagerAppHelperImplTest {
+class AppManagerAppHelperImplTest {
 
 	private AppManagerTestBundle appManagerTestBundle;
 
@@ -39,7 +39,7 @@ public class AppManagerAppHelperImplTest {
 	private TestC testCApp;
 
 	@BeforeEach
-	public void beforeEach() throws Exception {
+	void beforeEach() throws Exception {
 		this.appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
 			return ImmutableList.of(//
 					Apps.feneconHome10(t), //
@@ -57,7 +57,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testCreatePolicyIfNotExisting() throws OpenemsNamedException {
+	void testCreatePolicyIfNotExisting() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -78,7 +78,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testCreatePolicyAlways() throws OpenemsNamedException {
+	void testCreatePolicyAlways() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -99,7 +99,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testCreatePolicyNever() throws OpenemsNamedException {
+	void testCreatePolicyNever() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -120,7 +120,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testUpdatePolicyNever() throws OpenemsNamedException {
+	void testUpdatePolicyNever() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -144,7 +144,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testUpdatePolicyAlways() throws OpenemsNamedException {
+	void testUpdatePolicyAlways() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -174,7 +174,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testUpdatePolicyIfMine() throws OpenemsNamedException {
+	void testUpdatePolicyIfMine() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -214,7 +214,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDeletePolicyNever() throws OpenemsNamedException {
+	void testDeletePolicyNever() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -233,7 +233,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDeletePolicyAlways() throws OpenemsNamedException {
+	void testDeletePolicyAlways() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -258,7 +258,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDeletePolicyIfMine() throws OpenemsNamedException {
+	void testDeletePolicyIfMine() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -283,7 +283,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDependencyDeletePolicyAllowed() throws OpenemsNamedException {
+	void testDependencyDeletePolicyAllowed() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -303,7 +303,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDependencyDeletePolicyNotAllowed() throws OpenemsNamedException {
+	void testDependencyDeletePolicyNotAllowed() throws OpenemsNamedException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -321,8 +321,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDependencyUpdatePolicyAllowAll()
-			throws OpenemsNamedException, InterruptedException, ExecutionException {
+	void testDependencyUpdatePolicyAllowAll() throws OpenemsNamedException, InterruptedException, ExecutionException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -350,8 +349,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDependencyUpdatePolicyAllowNone()
-			throws OpenemsNamedException, InterruptedException, ExecutionException {
+	void testDependencyUpdatePolicyAllowNone() throws OpenemsNamedException, InterruptedException, ExecutionException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
 		this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
@@ -374,7 +372,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testDependencyUpdatePolicyAllowOnlyUnconfiguredProperties()
+	void testDependencyUpdatePolicyAllowOnlyUnconfiguredProperties()
 			throws OpenemsNamedException, InterruptedException, ExecutionException {
 		assertEquals(0, this.appManagerTestBundle.sut.getInstantiatedApps().size());
 
@@ -409,7 +407,7 @@ public class AppManagerAppHelperImplTest {
 	}
 
 	@Test
-	public void testInsertAggregateTask() {
+	void testInsertAggregateTask() {
 		final var componentTask = new ComponentAggregateTaskImpl(null);
 		final var schedulerTask = new SchedulerAggregateTaskImpl(componentTask, null);
 		final var networkTask = new StaticIpAggregateTaskImpl(null);

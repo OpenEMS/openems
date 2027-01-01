@@ -182,9 +182,9 @@ public class JSCalendarApi {
 	 * events.
 	 */
 	public static class EventManagerStoreHandler extends OsgiEventStoreHandler<StoredUserEvent.GenericPayload> {
-		private final UserEventManager<?, ?, ?> eventManager;
+		private final UserEventManager<?, ?> eventManager;
 
-		public EventManagerStoreHandler(UserEventManager<?, ?, ?> eventManager, ComponentManager componentManager,
+		public EventManagerStoreHandler(UserEventManager<?, ?> eventManager, ComponentManager componentManager,
 				String componentId, String propertyKey) {
 			super(componentManager, componentId, propertyKey);
 			this.eventManager = eventManager;

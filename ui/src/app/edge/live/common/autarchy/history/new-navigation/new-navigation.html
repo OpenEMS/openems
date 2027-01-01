@@ -1,5 +1,5 @@
 @if (edge) {
-  <oe-navigation-view>
+  <oe-navigation-view [headerTitle]="'GENERAL.HISTORY' | translate">
     <ion-buttons header class="ion-justify-content-center">
       <div #ref><ng-content select="[custom-pickdate]"></ng-content></div>
       @if (!ref.children.length) {

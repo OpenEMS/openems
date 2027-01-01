@@ -37,6 +37,7 @@ class Edge2EdgeWebsocketHybridEssImplTest {
 		secondCharger._setActualPower(null);
 		secondCharger.getActualPowerChannel().nextProcessImage();
 		test.next(new TestCase() //
+				.input(ALLOWED_CHARGE_POWER, -100) //
 				.output(PV_PRODUCTION, 200) //
 				.output(SURPLUS_POWER_VALUE, 100)); //
 
@@ -52,6 +53,7 @@ class Edge2EdgeWebsocketHybridEssImplTest {
 		secondCharger.getActualPowerChannel().nextProcessImage();
 		ess.removeDcCharger(firstCharger);
 		test.next(new TestCase() //
+				.input(ALLOWED_CHARGE_POWER, -100) //
 				.output(PV_PRODUCTION, 300) //
 				.output(SURPLUS_POWER_VALUE, 200)); //
 

@@ -10,6 +10,9 @@ import org.gradle.api.tasks.testing.TestListener
 import org.gradle.api.tasks.testing.TestResult
 import org.gradle.external.javadoc.StandardJavadocDocletOptions
 import org.gradle.testing.jacoco.tasks.JacocoReport
+import java.io.File
+import java.net.URI
+import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
 	id("base")
@@ -34,7 +37,7 @@ dependencyLocking {
 dependencies {
 	subprojects
 		.filter { it.plugins.hasPlugin("biz.aQute.bnd") }
-		.forEach { jacocoAggregation(it) }
+		.forEach { jacocoAggregation(project(it.path)) }
 }
 
 fun Project.isEdgeBundle(): Boolean =
@@ -145,6 +148,8 @@ subprojects {
 		}
 
 		// Avoid Mockito inline self-attach warning on newer JDKs by passing Mockito as javaagent.
+		// Enable native access for JNI libraries (jSerialComm, onewire) to avoid warnings on newer JDKs.
+		jvmArgs("--enable-native-access=ALL-UNNAMED")
 		doFirst {
 			val mockitoAgentJar = classpath.files.firstOrNull { file ->
 				file.name.startsWith("mockito-core-") && file.name.endsWith(".jar")
@@ -201,6 +206,46 @@ subprojects {
 	pluginManager.withPlugin("biz.aQute.bnd") {
 		pluginManager.apply("checkstyle")
 		pluginManager.apply("jacoco")
+
+		// SBOM verification: collect this bundle's actually resolved compile/test
+		// dependencies; the root task "verifyPomSbom" aggregates and checks them
+		// against cnf/pom.xml. Runs per-project because Gradle does not allow
+		// resolving another project's configurations from a root task.
+		val sbomCollect = tasks.register("sbomCollect") {
+			group = "OpenEMS-Verification"
+			description = "Collects resolved compile/test dependencies for SBOM verification"
+
+			doLast {
+				val indexFile = rootProject.file("cnf/cache/pom-Maven Central.xml")
+
+				// Force resolution of this project's classpaths first; this also
+				// (re)generates the bnd index when cnf/pom.xml changed.
+				val files = mutableSetOf<File>()
+				for (taskName in listOf("compileJava", "compileTestJava")) {
+					(tasks.findByName(taskName) as? JavaCompile)?.classpath?.files?.let { files.addAll(it) }
+				}
+				(tasks.findByName("test") as? Test)?.classpath?.files?.let { files.addAll(it) }
+
+				if (!indexFile.exists()) {
+					throw InvalidUserDataException("bnd index not found at ${indexFile.absolutePath}; run a build first")
+				}
+				val index = parseBndIndex(indexFile)
+				val coords = mutableSetOf<String>()
+				val unmapped = mutableSetOf<String>()
+				for (f in files) {
+					val normalizedPath = f.absoluteFile.normalize().path
+					val c = index.pathToCoords[normalizedPath]
+					if (c != null) coords.add(c) else unmapped.add(f.absolutePath)
+				}
+
+				val coordsFile = layout.buildDirectory.file("sbom/used-coords.txt").get().asFile
+				coordsFile.parentFile.mkdirs()
+				coordsFile.writeText(coords.sorted().joinToString("\n"))
+				val unmappedFile = layout.buildDirectory.file("sbom/unmapped.txt").get().asFile
+				unmappedFile.writeText(unmapped.sorted().joinToString("\n"))
+			}
+		}
+		rootProject.tasks.matching { it.name == "verifyPomSbom" }.configureEach { dependsOn(sbomCollect) }
 
 		tasks.withType<JacocoReport>().configureEach {
 			reports {
@@ -489,5 +534,290 @@ tasks.register("buildAntoraDocs") {
 		source.deleteRecursively()
 
 		println("Built $output!")
+	}
+}
+
+/*
+ * SBOM Verification
+ *
+ * Ensures cnf/pom.xml is a complete SBOM: every Maven artifact that is actually
+ * resolved onto a compile/test classpath or into an application runtime
+ * (-runbundles/-runfw in *.bndrun files) must be explicitly declared in
+ * cnf/pom.xml. The build fails otherwise.
+ *
+ * How it works:
+ * 1. Each bundle project task "sbomCollect" resolves its own compileJava/
+ *    compileTestJava/test classpaths (ground truth of what bnd resolved) and
+ *    maps the files to Maven coordinates using the bnd repository index
+ *    (cnf/cache/pom-Maven Central.xml, generated during the build).
+ * 2. The root task "verifyPomSbom" aggregates the collected coordinates and
+ *    additionally resolves the runtime bundles of all *.bndrun files via the
+ *    same index (OSGi version range matching).
+ * 3. Everything used must be declared in cnf/pom.xml, and everything
+ *    declared must be used. Both directions fail the build. Declarations
+ *    whose comment contains "verifyPomSbom: exempt" are excluded from the
+ *    unused check (build tools resolved outside the bnd repository).
+ *
+ * Note: the bnd index is (re)generated when classpaths are resolved, so this
+ * task also works on a fresh checkout; in CI it runs after the resolve tasks.
+ */
+
+data class BndIndex(
+	val pathToCoords: Map<String, String>,
+	val bsnToVersions: Map<String, List<Pair<String, String>>>
+)
+
+data class DeclaredCoordinates(
+	val all: Set<String>,
+	val exemptFromUnusedCheck: Set<String>
+)
+
+fun parseDeclaredCoordinates(pomFile: File): DeclaredCoordinates {
+	val all = mutableSetOf<String>()
+	val exempt = mutableSetOf<String>()
+	val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pomFile)
+	val dependencies = doc.getElementsByTagName("dependency")
+	for (i in 0 until dependencies.length) {
+		val dep = dependencies.item(i) as org.w3c.dom.Element
+		val groupId = dep.getElementsByTagName("groupId").item(0)?.textContent?.trim() ?: continue
+		val artifactId = dep.getElementsByTagName("artifactId").item(0)?.textContent?.trim() ?: continue
+		val version = dep.getElementsByTagName("version").item(0)?.textContent?.trim() ?: continue
+		val coords = "$groupId:$artifactId:$version"
+		all.add(coords)
+		// Entries whose comment contains "verifyPomSbom: exempt" are build tools
+		// resolved outside the bnd repository (e.g. the bnd Gradle plugin); they
+		// never appear on a classpath and are excluded from the unused check.
+		val children = dep.childNodes
+		for (j in 0 until children.length) {
+			val node = children.item(j)
+			if (node.nodeType == org.w3c.dom.Node.COMMENT_NODE
+				&& node.nodeValue.contains("verifyPomSbom: exempt")
+			) {
+				exempt.add(coords)
+			}
+		}
+	}
+	return DeclaredCoordinates(all, exempt)
+}
+
+fun parseBndIndex(indexFile: File): BndIndex {
+	val pathToCoords = mutableMapOf<String, String>()
+	val bsnToVersions = mutableMapOf<String, MutableList<Pair<String, String>>>()
+	val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(indexFile)
+	val resources = doc.getElementsByTagName("resource")
+	for (i in 0 until resources.length) {
+		val res = resources.item(i) as org.w3c.dom.Element
+		var bsn: String? = null
+		var bundleVersion: String? = null
+		var coords: String? = null
+		var url: String? = null
+		val capabilities = res.getElementsByTagName("capability")
+		for (j in 0 until capabilities.length) {
+			val cap = capabilities.item(j) as org.w3c.dom.Element
+			val attrs = mutableMapOf<String, String>()
+			val attrNodes = cap.getElementsByTagName("attribute")
+			for (k in 0 until attrNodes.length) {
+				val attr = attrNodes.item(k) as org.w3c.dom.Element
+				attrs[attr.getAttribute("name")] = attr.getAttribute("value")
+			}
+			when (cap.getAttribute("namespace")) {
+				"osgi.identity" -> {
+					bsn = attrs["osgi.identity"]
+					bundleVersion = attrs["version"]
+				}
+				"bnd.maven" -> {
+					val g = attrs["maven-groupId"]
+					val a = attrs["maven-artifactId"]
+					val v = attrs["maven-version"]
+					if (g != null && a != null && v != null) coords = "$g:$a:$v"
+				}
+				"osgi.content" -> url = attrs["url"]
+			}
+		}
+		if (coords != null) {
+			if (url != null && url.startsWith("file:")) {
+				// Normalize to canonical absolute path for cross-platform comparison.
+				// Handles Windows drive letters/backslashes and URL-encoded characters (e.g. %20).
+				val path = try {
+					File(URI.create(url)).absoluteFile.normalize().path
+				} catch (e: Exception) {
+					url.removePrefix("file:")
+				}
+				pathToCoords[path] = coords
+			}
+			if (bsn != null && bundleVersion != null) {
+				bsnToVersions.getOrPut(bsn) { mutableListOf() }.add(bundleVersion to coords)
+			}
+		}
+	}
+	return BndIndex(pathToCoords, bsnToVersions)
+}
+
+data class OsgiVersion(val major: Int, val minor: Int, val micro: Int, val qualifier: String) : Comparable<OsgiVersion> {
+	override fun compareTo(other: OsgiVersion): Int {
+		if (major != other.major) return major.compareTo(other.major)
+		if (minor != other.minor) return minor.compareTo(other.minor)
+		if (micro != other.micro) return micro.compareTo(other.micro)
+		return qualifier.compareTo(other.qualifier)
+	}
+}
+
+fun parseOsgiVersion(value: String): OsgiVersion {
+	val parts = value.trim().split('.')
+	fun num(i: Int) = parts.getOrNull(i)?.takeWhile { it.isDigit() }?.toIntOrNull() ?: 0
+	val qualifier = if (parts.size > 3) parts.subList(3, parts.size).joinToString(".") else ""
+	return OsgiVersion(num(0), num(1), num(2), qualifier)
+}
+
+fun inOsgiRange(version: OsgiVersion, range: String?): Boolean {
+	if (range.isNullOrBlank()) return true
+	val r = range.trim()
+	if (r.startsWith("[") || r.startsWith("(")) {
+		val match = Regex("^([\\[\\(])([^,]+),([^\\]\\)]+)([\\]\\)])$").matchEntire(r) ?: return true
+		val low = parseOsgiVersion(match.groupValues[2])
+		val high = parseOsgiVersion(match.groupValues[3])
+		val lowOk = if (match.groupValues[1] == "[") version >= low else version > low
+		val highOk = if (match.groupValues[4] == "]") version <= high else version < high
+		return lowOk && highOk
+	}
+	return version >= parseOsgiVersion(r)
+}
+
+fun readBndProperty(file: File, name: String): String? {
+	val lines = file.readLines()
+	for (i in lines.indices) {
+		val line = lines[i]
+		if (line.startsWith("$name:")) {
+			var value = line.substring(name.length + 1)
+			var j = i
+			while (value.trimEnd().endsWith("\\") && j + 1 < lines.size) {
+				value = value.trimEnd().dropLast(1) + "\n" + lines[j + 1]
+				j++
+			}
+			return value
+		}
+	}
+	return null
+}
+
+fun splitBndEntries(value: String): List<Pair<String, String?>> {
+	val entries = mutableListOf<String>()
+	val current = StringBuilder()
+	var inQuotes = false
+	for (ch in value) {
+		if (ch == '\'' || ch == '"') inQuotes = !inQuotes
+		if (ch == ',' && !inQuotes) {
+			entries.add(current.toString())
+			current.clear()
+		} else {
+			current.append(ch)
+		}
+	}
+	if (current.isNotBlank()) entries.add(current.toString())
+	return entries.mapNotNull { entry ->
+		val parts = entry.trim().split(';')
+		val key = parts[0].trim()
+		if (key.isEmpty()) return@mapNotNull null
+		val version = parts.drop(1).firstOrNull { it.trim().startsWith("version=") }
+			?.substringAfter('=')?.trim()?.trim('\'', '"')
+		key to version
+	}
+}
+
+tasks.register("verifyPomSbom") {
+	group = "OpenEMS-Verification"
+	description = "Fails if resolved compile/test/runtime dependencies and cnf/pom.xml declarations do not match exactly"
+
+	doLast {
+		val pomFile = file("cnf/pom.xml")
+		val indexFile = file("cnf/cache/pom-Maven Central.xml")
+		if (!indexFile.exists()) {
+			throw InvalidUserDataException("bnd index not found at ${indexFile.absolutePath}; run a build first (e.g. ./gradlew build verifyPomSbom)")
+		}
+		val declared = parseDeclaredCoordinates(pomFile)
+		val index = parseBndIndex(indexFile)
+
+		// 1. compile/test usage collected by the per-project "sbomCollect" tasks
+		val used = mutableSetOf<String>()
+		var unmappedFiles = 0
+		val unmappedFilePaths = mutableListOf<String>()
+		for (p in subprojects) {
+			val coordsFile = p.layout.buildDirectory.file("sbom/used-coords.txt").get().asFile
+			if (coordsFile.exists()) used.addAll(coordsFile.readLines().filter { it.isNotBlank() })
+			val unmappedFile = p.layout.buildDirectory.file("sbom/unmapped.txt").get().asFile
+			if (unmappedFile.exists()) {
+				val lines = unmappedFile.readLines().filter { it.isNotBlank() }
+				unmappedFiles += lines.count()
+				unmappedFilePaths.addAll(lines.map { "${p.name}: $it" })
+			}
+		}
+
+		// 2. runtime usage from *.bndrun files (-runbundles and -runfw)
+		val runtimeUnmapped = mutableListOf<String>()
+		for (bndrun in fileTree(rootDir) { include("io.openems.*/*.bndrun") }) {
+			for (prop in listOf("-runbundles", "-runfw")) {
+				val value = readBndProperty(bndrun, prop) ?: continue
+				for ((bsn, range) in splitBndEntries(value)) {
+					if (bsn.startsWith("io.openems.")) continue
+					val candidates = index.bsnToVersions[bsn].orEmpty()
+						.filter { (v, _) -> inOsgiRange(parseOsgiVersion(v), range) }
+					val best = candidates.maxByOrNull { parseOsgiVersion(it.first) }
+					if (best != null) {
+						used.add(best.second)
+					} else {
+						runtimeUnmapped.add("${bndrun.name}#$prop: $bsn ${range ?: ""}")
+					}
+				}
+			}
+		}
+
+		val gaps = (used - declared.all).toSortedSet()
+		val unused = (declared.all - used - declared.exemptFromUnusedCheck).toSortedSet()
+
+		println("Declared in cnf/pom.xml:            ${declared.all.size}" +
+			" (${declared.exemptFromUnusedCheck.size} exempt from unused check)")
+		println("Actually used (compile/test/run):   ${used.size}")
+		println("Classpath files not in bnd index:   $unmappedFiles (project outputs/local libs)")
+		if (unmappedFilePaths.isNotEmpty()) {
+			// Show checked-in JARs that are not Maven dependencies (e.g. lib/*.jar).
+			// Exclude project outputs (build/, bin/, generated/) and deduplicate by file name.
+			val localJars = unmappedFilePaths
+				.filter { it.endsWith(".jar") }
+				.filter { !it.contains("/build/") && !it.contains("/bin/") && !it.contains("/generated/") }
+				.distinct()
+				.sorted()
+			if (localJars.isNotEmpty()) {
+				println("")
+				println("NOTE: ${localJars.size} checked-in JARs are not tracked in the SBOM:")
+				localJars.forEach { println("  ? $it") }
+			}
+		}
+		if (runtimeUnmapped.isNotEmpty()) {
+			println("")
+			println("ERROR: ${runtimeUnmapped.size} runtime entries could not be mapped to Maven coordinates:")
+			runtimeUnmapped.forEach { println("  ? $it") }
+			println("")
+			println("These bundles are referenced in .bndrun files but not resolvable from cnf/pom.xml.")
+			println("Either add the missing dependency to cnf/pom.xml or remove the reference from the .bndrun file.")
+			throw InvalidUserDataException("SBOM verification failed: ${runtimeUnmapped.size} unmapped runtime entries")
+		}
+		if (gaps.isNotEmpty()) {
+			println("")
+			println("ERROR: ${gaps.size} used dependencies are NOT declared in cnf/pom.xml:")
+			gaps.forEach { println("  + $it") }
+			println("")
+			println("Add the missing dependencies to cnf/pom.xml (see AGENTS.md).")
+			throw InvalidUserDataException("SBOM verification failed: ${gaps.size} undeclared dependencies")
+		}
+		if (unused.isNotEmpty()) {
+			println("")
+			println("ERROR: ${unused.size} declared dependencies are not used on any classpath or runtime:")
+			unused.forEach { println("  - $it") }
+			println("")
+			println("Remove the unused dependencies from cnf/pom.xml (see AGENTS.md).")
+			throw InvalidUserDataException("SBOM verification failed: ${unused.size} unused declarations")
+		}
+		println("")
+		println("SBOM verification PASSED: declared and used dependencies match exactly")
 	}
 }

@@ -33,6 +33,7 @@ import io.openems.common.jsonrpc.serialization.EmptyObject;
 import io.openems.common.jsonrpc.serialization.EndpointRequestType;
 import io.openems.common.session.Language;
 import io.openems.common.session.Role;
+import io.openems.common.types.EdgeConfig;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
@@ -129,6 +130,7 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 					.thenByFactoryId("Controller.Ess.GridOptimizedCharge") //
 					.thenByFactoryId("Controller.Ess.Hybrid.Surplus-Feed-To-Grid") //
 					.thenByFactoryId("Controller.Evcs") //
+					.thenByFactoryId("Evse.Controller.Cluster") //
 					.thenByFactoryId("Controller.Ess.Time-Of-Use-Tariff") //
 					.thenByFactoryId("Controller.Symmetric.Balancing") //
 					.thenByFactoryId("Ess.Controller.Single") //
@@ -374,6 +376,69 @@ public class SchedulerByCentralOrderAggregateTaskImpl
 
 		this.updateSchedulerOrder(user, this.componentUtil.getSchedulerIds(), allSchedulerComponents,
 				Collections.emptyList());
+	}
+
+	@Override
+	public void addMissingSchedulerComponents(User user, List<SchedulerComponent> components)
+			throws OpenemsNamedException {
+		if (components.isEmpty()) {
+			return;
+		}
+
+		final var currentSchedulerOrder = this.componentUtil.getSchedulerIds();
+		final var edgeConfig = this.componentManager.getEdgeConfig();
+		final var sortedMissing = this.collectMissingComponents(components, currentSchedulerOrder, edgeConfig);
+		if (sortedMissing.isEmpty()) {
+			return;
+		}
+
+		final var positionedComponents = StreamSupport
+				.stream(this.appManagerUtil.appConfigs(this.appManagerUtil.getInstantiatedApps(), _ -> true)
+						.spliterator(), false)
+				.map(t -> t.getValue().getConfiguration(SchedulerByCentralOrderAggregateTask.class)) //
+				.filter(Objects::nonNull) //
+				.flatMap(t -> t.componentOrder().stream()) //
+				.filter(t -> currentSchedulerOrder.contains(t.id())) //
+				.filter(this.order::contains) //
+				.collect(Collectors.toCollection(() -> new TreeSet<>(this.order)));
+
+		for (final var id : currentSchedulerOrder) {
+			if (positionedComponents.stream().noneMatch(t -> t.id().equals(id))) {
+				edgeConfig.getComponent(id) //
+						.map(c -> new SchedulerComponent(id, c.getFactoryId(), null)) //
+						.filter(this.order::contains) //
+						.ifPresent(positionedComponents::add);
+			}
+		}
+
+		final var finalOrder = new ArrayList<>(currentSchedulerOrder);
+		for (final var missing : sortedMissing) {
+			final var lower = positionedComponents.lower(missing);
+			final var higher = positionedComponents.higher(missing);
+			final var iLower = lower == null ? -1 : finalOrder.indexOf(lower.id());
+			final var iHigher = higher == null ? -1 : finalOrder.indexOf(higher.id());
+
+			final var insertIndex = Math.max(iLower + 1, iHigher);
+			finalOrder.add(insertIndex, missing.id());
+			positionedComponents.add(missing);
+		}
+
+		this.componentUtil.setSchedulerComponentIds(user, finalOrder);
+	}
+
+	private NavigableSet<SchedulerComponent> collectMissingComponents(List<SchedulerComponent> components,
+			List<String> currentSchedulerOrder, EdgeConfig edgeConfig) throws OpenemsException {
+		final var sortedMissing = new TreeSet<>(this.order);
+		for (final var component : components) {
+			if (currentSchedulerOrder.contains(component.id()) || edgeConfig.getComponent(component.id()).isEmpty()) {
+				continue;
+			}
+			if (!this.order.contains(component)) {
+				throw new OpenemsException("Unhandled component " + component);
+			}
+			sortedMissing.add(component);
+		}
+		return sortedMissing;
 	}
 
 	private void updateSchedulerOrder(User user, List<String> currentSchedulerOrder,

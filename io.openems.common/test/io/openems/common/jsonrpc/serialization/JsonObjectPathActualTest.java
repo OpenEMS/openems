@@ -1,17 +1,17 @@
 package io.openems.common.jsonrpc.serialization;
 
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.JsonUtils;
 
-public class JsonObjectPathActualTest {
+class JsonObjectPathActualTest {
 
 	@Test
-	public void testJsonObjectPathActualNonNull() throws Exception {
+	void testJsonObjectPathActualNonNull() {
 		assertThrows(RuntimeException.class, () -> {
 			new JsonObjectPathActual.JsonObjectPathActualNonNull(null);
 		});
@@ -28,7 +28,7 @@ public class JsonObjectPathActualTest {
 	}
 
 	@Test
-	public void testJsonObjectPathActualNullableNonNull() throws Exception {
+	void testJsonObjectPathActualNullableNonNull() {
 		final var jsonPath = new JsonObjectPathActual.JsonObjectPathActualNullable(JsonUtils.buildJsonObject() //
 				.addProperty("value", false) //
 				.build());
@@ -37,7 +37,7 @@ public class JsonObjectPathActualTest {
 	}
 
 	@Test
-	public void testJsonObjectPathActualNullableNull() throws Exception {
+	void testJsonObjectPathActualNullableNull() {
 		final var jsonPath = new JsonObjectPathActual.JsonObjectPathActualNullable(null);
 
 		assertNull(jsonPath.getOrNull());

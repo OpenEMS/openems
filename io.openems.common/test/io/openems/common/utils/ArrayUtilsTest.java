@@ -1,17 +1,17 @@
 package io.openems.common.utils;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ArrayUtilsTest {
+class ArrayUtilsTest {
 
 	@Test
-	public void testConcat() {
+	void testConcat() {
 		final var firstArray = new Integer[] { 1, 2, 3 };
 		final var secondArray = new Integer[] { 4, 5 };
 		final var thirdArray = new Integer[] {};
@@ -57,7 +57,7 @@ public class ArrayUtilsTest {
 	}
 
 	@Test
-	public void testContainsIgnoreNull() {
+	void testContainsIgnoreNull() {
 		assertTrue(ArrayUtils.containsIgnoreNull(new String[] { "test" }, "test"));
 		assertFalse(ArrayUtils.containsIgnoreNull(new String[] { "test" }, "false"));
 

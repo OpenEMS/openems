@@ -1,15 +1,15 @@
 package io.openems.edge.controller.ess.sohcycle.statemachine;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.test.TestUtils;
@@ -21,7 +21,7 @@ import io.openems.edge.controller.ess.sohcycle.Utils;
 import io.openems.edge.ess.api.SymmetricEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class EvaluateResultHandlerTest {
+class EvaluateResultHandlerTest {
 
 	private static final String ESS_ID = "ess0";
 	private static final String CONTROLLER_ID = "ctrl0";
@@ -34,8 +34,8 @@ public class EvaluateResultHandlerTest {
 	private Clock clock;
 	private Context context;
 
-	@Before
-	public void setup() {
+	@BeforeEach
+	void setup() {
 		this.controller = new ControllerEssSohCycleImpl();
 		this.ess = new DummyManagedSymmetricEss(ESS_ID) //
 				.withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
@@ -50,7 +50,7 @@ public class EvaluateResultHandlerTest {
 	}
 
 	@Test
-	public void testSuccessfulEvaluationSetsAllChannels() {
+	void testSuccessfulEvaluationSetsAllChannels() {
 		// Arrange
 		final long startWh = 50_000L;
 		final long endWh = 65_000L;
@@ -69,40 +69,40 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to DONE state", StateMachine.State.DONE, nextState);
+		assertEquals(StateMachine.State.DONE, nextState, "Handler should transition to DONE state");
 
 		// Verify SOH_PERCENT is set
 		var sohPercent = (Integer) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_PERCENT).value().get();
-		assertNotNull("SOH_PERCENT should be set", sohPercent);
+		assertNotNull(sohPercent, "SOH_PERCENT should be set");
 
 		// Calculate expected SoH
 		var sohResult = this.context.calculateSoh(expectedMeasuredCapacity);
-		assertTrue("SoH calculation should succeed", sohResult.isPresent());
+		assertTrue(sohResult.isPresent(), "SoH calculation should succeed");
 		var expectedSoh = sohResult.get().soh();
-		assertEquals("SOH_PERCENT should match calculated value", expectedSoh, (int) sohPercent);
+		assertEquals(expectedSoh, (int) sohPercent, "SOH_PERCENT should match calculated value");
 
 		// Verify SOH_RAW_DEBUG is set
 		var sohRawDebug = (Float) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_RAW_DEBUG).value().get();
-		assertNotNull("SOH_RAW_DEBUG should be set", sohRawDebug);
+		assertNotNull(sohRawDebug, "SOH_RAW_DEBUG should be set");
 		var expectedSohRaw = Utils.round2(sohResult.get().sohRaw());
-		assertEquals("SOH_RAW_DEBUG should match rounded calculated value", expectedSohRaw, (float) sohRawDebug,
-				0.001f);
+		assertEquals(expectedSohRaw, (float) sohRawDebug, 0.001f,
+				"SOH_RAW_DEBUG should match rounded calculated value");
 
 		// Verify MEASURED_CAPACITY is set
 		var measuredCapacity = (Long) this.controller.channel(ControllerEssSohCycle.ChannelId.MEASURED_CAPACITY).value()
 				.get();
-		assertNotNull("MEASURED_CAPACITY should be set", measuredCapacity);
-		assertEquals("MEASURED_CAPACITY should match delta between end and start", expectedMeasuredCapacity,
-				(long) measuredCapacity);
+		assertNotNull(measuredCapacity, "MEASURED_CAPACITY should be set");
+		assertEquals(expectedMeasuredCapacity, (long) measuredCapacity,
+				"MEASURED_CAPACITY should match delta between end and start");
 
 		// Verify IS_MEASURED is set
 		var isMeasured = (Boolean) this.controller.channel(ControllerEssSohCycle.ChannelId.IS_MEASURED).value().get();
-		assertNotNull("IS_MEASURED should be set", isMeasured);
-		assertTrue("IS_MEASURED should be true", (boolean) isMeasured);
+		assertNotNull(isMeasured, "IS_MEASURED should be set");
+		assertTrue((boolean) isMeasured, "IS_MEASURED should be true");
 	}
 
 	@Test
-	public void testEvaluationWithDifferentCapacities() {
+	void testEvaluationWithDifferentCapacities() {
 		// Arrange - Test with 8000 Wh capacity (80% SoH)
 		final long startWh = 100_000L;
 		final long endWh = 108_000L;
@@ -118,24 +118,24 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to DONE state", StateMachine.State.DONE, nextState);
+		assertEquals(StateMachine.State.DONE, nextState, "Handler should transition to DONE state");
 
 		// Verify MEASURED_CAPACITY
 		var measuredCapacity = (Long) this.controller.channel(ControllerEssSohCycle.ChannelId.MEASURED_CAPACITY).value()
 				.get();
-		assertEquals("MEASURED_CAPACITY should be 8000 Wh", expectedMeasuredCapacity, (long) measuredCapacity);
+		assertEquals(expectedMeasuredCapacity, (long) measuredCapacity, "MEASURED_CAPACITY should be 8000 Wh");
 
 		// Verify SOH_PERCENT (8000/10000 = 80%)
 		var sohPercent = (Integer) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_PERCENT).value().get();
-		assertEquals("SOH_PERCENT should be 80%", 80, (int) sohPercent);
+		assertEquals(80, (int) sohPercent, "SOH_PERCENT should be 80%");
 
 		// Verify IS_MEASURED
 		var isMeasured = (Boolean) this.controller.channel(ControllerEssSohCycle.ChannelId.IS_MEASURED).value().get();
-		assertTrue("IS_MEASURED should be true", (boolean) isMeasured);
+		assertTrue((boolean) isMeasured, "IS_MEASURED should be true");
 	}
 
 	@Test
-	public void testMissingStartWhReturnsErrorAbort() {
+	void testMissingStartWhReturnsErrorAbort() {
 		// Arrange - No measurement baseline set
 		final long endWh = 65_000L;
 		TestUtils.withValue(this.ess, SymmetricEss.ChannelId.ACTIVE_DISCHARGE_ENERGY, endWh);
@@ -146,11 +146,11 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to ERROR_ABORT state", StateMachine.State.ERROR_ABORT, nextState);
+		assertEquals(StateMachine.State.ERROR_ABORT, nextState, "Handler should transition to ERROR_ABORT state");
 	}
 
 	@Test
-	public void testUndefinedEndEnergyReturnsErrorAbort() {
+	void testUndefinedEndEnergyReturnsErrorAbort() {
 		// Arrange - measurement baseline set but end energy is undefined
 		final long startWh = 50_000L;
 		this.controller.setMeasurementStartEnergyWh(startWh);
@@ -162,11 +162,11 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to ERROR_ABORT state", StateMachine.State.ERROR_ABORT, nextState);
+		assertEquals(StateMachine.State.ERROR_ABORT, nextState, "Handler should transition to ERROR_ABORT state");
 	}
 
 	@Test
-	public void testNegativeMeasuredCapacityReturnsErrorAbort() {
+	void testNegativeMeasuredCapacityReturnsErrorAbort() {
 		// Arrange - end energy is less than start energy (invalid)
 		final long startWh = 65_000L;
 		final long endWh = 50_000L; // Less than start
@@ -179,11 +179,11 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to ERROR_ABORT state", StateMachine.State.ERROR_ABORT, nextState);
+		assertEquals(StateMachine.State.ERROR_ABORT, nextState, "Handler should transition to ERROR_ABORT state");
 	}
 
 	@Test
-	public void testZeroMeasuredCapacityReturnsErrorAbort() {
+	void testZeroMeasuredCapacityReturnsErrorAbort() {
 		// Arrange - start and end are the same (zero capacity)
 		final long startWh = 50_000L;
 		final long endWh = 50_000L;
@@ -196,11 +196,11 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to ERROR_ABORT state", StateMachine.State.ERROR_ABORT, nextState);
+		assertEquals(StateMachine.State.ERROR_ABORT, nextState, "Handler should transition to ERROR_ABORT state");
 	}
 
 	@Test
-	public void testSohCalculationFailureReturnsErrorAbort() {
+	void testSohCalculationFailureReturnsErrorAbort() {
 		// Arrange - ESS capacity is undefined, causing SoH calculation to fail
 		final long startWh = 50_000L;
 		final long endWh = 65_000L;
@@ -218,11 +218,11 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to ERROR_ABORT state", StateMachine.State.ERROR_ABORT, nextState);
+		assertEquals(StateMachine.State.ERROR_ABORT, nextState, "Handler should transition to ERROR_ABORT state");
 	}
 
 	@Test
-	public void testSohRawIsRoundedCorrectly() {
+	void testSohRawIsRoundedCorrectly() {
 		// Arrange - Test that sohRaw is rounded to 2 decimal places
 		final long startWh = 50_000L;
 		final long endWh = 65_333L; // Will result in fractional SoH
@@ -237,21 +237,21 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to DONE state", StateMachine.State.DONE, nextState);
+		assertEquals(StateMachine.State.DONE, nextState, "Handler should transition to DONE state");
 
 		// Calculate expected values
 		var sohResult = this.context.calculateSoh(expectedMeasuredCapacity);
-		assertTrue("SoH calculation should succeed", sohResult.isPresent());
+		assertTrue(sohResult.isPresent(), "SoH calculation should succeed");
 
 		var expectedSohRaw = Utils.round2(sohResult.get().sohRaw());
 
 		var sohRawDebug = (Float) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_RAW_DEBUG).value().get();
-		assertNotNull("SOH_RAW_DEBUG should be set", sohRawDebug);
-		assertEquals("SOH_RAW_DEBUG should be rounded to 2 decimal places", expectedSohRaw, sohRawDebug, 0.001f);
+		assertNotNull(sohRawDebug, "SOH_RAW_DEBUG should be set");
+		assertEquals(expectedSohRaw, sohRawDebug, 0.001f, "SOH_RAW_DEBUG should be rounded to 2 decimal places");
 	}
 
 	@Test
-	public void testHighSohValue() {
+	void testHighSohValue() {
 		// Arrange - Test with capacity greater than nominal (>100% SoH)
 		final long startWh = 50_000L;
 		final long endWh = 62_000L; // 12000 Wh measured, but nominal is only 10000
@@ -271,15 +271,15 @@ public class EvaluateResultHandlerTest {
 		var nextState = handler.runAndGetNextState(this.context);
 		this.controller.channels().forEach(Channel::nextProcessImage);
 		// Assert
-		assertEquals("Handler should transition to DONE state", StateMachine.State.DONE, nextState);
+		assertEquals(StateMachine.State.DONE, nextState, "Handler should transition to DONE state");
 
 		// SOH_PERCENT should be capped at 100
 		var sohPercent = (Integer) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_PERCENT).value().get();
-		assertEquals("SOH_PERCENT should be capped at 100", 100, (int) sohPercent);
+		assertEquals(100, (int) sohPercent, "SOH_PERCENT should be capped at 100");
 
 		// SOH_RAW_DEBUG should show the actual raw value (>100)
 		var sohRawDebug = (Float) this.controller.channel(ControllerEssSohCycle.ChannelId.SOH_RAW_DEBUG).value().get();
-		assertTrue("SOH_RAW_DEBUG should be > 100 for this test", (float) sohRawDebug > 100f);
+		assertTrue((float) sohRawDebug > 100f, "SOH_RAW_DEBUG should be > 100 for this test");
 	}
 
 }

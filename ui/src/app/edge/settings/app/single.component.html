@@ -26,20 +26,20 @@
                 <!-- This button will be invisible until the feature gets implemented -->
                 @if (false) {
                   <div>
-                    <ion-button style="width: 100%" disabled translate>EDGE.CONFIG.APP.BUY_APP</ion-button>
+                    <ion-button style="width: 100%" disabled>{{ "EDGE.CONFIG.APP.BUY_APP" | translate }}</ion-button>
                   </div>
                 }
                 @if (!(isPreInstalledApp || isFreeApp) && environment.backend === "OpenEMS Backend") {
                   <div>
-                    <ion-button style="width: 100%" (click)="registerKey(app.appId)" translate> EDGE.CONFIG.APP.KEY.REGISTER_KEY</ion-button>
+                    <ion-button style="width: 100%" (click)="registerKey(app.appId)">{{ "EDGE.CONFIG.APP.KEY.REGISTER_KEY" | translate }}</ion-button>
                   </div>
                 }
                 <div>
-                  <ion-button style="width: 100%" [disabled]="app.instanceIds.length === 0" [routerLink]="['./update']" [queryParams]="{ name: app.name, appId: app.appId }" translate> EDGE.CONFIG.APP.MODIFY_APP</ion-button>
+                  <ion-button style="width: 100%" [disabled]="app.instanceIds.length === 0" [routerLink]="['./update']" [queryParams]="{ name: app.name, appId: app.appId }">{{ "EDGE.CONFIG.APP.MODIFY_APP" | translate }}</ion-button>
                 </div>
                 @if (!isPreInstalledApp && environment.backend === "OpenEMS Backend") {
                   <div>
-                    <ion-button style="width: 100%" [disabled]="(app.cardinality !== 'MULTIPLE' && app.instanceIds.length !== 0) || app.status.name !== 'INSTALLABLE' || !(canEnterKey || hasPredefinedKey)" (click)="installApp(app.appId)" translate>EDGE.CONFIG.APP.CREATE_APP </ion-button>
+                    <ion-button style="width: 100%" [disabled]="(app.cardinality !== 'MULTIPLE' && app.instanceIds.length !== 0) || app.status.name !== 'INSTALLABLE' || !(canEnterKey || hasPredefinedKey)" (click)="installApp(app.appId)">{{ "EDGE.CONFIG.APP.CREATE_APP" | translate }}</ion-button>
                   </div>
                 }
               </ion-card-content>

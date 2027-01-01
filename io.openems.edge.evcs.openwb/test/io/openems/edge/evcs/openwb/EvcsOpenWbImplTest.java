@@ -1,8 +1,8 @@
 package io.openems.edge.evcs.openwb;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.test.DummyBridgeMqtt;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -11,13 +11,13 @@ import io.openems.edge.evcs.api.Evcs;
 import io.openems.edge.evcs.api.Status;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class EvcsOpenWbImplTest {
+class EvcsOpenWbImplTest {
 
 	private static final String COMPONENT_ID = "evcs0";
 	private static final String MQTT_BRIDGE_ID = "mqtt0";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var mqttBridge = new DummyBridgeMqtt(MQTT_BRIDGE_ID);
 
 		new ComponentTest(new EvcsOpenWbImpl()) //
@@ -36,7 +36,7 @@ public class EvcsOpenWbImplTest {
 	}
 
 	@Test
-	public void testMqttMessages() throws Exception {
+	void testMqttMessages() throws Exception {
 		var mqttBridge = new DummyBridgeMqtt(MQTT_BRIDGE_ID);
 
 		var sut = new EvcsOpenWbImpl();
@@ -94,7 +94,7 @@ public class EvcsOpenWbImplTest {
 	}
 
 	@Test
-	public void testChargePointCP1() throws Exception {
+	void testChargePointCP1() throws Exception {
 		var mqttBridge = new DummyBridgeMqtt(MQTT_BRIDGE_ID);
 
 		new ComponentTest(new EvcsOpenWbImpl()) //
@@ -113,7 +113,7 @@ public class EvcsOpenWbImplTest {
 	}
 
 	@Test
-	public void testFaultState() throws Exception {
+	void testFaultState() throws Exception {
 		var mqttBridge = new DummyBridgeMqtt(MQTT_BRIDGE_ID);
 
 		var sut = new EvcsOpenWbImpl();

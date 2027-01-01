@@ -1,0 +1,36 @@
+{
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "Jednorázové manuální nabíjení aktivní: cíl {{targetSoc}} % při {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "Jednorázové manuální vybíjení aktivní: cíl {{targetSoc}} % při {{power}}",
+        "ACTIVE_SMART_SUMMARY": "Jednorázové chytré nabíjení aktivní: cíl {{targetSoc}} % do {{endTime}}",
+        "CONTROL_MODE": "Typ řízení",
+        "CONTROL_TYPE": "Řízení",
+        "CURRENT_POWER": "Aktuální výkon",
+        "END_TIME": "Cílový čas",
+        "MANUAL_INFO": "Okamžitě nabíjí nebo vybíjí úložiště stálým výkonem, dokud není dosaženo cílového stavu nabití.",
+        "POWER_LIMIT_INFO": "Skutečný nabíjecí nebo vybíjecí výkon může být nižší než nastavený, např. kvůli limitům střídače, baterie, nastavení sítě nebo ochranným funkcím jako je nouzová kapacitní rezerva.",
+        "SMART_CHARGE": "Chytré nabíjení",
+        "SMART_INFO": "Plán nabíjí úložiště na cílový stav nabití do vybraného cílového času co nejhospodárněji.",
+        "SMART_TARIFF_REQUIRED": "Chytré nabíjení vyžaduje, aby bylo v nastavení úložiště povoleno aktivní nabíjení ze sítě.",
+        "START": "Start",
+        "STOP": "Stop",
+        "STORAGE_SETTINGS_LINK": "Přejít na nastavení úložiště",
+        "TARGET_POWER": "Cílový výkon",
+        "TYPE_MANUAL": "Manuální",
+        "TYPE_SMART": "Chytrý"
+    },
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Nabíjení ze sítě",
+        "CHARGE_FROM_GRID_DESCRIPTION": "Když jsou ceny elektřiny nízké, baterie se nabíjí ze sítě. Energie je k dispozici později, když je elektřina dražší.",
+        "DYNAMIC_TARIFF": "Dynamický tarif elektřiny",
+        "FEED_IN_AND_GRID": "Dodávka do sítě a síť",
+        "FEED_IN_OPTIMIZATION": "Udržovat kapacitu baterie dostupnou pro později",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "Baterie se nabíjí později nebo předem uvolňuje energii. Tím zůstává prostor pro přebytečnou elektřinu, když se dodávka do sítě nevyplatí nebo by jinak byla výroba omezena.",
+        "GRID_BUY_OPTIMIZATION": "Zpožděné vybíjení",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "Uložená energie se uchovává pro dobu s vyššími cenami elektřiny. To znamená, že v té době musíte ze sítě odebírat méně elektřiny.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "Nejprve povolte zpožděné vybíjení. To umožňuje baterii ušetřit elektřinu nabitou za nízké ceny pro dražší dobu.",
+        "GRID_OPTIMIZED_CHARGE": "Síťově optimalizované nabíjení",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Rovnoměrné a šetrné nabíjení snižuje špičky dodávky do sítě a zkracuje dobu strávenou v plně nabitém stavu.",
+        "GRID_PERMISSION_REQUIRED": "Než baterie může nabíjet ze sítě, musíte to povolit v nastavení sítě."
+    }
+}

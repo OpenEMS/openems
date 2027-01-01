@@ -14,7 +14,7 @@ import io.openems.edge.ess.test.DummyMetaEss;
  * Large feasible active-power targets with forced minimum and maximum
  * constraints.
  */
-public class ResidualIntBoundaryTest {
+class ResidualIntBoundaryTest {
 
 	private static DummyManagedSymmetricEss ess(String id, int min, int max, int apparent) {
 		return new DummyManagedSymmetricEss(id) //
@@ -29,7 +29,7 @@ public class ResidualIntBoundaryTest {
 	}
 
 	@Test
-	public void testLargeFeasiblePositiveTargetWithForcedMinimum() {
+	void testLargeFeasiblePositiveTargetWithForcedMinimum() {
 		var a = ess("a", 0, 2_000_000_000, 2_000_000_000);
 		var b = ess("b", 100_000_000, 100_000_000, 100_000_000);
 		var root = new DummyMetaEss("root", a, b);
@@ -43,7 +43,7 @@ public class ResidualIntBoundaryTest {
 	}
 
 	@Test
-	public void testLargeFeasibleNegativeTargetWithForcedMaximum() {
+	void testLargeFeasibleNegativeTargetWithForcedMaximum() {
 		var a = ess("a", -2_000_000_000, 0, 2_000_000_000);
 		var b = ess("b", -100_000_000, -100_000_000, 100_000_000);
 		var root = new DummyMetaEss("root", a, b);

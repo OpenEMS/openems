@@ -1,13 +1,13 @@
 package io.openems.edge.predictor.similardaymodel;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.common.types.ChannelAddress;
@@ -16,17 +16,17 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.LogVerbosity;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class PredictorSimilardayModelImplTest {
+class PredictorSimilardayModelImplTest {
 
 	private static final ChannelAddress METER1_ACTIVE_POWER = new ChannelAddress("meter1", "ActivePower");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		this.runPredictionTest(Data.data, Data.predictedData);
 	}
 
 	@Test
-	public void testTimeChangeoverWinterToSummerTime() throws Exception {
+	void testTimeChangeoverWinterToSummerTime() throws Exception {
 		// due to time changeover the db array may have 4 entries less
 		var values = new Integer[Data.data.length - 4];
 		System.arraycopy(Data.data, 0, values, 0, values.length);
@@ -35,7 +35,7 @@ public class PredictorSimilardayModelImplTest {
 	}
 
 	@Test
-	public void testTimeChangeoverSummerToWinterTime() throws Exception {
+	void testTimeChangeoverSummerToWinterTime() throws Exception {
 		// due to time changeover the db array may have 4 entries more
 		var values = new Integer[Data.data.length + 4];
 		System.arraycopy(Data.data, 0, values, 0, values.length - 4);

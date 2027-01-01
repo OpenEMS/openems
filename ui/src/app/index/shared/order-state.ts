@@ -33,7 +33,7 @@ export const ORDER_STATES = (translate: TranslateService): SortOrderFilter => ({
             },
         },
         {
-            name: translate.instant("ORDER.A_TO_Z", { edgeShortName: environment.edgeShortName }),
+            name: translate.instant("ORDER.A_TO_Z"),
             option: {
                 value: [
                     {
@@ -44,7 +44,7 @@ export const ORDER_STATES = (translate: TranslateService): SortOrderFilter => ({
             },
         },
         {
-            name: translate.instant("ORDER.Z_TO_A", { edgeShortName: environment.edgeShortName }),
+            name: translate.instant("ORDER.Z_TO_A"),
             option: {
                 value: [
                     {

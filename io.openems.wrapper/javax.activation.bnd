@@ -1,9 +1,9 @@
 Bundle-Name: JavaBeans Activation Framework
-Bundle-License: https://opensource.org/licenses/CDDL-1.0
-Bundle-Version: 1.2.0
+Bundle-DocURL: https://github.com/jakartaee/jaf-api
+Bundle-License: https://opensource.org/license/CDDL-1.1
 
 Include-Resource: \
-	@javax.activation-1.2.0.jar
+	@javax.activation-*.jar
 
 -dsannotations: *
 

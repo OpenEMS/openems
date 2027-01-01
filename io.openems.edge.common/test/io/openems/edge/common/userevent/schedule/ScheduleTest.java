@@ -37,7 +37,7 @@ class ScheduleTest {
 		final var highPriority = new TestEvent();
 
 		var timeSpan = TimeSpan.between(START.toInstant(ZONE), START.plusHours(2).toInstant(ZONE));
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusHours(1), factory(1, () -> lowPriority));
 		builder.scheduleOneTimeEvent(START.plusMinutes(30), START.plusMinutes(90), factory(10, () -> highPriority));
 
@@ -57,19 +57,19 @@ class ScheduleTest {
 	@Test
 	void testBuildCopiesStateAndStopsAtCompletion() {
 		final var key = new TestKey(UUID.randomUUID());
-		var firstBuilder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var firstBuilder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		firstBuilder.scheduleOneTimeEvent(START, START.plusHours(2), factory(0, () -> new TestEvent(key)));
 		var previous = firstBuilder.build(TimeSpan.between(START.toInstant(ZONE), START.plusHours(2).toInstant(ZONE)),
 				null);
-		((TestEvent) previous.getEventByKey(key)).state = 42;
+		previous.getEventByKey(key).state = 42;
 
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusHours(2), factory(0, () -> new TestEvent(key)));
 		builder.addCompletedEvent(key, START.plusMinutes(30).toInstant(ZONE));
 		var schedule = builder.build(TimeSpan.between(START.toInstant(ZONE), START.plusHours(2).toInstant(ZONE)),
 				previous);
 
-		assertEquals(42, ((TestEvent) schedule.getEventByKey(key)).state);
+		assertEquals(42, schedule.getEventByKey(key).state);
 		assertSame(schedule.getEventByKey(key), schedule.getEventAtTime(START.plusMinutes(15).toInstant(ZONE)));
 		assertNull(schedule.getEventAtTime(START.plusMinutes(30).toInstant(ZONE)));
 	}
@@ -77,7 +77,7 @@ class ScheduleTest {
 	@Test
 	void testCompletedBeforeStartRemovesEvent() {
 		final var key = new TestKey(UUID.randomUUID());
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusHours(1), factory(0, () -> new TestEvent(key)));
 		builder.addCompletedEvent(key, START.minusMinutes(1).toInstant(ZONE));
 
@@ -89,7 +89,7 @@ class ScheduleTest {
 
 	@Test
 	void testBuildRepeatingEvent() {
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleRepeatingEvent(START.toLocalTime(), START.toLocalTime().plusHours(1),
 				new JSCalendar.RecurrenceRule[] { JSCalendar.RecurrenceRule.create() //
 						.setFrequency(DAILY) //
@@ -114,7 +114,7 @@ class ScheduleTest {
 				"Event is only scheduled for 1 hour, so it should not be present after that on second day");
 	}
 
-	private static ScheduleBuilder.EventFactory<Void, Void, TestContext> factory(int priority,
+	private static ScheduleBuilder.EventFactory<TestEvent, TestContext> factory(int priority,
 			java.util.function.Supplier<TestEvent> eventSupplier) {
 		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, _ -> eventSupplier.get());
 	}
@@ -122,7 +122,7 @@ class ScheduleTest {
 	private static record TestKey(UUID storedEventId) implements ScheduledUserEvent.Key {
 	}
 
-	private static class TestEvent implements ScheduledUserEvent<Void, Void> {
+	private static class TestEvent implements ScheduledUserEvent {
 		private final TestKey key;
 		private int state;
 
@@ -140,32 +140,19 @@ class ScheduleTest {
 		}
 
 		@Override
-		public boolean isExecutionPossible(Void unused) {
-			return true;
-		}
-
-		@Override
-		public void run(Void context, ScheduleEditor scheduleEditor) {
-		}
-
-		@Override
-		public void buildEshDetails(Void context) {
-		}
-
-		@Override
-		public void applyStateFromExistingEvent(ScheduledUserEvent<Void, Void> existingEvent) {
+		public void applyStateFromExistingEvent(ScheduledUserEvent existingEvent) {
 			this.state = ((TestEvent) existingEvent).state;
 		}
 	}
 
-	private static class TestDefinition implements UserEventDefinition<Void, Void, TestContext> {
+	private static class TestDefinition implements UserEventDefinition<TestEvent, TestContext> {
 		@Override
 		public String getKey() {
 			return "test";
 		}
 
 		@Override
-		public void schedule(StoredUserEvent stored, ScheduleBuilder<Void, Void, TestContext> builder,
+		public void schedule(StoredUserEvent stored, ScheduleBuilder<TestEvent, TestContext> builder,
 				TestContext scheduleContext) {
 		}
 	}

@@ -1,18 +1,18 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class DayOfWeekFeatureTransformerTest {
+class DayOfWeekFeatureTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldAddDayOfWeekColumn() {
+	void testTransformDataFrame_ShouldAddDayOfWeekColumn() {
 		var index = Arrays.asList(//
 				LocalDate.of(2024, 1, 1), // Monday = 1
 				LocalDate.of(2024, 1, 2), // Tuesday = 2

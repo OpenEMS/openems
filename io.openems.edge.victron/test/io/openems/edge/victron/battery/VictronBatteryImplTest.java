@@ -238,7 +238,7 @@ public class VictronBatteryImplTest {
 	}
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		createVictronBattery() //
 				.next(new TestCase()) // First cycle to read registers
 				.next(new TestCase() //
@@ -251,7 +251,7 @@ public class VictronBatteryImplTest {
 	}
 
 	@Test
-	public void testAggregateBattery() throws Exception {
+	void testAggregateBattery() throws Exception {
 		var componentTest = createAggregateBattery();
 		assertEquals(99, ((VictronBatteryImpl) componentTest.sut).getUnitId());
 
@@ -268,7 +268,7 @@ public class VictronBatteryImplTest {
 	}
 
 	@Test
-	public void testChannelIds() {
+	void testChannelIds() {
 		var channelIds = VictronBattery.ChannelId.values();
 		for (var channelId : channelIds) {
 			assertNotNull(channelId.doc(), "ChannelId " + channelId.name() + " should have a doc");
@@ -276,7 +276,7 @@ public class VictronBatteryImplTest {
 	}
 
 	@Test
-	public void testConstants() {
+	void testConstants() {
 		assertEquals(225, VictronBatteryImpl.DEFAULT_UNIT_ID);
 	}
 

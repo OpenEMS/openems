@@ -1,7 +1,7 @@
 
 package io.openems.edge.predictor.lstm.preprocessing;
 
-public class GroupByTest {
+class GroupByTest {
 
 //	ArrayList<OffsetDateTime> testDatesxx = new ArrayList<>(Arrays.asList(//
 //			OffsetDateTime.parse("2023-01-01T00:00:00Z"), OffsetDateTime.parse("2023-01-01T00:05:00Z"),

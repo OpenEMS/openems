@@ -1,7 +1,9 @@
-import { inject, Injectable, Signal, WritableSignal, signal } from "@angular/core";
+import { inject, Injectable, Signal, signal, WritableSignal } from "@angular/core";
+import { TranslateService } from "@ngx-translate/core";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { DeleteTask } from "src/app/shared/jsonrpc/request/deleteTaskRequest";
 import { GetAllTasks } from "src/app/shared/jsonrpc/request/getAllTasks";
+import { JsonRpcUtils } from "../../jsonrpc/jsonrpcutils";
 import { Service } from "../../service/service";
 import { JsCalendar } from "./js-calendar-task";
 
@@ -14,6 +16,7 @@ export class TaskService {
     private readonly fetchInitiated = new Set<string>();
 
     private readonly service = inject(Service);
+    private readonly translate = inject(TranslateService);
 
     /**
      * Gets the tasks signal for a given component.
@@ -47,7 +50,7 @@ export class TaskService {
         this.fetchInitiated.add(componentId);
         const edge = this.service.currentEdge();
         if (edge == null) {
-            return [] as JsCalendar.Task<Payload>[];
+            return [];
         }
 
         const response = await edge.sendRequest<JsCalendar.GetAllTasksResponse>(
@@ -116,6 +119,34 @@ export class TaskService {
     }
 
     /**
+     * Deletes tasks for a given component and updates the signal.
+     *
+     * @param componentId The component ID
+     * @param uids The UIDs of the tasks to delete
+     */
+    public async deleteTasks<Payload extends Record<string, unknown> = Record<string, unknown>>(
+        componentId: string,
+        uids: string[],
+    ): Promise<void> {
+        const edge = this.service.currentEdge();
+        if (edge == null || uids.length === 0) {
+            return;
+        }
+
+        for (const uid of uids) {
+            await edge.sendRequest(
+                this.service.websocket,
+                new ComponentJsonApiRequest({
+                    componentId,
+                    payload: new DeleteTask.Request({ uid: uid }),
+                }),
+            );
+        }
+
+        await this.fetchTasks<Payload>(componentId);
+    }
+
+    /**
      * Deletes a task for a given component and updates the signal.
      *
      * @param componentId The component ID
@@ -130,13 +161,23 @@ export class TaskService {
             return;
         }
 
-        await edge.sendRequest(
-            this.service.websocket,
-            new ComponentJsonApiRequest({
-                componentId,
-                payload: new DeleteTask.Request({ uid }),
-            }),
+        const [err] = await JsonRpcUtils.handle(
+            edge.sendRequest(
+                this.service.websocket,
+                new ComponentJsonApiRequest({
+                    componentId,
+                    payload: new DeleteTask.Request({ uid }),
+                }),
+            ),
         );
+
+        if (err) {
+            this.service.toast(
+                this.translate.instant("EDGE.CONFIG.APP.FAIL_UPDATE", { error: err.message || err }),
+                "danger",
+            );
+            return;
+        }
 
         await this.fetchTasks<Payload>(componentId);
     }

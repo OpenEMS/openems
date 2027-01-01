@@ -44,7 +44,8 @@ public class Mqtt3ConnectionHandler implements MqttConnectionHandler, MqttCallba
 	 * Creates a new MQTT 3 connection handler.
 	 *
 	 * @param config      the configuration
-	 * @param serverUri   the broker URI (e.g. tcp://localhost:1883 or ssl://localhost:8883)
+	 * @param serverUri   the broker URI (e.g. tcp://localhost:1883 or
+	 *                    ssl://localhost:8883)
 	 * @param clientId    the client ID
 	 * @param mqttVersion the MQTT version (V3_1 or V3_1_1)
 	 */

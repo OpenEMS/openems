@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService } from "@ngx-translate/core";
 import { BehaviorSubject } from "rxjs";
 import { PlatFormService } from "src/app/platform.service";
 import { GetEdgeResponse } from "src/app/shared/jsonrpc/response/getEdgeResponse";
@@ -28,8 +28,7 @@ describe("Dashboard", () => {
 
     beforeEach(() => {
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
-            providers: [Service, PlatFormService],
+            providers: [provideTranslateService(), Service, PlatFormService],
         });
 
         const websocket = jasmine.createSpyObj<Websocket>("Websocket", ["sendRequest", "sendStatefulRequest"]);

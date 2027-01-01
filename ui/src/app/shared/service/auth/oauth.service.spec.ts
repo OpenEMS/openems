@@ -2,7 +2,7 @@ import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { URLOpenListenerEvent } from "@capacitor/app";
 import { ModalController } from "@ionic/angular";
-import { TranslateLoader, TranslateModule } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService } from "@ngx-translate/core";
 import { CookieService } from "ngx-cookie-service";
 import { Theme } from "src/app/edge/history/shared";
 import { PlatFormService } from "src/app/platform.service";
@@ -26,13 +26,11 @@ describe("OAuthService", () => {
         cookieServiceSpy = jasmine.createSpyObj<CookieService>("CookieService", ["check", "get", "set", "delete"]);
         websocketSpy = jasmine.createSpyObj<Websocket>("Websocket", ["logout", "sendRequest"]);
         TestBed.configureTestingModule({
-            imports: [
-                TranslateModule.forRoot({
-                    loader: { provide: TranslateLoader, useClass: MyTranslateLoader },
+            providers: [
+                provideTranslateService({
+                    loader: provideTranslateLoader(MyTranslateLoader),
                     fallbackLang: Language.DEFAULT.key,
                 }),
-            ],
-            providers: [
                 { provide: CookieService, useValue: cookieServiceSpy },
                 { provide: UserService, useValue: userServiceSpyObj },
                 PlatFormService,
@@ -180,7 +178,7 @@ describe("OAuthService", () => {
 
             expect(websocketSpy.logout).toHaveBeenCalledTimes(2);
             expect(cookieServiceSpy.delete).toHaveBeenCalledTimes(2);
-            expect(cookieServiceSpy.delete).toHaveBeenCalledWith(OAuthService.REFRESH_TOKEN, "/");
+            expect(cookieServiceSpy.delete as jasmine.Spy).toHaveBeenCalledWith(OAuthService.REFRESH_TOKEN, "/");
             expect(cookieServiceSpy.set).not.toHaveBeenCalled();
         });
 

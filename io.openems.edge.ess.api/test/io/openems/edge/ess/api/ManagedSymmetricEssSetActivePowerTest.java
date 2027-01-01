@@ -1,11 +1,11 @@
 package io.openems.edge.ess.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.filter.PidFilter;
@@ -17,12 +17,12 @@ import io.openems.edge.ess.test.DummyPower;
 /**
  * Tests setActivePower() through public wrappers.
  */
-public class ManagedSymmetricEssSetActivePowerTest {
+class ManagedSymmetricEssSetActivePowerTest {
 
 	private DummyManagedSymmetricEss ess;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		this.ess = new DummyManagedSymmetricEss("ess0") //
 				.withMaxApparentPower(10_000) //
 				.withAllowedChargePower(-10_000) //
@@ -30,7 +30,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithoutFilter_ValueNull() throws OpenemsNamedException {
+	void testWithoutFilter_ValueNull() throws OpenemsNamedException {
 		this.ess.setPower(new DummyPower(10_000));
 
 		this.ess.setActivePowerEqualsWithoutFilter(null);
@@ -39,7 +39,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithFilter_ValueNull() throws OpenemsNamedException {
+	void testWithFilter_ValueNull() throws OpenemsNamedException {
 		this.ess.setPower(new DummyPower(10_000, 0.3, 0.3, 0.1));
 
 		this.ess.setActivePowerEqualsWithFilter(null);
@@ -48,7 +48,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithFilter_MaxPower_Less_MinPower() throws OpenemsNamedException {
+	void testWithFilter_MaxPower_Less_MinPower() throws OpenemsNamedException {
 		var filter = new SpyPidFilter(0.3, 0.3, 0.1);
 		var power = new DummyPower(10_000, filter) {
 			@Override
@@ -73,7 +73,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithoutFilter() throws OpenemsNamedException {
+	void testWithoutFilter() throws OpenemsNamedException {
 		var filter = new SpyPidFilter(0.3, 0.3, 0.1);
 		this.ess.setPower(new DummyPower(10_000, filter));
 
@@ -85,7 +85,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithFilter_FilterIsNull() throws OpenemsNamedException {
+	void testWithFilter_FilterIsNull() throws OpenemsNamedException {
 		this.ess.setPower(new DummyPower(10_000)); // no PID filter
 
 		this.ess.setActivePowerEqualsWithFilter(1_700);
@@ -95,7 +95,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithFilter_Filter_Overflow_Proof() throws OpenemsNamedException {
+	void testWithFilter_Filter_Overflow_Proof() throws OpenemsNamedException {
 		var filter = new SpyPidFilter(0.3, 0.3, 0.1);
 		var power = new DummyPower(10_000, filter) {
 			@Override
@@ -120,7 +120,7 @@ public class ManagedSymmetricEssSetActivePowerTest {
 	}
 
 	@Test
-	public void testWithFilter_PidCheck() throws OpenemsNamedException {
+	void testWithFilter_PidCheck() throws OpenemsNamedException {
 		var filter = new SpyPidFilter(0.3, 0.3, 0.1);
 		this.ess.setPower(new DummyPower(10_000, filter));
 

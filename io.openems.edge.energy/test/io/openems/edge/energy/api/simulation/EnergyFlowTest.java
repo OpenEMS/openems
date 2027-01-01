@@ -8,14 +8,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-public class EnergyFlowTest {
+class EnergyFlowTest {
 
 	/*
 	 * BALANCING
 	 */
 
 	@Test
-	public void testBalancingAndCharge() {
+	void testBalancingAndCharge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 200, //
@@ -34,7 +34,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndAddConsumption() {
+	void testBalancingAndAddConsumption() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 200, //
@@ -53,7 +53,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndChargeFull() {
+	void testBalancingAndChargeFull() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 3000, //
 				/* consumption */ 100, //
@@ -71,7 +71,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndDischarge() {
+	void testBalancingAndDischarge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 500, //
 				/* consumption */ 2500, //
@@ -89,7 +89,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndDischargeEmpty() {
+	void testBalancingAndDischargeEmpty() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 500, //
 				/* consumption */ 4500, //
@@ -107,7 +107,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndChargeMoreThanEssMaxEnergy() {
+	void testBalancingAndChargeMoreThanEssMaxEnergy() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 500, //
@@ -125,7 +125,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndDischargeAboveEssMaxEnergy() {
+	void testBalancingAndDischargeAboveEssMaxEnergy() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 500, //
 				/* consumption */ 2500, //
@@ -143,7 +143,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testBalancingAndAboveGridMaxEnergy() {
+	void testBalancingAndAboveGridMaxEnergy() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 1000, //
 				/* consumption */ 4900, //
@@ -165,7 +165,7 @@ public class EnergyFlowTest {
 	 */
 
 	@Test
-	public void testDelayDischargeAndCharge() {
+	void testDelayDischargeAndCharge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 500, //
@@ -183,7 +183,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testDelayDischargeAndChargeFull() {
+	void testDelayDischargeAndChargeFull() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 3000, //
 				/* consumption */ 100, //
@@ -201,7 +201,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testDelayDischargeAndWouldDischarge() {
+	void testDelayDischargeAndWouldDischarge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 500, //
 				/* consumption */ 2500, //
@@ -223,7 +223,7 @@ public class EnergyFlowTest {
 	 */
 
 	@Test
-	public void testChargeGridAndCharge() {
+	void testChargeGridAndCharge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 500, //
@@ -241,7 +241,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testChargeGridAndChargeFull() {
+	void testChargeGridAndChargeFull() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 3000, //
 				/* consumption */ 100, //
@@ -260,7 +260,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testChargeGridAndAboveGridMaxEnergy() {
+	void testChargeGridAndAboveGridMaxEnergy() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 1000, //
 				/* consumption */ 2000, //
@@ -278,7 +278,7 @@ public class EnergyFlowTest {
 	}
 
 	@Test
-	public void testChargeGridAndAboveGridMaxEnergy2() {
+	void testChargeGridAndAboveGridMaxEnergy2() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 0, //
 				/* consumption */ 7000, //
@@ -303,7 +303,7 @@ public class EnergyFlowTest {
 	 */
 
 	@Test
-	public void testDischargeGridAndCharge() {
+	void testDischargeGridAndCharge() {
 		var m = new EnergyFlow.Model(//
 				/* production */ 2500, //
 				/* consumption */ 500, //

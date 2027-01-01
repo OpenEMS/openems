@@ -1,12 +1,11 @@
 import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 import { ComponentsModule } from "src/app/shared/components/components.module";
 import { AbstractFlatWidget } from "src/app/shared/components/flat/abstract-flat-widget";
 import { Modal } from "src/app/shared/components/flat/flat";
 import { Icon } from "src/app/shared/type/widget";
-
 import { ChannelAddress, CurrentData } from "../../../../../shared/shared";
 import { Controller_ChpSocModalComponent } from "../modal/modal.component";
 
@@ -14,7 +13,7 @@ import { Controller_ChpSocModalComponent } from "../modal/modal.component";
     selector: "Controller_ChpSocComponent",
     templateUrl: "./ChpSoc.html",
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, TranslateModule, ComponentsModule],
+    imports: [CommonModule, IonicModule, TranslatePipe, ComponentsModule],
 })
 export class ControllerChpFlatComponent extends AbstractFlatWidget {
     public static readonly PROPERTY_MODE: string = "_PropertyMode";

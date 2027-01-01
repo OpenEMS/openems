@@ -2,11 +2,11 @@ package io.openems.edge.predictor.api.test;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.predictor.api.prediction.Prediction.EMPTY_PREDICTION;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Instant;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.types.ChannelAddress;
@@ -14,7 +14,7 @@ import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.Prediction;
 
-public class DummyPredictorManagerTest {
+class DummyPredictorManagerTest {
 
 	protected static final ChannelAddress SUM_PRODUCTION_ACTIVE_POWER = new ChannelAddress("_sum",
 			"ProductionActivePower");
@@ -22,7 +22,7 @@ public class DummyPredictorManagerTest {
 			"ConsumptionActivePower");
 
 	@Test
-	public void test() throws OpenemsNamedException {
+	void test() throws OpenemsNamedException {
 		final var clock = createDummyClock();
 		final var now = Instant.now(clock);
 		final var cm = new DummyComponentManager(clock);

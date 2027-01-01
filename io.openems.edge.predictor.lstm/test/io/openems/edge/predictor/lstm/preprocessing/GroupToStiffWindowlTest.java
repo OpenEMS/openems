@@ -1,30 +1,30 @@
 package io.openems.edge.predictor.lstm.preprocessing;
 
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.preprocessingpipeline.GroupToStiffWindowPipe;
 
-public class GroupToStiffWindowlTest {
+class GroupToStiffWindowlTest {
 	@Test
-	public void testGroupToStiffedWindow() {
+	void testGroupToStiffedWindow() {
 		ArrayList<Double> inputValues = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0));
 		int windowSize = 2;
 
 		double[][] result = GroupToStiffWindowPipe.groupToStiffedWindow(inputValues, windowSize);
 
 		double[][] expected = { { 1.0, 2.0 }, { 4.0, 5.0 } };
-		assertArrayEquals("Windowing is incorrect", expected, result);
+		assertArrayEquals(expected, result, "Windowing is incorrect");
 	}
 
 	@Test
-	public void testGroupToStiffedWindow1() {
+	void testGroupToStiffedWindow1() {
 		ArrayList<Double> inputValues = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0));
 		int windowSize = 2;
 
@@ -33,11 +33,11 @@ public class GroupToStiffWindowlTest {
 		// GroupToStiffWindowPipe.groupToStiffedWindowX(inputValues, windowSize);
 
 		double[][] expected = { { 1.0, 2.0 }, { 4.0, 5.0 }, { 7.0, 8.0 } };
-		assertArrayEquals("Windowing is incorrect", expected, result);
+		assertArrayEquals(expected, result, "Windowing is incorrect");
 	}
 
 	@Test
-	public void testGroupToStiffedWindowWithInvalidSize() {
+	void testGroupToStiffedWindowWithInvalidSize() {
 		ArrayList<Double> inputValues = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0));
 		int windowSize = 7;
 
@@ -50,7 +50,7 @@ public class GroupToStiffWindowlTest {
 	}
 
 	@Test
-	public void testGroupToStiffedTarget() {
+	void testGroupToStiffedTarget() {
 		ArrayList<Double> inputValues = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0));
 		int windowSize = 2;
 
@@ -61,7 +61,7 @@ public class GroupToStiffWindowlTest {
 	}
 
 	@Test
-	public void testGroupToStiffedTargetWithInvalidSize() {
+	void testGroupToStiffedTargetWithInvalidSize() {
 		ArrayList<Double> inputValues = new ArrayList<>(Arrays.asList(1.0, 2.0, 3.0, 4.0, 5.0, 6.0));
 		int windowSize = 7;
 

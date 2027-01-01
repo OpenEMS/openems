@@ -54,13 +54,14 @@ import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.metrics.prometheus.httpbridge.HttpBridgePrometheusMetricServiceDefinition;
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
-import io.openems.common.bridge.http.api.HttpError;
 import io.openems.common.bridge.http.api.UrlBuilder;
 import io.openems.common.bridge.http.logging.HttpBridgeLoggingServiceConfiguration;
 import io.openems.common.bridge.http.logging.HttpBridgeLoggingServiceDefinition;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.logger.DebugLoggable;
+import io.openems.common.types.DebugMode;
 import io.openems.common.types.HttpStatus;
+import io.openems.common.utils.ErrorUtils;
 import io.openems.common.utils.ThreadPoolUtils;
 
 @Designate(ocd = OAuthUserAuthenticationServiceConfig.class)
@@ -74,6 +75,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 
 	private static final String ID = "auth0";
 	private static final String SCOPES = "openid";
+	private static final int DEFAULT_LEEWAY_SECONDS = 5;
 
 	private final Logger log = LoggerFactory.getLogger(OAuthUserAuthenticationServiceImpl.class);
 
@@ -185,6 +187,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 
 		this.verifier = JWT.require(Algorithm.RSA256(keyProvider)) //
 				.withIssuer(this.issuerUrl.toString()) //
+				.acceptLeeway(DEFAULT_LEEWAY_SECONDS) //
 				.build();
 	}
 
@@ -266,7 +269,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 		return CompletableFuture.supplyAsync(() -> {
 			final var verifier = this.codeVerifiers.remove(identifier);
 
-			this.log.info("Token by code oem={}, identifier={}, code={}, verifier={}", oem, identifier, codeRaw,
+			this.logDebug("Token by code oem={}, identifier={}, code={}, verifier={}", oem, identifier, codeRaw,
 					verifier);
 			if (verifier == null) {
 				throw new RuntimeException("No code verifier found for the given code. " + identifier);
@@ -290,7 +293,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 		return this.fetchTokensHttpBridge(oemConfig, oemConfig.redirectUri(), new Grant.RefreshTokenGrant(refreshToken)) //
 				.handle((oAuthToken, throwable) -> {
 					if (throwable != null) {
-						this.log.error("Error fetching tokens with refresh token: {}", refreshToken, throwable);
+						this.logDebug("Error fetching tokens with refresh token: {}", refreshToken, throwable);
 						throw new CompletionException(OpenemsError.COMMON_AUTHENTICATION_FAILED.exception());
 					}
 					return oAuthToken;
@@ -334,7 +337,7 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 							})) //
 					.whenComplete((_, throwable) -> {
 						if (throwable != null) {
-							this.log.error("Error registering user", throwable);
+							this.log.error("Error registering user {}", user.email(), throwable);
 						}
 					});
 		});
@@ -343,9 +346,9 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 	@Override
 	public CompletableFuture<Void> registerUserIfNotExist(RegisterUserRequest user) {
 		return this.registerUser(user).exceptionallyCompose(throwable -> {
-			if (throwable instanceof CompletionException completionException //
-					&& completionException.getCause() instanceof HttpError.ResponseError responseError //
-					&& responseError.status.code() == HttpStatus.CONFLICT.code()) {
+			if (ErrorUtils
+					.unpackException(throwable) instanceof KeycloakException.KeycloakResponseException keycloakException //
+					&& keycloakException.statusCode.code() == HttpStatus.CONFLICT.code()) {
 				return CompletableFuture.completedFuture(null);
 			}
 
@@ -464,6 +467,12 @@ public class OAuthUserAuthenticationServiceImpl implements AuthUserRegistrationS
 			// Invalid Signing configuration / Couldn't convert Claims.
 			this.log.info("JWT failed", exception);
 			throw new RuntimeException("Invalid JWT token", exception);
+		}
+	}
+
+	private void logDebug(String msg, Object... params) {
+		if (this.bridgeHttp.getDebugMode().isAtLeast(DebugMode.DETAILED)) {
+			this.log.info(msg, params);
 		}
 	}
 

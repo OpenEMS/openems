@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ExecutionException;
 
+import org.eclipse.paho.mqttv5.client.MqttConnectionOptions;
+import org.eclipse.paho.mqttv5.common.MqttException;
 import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
@@ -16,10 +18,70 @@ import io.openems.edge.bridge.mqtt.api.QoS;
 /**
  * Tests for {@link Mqtt5ConnectionHandler}.
  */
-public class Mqtt5ConnectionHandlerTest {
+class Mqtt5ConnectionHandlerTest {
+
+	private static class RecordingCallback implements MqttConnectionHandler.ConnectionCallback {
+		private int connections;
+		private int failures;
+
+		@Override
+		public void onConnected() {
+			this.connections++;
+		}
+
+		@Override
+		public void onConnectionFailed(String error) {
+			this.failures++;
+		}
+
+		@Override
+		public void onDisconnected(String reason) {
+			throw new AssertionError(reason);
+		}
+	}
 
 	@Test
-	public void testConstructor() {
+	public void testConnectNotifiesOnce() {
+		var handler = new Mqtt5ConnectionHandler(MyConfig.create().build(), "tcp://localhost:1883", "client") {
+			@Override
+			void connectAndWait(MqttConnectionOptions options) {
+				this.connectComplete(false, "tcp://localhost:1883");
+			}
+		};
+		var callback = new RecordingCallback();
+		try {
+			handler.connect(callback);
+			assertEquals(1, callback.connections);
+			assertEquals(0, callback.failures);
+		} finally {
+			handler.disconnect();
+		}
+	}
+
+	@Test
+	public void testConnectCompleteAfterTimeoutNotifiesBridge() {
+		var config = MyConfig.create().setReconnectDelayMs(60000).build();
+		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client") {
+			@Override
+			void connectAndWait(MqttConnectionOptions options) throws MqttException {
+				throw new MqttException(32000); // Paho client timeout
+			}
+		};
+		var callback = new RecordingCallback();
+		try {
+			handler.connect(callback);
+			assertEquals(1, callback.failures);
+			assertEquals(0, callback.connections);
+
+			handler.connectComplete(false, "tcp://localhost:1883");
+			assertEquals(1, callback.connections);
+		} finally {
+			handler.disconnect();
+		}
+	}
+
+	@Test
+	void testConstructor() {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V5) //
@@ -38,7 +100,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testConstructorWithSsl() {
+	void testConstructorWithSsl() {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V5) //
@@ -53,7 +115,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testIsConnectedWhenNotConnected() {
+	void testIsConnectedWhenNotConnected() {
 		var config = MyConfig.create().build();
 		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client");
 
@@ -61,7 +123,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testPublishWhenNotConnected() throws Exception {
+	void testPublishWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
 		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client");
 
@@ -77,7 +139,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testSubscribeWhenNotConnected() {
+	void testSubscribeWhenNotConnected() {
 		var config = MyConfig.create().build();
 		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client");
 
@@ -88,7 +150,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testUnsubscribeWhenNotConnected() throws Exception {
+	void testUnsubscribeWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
 		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client");
 
@@ -100,7 +162,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testDisconnectWhenNotConnected() {
+	void testDisconnectWhenNotConnected() {
 		var config = MyConfig.create().build();
 		var handler = new Mqtt5ConnectionHandler(config, "tcp://localhost:1883", "client");
 
@@ -110,13 +172,13 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesExact() {
+	void testTopicMatchesExact() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature", "sensors/temperature"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("sensors/humidity", "sensors/temperature"));
 	}
 
 	@Test
-	public void testTopicMatchesSingleLevelWildcard() {
+	void testTopicMatchesSingleLevelWildcard() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temp/data", "sensors/+/data"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/humidity/data", "sensors/+/data"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("sensors/temp/value", "sensors/+/data"));
@@ -124,7 +186,7 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesMultiLevelWildcard() {
+	void testTopicMatchesMultiLevelWildcard() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature", "sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature/value", "sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/a/b/c/d", "sensors/#"));
@@ -132,14 +194,14 @@ public class Mqtt5ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesCombinedWildcards() {
+	void testTopicMatchesCombinedWildcards() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("home/sensors/temp", "+/sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("office/sensors/temp/value", "+/sensors/#"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("home/devices/temp", "+/sensors/#"));
 	}
 
 	@Test
-	public void testTopicMatchesEdgeCases() {
+	void testTopicMatchesEdgeCases() {
 		// Empty or single segment
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("topic", "topic"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("other", "topic"));

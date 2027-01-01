@@ -1,0 +1,41 @@
+<ng-content></ng-content>
+
+<div class="ion-page">
+  <ion-content>
+    <!-- Split-pane with navigation menu -->
+    @if (navigationService.position() === "left") {
+      <ion-split-pane style="--side-max-width: 15%; --side-width: 15%" when="xs" contentId="main">
+        @if (!isSmartphone() && navigationService.currentNode() !== null) {
+          <ion-menu menuId="edge-navigation-menu" contentId="main" type="overlay" side="start" style="width: 100%; min-width: 20% !important">
+            <ion-content class="ion-no-padding-top">
+              <ion-list style="overflow-y: auto" class="ion-no-padding-top">
+                <oe-navigation-accordions (navigate)="navigationService.navigateTo($event)" (navigateAbsolute)="navigationService.navigateAbsolute($event)"> </oe-navigation-accordions>
+              </ion-list>
+            </ion-content>
+          </ion-menu>
+        }
+        <div class="ion-page" id="main">
+          <ion-content>
+            <ng-container *ngTemplateOutlet="content"></ng-container>
+          </ion-content>
+        </div>
+      </ion-split-pane>
+    } @else {
+      <ng-container *ngTemplateOutlet="content"></ng-container>
+    }
+  </ion-content>
+  <ng-container *ngTemplateOutlet="footer"></ng-container>
+</div>
+
+<ng-template #content>
+  <router-outlet id="content"></router-outlet>
+</ng-template>
+<ng-template #footer>
+  @if (isUserAllowedToSeeFooter() && !isHistoryDetailView()) {
+    <oe-footer #appFooter></oe-footer>
+  }
+
+  @if (navigationService.position() === "bottom") {
+    <oe-bottom-navigation-bar></oe-bottom-navigation-bar>
+  }
+</ng-template>

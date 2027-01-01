@@ -218,7 +218,7 @@ class EvseChargePointMennekesTest {
 				abilitiesWhileSwitchingToSingle.phaseSwitch().direction());
 
 		this.mennekes.apply(ChargePointActions.from(abilitiesWhileSwitchingToSingle) //
-				.setApplySetPointInWatt(1380) //
+				.setApplySetPointInWatt(4140) //
 				.setPhaseSwitch(new ApplyPhaseSwitch(ApplyPhaseSwitch.PhaseSwitchDirection.TO_THREE_PHASE,
 						new ApplyPhaseSwitch.PhaseSwitchAbility.Internal())) //
 				.build());
@@ -238,7 +238,198 @@ class EvseChargePointMennekesTest {
 		var abilities = this.mennekes.getChargePointAbilities();
 
 		assertEquals(SingleOrThreePhase.THREE_PHASE, abilities.applySetPoint().phase());
+		assertEquals(4140, abilities.applySetPoint().min());
+		assertEquals(11040, abilities.applySetPoint().max());
 		assertEquals(ApplyPhaseSwitch.PhaseSwitchDirection.TO_SINGLE_PHASE, abilities.phaseSwitch().direction());
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, abilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(1380, abilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(3680, abilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+	}
+
+	@Test
+	void testUsesFallbackWhenHemsPowerIsNotAvailable() throws Exception {
+		this.test.next(new TestCase()//
+				.input(Mennekes.ChannelId.HEMS_MIN_POWER, null) //
+				.input(Mennekes.ChannelId.HEMS_MAX_POWER, null) //
+				.output(Mennekes.ChannelId.PHASE_SWITCH_MODE, PhaseSwitchMode.DYNAMIC_PHASE_SWITCH) //
+				.output(Mennekes.ChannelId.PHASE_SWITCH_RUNNING, true) //
+				.output(ElectricityMeter.ChannelId.CURRENT_L1, 6_000) //
+				.output(ElectricityMeter.ChannelId.CURRENT_L2, 6_000) //
+				.output(ElectricityMeter.ChannelId.CURRENT_L3, 6_000) //
+				.output(ElectricityMeter.ChannelId.ACTIVE_POWER_L1, 1380) //
+				.output(ElectricityMeter.ChannelId.ACTIVE_POWER_L2, 1380) //
+				.output(ElectricityMeter.ChannelId.ACTIVE_POWER_L3, 1380) //
+				.output(ElectricityMeter.ChannelId.ACTIVE_POWER, 4140) //
+				.output(EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, true));
+
+		var abilities = this.mennekes.getChargePointAbilities();
+
+		assertEquals(SingleOrThreePhase.THREE_PHASE, abilities.applySetPoint().phase());
+		assertEquals(4140, abilities.applySetPoint().min());
+		assertEquals(11040, abilities.applySetPoint().max());
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, abilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(1380, abilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(3680, abilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+	}
+
+	@Test
+	void testUsesHemsHardwarePowerLimitsForThreeAndSinglePhase() throws Exception {
+		this.modbusBridge.withRegisters(2012, 4140, 22080);
+
+		this.test.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(Mennekes.ChannelId.HEMS_MIN_POWER, 4140) //
+						.output(Mennekes.ChannelId.HEMS_MAX_POWER, 22080));
+
+		var threePhaseAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.THREE_PHASE, threePhaseAbilities.applySetPoint().phase());
+		assertEquals(4140, threePhaseAbilities.applySetPoint().min());
+		assertEquals(22080, threePhaseAbilities.applySetPoint().max());
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE,
+				threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(1380, threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(7360, threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+
+		this.mennekes.apply(ChargePointActions.from(threePhaseAbilities) //
+				.setApplySetPointInWatt(1380) //
+				.setPhaseSwitch(new ApplyPhaseSwitch(ApplyPhaseSwitch.PhaseSwitchDirection.TO_SINGLE_PHASE,
+						new ApplyPhaseSwitch.PhaseSwitchAbility.Internal())) //
+				.build());
+
+		var singlePhaseAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, singlePhaseAbilities.applySetPoint().phase());
+		assertEquals(1380, singlePhaseAbilities.applySetPoint().min());
+		assertEquals(7360, singlePhaseAbilities.applySetPoint().max());
+		assertEquals(SingleOrThreePhase.THREE_PHASE,
+				singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(4140, singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(22080, singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+	}
+
+	@Test
+	void testUsesFallbackWhenHemsPowerLimitsAreInvalid() throws Exception {
+		this.modbusBridge.withRegisters(2012, 0, 0);
+
+		this.test.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(Mennekes.ChannelId.HEMS_MIN_POWER, 0) //
+						.output(Mennekes.ChannelId.HEMS_MAX_POWER, 0));
+
+		var abilities = this.mennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.THREE_PHASE, abilities.applySetPoint().phase());
+		assertEquals(4140, abilities.applySetPoint().min());
+		assertEquals(11040, abilities.applySetPoint().max());
+
+		this.modbusBridge.withRegisters(2012, 5000, 3000);
+
+		this.test.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(Mennekes.ChannelId.HEMS_MIN_POWER, 5000) //
+						.output(Mennekes.ChannelId.HEMS_MAX_POWER, 3000));
+
+		var invalidRangeAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(5000, invalidRangeAbilities.applySetPoint().min());
+		assertEquals(11040, invalidRangeAbilities.applySetPoint().max());
+
+		this.modbusBridge.withRegisters(2012, 15000, 11040);
+
+		this.test.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(Mennekes.ChannelId.HEMS_MIN_POWER, 15000) //
+						.output(Mennekes.ChannelId.HEMS_MAX_POWER, 11040));
+
+		var minExceedsMaxAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(4140, minExceedsMaxAbilities.applySetPoint().min());
+		assertEquals(11040, minExceedsMaxAbilities.applySetPoint().max());
+
+		this.test.next(new TestCase() //
+				.input(Mennekes.ChannelId.HEMS_MIN_POWER, 15000) //
+				.input(Mennekes.ChannelId.HEMS_MAX_POWER, null) //
+				.output(Mennekes.ChannelId.HEMS_MIN_POWER, 15000) //
+				.output(Mennekes.ChannelId.HEMS_MAX_POWER, null));
+
+		var minExceedsFallbackMaxAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(4140, minExceedsFallbackMaxAbilities.applySetPoint().min());
+		assertEquals(11040, minExceedsFallbackMaxAbilities.applySetPoint().max());
+	}
+
+	@Test
+	void testClampsHemsMinPowerBelowFallbackMinForThreePhaseWithDynamicPhaseSwitch() throws Exception {
+		this.modbusBridge.withRegisters(2012, 1380, 11040);
+
+		this.test.next(new TestCase()) //
+				.next(new TestCase() //
+						.output(Mennekes.ChannelId.HEMS_MIN_POWER, 1380) //
+						.output(Mennekes.ChannelId.HEMS_MAX_POWER, 11040));
+
+		var threePhaseAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.THREE_PHASE, threePhaseAbilities.applySetPoint().phase());
+		assertEquals(4140, threePhaseAbilities.applySetPoint().min());
+		assertEquals(11040, threePhaseAbilities.applySetPoint().max());
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE,
+				threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(1380, threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(3680, threePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+
+		this.mennekes.apply(ChargePointActions.from(threePhaseAbilities) //
+				.setApplySetPointInWatt(1380) //
+				.setPhaseSwitch(new ApplyPhaseSwitch(ApplyPhaseSwitch.PhaseSwitchDirection.TO_SINGLE_PHASE,
+						new ApplyPhaseSwitch.PhaseSwitchAbility.Internal())) //
+				.build());
+
+		var singlePhaseAbilities = this.mennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, singlePhaseAbilities.applySetPoint().phase());
+		assertEquals(1380, singlePhaseAbilities.applySetPoint().min());
+		assertEquals(3680, singlePhaseAbilities.applySetPoint().max());
+		assertEquals(SingleOrThreePhase.THREE_PHASE,
+				singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().phase());
+		assertEquals(4140, singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().min());
+		assertEquals(11040, singlePhaseAbilities.phaseSwitch().oppositePhaseApplySetPoint().max());
+	}
+
+	@Test
+	void testUsesHemsHardwarePowerLimitsForSinglePhaseWiring() throws Exception {
+		var singlePhaseMennekes = new EvseMennekesImpl();
+		var singlePhaseBridge = MennekesTestFixtures.createMennekesModbusBridge() //
+				.withRegisters(2012, 1380, 7360) //
+				.withRegister(2020, PhaseSwitchMode.USE_ONE_PHASE.getValue());
+		var singlePhaseTest = new ComponentTest(singlePhaseMennekes) //
+				.addReference("cm", new DummyConfigurationAdmin()) //
+				.addReference("setModbus", singlePhaseBridge) //
+				.activate(MyConfig.create() //
+						.setId("singlePhase0") //
+						.setModbusId("modbus0") //
+						.setPhaseRotation(PhaseRotation.L1_L2_L3) //
+						.setReadOnly(false) //
+						.setWiring(SingleOrThreePhase.SINGLE_PHASE) //
+						.setLogVerbosity(LogVerbosity.NONE) //
+						.build())
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase()) //
+				.next(new TestCase());
+
+		singlePhaseTest.next(new TestCase() //
+				.output(Mennekes.ChannelId.HEMS_MIN_POWER, 1380) //
+				.output(Mennekes.ChannelId.HEMS_MAX_POWER, 7360) //
+				.output(Mennekes.ChannelId.PHASE_SWITCH_MODE, PhaseSwitchMode.USE_ONE_PHASE));
+
+		var abilities = singlePhaseMennekes.getChargePointAbilities();
+		assertInstanceOf(ApplySetPoint.Ability.Watt.class, abilities.applySetPoint());
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, abilities.applySetPoint().phase());
+		assertEquals(1380, abilities.applySetPoint().min());
+		assertEquals(7360, abilities.applySetPoint().max());
+		assertNull(abilities.phaseSwitch());
+
+		singlePhaseTest.next(new TestCase() //
+				.input(Mennekes.ChannelId.HEMS_MIN_POWER, null) //
+				.input(Mennekes.ChannelId.HEMS_MAX_POWER, null));
+
+		var fallbackAbilities = singlePhaseMennekes.getChargePointAbilities();
+		assertEquals(SingleOrThreePhase.SINGLE_PHASE, fallbackAbilities.applySetPoint().phase());
+		assertEquals(1380, fallbackAbilities.applySetPoint().min());
+		assertEquals(3680, fallbackAbilities.applySetPoint().max());
+		assertNull(fallbackAbilities.phaseSwitch());
 	}
 
 	@Test

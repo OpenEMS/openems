@@ -100,6 +100,24 @@ public class EnergyScheduler {
 						.map(mode -> new ModeConfig(mode, true))//
 						.collect(Collectors.toSet()))//
 
+				.setSimulatorBeforeControllers((_, _, _, _, ef, mode) -> {
+					if (!modes.contains(mode)) {
+						return;
+					}
+
+					switch (mode) {
+					case DELAY_DISCHARGE, //
+							CHARGE_FROM_GRID_25, //
+							CHARGE_FROM_GRID_50, //
+							CHARGE_FROM_GRID_75, //
+							CHARGE_FROM_GRID_100 //
+						-> ef.reserveEssSurplusCharge(ef.getEssMaxCharge());
+
+					default //
+						-> throw new IllegalArgumentException("Unsupported ESS mode: " + mode);
+					}
+				})//
+
 				.setSimulator((period, gsc, _, _, ef, mode) -> {
 					if (!modes.contains(mode)) {
 						return;
@@ -227,7 +245,7 @@ public class EnergyScheduler {
 					var config = configSupplier.get();
 					return new SingleModes<>(//
 							new Modes.Channels(//
-									new ChannelAddress(parent.id(),
+									new ChannelAddress(parent.id(), //
 											TimeOfUseTariffController.ChannelId.STATE_MACHINE.id()),
 									null /* no ManagedConsumptionPower channel */), //
 							Arrays.stream(StateMachine.values()) //
@@ -346,7 +364,7 @@ public class EnergyScheduler {
 		switch (mode) {
 		case BALANCING -> applyBalancing(ef);
 		case DELAY_DISCHARGE -> applyDelayDischarge(ef);
-		case CHARGE_GRID, PEAK_SHAVING -> {
+		case CHARGE_GRID, PEAK_SHAVING, FUSE_PROTECTION -> {
 			var chargeEnergy = min(//
 					period.duration().convertPowerToEnergy(coc.essChargePowerInChargeGrid),
 					coc.maxEnergyInChargeGrid - gsc.ess.getInitialEnergy());

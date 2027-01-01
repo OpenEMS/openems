@@ -12,6 +12,7 @@ export const theme: Omit<Environment, "url" | "backend" | "production" | "debugM
     edgeLongName: "Open Energy Management System",
 
     docsUrlPrefix: "https://github.com/OpenEMS/openems/blob/develop/",
+    edgeLogin: "PasswordOnly",
     PRODUCT_TYPES: () => null,
     CLEANED_FACTORIES: (config: EdgeConfig): EdgeConfig["factories"] => config.factories,
     CLEANED_UPDATEABLES: (updateables: UpdateableState[]): UpdateableState[] => updateables,

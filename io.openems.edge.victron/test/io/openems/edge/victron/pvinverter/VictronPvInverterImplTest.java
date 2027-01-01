@@ -10,7 +10,7 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class VictronPvInverterImplTest {
+class VictronPvInverterImplTest {
 
 	private static final String PV_INVERTER_ID = "pvInverter0";
 	private static final String MODBUS_ID = "modbus0";
@@ -21,7 +21,7 @@ public class VictronPvInverterImplTest {
 	private static final ChannelAddress VOLTAGE_L1 = new ChannelAddress(PV_INVERTER_ID, "VoltageL1");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new VictronPvInverterImpl()) //
 				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID) //
 						.withRegisters(1026,
@@ -75,13 +75,13 @@ public class VictronPvInverterImplTest {
 	}
 
 	@Test
-	public void testChannelIds() {
+	void testChannelIds() {
 		var channelIds = VictronPvInverter.ChannelId.values();
 		assertNotNull(channelIds);
 	}
 
 	@Test
-	public void testConstructor() throws Exception {
+	void testConstructor() throws Exception {
 		var pvInverter = new VictronPvInverterImpl();
 		assertNotNull(pvInverter);
 	}

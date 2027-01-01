@@ -114,7 +114,7 @@ public interface SolarEdgeEss extends OpenemsComponent, SymmetricEss {
 		 * <li>Unit: Percent
 		 * </ul>
 		 */
-		STORAGE_BACKUP_RESERVED_SETTING(Doc.of(OpenemsType.INTEGER)// Percent. Relevant only for inverters with backup functionality.
+		STORAGE_BACKUP_RESERVED_SETTING(Doc.of(OpenemsType.INTEGER) //
 				.unit(Unit.PERCENT)//
 				.persistencePriority(PersistencePriority.HIGH)),
 

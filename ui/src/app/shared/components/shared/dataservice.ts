@@ -1,5 +1,5 @@
 import { Injectable, WritableSignal, signal } from "@angular/core";
-import { Subject, takeUntil } from "rxjs";
+import { Subject, Subscription, takeUntil } from "rxjs";
 import { ChannelAddress, CurrentData, Edge, Service } from "../../shared";
 
 @Injectable({ providedIn: "root" })
@@ -10,12 +10,20 @@ export abstract class DataService {
 
     protected edge: Edge | null = null;
     protected stopOnDestroy: Subject<void> = new Subject<void>();
+    protected lastUpdatedSubscription: Subscription | null = null;
     protected timestamps: string[] = [];
 
     constructor(service: Service) {
         service.getCurrentEdge().then((edge) => {
-            this.edge = edge;
-            edge.currentData.pipe(takeUntil(this.stopOnDestroy)).subscribe(() => this.lastUpdated.set(new Date()));
+            if (this.stopOnDestroy.closed) {
+                return;
+            }
+            if (this.edge == null) {
+                this.edge = edge;
+                this.lastUpdatedSubscription = edge.currentData
+                    .pipe(takeUntil(this.stopOnDestroy))
+                    .subscribe(() => this.lastUpdated.set(new Date()));
+            }
         });
     }
 

@@ -1,9 +1,9 @@
 package io.openems.backend.uiwebsocket.impl;
 
-import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
 
 import io.openems.common.websocket.AbstractWebsocketServer;
+import io.openems.common.websocket.OnHandshake;
 import io.openems.common.websocket.OnOpen;
 
 public class WebsocketServer extends AbstractWebsocketServer<WsData> {
@@ -26,8 +26,8 @@ public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 	}
 
 	@Override
-	protected WsData createWsData(WebSocket ws) {
-		return new WsData(ws, this.requestLimit);
+	protected OnHandshake<WsData> getOnHandshake() {
+		return (ws, _, _) -> new WsData(ws, this.requestLimit);
 	}
 
 	@Override

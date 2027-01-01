@@ -1,4 +1,4 @@
-import { Component, effect, ViewEncapsulation, ChangeDetectionStrategy } from "@angular/core";
+import { Component, effect, ViewEncapsulation, ChangeDetectionStrategy, input } from "@angular/core";
 import { Title } from "@angular/platform-browser";
 import { RouterModule } from "@angular/router";
 import { filter } from "rxjs";
@@ -17,13 +17,15 @@ import { environment } from "src/environments";
     encapsulation: ViewEncapsulation.ShadowDom,
 })
 export class FooterContentComponent {
-    protected user: User | null = null;
-    protected edge: Edge | null = null;
-    protected displayValues: { comment: string; id: string; version: string } | null = null;
-    protected isAtLeastOwner: boolean | null = null;
+    public readonly compact = input(false);
+
+    private user: User | null = null;
+    private edge: Edge | null = null;
+    private displayValues: { comment: string; id: string; version: string } | null = null;
+    private isAtLeastOwner: boolean | null = null;
 
     constructor(
-        protected service: Service,
+        private service: Service,
         private title: Title,
     ) {
         effect(() => {
