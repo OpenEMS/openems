@@ -29,7 +29,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -127,7 +126,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	@Override
 	public synchronized void setBatteryInverter(VictronBatteryInverter batteryInverter) {
 		if (batteryInverter == null) {
-			this.logError(this.log, "Attempt to bind a null BatteryInverter");
+			this.log.error("Attempt to bind a null BatteryInverter");
 			return;
 		}
 		this.batteryInverter = batteryInverter;
@@ -139,7 +138,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 			Integer maxApparentPower = this.batteryInverter.getMaxApparentPower().get();
 			this._setMaxApparentPower(maxApparentPower);
 		} else {
-			this.logError(this.log, "ESS->BatteryInverter max. apparent power not set ");
+			this.log.error("ESS->BatteryInverter max. apparent power not set ");
 		}
 	}
 
@@ -157,7 +156,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	public synchronized void setBattery(VictronBattery battery) {
 
 		if (battery == null) {
-			this.logError(this.log, "ESS->Battery not activated ");
+			this.log.error("ESS->Battery not activated ");
 			return;
 		}
 		this.battery = battery;
@@ -168,7 +167,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		this.battery = null;
 	}
 
-	private final Logger log = LoggerFactory.getLogger(VictronEssImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Config config;
 	private SinglePhase singlePhase = null;
@@ -222,12 +221,12 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		setValue(this, SymmetricEss.ChannelId.GRID_MODE, GridMode.ON_GRID); // Has no Backup function
 
 		if (this.batteryInverter == null) {
-			this.logError(this.log, "ESS->BatteryInverter not yet activated ");
+			this.log.error("ESS->BatteryInverter not yet activated ");
 			return;
 		}
 
 		if (this.battery == null) {
-			this.logError(this.log, "ESS->Battery not yet activated ");
+			this.log.error("ESS->Battery not yet activated ");
 			return;
 		}
 
@@ -248,11 +247,13 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 
 	/**
 	 * Uses Info Log for further debug features.
+	 *
+	 * @param format the log message format
+	 * @param args   the format arguments
 	 */
-	@Override
-	protected void logDebug(Logger log, String message) {
+	private void logDebug(String format, Object... args) {
 		if (this.config.debugMode()) {
-			this.logInfo(this.log, message);
+			this.log.info(format, args);
 		}
 	}
 
@@ -341,8 +342,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 			this.operationalValuesOk = false;
 			return;
 		}
-		this.logDebug(this.log,
-				"Getting max. Charge/Discharge power values: " + maxChargePower + "/" + maxDischargePower + "W");
+		this.logDebug("Getting max. Charge/Discharge power values: {}/{}W", maxChargePower, maxDischargePower);
 		setValue(this, ManagedSymmetricEss.ChannelId.ALLOWED_CHARGE_POWER, -maxChargePower);
 		setValue(this, ManagedSymmetricEss.ChannelId.ALLOWED_DISCHARGE_POWER, maxDischargePower);
 		this._setMaxApparentPower(maxApparentPower);
@@ -367,19 +367,19 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 			throws OpenemsNamedException {
 
 		if (this.config.readOnlyMode()) {
-			this.logDebug(this.log, "Read Only Mode is active. Power is not applied");
+			this.logDebug("Read Only Mode is active. Power is not applied");
 			return;
 		}
 
 		if (!this.operationalValuesOk) {
-			this.logWarn(this.log, "ESS is not ready for operation. Canceling ApplyPower(p1,p2,p3,q1,q2,q3");
+			this.log.warn("ESS is not ready for operation. Canceling ApplyPower(p1,p2,p3,q1,q2,q3");
 			return;
 		}
 
-		this.logDebug(this.log, "Asymm. PowerWanted L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2
-				+ "|L3: " + activePowerTargetL3);
+		this.logDebug("Asymm. PowerWanted L1: {}|L2: {}|L3: {}", activePowerTargetL1, activePowerTargetL2,
+				activePowerTargetL3);
 
-		this.logDebug(this.log, "Setting max. apparent power to batteryInverter-Channel");
+		this.logDebug("Setting max. apparent power to batteryInverter-Channel");
 
 		// Victron: Negative values for Discharge
 		// OpenEMS: Negative values for Charge
@@ -392,10 +392,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		var acOutL2 = this.getActivePowerOutputL2().orElse(0);
 		var acOutL3 = this.getActivePowerOutputL3().orElse(0);
 
-		this.logDebug(this.log,
-				"OpenEMS Apply Power L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2 + "|L3: "
-						+ activePowerTargetL3 + " \n Substract AC Out Power " + acOutL1 + "|L2: " + acOutL2 + "|L3: "
-						+ acOutL3);
+		this.logDebug("OpenEMS Apply Power L1: {}|L2: {}|L3: {} \n Substract AC Out Power {}|L2: {}|L3: {}",
+				activePowerTargetL1, activePowerTargetL2, activePowerTargetL3, acOutL1, acOutL2, acOutL3);
 		// at this point we add AC Out power values
 		// i.e. -300W (charge battery)
 		// 100W AC Out we have to draw 300W from grid
@@ -442,8 +440,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		this.batteryInverter.run(this.battery, activePowerTargetL1 + activePowerTargetL2 + activePowerTargetL3,
 				reactivePowerTargetL1 + reactivePowerTargetL2 + reactivePowerTargetL3); //
 
-		this.logDebug(this.log, "Apply Power L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2 + "|L3: "
-				+ activePowerTargetL3);
+		this.logDebug("Apply Power L1: {}|L2: {}|L3: {}", activePowerTargetL1, activePowerTargetL2,
+				activePowerTargetL3);
 
 		// Victron: Negative values for Discharge
 		// OpenEMS: Negative values for Charge
@@ -470,31 +468,30 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 	public void applyPower(int activePowerTarget, int reactivePower) throws OpenemsNamedException {
 
 		if (this.config.readOnlyMode()) {
-			this.logDebug(this.log, "Read Only Mode is active. Power is not applied");
+			this.logDebug("Read Only Mode is active. Power is not applied");
 			return;
 		}
 
 		if (!this.operationalValuesOk) {
-			this.logWarn(this.log, "ESS is not ready for operation. Canceling ApplyPower(p1,q1)");
+			this.log.warn("ESS is not ready for operation. Canceling ApplyPower(p1,q1)");
 			return;
 		}
 
-		this.logDebug(this.log, "ApplyPower Target: " + activePowerTarget + "W");
+		this.logDebug("ApplyPower Target: {}W", activePowerTarget);
 
 		this._setMaxApparentPower(this.batteryInverter.getMaxApparentPower().get().intValue());
 
 		this.maxChargePower = this.batteryInverter.getMaxChargePower();
 		this.maxDischargePower = this.batteryInverter.getMaxDischargePower();
 
-		this.logDebug(this.log, "Max Charge/Discharge Power from Inverter: " + this.maxChargePower + "/"
-				+ this.maxDischargePower + "W");
+		this.logDebug("Max Charge/Discharge Power from Inverter: {}/{}W", this.maxChargePower, this.maxDischargePower);
 
 		if (this.maxChargePower == null || this.maxDischargePower == null) {
-			this.logError(this.log, "power Limits not set.");
+			this.log.error("power Limits not set.");
 			return;
 		}
 
-		this.logDebug(this.log, "Symm. PowerWanted: " + activePowerTarget);
+		this.logDebug("Symm. PowerWanted: {}", activePowerTarget);
 
 		// AC-out power (Reg 23, 24, 25) is signed. At 0 W only loads are compensated: a
 		// negative value without PV on AC-out is a measurement offset.
@@ -514,7 +511,7 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		activePowerTarget = calculateAcInSetpoint(activePowerTarget, acOutputActivePowerSum, this.maxChargePower,
 				this.maxDischargePower);
 
-		this.logDebug(this.log, "Symm. PowerWanted after clamp and AC-Out adjustment: " + activePowerTarget);
+		this.logDebug("Symm. PowerWanted after clamp and AC-Out adjustment: {}", activePowerTarget);
 
 		// Negative for charging
 		setValue(this, ManagedSymmetricEss.ChannelId.ALLOWED_CHARGE_POWER, this.maxChargePower * -1);
@@ -537,13 +534,13 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 		if (this.getPhase() == null) { // no single Phase
 
 			this.setEssActivePowerL1((short) (powerPerPhase * -1));
-			this.logDebug(this.log, "Applying L1 " + powerPerPhase);
+			this.logDebug("Applying L1 {}", powerPerPhase);
 
 			this.setEssActivePowerL2((short) (powerPerPhase * -1));
-			this.logDebug(this.log, "Applying L2 " + powerPerPhase);
+			this.logDebug("Applying L2 {}", powerPerPhase);
 
 			this.setEssActivePowerL3((short) (powerPerPhase * -1));
-			this.logDebug(this.log, "Applying L3 " + powerPerPhase);
+			this.logDebug("Applying L3 {}", powerPerPhase);
 
 		} else { // On a single phase ESS, power is applied to L1
 			this.setEssActivePowerL1((short) (powerPerPhase * -1));
@@ -691,8 +688,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 			this._setActivePowerL3(acActivePowerInputL3 + acPowerOutputL3); // Asymmetric ESS nature
 		}
 
-		this.logDebug(this.log, "ActivePower Sum-Calculation. \n" + "\n Input ActivePower " + acActivePowerInputL1
-				+ "W/" + acActivePowerInputL2 + "W/" + acActivePowerInputL3 + "W Sum: " + acActivePowerSumInput
+		this.logDebug("ActivePower Sum-Calculation. \n" + "\n Input ActivePower " + acActivePowerInputL1 + "W/"
+				+ acActivePowerInputL2 + "W/" + acActivePowerInputL3 + "W Sum: " + acActivePowerSumInput
 				+ "\n Input Voltage " + acVoltageInputL1 + "mV/" + acVoltageInputL2 + "mV/" + acVoltageInputL3
 				+ "mV ApparentPower: " + acApparentPowerSumInput + "VA" + "\n Input Current " + acCurrentInputL1 + "mA/"
 				+ acCurrentInputL2 + "mA/" + acCurrentInputL3 + "mA \n" + "\n\n Output ActivePower " + acPowerOutputL1
