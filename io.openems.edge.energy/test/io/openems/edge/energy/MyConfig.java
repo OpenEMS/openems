@@ -12,6 +12,7 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean enabled;
 		private LogVerbosity logVerbosity;
 		private Environment environment;
+		private int essRoundTripEfficiency;
 
 		private Builder() {
 		}
@@ -33,6 +34,11 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 		public Builder setEnvironment(Environment environment) {
 			this.environment = environment;
+			return this;
+		}
+
+		public Builder setEssRoundTripEfficiency(int essRoundTripEfficiency) {
+			this.essRoundTripEfficiency = essRoundTripEfficiency;
 			return this;
 		}
 
@@ -70,5 +76,10 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	@Override
 	public Environment environment() {
 		return this.builder.environment;
+	}
+
+	@Override
+	public int essRoundTripEfficiency() {
+		return this.builder.essRoundTripEfficiency;
 	}
 }

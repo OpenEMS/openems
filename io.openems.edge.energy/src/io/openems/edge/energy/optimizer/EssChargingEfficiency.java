@@ -59,4 +59,21 @@ public final class EssChargingEfficiency {
 		// Convert efficiency into the required input-energy factor.
 		return 1.0 / efficiency;
 	}
+
+	/**
+	 * Calculates the additional input-energy factor from a configured round-trip
+	 * efficiency.
+	 *
+	 * <p>
+	 * The whole round-trip loss is assigned to the energy charged from the grid,
+	 * independent of the charge power.
+	 *
+	 * @param roundTripEfficiency round-trip efficiency in [%] (AC to AC)
+	 * @return factor by which grid energy used for charging is multiplied
+	 */
+	public static double calculateEfficiencyFactor(int roundTripEfficiency) {
+		checkArgument(roundTripEfficiency > 0 && roundTripEfficiency <= 100,
+				"roundTripEfficiency must be between 1 and 100");
+		return 100.0 / roundTripEfficiency;
+	}
 }

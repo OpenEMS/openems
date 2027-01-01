@@ -240,8 +240,10 @@ public class Simulator {
 			final double chargePower = //
 					period.duration().convertEnergyToPower(chargeEss);
 
-			final double efficiencyFactor = //
-					EssChargingEfficiency.calculateEfficiencyFactor(//
+			final var roundTripEfficiency = gsc.goc.ess().roundTripEfficiency();
+			final double efficiencyFactor = roundTripEfficiency != null //
+					? EssChargingEfficiency.calculateEfficiencyFactor(roundTripEfficiency) //
+					: EssChargingEfficiency.calculateEfficiencyFactor(//
 							chargePower, //
 							gsc.goc.ess().totalEnergy(), //
 							REFERENCE_C_RATE, //
