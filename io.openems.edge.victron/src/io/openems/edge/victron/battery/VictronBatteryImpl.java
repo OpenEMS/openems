@@ -47,7 +47,6 @@ import io.openems.edge.common.startstop.StartStoppable;
 import io.openems.edge.common.taskmanager.Priority;
 import io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve;
 import io.openems.edge.controller.ess.limittotaldischarge.ControllerEssLimitTotalDischarge;
-import io.openems.edge.victron.batteryinverter.VictronBatteryInverterImpl;
 import io.openems.edge.victron.ess.VictronEss;
 
 @Designate(ocd = Config.class, factory = true)
@@ -133,12 +132,6 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 		return "SoC: " + this.getSoc();
 	}
 
-	/**
-	 * Uses Info Log for further debug features.
-	 *
-	 * @param format the log message format
-	 * @param args   the format arguments
-	 */
 	private void logDebug(String format, Object... args) {
 		if (this.config.debugMode()) {
 			this.log.info(format, args);

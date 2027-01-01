@@ -313,12 +313,6 @@ public class VictronBatteryInverterImpl extends AbstractOpenemsModbusComponent i
 				+ this.config.maxDischargePower();
 	}
 
-	/**
-	 * Uses Info Log for further debug features.
-	 *
-	 * @param format the log message format
-	 * @param args   the format arguments
-	 */
 	private void logDebug(String format, Object... args) {
 		if (this.config.debugMode()) {
 			this.log.info(format, args);
