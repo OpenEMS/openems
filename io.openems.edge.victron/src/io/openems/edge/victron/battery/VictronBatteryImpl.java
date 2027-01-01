@@ -24,7 +24,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -48,7 +47,6 @@ import io.openems.edge.common.startstop.StartStoppable;
 import io.openems.edge.common.taskmanager.Priority;
 import io.openems.edge.controller.ess.emergencycapacityreserve.ControllerEssEmergencyCapacityReserve;
 import io.openems.edge.controller.ess.limittotaldischarge.ControllerEssLimitTotalDischarge;
-import io.openems.edge.victron.batteryinverter.VictronBatteryInverterImpl;
 import io.openems.edge.victron.ess.VictronEss;
 
 @Designate(ocd = Config.class, factory = true)
@@ -65,7 +63,7 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 
 	private int minSocPercentage;
 
-	private final Logger log = LoggerFactory.getLogger(VictronBatteryInverterImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	protected Config config;
 
@@ -134,13 +132,9 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 		return "SoC: " + this.getSoc();
 	}
 
-	/**
-	 * Uses Info Log for further debug features.
-	 */
-	@Override
-	protected void logDebug(Logger log, String message) {
+	private void logDebug(String format, Object... args) {
 		if (this.config.debugMode()) {
-			this.logInfo(this.log, message);
+			this.log.info(format, args);
 		}
 	}
 
@@ -152,7 +146,7 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 
 	private void checkSocControllers() {
 		if (this.ess == null) {
-			this.logDebug(this.log, "No Controller active on ESS, exiting.");
+			this.logDebug("No Controller active on ESS, exiting.");
 			this.minSocPercentage = 0;
 			this.maxSocPercentage = 100;
 			return;
@@ -162,8 +156,8 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 				this.ctrlEmergencyCapacityReserves);
 		this.maxSocPercentage = 100; // Default max SoC
 
-		this.logDebug(this.log, "checkSocControllers: MinSoC set to " + this.minSocPercentage + ", MaxSoC set to "
-				+ this.maxSocPercentage);
+		this.logDebug("checkSocControllers: MinSoC set to {}, MaxSoC set to {}", this.minSocPercentage,
+				this.maxSocPercentage);
 	}
 
 	private void installListener() {
@@ -177,7 +171,7 @@ public class VictronBatteryImpl extends AbstractOpenemsModbusComponent
 			return;
 		}
 		if (capacityAh < 0) {
-			this.logError(this.log, "Invalid battery capacity received: " + capacityAh + " Ah.");
+			this.log.error("Invalid battery capacity received: {} Ah.", capacityAh);
 			return;
 		}
 
