@@ -178,15 +178,17 @@ export class ScheduleStateAndPriceChartComponent extends AbstractHistoryChart im
             const opacity = preparedDataset.type === "line" ? 0.2 : 0.5;
 
             if (preparedDataset.backgroundColor != null) {
-                preparedDataset.backgroundColor =
-                    ColorUtils.changeOpacityFromRGBA(preparedDataset.backgroundColor.toString(), opacity) ??
-                    preparedDataset.backgroundColor;
+                preparedDataset.backgroundColor = ColorUtils.changeOpacityFromRGBA(
+                    preparedDataset.backgroundColor.toString(),
+                    opacity,
+                );
             }
 
             if (preparedDataset.borderColor != null) {
-                preparedDataset.borderColor =
-                    ColorUtils.changeOpacityFromRGBA(preparedDataset.borderColor.toString(), 1) ??
-                    preparedDataset.borderColor;
+                preparedDataset.borderColor = ColorUtils.changeOpacityFromRGBA(
+                    preparedDataset.borderColor.toString(),
+                    1,
+                );
             }
 
             if (preparedDataset.label === this.translate.instant("GENERAL.GRID_BUY_ADVANCED")) {
@@ -259,8 +261,7 @@ export class ScheduleStateAndPriceChartComponent extends AbstractHistoryChart im
                 }
 
                 return {
-                    borderColor:
-                        ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1) ?? backgroundColor.toString(),
+                    borderColor: ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1),
                     backgroundColor: backgroundColor.toString(),
                 };
             };

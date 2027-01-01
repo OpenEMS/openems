@@ -276,15 +276,14 @@ export class NewNavigationPredictionChartComponent extends AbstractHistoryChart 
                 yAxisID: ChartAxis.RIGHT,
                 backgroundColor:
                     preparedDataset.backgroundColor != null
-                        ? (ColorUtils.changeOpacityFromRGBA(
+                        ? ColorUtils.changeOpacityFromRGBA(
                               preparedDataset.backgroundColor.toString(),
                               preparedDataset.label === this.translate.instant("GENERAL.SOC") ? 0.05 : 0,
-                          ) ?? preparedDataset.backgroundColor)
+                          )
                         : preparedDataset.backgroundColor,
                 borderColor:
                     preparedDataset.borderColor != null
-                        ? (ColorUtils.changeOpacityFromRGBA(preparedDataset.borderColor.toString(), 1) ??
-                          preparedDataset.borderColor)
+                        ? ColorUtils.changeOpacityFromRGBA(preparedDataset.borderColor.toString(), 1)
                         : preparedDataset.borderColor,
             } as Chart.ChartDataset;
         });
@@ -352,8 +351,7 @@ export class NewNavigationPredictionChartComponent extends AbstractHistoryChart 
                 }
 
                 return {
-                    borderColor:
-                        ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1) ?? backgroundColor.toString(),
+                    borderColor: ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1),
                     backgroundColor: backgroundColor.toString(),
                 };
             };
