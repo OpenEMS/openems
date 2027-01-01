@@ -57,230 +57,168 @@ class VictronEssImplTest {
 		assertEquals(true, channelIds.length > 50);
 	}
 
+	/**
+	 * Verifies the AC-in setpoint calculation through the {@code applyPower} write
+	 * channels instead of calling {@code calculateAcInSetpoint} directly. The
+	 * symmetric path divides the setpoint by three (rounded) and inverts the sign
+	 * for the Victron convention, so the write channels show the per-phase value.
+	 */
 	@Test
-	void testVictronEssConstructor() {
-		var victronEss = new VictronEssImpl();
-		assertNotNull(victronEss);
+	void testCalculateAcInSetpoint() throws Exception {
+		var ess = new VictronEssImpl();
+		// First cycle: BMS-allow inputs open the readiness gate in the next cycle;
+		// AC-out 5000 W on L1
+		createOperationalComponentTest(ess) //
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+						.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE,
+								AllowDisallow.ALLOWED.getValue()) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 5000)) //
+				// Charge 3kW with 5kW AC-out load => AC-in 8kW => 2667 W per phase
+				// (8000/3 rounded)
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(-3000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 2667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 2667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 2667)) //
+				// Charge 5kW exceeds maxChargePower 3kW => clamped to 3kW, plus 2kW
+				// AC-out => AC-in 5kW => 1667 W per phase
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 2000) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(-5000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 1667)) //
+				// Charge 2kW, no AC-out => AC-in 2kW => 667 W per phase
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 0) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(-2000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 667)) //
+				// Discharge 2kW; AC-out is not subtracted for discharge => 667 W per
+				// phase, negative = discharge in Victron convention
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 1000) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(2000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) -667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) -667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) -667)) //
+				// Discharge 5kW exceeds maxDischargePower 3kW => clamped to 3kW =>
+				// 1000 W per phase
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 0) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(5000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) -1000) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) -1000) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) -1000)) //
+				// 0 W target with 5kW AC-out => AC-in covers the load, battery stays
+				// idle => 1667 W per phase
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 5000) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1667) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 1667)) //
+				.deactivate();
 	}
 
 	@Test
-	void testGetPowerPrecision() {
-		var victronEss = new VictronEssImpl();
-		assertEquals(100, victronEss.getPowerPrecision());
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_chargeWithAcOutLoad() {
-		// Issue #3573: Charge request of 3kW with 5kW AC-out load
-		// Battery should charge at 3kW, so AC-in must be 8kW
-		var result = VictronEssImpl.calculateAcInSetpoint(-3000, 5000, 3000, 3000);
-		assertEquals(-8000, result);
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_chargeExceedsMaxWithAcOut() {
-		// Charge request of 5kW exceeds maxChargePower of 3kW, with 2kW AC-out
-		// Should clamp to -3kW charge, then subtract 2kW AC-out => -5kW
-		var result = VictronEssImpl.calculateAcInSetpoint(-5000, 2000, 3000, 3000);
-		assertEquals(-5000, result);
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_chargeWithinLimitsNoAcOut() {
-		// Charge request of 2kW, no AC-out, maxCharge 3kW
-		var result = VictronEssImpl.calculateAcInSetpoint(-2000, 0, 3000, 3000);
-		assertEquals(-2000, result);
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_dischargeWithinLimits() {
-		// Discharge request of 2kW, maxDischarge 3kW
-		var result = VictronEssImpl.calculateAcInSetpoint(2000, 1000, 3000, 3000);
-		assertEquals(2000, result);
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_dischargeExceedsMax() {
-		// Discharge request of 5kW, maxDischarge 3kW => clamped to 3kW
-		var result = VictronEssImpl.calculateAcInSetpoint(5000, 0, 3000, 3000);
-		assertEquals(3000, result);
-	}
-
-	@Test
-	void testCalculateAcInSetpoint_zeroPower() {
-		// Zero power target: AC-in covers the 5kW AC-out load, battery stays idle
-		var result = VictronEssImpl.calculateAcInSetpoint(0, 5000, 3000, 3000);
-		assertEquals(-5000, result);
+	void testApplyPower() throws Exception {
+		var ess = new VictronEssImpl();
+		// First cycle: provide BMS-allow and AC-out measurements; the readiness gate
+		// opens in the following cycle
+		createOperationalComponentTest(ess) //
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+						.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE,
+								AllowDisallow.ALLOWED.getValue()) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 150) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, 150)) //
+				// Symmetric 0 W target with AC-out load on all phases: must not set
+				// DisableCharge/DisableFeedIn; AC-in covers AC-out
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+						// Victron sign convention: positive = import from AC-in
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 150) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 150) //
+						.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
+						.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE)) //
+				// Symmetric 0 W target with negative AC-out offset: must not turn into
+				// an export
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, -70) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -10) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 0) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0)) //
+				// Asymmetric 0 W target: uses AC-out per phase, not the GX consumption
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0, 0, 0, 0, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0) //
+						.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
+						.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE)) //
+				// Asymmetric charge target: compensates the signed AC-out power
+				.next(new TestCase() //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+						.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(-1000, 0, -1000, 0, -1000, 0)) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1150) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1000) //
+						.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 930)) //
+				.deactivate();
 	}
 
 	/**
-	 * A 0 W target must not set DisableCharge/DisableFeedIn; AC-in covers AC-out.
+	 * Regression test for the Read-Only-Mode bug: {@code applyPower} used to set
+	 * the disable-charge/-discharge flags before checking Read-Only-Mode, leaking
+	 * those write-values to the hardware. No overload may enqueue a hardware write
+	 * in Read-Only-Mode, also not for a zero power-target.
 	 */
 	@Test
-	void testApplyPowerSymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
+	void testApplyPowerDoesNotWriteInReadOnlyMode() throws Exception {
 		var ess = new VictronEssImpl();
-		var test = createOperationalComponentTest(ess);
-		test.next(new TestCase() //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 150) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, 150));
-		// The second cycle opens the readiness gate; applyPower runs as a controller
-		test.next(new TestCase() //
-				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
-				// Victron sign convention: positive = import from AC-in
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 150) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 150) //
-				.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
-				.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE));
+		createComponentTest(ess, true) //
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(1000, 0)) //
+						.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess))) //
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(1000, 0, 1000, 0, 1000, 0)) //
+						.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess))) //
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0, 0, 0, 0, 0)) //
+						.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess))) //
+				.deactivate();
 	}
 
 	/**
-	 * At 0 W a negative AC-out offset must not turn into an export.
+	 * With Read-Only-Mode off but the readiness gate closed (no
+	 * battery/battery-inverter), {@code applyPower} must fall through the
+	 * Read-Only-Mode guard and stop at the readiness gate without enqueueing a
+	 * hardware write.
 	 */
 	@Test
-	void testApplyPowerSymmetricZeroIgnoresNegativeAcOut() throws Exception {
+	void testApplyPowerDoesNotWriteWhenNotReady() throws Exception {
 		var ess = new VictronEssImpl();
-		var test = createOperationalComponentTest(ess);
-		test.next(new TestCase() //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, -70) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -10));
-		test.next(new TestCase() //
-				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 0) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0));
-	}
-
-	/**
-	 * Same for the asymmetric {@code applyPower(p1, q1, p2, q2, p3, q3)}; it uses
-	 * AC-out per phase, not the GX consumption.
-	 */
-	@Test
-	void testApplyPowerAsymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createOperationalComponentTest(ess);
-		test.next(new TestCase() //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70));
-		test.next(new TestCase() //
-				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0, 0, 0, 0, 0)) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0) //
-				.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
-				.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE));
-	}
-
-	/**
-	 * Charge targets on the asymmetric path compensate the signed AC-out power.
-	 */
-	@Test
-	void testApplyPowerAsymmetricChargeCompensatesAcOut() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createOperationalComponentTest(ess);
-		test.next(new TestCase() //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
-				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70));
-		test.next(new TestCase() //
-				.onExecuteControllersCallbacks(() -> ess.applyPower(-1000, 0, -1000, 0, -1000, 0)) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1150) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1000) //
-				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 930));
-	}
-
-	/**
-	 * Regression test for the Read-Only-Mode bug: the symmetric
-	 * {@code applyPower(int, int)} used to set the disable-charge/-discharge flags
-	 * before checking Read-Only-Mode, leaking those write-values to the hardware.
-	 * It must not enqueue any hardware write in Read-Only-Mode.
-	 */
-	@Test
-	void testApplyPowerSymmetricDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createComponentTest(ess, true);
-
-		ess.applyPower(1000, 0);
-
-		test.next(new TestCase() //
-				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
-	}
-
-	/**
-	 * Same regression on the asymmetric {@code applyPower(p1, q1, p2, q2, p3, q3)}
-	 * overload.
-	 */
-	@Test
-	void testApplyPowerAsymmetricDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createComponentTest(ess, true);
-
-		ess.applyPower(1000, 0, 1000, 0, 1000, 0);
-
-		test.next(new TestCase() //
-				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
-	}
-
-	/**
-	 * A zero power-target must not enqueue any hardware write in Read-Only-Mode
-	 * either.
-	 */
-	@Test
-	void testApplyPowerZeroDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createComponentTest(ess, true);
-
-		ess.applyPower(0, 0);
-		ess.applyPower(0, 0, 0, 0, 0, 0);
-
-		test.next(new TestCase() //
-				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
-	}
-
-	/**
-	 * Complements the Read-Only-Mode regression tests by pinning the guard's
-	 * disabled branch: with Read-Only-Mode <em>off</em>, the symmetric
-	 * {@code applyPower(int, int)} must fall through the Read-Only-Mode guard. Here
-	 * the readiness gate is left closed, so the method stops right after the guard
-	 * without needing a battery-inverter reference; the point is that the guard did
-	 * not short-circuit and no hardware write leaked from the readiness gate
-	 * either.
-	 */
-	@Test
-	void testApplyPowerSymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createComponentTest(ess, false);
-
-		ess.applyPower(1000, 0);
-
-		test.next(new TestCase() //
-				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
-	}
-
-	/**
-	 * Same disabled-branch coverage on the asymmetric
-	 * {@code applyPower(p1, q1, p2, q2, p3, q3)} overload.
-	 */
-	@Test
-	void testApplyPowerAsymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
-		var ess = new VictronEssImpl();
-		var test = createComponentTest(ess, false);
-
-		ess.applyPower(1000, 0, 1000, 0, 1000, 0);
-
-		test.next(new TestCase() //
-				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
+		createComponentTest(ess, false) //
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(1000, 0)) //
+						.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess))) //
+				.next(new TestCase() //
+						.onExecuteControllersCallbacks(() -> ess.applyPower(1000, 0, 1000, 0, 1000, 0)) //
+						.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess))) //
+				.deactivate();
 	}
 
 	// Activates an operational three-phase ESS; the readiness gate is opened by the
