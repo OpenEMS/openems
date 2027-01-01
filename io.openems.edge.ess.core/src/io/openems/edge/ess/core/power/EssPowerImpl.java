@@ -26,7 +26,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -62,7 +61,7 @@ import io.openems.edge.ess.power.api.Relationship;
 })
 public class EssPowerImpl extends AbstractOpenemsComponent implements EssPower, OpenemsComponent, EventHandler, Power {
 
-	private final Logger log = LoggerFactory.getLogger(EssPowerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final List<ManagedSymmetricEss> esss = new CopyOnWriteArrayList<>();
 	private final Map<String, Filter> filters = new HashMap<>();
 
@@ -201,15 +200,8 @@ public class EssPowerImpl extends AbstractOpenemsComponent implements EssPower, 
 			}
 
 		} catch (Exception e) {
-			this.logError(this.log,
-					"Error during handleEvent(). " + e.getClass().getSimpleName() + ": " + e.getMessage());
-			e.printStackTrace();
+			this.log.error("Error during handleEvent(). {}: {}", e.getClass().getSimpleName(), e.getMessage(), e);
 		}
-	}
-
-	@Override
-	protected void logError(Logger log, String message) {
-		super.logError(log, message);
 	}
 
 	@Override

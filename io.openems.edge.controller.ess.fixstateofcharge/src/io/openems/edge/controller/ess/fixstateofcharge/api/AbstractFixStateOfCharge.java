@@ -19,7 +19,6 @@ import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Modified;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Stopwatch;
 
@@ -51,6 +50,7 @@ public abstract class AbstractFixStateOfCharge extends AbstractOpenemsComponent
 
 	private static final long INFO_DISPLAY_TIME = 1; // h
 
+	private final Logger log = OpenemsComponent.getComponentLogger(AbstractFixStateOfCharge.class, this);
 	private final StateMachine stateMachine = new StateMachine(State.IDLE);
 
 	private RampFilter rampFilter = new RampFilter();
@@ -94,8 +94,6 @@ public abstract class AbstractFixStateOfCharge extends AbstractOpenemsComponent
 	 * Stopwatch started when target SoC reached.
 	 */
 	private final Stopwatch stopwatch = Stopwatch.createUnstarted();
-
-	private final Logger log = LoggerFactory.getLogger(AbstractFixStateOfCharge.class);
 
 	private ConfigProperties config;
 
@@ -199,7 +197,7 @@ public abstract class AbstractFixStateOfCharge extends AbstractOpenemsComponent
 
 		} catch (OpenemsNamedException e) {
 			this.channel(Controller.ChannelId.RUN_FAILED).setNextValue(true);
-			this.logError(this.log, "StateMachine failed: " + e.getMessage());
+			this.log.error("StateMachine failed: " + e.getMessage());
 		}
 
 		setValue(this, FixStateOfCharge.ChannelId.CTRL_IS_IN_REFERENCE_CYCLE,
@@ -337,7 +335,7 @@ public abstract class AbstractFixStateOfCharge extends AbstractOpenemsComponent
 		try {
 			var pid = this.servicePid();
 			if (pid.isEmpty()) {
-				this.logInfo(this.log, "PID of " + this.id() + " is Empty");
+				this.log.info("PID of {} is Empty", this.id());
 				return;
 			}
 			c = this.getConfigurationAdmin().getConfiguration(pid, "?");
@@ -349,7 +347,7 @@ public abstract class AbstractFixStateOfCharge extends AbstractOpenemsComponent
 				c.update(properties);
 			}
 		} catch (IOException | SecurityException e) {
-			this.logError(this.log, "ERROR: " + e.getMessage());
+			this.log.error("ERROR: " + e.getMessage());
 		}
 	}
 

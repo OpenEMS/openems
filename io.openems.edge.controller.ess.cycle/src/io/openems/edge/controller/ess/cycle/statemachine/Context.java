@@ -9,7 +9,6 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.edge.common.statemachine.AbstractContext;
 import io.openems.edge.controller.ess.cycle.Config;
@@ -28,7 +27,7 @@ public class Context extends AbstractContext<ControllerEssCycleImpl> {
 	protected final Clock clock;
 	protected final LocalDateTime startTime;
 
-	private final Logger log = LoggerFactory.getLogger(Context.class);
+	private final Logger log = getLogger(Context.class);
 
 	public Context(ControllerEssCycleImpl parent, Config config, Clock clock, ManagedSymmetricEss ess,
 			LocalDateTime startTime) {
@@ -103,7 +102,7 @@ public class Context extends AbstractContext<ControllerEssCycleImpl> {
 			controller.getProcessFinished().set(false);
 			return nextState;
 		}
-		this.logInfo(this.log, "Awaiting hysteresis for changing from [" + currentState + "] to [" + nextState + "]");
+		this.log.info("Awaiting hysteresis for changing from [{}] to [{}]", currentState, nextState);
 		return currentState;
 	}
 

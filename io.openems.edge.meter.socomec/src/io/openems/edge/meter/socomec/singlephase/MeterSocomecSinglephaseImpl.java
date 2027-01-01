@@ -19,7 +19,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsException;
@@ -50,7 +49,7 @@ import io.openems.edge.meter.socomec.SocomecMeter;
 public class MeterSocomecSinglephaseImpl extends AbstractSocomecMeter implements MeterSocomecSinglephase, SocomecMeter,
 		SinglePhaseMeter, ElectricityMeter, ModbusComponent, OpenemsComponent, ModbusSlave {
 
-	private final Logger log = LoggerFactory.getLogger(MeterSocomecSinglephaseImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Override
 	@Reference(//
@@ -197,7 +196,7 @@ public class MeterSocomecSinglephaseImpl extends AbstractSocomecMeter implements
 	}
 
 	private void thisIsNotASinglePhaseMeter() {
-		this.logError(this.log, "This is not a singlephase meter!");
+		this.log.error("This is not a singlephase meter!");
 		this.channel(MeterSocomecSinglephase.ChannelId.NOT_A_SINGLEPHASE_METER).setNextValue(true);
 	}
 

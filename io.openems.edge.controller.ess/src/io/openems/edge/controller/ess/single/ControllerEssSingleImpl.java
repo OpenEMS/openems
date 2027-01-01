@@ -31,7 +31,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableMap;
@@ -84,7 +83,7 @@ import io.openems.edge.ess.controller.api.SetPointControllerEnergyScheduleHandle
 public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements OpenemsComponent, Controller,
 		EventHandler, ControllerEssSingle, EnergySchedulable, ComponentJsonApi {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssSingleImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Config config;
 	private volatile boolean isBetaEnabled = false;
@@ -292,8 +291,8 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 			this.persistUserEvents(StoredUserEvent.GenericPayload.serializer(), User.INTERNAL, updatedTasks,
 					"ControllerEssSingleImpl::onUserEventCompleted()");
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log,
-					"Failed to remove completed user events [" + taskUids + "] from configuration: " + e.getMessage());
+			this.log.warn("Failed to remove completed user events [{}] from configuration: {}", //
+					taskUids, e.getMessage());
 		}
 	}
 
@@ -307,7 +306,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	@Override
 	public void handleEvent(Event event) {
-		if (!this.isActive || !this.ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!this.isActive || !this.ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			this.powerFlow = null;
 			return;
 		}
@@ -331,7 +330,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 		final Integer gridActivePower = this.sum.getGridActivePower().get();
 
 		if (essActivePower == null || gridActivePower == null) {
-			this.logWarn(this.log, "Cannot initialize power flow: essActivePower or gridActivePower not available");
+			this.log.warn("Cannot initialize power flow: essActivePower or gridActivePower not available");
 			this.powerFlow = new PowerFlow();
 			return;
 		}
@@ -365,7 +364,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	private void runBefore() {
 		if (this.powerFlow == null) {
-			this.logWarn(this.log, "Skip runBefore(): powerFlow not initialized");
+			this.log.warn("Skip runBefore(): powerFlow not initialized");
 			return;
 		}
 
@@ -400,7 +399,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	@Override
 	public void run() throws OpenemsNamedException {
-		if (this.powerFlow == null || !this.isActive || !this.ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (this.powerFlow == null || !this.isActive || !this.ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 
@@ -599,7 +598,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 		final var controller = this.setPointControllers.getActiveController(mode);
 		if (controller == null) {
-			this.logWarn(this.log, "No active setpoint controller for mode [" + mode + "]");
+			this.log.warn("No active setpoint controller for mode [{}]", mode);
 			return null;
 		}
 
@@ -650,12 +649,12 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 			return ((EssController.WithSetPoint<EssController.OptimizationContext, ?>) controller).getSetPoint(mode,
 					optimizationContext);
 		} catch (ClassCastException e) {
-			this.logWarn(this.log, String.format("OptimizationContext type mismatch for controller [%s] and mode [%s]",
+			this.log.warn(String.format("OptimizationContext type mismatch for controller [%s] and mode [%s]",
 					controller.id(), mode));
 			this.log.warn("Exception stacktrace", e);
 			return controller.getSetPoint(mode, null);
 		} catch (Exception e) {
-			this.logWarn(this.log,
+			this.log.warn(
 					String.format("Failed to resolve ESS active power setpoint for controller [%s] in mode [%s]: %s",
 							controller.id(), mode, e.getMessage()));
 			this.log.warn("Exception stacktrace", e);
@@ -665,7 +664,7 @@ public class ControllerEssSingleImpl extends AbstractOpenemsComponent implements
 
 	private void logTrace(Supplier<String> messageSupplier) {
 		if (this.config != null && this.config.logVerbosity() == LogVerbosity.TRACE) {
-			this.logInfo(this.log, messageSupplier.get());
+			this.log.info(messageSupplier.get());
 		}
 	}
 

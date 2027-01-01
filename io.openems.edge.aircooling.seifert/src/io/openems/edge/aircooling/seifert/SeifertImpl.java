@@ -16,7 +16,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -48,7 +47,7 @@ import io.openems.edge.common.taskmanager.Priority;
 public class SeifertImpl extends AbstractOpenemsModbusComponent
 		implements Seifert, EventHandler, OpenemsComponent, ModbusComponent {
 
-	private final Logger log = LoggerFactory.getLogger(SeifertImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Config config = null;
 
@@ -163,7 +162,7 @@ public class SeifertImpl extends AbstractOpenemsModbusComponent
 			setWriteValueIfNotRead(getSetHighTempAlarmSetpointChannel(), this.config.highTempAlarmSetpoint());
 			setWriteValueIfNotRead(getSetLowTempAlarmSetpointChannel(), this.config.lowTempAlarmSetpoint());
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "The temperatures could not be updated. " + e.getMessage());
+			this.log.warn("The temperatures could not be updated. " + e.getMessage());
 		}
 	}
 
@@ -171,8 +170,7 @@ public class SeifertImpl extends AbstractOpenemsModbusComponent
 		try {
 			setWriteValueIfNotRead(getSetEnableTempUnitChannel(), false);
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log,
-					"The temperature unit for modbus table and display could not be updated. " + e.getMessage());
+			this.log.warn("The temperature unit for modbus table and display could not be updated. " + e.getMessage());
 		}
 	}
 

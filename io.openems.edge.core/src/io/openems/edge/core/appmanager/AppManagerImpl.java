@@ -37,7 +37,6 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Streams;
 import com.google.gson.JsonArray;
@@ -93,7 +92,7 @@ import io.openems.edge.core.appmanager.validator.Validator;
 		})
 public class AppManagerImpl extends AbstractOpenemsComponent implements AppManager, OpenemsComponent, ComponentJsonApi {
 
-	private final Logger log = LoggerFactory.getLogger(AppManagerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(AppManagerImpl.class, this);
 
 	@Reference
 	private AppValidateWorker appValidateWorker;
@@ -339,7 +338,7 @@ public class AppManagerImpl extends AbstractOpenemsComponent implements AppManag
 							|| instApps.stream().anyMatch(t -> this.lastUpdate.deletedApps.stream() //
 									.anyMatch(o -> o.equals(t))))) {
 				// the last update was not applied
-				this.logWarn(this.log, "Modified AppManager config properties directly. " //
+				this.log.warn("Modified AppManager config properties directly. " //
 						+ "If there was an installation/modification/deinstallation of an App " //
 						+ "running there might be lost configuration changes. Expected: " //
 						+ "Installed/Modified: " //

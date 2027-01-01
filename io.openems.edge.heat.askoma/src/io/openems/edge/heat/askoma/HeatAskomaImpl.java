@@ -21,7 +21,6 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar;
@@ -76,7 +75,7 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 
 	public static final String FACTORY_ID = "Heat.Askoma";
 
-	private final Logger log = LoggerFactory.getLogger(HeatAskomaImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	// gets the total energy consumption in kWh
 	private final CalculateEnergyFromPower totalEnergy = new CalculateEnergyFromPower(this,
@@ -252,8 +251,7 @@ public class HeatAskomaImpl extends AbstractOpenemsModbusComponent
 		try {
 			setWriteValueIfNotRead(targetActivePowerChannel, requestedActivePower);
 		} catch (OpenemsNamedException e) {
-			this.logError(this.log,
-					"Unable to set TARGET_GRID_ACTIVE_POWER to [" + requestedActivePower + "]: " + e.getMessage());
+			this.log.error("Unable to set TARGET_GRID_ACTIVE_POWER to [{}]: {}", requestedActivePower, e.getMessage());
 		}
 	}
 

@@ -22,7 +22,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonObject;
 
@@ -58,7 +57,7 @@ public class IoShellyPro2PmTerminalImpl extends AbstractOpenemsComponent
 		implements IoShellyPro2PmTerminal, ShellyMeteredSwitch, ShellySwitch, SinglePhaseMeter, ElectricityMeter,
 		DigitalOutput, TimedataProvider, OpenemsComponent, EventHandler {
 
-	private final Logger log = LoggerFactory.getLogger(IoShellyPro2PmTerminalImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private ShellyMeteredSwitchHandler handler;
 
@@ -142,7 +141,7 @@ public class IoShellyPro2PmTerminalImpl extends AbstractOpenemsComponent
 			}
 			}
 		} catch (Exception ex) {
-			this.logWarn(this.log, "Error while processing shelly status: " + ex.getMessage());
+			this.log.warn("Error while processing shelly status: " + ex.getMessage());
 			this.handler.resetSwitchData();
 		}
 	};

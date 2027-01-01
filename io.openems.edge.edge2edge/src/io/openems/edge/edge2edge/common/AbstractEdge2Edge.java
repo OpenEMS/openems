@@ -19,7 +19,6 @@ import org.osgi.service.cm.ConfigurationAdmin;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Deactivate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsException;
@@ -56,7 +55,7 @@ import io.openems.edge.common.taskmanager.Priority;
 public abstract class AbstractEdge2Edge extends AbstractOpenemsModbusComponent
 		implements Edge2Edge, ModbusComponent, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(AbstractEdge2Edge.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(AbstractEdge2Edge.class, this);
 
 	private final List<Function<AccessMode, ModbusSlaveNatureTable>> modbusSlaveNatureTableMethods;
 	private final ModbusProtocol modbusProtocol;
@@ -100,7 +99,7 @@ public abstract class AbstractEdge2Edge extends AbstractOpenemsModbusComponent
 								.whenComplete((startAddress, e1) -> {
 									if (e1 != null) {
 										this._setMappingRemoteProtocolFault(true);
-										e1.printStackTrace();
+										this.log.error(e1.getMessage(), e1);
 										return;
 									}
 
@@ -109,12 +108,12 @@ public abstract class AbstractEdge2Edge extends AbstractOpenemsModbusComponent
 										if (e2 != null) {
 											this._setMappingRemoteProtocolFault(true);
 											// TODO restart with timeout finding the component block on exception
-											e2.printStackTrace();
+											this.log.error(e2.getMessage(), e2);
 											return;
 										}
 
 										this._setMappingRemoteProtocolFault(false);
-										this.logInfo(this.log, "Finished reading remote Modbus/TCP protocol");
+										this.log.info("Finished reading remote Modbus/TCP protocol");
 									});
 								});
 					});
@@ -180,8 +179,7 @@ public abstract class AbstractEdge2Edge extends AbstractOpenemsModbusComponent
 								new OpenemsException("Unable to find remote Component with ID " + componentId));
 					}
 					if (remoteComponentId.equals(componentId)) {
-						this.logInfo(this.log,
-								"Found Remote-Component '" + componentId + "' on address " + startAddress);
+						this.log.info("Found Remote-Component '{}' on address {}", componentId, startAddress);
 						result.complete(startAddress);
 						return;
 					}
@@ -456,8 +454,8 @@ public abstract class AbstractEdge2Edge extends AbstractOpenemsModbusComponent
 
 					readElementOnce(FC3, this.modbusProtocol, ModbusUtils::doNotRetry,
 							new UnsignedWordElement(startAddress + 1)).thenAccept(lengthOfNatureBlock -> {
-								this.logInfo(this.log, "Found Remote-Nature '0x" + Integer.toHexString(hash & 0xffff)
-										+ "' on address " + startAddress);
+								this.log.info("Found Remote-Nature '0x{}' on address {}",
+										Integer.toHexString(hash & 0xffff), startAddress);
 								// TODO get Remote-Nature name from this.modbusSlaveNatureTableMethods
 								natureStartAddresses.put(startAddress, hash);
 

@@ -30,7 +30,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.serialization.EmptyObject;
@@ -81,7 +80,7 @@ public class HydacImpl extends AbstractOpenemsModbusComponent
 
 	private static final int MODBUS_UNIT_ID = 1;
 
-	private final Logger log = LoggerFactory.getLogger(HydacImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final StateMachine stateMachine = new StateMachine(StateMachine.State.WAIT_FOR_TARGET);
 
 	private Config config;
@@ -245,7 +244,7 @@ public class HydacImpl extends AbstractOpenemsModbusComponent
 			setValue(this, RUN_FAILED, false);
 		} catch (RuntimeException | OpenemsNamedException e) {
 			setValue(this, RUN_FAILED, true);
-			this.logError(this.log, "StateMachine failed: " + e.getMessage());
+			this.log.error("StateMachine failed: " + e.getMessage());
 		}
 	}
 
@@ -254,7 +253,7 @@ public class HydacImpl extends AbstractOpenemsModbusComponent
 			ChannelUtils.setWriteValueIfNotRead((IntegerWriteChannel) this.getCoolingCircuit1SetPointChannel(),
 					(Integer) (this.config.temperatureSetpoint() / 100));
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "The cooling unit temperatures can not be updated" + e.getMessage());
+			this.log.warn("The cooling unit temperatures can not be updated" + e.getMessage());
 		}
 	}
 
@@ -284,10 +283,10 @@ public class HydacImpl extends AbstractOpenemsModbusComponent
 
 	protected void clearCoolingUnitErrors() {
 		this.setClearError(true);
-		this.logInfo(this.log, "Clearing Hydac Errors.");
+		this.log.info("Clearing Hydac Errors.");
 		CompletableFuture.runAsync(() -> {
 			this.setClearError(false); //
-			this.logInfo(this.log, "Clearing Hydac Errors done."); //
+			this.log.info("Clearing Hydac Errors done."); //
 		}, CompletableFuture.delayedExecutor(5, TimeUnit.SECONDS));
 	}
 

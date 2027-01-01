@@ -14,7 +14,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Stopwatch;
 
@@ -35,7 +34,7 @@ import io.openems.edge.ess.api.ManagedSymmetricEss;
 public class ControllerEssMinimumDischargePowerImpl extends AbstractOpenemsComponent
 		implements ControllerEssMinimumDischargePower, Controller, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssMinimumDischargePowerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private ComponentManager componentManager;
@@ -69,7 +68,7 @@ public class ControllerEssMinimumDischargePowerImpl extends AbstractOpenemsCompo
 		final ManagedSymmetricEss ess = this.componentManager.getComponent(this.config.ess_id());
 
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 
@@ -77,8 +76,7 @@ public class ControllerEssMinimumDischargePowerImpl extends AbstractOpenemsCompo
 			int essActivePower = ess.getActivePower().getOrError();
 			if (essActivePower >= this.config.activateDischargePower()) {
 				this.stopwatch.start();
-				this.logInfo(this.log,
-						"Started the stopwatch. Trying to discharge with " + this.config.minDischargePower());
+				this.log.info("Started the stopwatch. Trying to discharge with " + this.config.minDischargePower());
 			}
 			this.channel(ControllerEssMinimumDischargePower.ChannelId.TIME_PASSED)
 					.setNextValue(this.stopwatch.elapsed(TimeUnit.SECONDS));
@@ -104,8 +102,8 @@ public class ControllerEssMinimumDischargePowerImpl extends AbstractOpenemsCompo
 					this.config.minDischargePower());
 
 		} catch (OpenemsException e) {
-			this.logWarn(this.log, e.getMessage());
-			this.logInfo(this.log, "Make sure that the controller is running before balancing or peakshaving.");
+			this.log.warn(e.getMessage());
+			this.log.info("Make sure that the controller is running before balancing or peakshaving.");
 		}
 	}
 }

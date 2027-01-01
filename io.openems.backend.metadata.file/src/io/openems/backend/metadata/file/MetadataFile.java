@@ -108,7 +108,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 
 	@Activate
 	private void activate(Config config) {
-		this.log.info("Activate [path=" + config.path() + "]");
+		this.log.info("Activate [path={}]", config.path());
 		this.path = config.path();
 
 		// Read the data async
@@ -178,7 +178,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 					sb.append(line);
 				}
 			} catch (IOException e) {
-				this.log.warn("Unable to read file [" + this.path + "]: " + e.getMessage(), e);
+				this.log.warn("Unable to read file [{}]: {}", this.path, e.getMessage(), e);
 				return;
 			}
 
@@ -202,8 +202,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 					));
 				}
 			} catch (OpenemsNamedException e) {
-				this.log.warn("Unable to JSON-parse file [" + this.path + "]: " + e.getMessage());
-				this.log.warn(e.getMessage(), e);
+				this.log.warn("Unable to JSON-parse file [{}]: {}", this.path, e.getMessage(), e);
 				return;
 			}
 

@@ -29,7 +29,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -94,7 +93,7 @@ public class BatteryInverterSinexcelImpl extends AbstractOpenemsModbusComponent
 	private static final int MAX_CURRENT = 90; // [A]
 	private static final int MAX_TOPPING_CHARGE_VOLTAGE = 750;
 
-	private final Logger log = LoggerFactory.getLogger(BatteryInverterSinexcelImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final StateMachine stateMachine = new StateMachine(State.UNDEFINED);
 
 	private final CalculateEnergyFromPower calculateChargeEnergy = new CalculateEnergyFromPower(this,
@@ -175,7 +174,7 @@ public class BatteryInverterSinexcelImpl extends AbstractOpenemsModbusComponent
 
 		} catch (OpenemsNamedException e) {
 			this.channel(BatteryInverterSinexcel.ChannelId.RUN_FAILED).setNextValue(true);
-			this.logError(this.log, "StateMachine failed: " + e.getMessage());
+			this.log.error("StateMachine failed: " + e.getMessage());
 		}
 	}
 
@@ -206,9 +205,8 @@ public class BatteryInverterSinexcelImpl extends AbstractOpenemsModbusComponent
 			try {
 				channel.setNextWriteValue(newValue);
 			} catch (OpenemsNamedException e) {
-				this.logWarn(this.log, "Unable to update Channel [" + channel.address() + "] from [" + currentValue
-						+ "] to [" + newValue + "]");
-				e.printStackTrace();
+				this.log.warn("Unable to update Channel [{}] from [{}] to [{}]", //
+						channel.address(), currentValue, newValue, e);
 			}
 		}
 	}

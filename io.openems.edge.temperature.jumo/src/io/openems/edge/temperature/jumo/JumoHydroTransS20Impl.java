@@ -15,7 +15,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -41,7 +40,7 @@ import io.openems.edge.common.taskmanager.Priority;
 public class JumoHydroTransS20Impl extends AbstractOpenemsModbusComponent
 		implements JumoHydroTransS20, OpenemsComponent, ModbusComponent {
 
-	private final Logger log = LoggerFactory.getLogger(JumoHydroTransS20Impl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Override
 	@Reference(//
@@ -111,7 +110,7 @@ public class JumoHydroTransS20Impl extends AbstractOpenemsModbusComponent
 						setWriteValueIfNotRead(this.channel(JumoHydroTransS20.ChannelId.HUMIDITY_UNIT),
 								HumidityUnit.GRAM_PER_CUBIC_METER);
 					} catch (OpenemsNamedException e) {
-						this.logWarn(this.log, "Unable to set value [" + value + "] " + e.getMessage());
+						this.log.warn("Unable to set value [{}] {}", value, e.getMessage());
 					}
 				});
 	}

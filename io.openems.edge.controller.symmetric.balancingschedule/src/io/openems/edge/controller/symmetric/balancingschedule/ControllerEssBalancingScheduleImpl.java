@@ -17,7 +17,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonArray;
 
@@ -49,7 +48,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
 public class ControllerEssBalancingScheduleImpl extends AbstractOpenemsComponent
 		implements ControllerEssBalancingSchedule, Controller, OpenemsComponent, ComponentJsonApi {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssBalancingScheduleImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private ComponentManager componentManager;
@@ -86,8 +85,7 @@ public class ControllerEssBalancingScheduleImpl extends AbstractOpenemsComponent
 
 		} catch (OpenemsNamedException e) {
 			this._setScheduleParseFailed(true);
-			this.logError(this.log, "Unable to parse Schedule: " + e.getMessage());
-			e.printStackTrace();
+			this.log.error("Unable to parse Schedule: " + e.getMessage(), e);
 		}
 	}
 
@@ -125,7 +123,7 @@ public class ControllerEssBalancingScheduleImpl extends AbstractOpenemsComponent
 		int gridConnSetPoint = gridConnSetPointOpt.get();
 
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!this.ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!this.ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 

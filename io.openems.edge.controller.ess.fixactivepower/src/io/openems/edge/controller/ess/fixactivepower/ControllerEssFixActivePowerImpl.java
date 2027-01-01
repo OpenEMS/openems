@@ -26,7 +26,6 @@ import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -65,7 +64,7 @@ public class ControllerEssFixActivePowerImpl extends AbstractOpenemsComponent
 	private static final Relationship DEFAULT_RELATIONSHIP = EQUALS;
 	private static final Phase.SingleOrAllPhase DEFAULT_PHASE = Phase.SingleOrAllPhase.ALL;
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssFixActivePowerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private final AtomicBoolean isActive = new AtomicBoolean(false);
 	private final CalculateActiveTime calculateCumulatedActiveTime = new CalculateActiveTime(this,
@@ -238,8 +237,8 @@ public class ControllerEssFixActivePowerImpl extends AbstractOpenemsComponent
 			try {
 				this.applyPowerConstraint(powerTarget, limitedRequest.limitedByMetaLimit());
 			} catch (OpenemsNamedException e) {
-				this.logWarn(this.log,
-						"Failed to apply power constraint for target " + powerTarget.power() + " W:" + e.getMessage());
+				this.log.warn("Failed to apply power constraint for target {} W:{}", //
+						powerTarget.power(), e.getMessage());
 			}
 		}
 		this.setInformationChannels(powerTarget, limitedRequest.limitedByEssHardware(),
@@ -271,7 +270,7 @@ public class ControllerEssFixActivePowerImpl extends AbstractOpenemsComponent
 			configuration.update(properties);
 		} catch (IOException | SecurityException e) {
 			// Keep cycle deterministic; component will retry next cycle if needed.
-			this.logWarn(this.log, "Failed to reset the property mode to " + requiredValue + ": " + e.getMessage());
+			this.log.warn("Failed to reset the property mode to {}: {}", requiredValue, e.getMessage());
 		}
 	}
 
@@ -304,8 +303,7 @@ public class ControllerEssFixActivePowerImpl extends AbstractOpenemsComponent
 			configuration.update(properties);
 		} catch (IOException | SecurityException e) {
 			// Keep cycle deterministic; component will retry next cycle if needed.
-			this.logWarn(this.log,
-					"Failed to reset the property ignoreSystemLimitsPermissionsOnce to false: " + e.getMessage());
+			this.log.warn("Failed to reset the property ignoreSystemLimitsPermissionsOnce to false: " + e.getMessage());
 		}
 	}
 

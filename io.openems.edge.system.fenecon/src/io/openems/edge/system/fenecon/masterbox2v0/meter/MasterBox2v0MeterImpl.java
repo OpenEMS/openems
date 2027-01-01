@@ -20,7 +20,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsException;
@@ -53,7 +52,7 @@ import io.openems.edge.timedata.api.utils.CalculateEnergyFromPower;
 public class MasterBox2v0MeterImpl extends AbstractOpenemsComponent implements MasterBox2v0Meter, OpenemsComponent,
 		EventHandler, ElectricityMeter, TimedataProvider, MasterBoxModbusComponent, ModbusSlave {
 
-	private final Logger log = LoggerFactory.getLogger(MasterBox2v0MeterImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference(//
 			policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, //
@@ -105,7 +104,7 @@ public class MasterBox2v0MeterImpl extends AbstractOpenemsComponent implements M
 			try {
 				this.setChannels();
 			} catch (Exception e) {
-				this.logWarn(this.log, "Cannot set the MasterBox Meter Channels");
+				this.log.warn("Cannot set the MasterBox Meter Channels");
 			}
 			this.calculateEnergy();
 		}

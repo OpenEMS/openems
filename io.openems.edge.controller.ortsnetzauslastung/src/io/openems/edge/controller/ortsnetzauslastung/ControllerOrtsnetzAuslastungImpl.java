@@ -35,7 +35,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.OpenemsConstants;
 import io.openems.common.bridge.http.api.BridgeHttp;
@@ -90,7 +89,7 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 	 */
 	private static final int MAX_BATTERY_CAPACITY = 150_000; // [Wh]
 
-	private final Logger log = LoggerFactory.getLogger(ControllerOrtsnetzAuslastungImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private BridgeHttpFactory httpBridgeFactory;
@@ -189,7 +188,7 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 		try {
 			data = this.collectData(now, coordinates, meter);
 		} catch (RuntimeException e) {
-			this.logWarn(this.log, "Unable to collect data: " + e.getMessage());
+			this.log.warn("Unable to collect data: " + e.getMessage());
 			setValue(this, UNABLE_TO_SEND, true);
 			return;
 		} finally {
@@ -348,7 +347,7 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 		case HttpError.ResponseError e -> {
 			this.lastHttpResult = "HTTP:" + e.status;
 			if (e.status == HttpStatus.UNPROCESSABLE_ENTITY) {
-				this.logWarn(this.log, "Measurement rejected: " + e.body);
+				this.log.warn("Measurement rejected: " + e.body);
 			}
 			this.setRequestStates(//
 					e.status != HttpStatus.FORBIDDEN && e.status != HttpStatus.UNPROCESSABLE_ENTITY,
@@ -399,7 +398,7 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 						.orElse(null);
 			} catch (OpenemsNamedException | RuntimeException e) {
 				// The measurement was accepted; only the optional response is unreadable
-				this.logWarn(this.log, "Unable to parse response: " + e.getMessage());
+				this.log.warn("Unable to parse response: " + e.getMessage());
 			}
 		}
 

@@ -17,7 +17,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsException;
@@ -61,7 +60,7 @@ public class TouSpotTariffImpl extends AbstractTariffComponent implements TouSpo
 	@Reference
 	private ComponentManager componentManager;
 
-	private final Logger log = LoggerFactory.getLogger(TouSpotTariffImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final Consumer<TariffData> onNewSpotTariffDataFunc = this::onNewSpotTariffData;
 
 	private final BehaviorSubject<TariffData> tariffData = new BehaviorSubject<>(null);
@@ -120,7 +119,7 @@ public class TouSpotTariffImpl extends AbstractTariffComponent implements TouSpo
 				this.helper = new TouManualHelper(clock, schedule, 0.0);
 			}
 		} catch (OpenemsError.OpenemsNamedException e) {
-			this.logWarn(this.log, "Unable to parse Schedule: " + e.getMessage());
+			this.log.warn("Unable to parse Schedule: " + e.getMessage());
 			this.helper = EMPTY_TOU_MANUAL_HELPER;
 		}
 	}

@@ -15,7 +15,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -37,7 +36,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
 public class ControllerEssActivePowerVoltageCharacteristicImpl extends AbstractOpenemsComponent
 		implements ControllerEssActivePowerVoltageCharacteristic, Controller, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssActivePowerVoltageCharacteristicImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference(policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, //
 			target = "(&(id=${config.meter_id})(enabled=true))")
@@ -79,7 +78,7 @@ public class ControllerEssActivePowerVoltageCharacteristicImpl extends AbstractO
 	public void run() throws OpenemsNamedException {
 		var gridMode = this.ess.getGridMode();
 		if (gridMode.isUndefined()) {
-			this.logWarn(this.log, "Grid-Mode is [UNDEFINED]");
+			this.log.warn("Grid-Mode is [UNDEFINED]");
 		}
 		switch (gridMode) {
 		case ON_GRID:

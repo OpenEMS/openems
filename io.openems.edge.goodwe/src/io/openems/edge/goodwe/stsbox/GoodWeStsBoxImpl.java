@@ -24,7 +24,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -62,7 +61,7 @@ import io.openems.edge.goodwe.stsbox.update.GoodWeStsBoxUpdateable;
 public class GoodWeStsBoxImpl extends AbstractOpenemsModbusComponent
 		implements OpenemsComponent, GoodWeStsBox, ModbusComponent {
 
-	private final Logger log = LoggerFactory.getLogger(GoodWeStsBoxImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Config config;
 
@@ -224,7 +223,7 @@ public class GoodWeStsBoxImpl extends AbstractOpenemsModbusComponent
 
 		// validate charge SoC Start/End
 		if (this.config.chargeSocStart() >= this.config.chargeSocEnd()) {
-			this.logInfo(this.log, "Make sure Charge SOC Start should be lower than Charge SOC End");
+			this.log.info("Make sure Charge SOC Start should be lower than Charge SOC End");
 		}
 
 		// configureChannelsFromConfigValues

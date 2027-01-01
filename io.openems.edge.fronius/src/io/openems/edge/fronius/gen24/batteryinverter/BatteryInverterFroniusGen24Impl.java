@@ -21,7 +21,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -66,7 +65,7 @@ public class BatteryInverterFroniusGen24Impl extends AbstractSunSpecBatteryInver
 		implements BatteryInverterFroniusGen24, HybridManagedSymmetricBatteryInverter, ManagedSymmetricBatteryInverter,
 		SymmetricBatteryInverter, StartStoppable, ModbusComponent, TimedataProvider, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(BatteryInverterFroniusGen24Impl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private static final int READ_FROM_MODBUS_BLOCK = 1;
 
@@ -156,7 +155,7 @@ public class BatteryInverterFroniusGen24Impl extends AbstractSunSpecBatteryInver
 	@Override
 	protected void onSunSpecInitializationCompleted() {
 
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 
 		this.mapFirstPointToChannel(SymmetricBatteryInverter.ChannelId.ACTIVE_POWER, DIRECT_1_TO_1,
 				DefaultSunSpecModel.S103.W);
@@ -211,7 +210,7 @@ public class BatteryInverterFroniusGen24Impl extends AbstractSunSpecBatteryInver
 
 		if (!(battery instanceof FroniusGen24Battery froniusBattery)) {
 
-			this.log.warn("Unsupported battery type: {}", battery.getClass().getSimpleName());
+			this.log.warn("Unsupported battery type: " + battery.getClass().getSimpleName());
 
 			return;
 		}
@@ -233,17 +232,17 @@ public class BatteryInverterFroniusGen24Impl extends AbstractSunSpecBatteryInver
 
 			if (batteryPower > 0) {
 
-				this.log.info("Battery DISCHARGING with {} W " + "[charge={} W, discharge={} W]", batteryPower,
-						chargePower, dischargePower);
+				this.log.info("Battery DISCHARGING with {} W [charge={} W, discharge={} W]", //
+						batteryPower, chargePower, dischargePower);
 
 			} else if (batteryPower < 0) {
 
-				this.log.info("Battery CHARGING with {} W " + "[charge={} W, discharge={} W]", Math.abs(batteryPower),
-						chargePower, dischargePower);
+				this.log.info("Battery CHARGING with {} W [charge={} W, discharge={} W]", //
+						Math.abs(batteryPower), chargePower, dischargePower);
 
 			} else {
 
-				this.log.info("Battery IDLE " + "[charge={} W, discharge={} W]", chargePower, dischargePower);
+				this.log.info("Battery IDLE [charge={} W, discharge={} W]", chargePower, dischargePower);
 			}
 
 		} catch (OpenemsException e) {

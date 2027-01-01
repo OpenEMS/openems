@@ -25,7 +25,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -106,7 +105,7 @@ public class BatteryInverterRefuImpl extends AbstractSunSpecBatteryInverter
 	 */
 	private static final int DC_MIN_VOLTAGE_OFFSET = 50; // [V]
 
-	private final Logger log = LoggerFactory.getLogger(BatteryInverterRefuImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final StateMachine stateMachine = new StateMachine(State.UNDEFINED);
 	private final AtomicReference<StartStop> startStopTarget = new AtomicReference<>(StartStop.UNDEFINED);
 
@@ -204,7 +203,7 @@ public class BatteryInverterRefuImpl extends AbstractSunSpecBatteryInverter
 			this.channel(BatteryInverterRefu.ChannelId.RUN_FAILED).setNextValue(false);
 		} catch (OpenemsNamedException e) {
 			this.channel(BatteryInverterRefu.ChannelId.RUN_FAILED).setNextValue(true);
-			this.logError(this.log, "StateMachine failed: " + e.getMessage());
+			this.log.error("StateMachine failed: " + e.getMessage());
 		}
 	}
 
@@ -242,7 +241,7 @@ public class BatteryInverterRefuImpl extends AbstractSunSpecBatteryInverter
 
 	@Override
 	protected void onSunSpecInitializationCompleted() {
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 
 		this.addCopyListener(//
 				this.getSunSpecChannel(DefaultSunSpecModel.S121.W_MAX).get(), //

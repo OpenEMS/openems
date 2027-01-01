@@ -16,8 +16,7 @@ public class OnError implements io.openems.common.websocket.OnError {
 
 	@Override
 	public void accept(WebSocket ws, Exception ex) throws OpenemsException {
-		this.log.error("Websocket error. " + ex.getClass().getSimpleName() + ": " + ex.getMessage());
-		this.log.error(ex.getMessage(), ex);
+		this.log.error("Websocket error. {}: {}", ex.getClass().getSimpleName(), ex.getMessage(), ex);
 	}
 
 }

@@ -12,7 +12,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -32,7 +31,7 @@ import io.openems.edge.meter.api.ElectricityMeter;
 public class ControllerEssDelayedSellToGridImpl extends AbstractOpenemsComponent
 		implements ControllerEssDelayedSellToGrid, Controller, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssDelayedSellToGridImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference(policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, target = "(&(id=${config.ess_id})(enabled=true))")
 	private ManagedSymmetricEss ess;
@@ -64,7 +63,7 @@ public class ControllerEssDelayedSellToGridImpl extends AbstractOpenemsComponent
 	@Override
 	public void run() throws OpenemsNamedException {
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!this.ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!this.ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 

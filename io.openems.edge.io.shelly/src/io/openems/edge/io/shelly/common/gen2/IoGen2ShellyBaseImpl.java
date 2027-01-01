@@ -7,7 +7,6 @@ import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
@@ -28,7 +27,8 @@ import io.openems.edge.io.shelly.common.ShellyMdnsResolver;
 
 public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		implements IoGen2ShellyBase, OpenemsComponent {
-	private final Logger log = LoggerFactory.getLogger(IoGen2ShellyBaseImpl.class);
+
+	private final Logger log = OpenemsComponent.getComponentLogger(IoGen2ShellyBaseImpl.class, this);
 
 	@Reference
 	protected volatile ConfigurationAdmin configurationAdmin;
@@ -88,7 +88,7 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 			this.subscribe(ip);
 
 		} else {
-			this.logWarn(this.log, "No valid IP or MDNS Name configured.");
+			this.log.warn("No valid IP or MDNS Name configured.");
 			setValue(this, IoGen2ShellyBase.ChannelId.SLAVE_COMMUNICATION_FAILED, true);
 		}
 	}
@@ -118,15 +118,15 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 				this.lastKnownIp = ipAddress;
 				if (OpenemsComponent.updateConfigurationProperty(this.configurationAdmin, this.servicePid(), "ip",
 						ipAddress)) {
-					this.logInfo(this.log, "Persisted last valid IP [" + ipAddress + "] for [" + this.id()
-							+ "]. Component will be re-activated.");
+					this.log.info("Persisted last valid IP [{}] for [{}]. Component will be re-activated.", //
+							ipAddress, this.id());
 				} else {
 					this.subscribe(ipAddress);
 				}
 			}
 
 		} else if (this.lastKnownIp != null) {
-			this.logInfo(this.log, "MDNS connection lost. Falling back to last known IP [" + this.lastKnownIp + "]");
+			this.log.info("MDNS connection lost. Falling back to last known IP [{}]", this.lastKnownIp);
 			this.subscribe(this.lastKnownIp);
 		}
 	}
@@ -144,7 +144,7 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		}
 		this.unsubscribe();
 
-		this.log.info("Subscribing to Shelly at IP {}", ip);
+		this.log.info("Subscribing to Shelly at IP " + ip);
 
 		this.baseUrl = newBaseUrl;
 		this.shellyService.setBaseUrl(this.baseUrl);
@@ -163,7 +163,7 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 		try {
 			this.shellyService.close();
 		} catch (Exception ex) {
-			this.logWarn(this.log, "Can't close shelly service: " + ex.getMessage());
+			this.log.warn("Can't close shelly service: " + ex.getMessage());
 		}
 		this.cycleService.removeAllCycleEndpoints();
 	}
@@ -176,7 +176,7 @@ public abstract class IoGen2ShellyBaseImpl extends AbstractOpenemsComponent
 					!deviceInfo.isDeviceType(this.getSupportedShellyDeviceTypes()));
 		}
 		case Result.Error(var exception) -> {
-			this.logWarn(this.log, "Can't read shelly device type: " + exception.getMessage());
+			this.log.warn("Can't read shelly device type: " + exception.getMessage());
 		}
 		}
 	}

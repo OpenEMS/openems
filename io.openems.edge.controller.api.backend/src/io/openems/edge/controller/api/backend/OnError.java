@@ -2,22 +2,21 @@ package io.openems.edge.controller.api.backend;
 
 import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsException;
+import io.openems.edge.common.component.OpenemsComponent;
 
 public class OnError implements io.openems.common.websocket.OnError {
 
-	private final Logger log = LoggerFactory.getLogger(OnError.class);
-	private final ControllerApiBackendImpl parent;
+	private final Logger log;
 
 	public OnError(ControllerApiBackendImpl parent) {
-		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(OnError.class, parent);
 	}
 
 	@Override
 	public void accept(WebSocket ws, Exception ex) throws OpenemsException {
-		this.parent.logWarn(this.log, "Error: " + ex.getMessage());
+		this.log.warn("Error: " + ex.getMessage());
 	}
 
 }

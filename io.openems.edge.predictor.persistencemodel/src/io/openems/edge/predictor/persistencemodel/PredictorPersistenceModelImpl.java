@@ -19,7 +19,6 @@ import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 
@@ -59,7 +58,7 @@ public class PredictorPersistenceModelImpl extends AbstractPredictor
 	private static final int MAX_INTERPOLATION_GAP_QUARTERS = 4;
 	private static final int TRANSITION_QUARTERS = 2;
 
-	private final Logger log = LoggerFactory.getLogger(PredictorPersistenceModelImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private final InterpolationTransformer<Instant> interpolationTransformer;
 	private final Smoother smoother;
@@ -124,17 +123,17 @@ public class PredictorPersistenceModelImpl extends AbstractPredictor
 					Set.of(channelAddress), //
 					new Resolution(MINUTES_PER_QUARTER, ChronoUnit.MINUTES));
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "Historic data is not available: " + e.getMessage());
+			this.log.warn("Historic data is not available: " + e.getMessage());
 			return EMPTY_PREDICTION;
 		}
 		if (queryResult == null) {
-			this.logWarn(this.log, "Historic data is not available: query result is null");
+			this.log.warn("Historic data is not available: query result is null");
 			return EMPTY_PREDICTION;
 		}
 
 		final var historicSeries = extractHistoricValues(queryResult, channelAddress);
 		if (!hasExpectedResolution(historicSeries)) {
-			this.logWarn(this.log, "Historic data has gaps in timestamps");
+			this.log.warn("Historic data has gaps in timestamps");
 			return EMPTY_PREDICTION;
 		}
 
@@ -143,7 +142,7 @@ public class PredictorPersistenceModelImpl extends AbstractPredictor
 		this.fillRemainingGapsWithPeriodAverage(interpolatedValues, historicSeries);
 		if (interpolatedValues.getValues().stream()//
 				.anyMatch(v -> v == null || v.isNaN())) {
-			this.logWarn(this.log, "Historic data is not available: unable to fill all gaps");
+			this.log.warn("Historic data is not available: unable to fill all gaps");
 			return EMPTY_PREDICTION;
 		}
 

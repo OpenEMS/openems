@@ -28,7 +28,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.ghgande.j2mod.modbus.Modbus;
 import com.ghgande.j2mod.modbus.ModbusSlaveException;
@@ -136,7 +135,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 				return ws == null ? null : ws / 3600L;
 			});
 
-	private final Logger log = LoggerFactory.getLogger(EvseChargePointVoltieImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	// The device has no per-phase energy counters, so the energy per phase is
 	// integrated in software from the per-phase power
 	private final CalculateEnergyFromPower calculateEnergyL1 = new CalculateEnergyFromPower(this,
@@ -391,10 +390,10 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 		}
 		this.lastControlWriteErrorLog = now;
 		if (isRejectedByDevice(state)) {
-			this.logWarn(this.log, "Control write was rejected by the charge-point; "
+			this.log.warn("Control write was rejected by the charge-point; "
 					+ "check that Modbus control is enabled on the charger");
 		} else {
-			this.logWarn(this.log, "Control write failed: " + error.exception().getMessage());
+			this.log.warn("Control write failed: " + error.exception().getMessage());
 		}
 	}
 
@@ -436,7 +435,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 		if (!isRejectedByDevice(state)) {
 			return;
 		}
-		this.logWarn(this.log, "Phase-switch write was rejected by the charge-point "
+		this.log.warn("Phase-switch write was rejected by the charge-point "
 				+ "(control-by-Modbus disabled or relay/EEPROM error); " + "marking phase switching as unavailable");
 		this.phaseSwitchUnavailable = true;
 	}
@@ -447,9 +446,9 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 		}
 		if (timeout > 0 && timeout < 255 && timeout < WATCHDOG_WARN_THRESHOLD) {
 			this.watchdogWarningLogged = true;
-			this.logWarn(this.log, "Voltie communication-loss watchdog is set to " + timeout
+			this.log.warn("Voltie communication-loss watchdog is set to {}"
 					+ " s. If Modbus polling stalls for that long, the charger reduces the allowed current to 0 A. "
-					+ "Increase the watchdog in the Voltie app or reduce the OpenEMS cycle time.");
+					+ "Increase the watchdog in the Voltie app or reduce the OpenEMS cycle time.", timeout);
 		}
 	}
 
@@ -673,7 +672,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 			this.setCurrentLimit(milliAmpere);
 
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "Failed to apply set-point [" + currentInAmpere + " A]: " + e.getMessage());
+			this.log.warn("Failed to apply set-point [{} A]: {}", currentInAmpere, e.getMessage());
 		}
 	}
 
@@ -790,7 +789,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 		// counted (the read-back would be null and handled above).
 		if (this.phaseSwitchWritePending && !this.getModbusCommunicationFailedChannel().value().orElse(false)
 				&& ++this.phaseSwitchVerifyCycles > PHASE_SWITCH_MAX_VERIFY_CYCLES) {
-			this.logWarn(this.log, "Phase-switch write was not confirmed by the charge-point; "
+			this.log.warn("Phase-switch write was not confirmed by the charge-point; "
 					+ "marking phase switching as unavailable");
 			this.phaseSwitchUnavailable = true;
 			return;
@@ -809,7 +808,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 			this.log(WRITES, "Phase switch: set forced single-phase = " + targetSinglePhase);
 			this.setForcedSinglePhase(targetSinglePhase);
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "Phase-switch write failed: " + e.getMessage());
+			this.log.warn("Phase-switch write failed: " + e.getMessage());
 		}
 	}
 
@@ -819,7 +818,7 @@ public class EvseChargePointVoltieImpl extends AbstractOpenemsModbusComponent im
 
 	private void log(LogVerbosity logVerbosity, String text) {
 		if (this.config.logVerbosity() == logVerbosity) {
-			this.logInfo(this.log, text);
+			this.log.info(text);
 		}
 	}
 
