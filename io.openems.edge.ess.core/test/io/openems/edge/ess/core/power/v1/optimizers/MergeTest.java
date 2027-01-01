@@ -1,23 +1,23 @@
 package io.openems.edge.ess.core.power.v1.optimizers;
 
-import static org.junit.Assert.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
 import org.apache.commons.math3.optim.PointValuePair;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.power.api.Coefficients;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class MergeTest {
+class MergeTest {
 
 	@Test
-	public void testRegularEss() {
+	void testRegularEss() {
 		Set<String> essIds = Set.of("ess1", "ess2");
 
 		List<ManagedSymmetricEss> essList = List.of(//
@@ -40,7 +40,7 @@ public class MergeTest {
 	}
 
 	@Test
-	public void testIrregularEss() {
+	void testIrregularEss() {
 		Set<String> essIds = new TreeSet<>(Set.of("ess1", "ess2", "ess3"));
 
 		List<ManagedSymmetricEss> essList = List.of(//

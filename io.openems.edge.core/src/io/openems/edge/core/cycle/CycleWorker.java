@@ -1,10 +1,11 @@
 package io.openems.edge.core.cycle;
 
+import static io.openems.edge.common.channel.ChannelUtils.setValue;
+
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.base.Stopwatch;
 
@@ -14,17 +15,20 @@ import io.openems.common.function.ThrowingRunnable;
 import io.openems.common.utils.DebugUtils;
 import io.openems.common.worker.AbstractWorker;
 import io.openems.edge.common.component.OpenemsComponent;
+import io.openems.edge.common.cycle.Cycle;
 import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.common.sum.Sum;
 import io.openems.edge.controller.api.Controller;
+import io.openems.edge.scheduler.api.Scheduler;
 
 public class CycleWorker extends AbstractWorker {
 
-	private final Logger log = LoggerFactory.getLogger(CycleWorker.class);
+	private final Logger log;
 	private final CycleImpl parent;
 
 	public CycleWorker(CycleImpl parent) {
 		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(CycleWorker.class, parent);
 	}
 
 	@Override
@@ -85,7 +89,7 @@ public class CycleWorker extends AbstractWorker {
 				var hasDisabledController = this.executeSchedulersWithOptionalMeasure(verbosity);
 
 				// announce ignoring disabled Controllers
-				this.parent._setIgnoreDisabledController(hasDisabledController);
+				setValue(this.parent, Cycle.ChannelId.IGNORE_DISABLED_CONTROLLER, hasDisabledController);
 			});
 
 			/*
@@ -109,18 +113,14 @@ public class CycleWorker extends AbstractWorker {
 			this.triggerEvent(verbosity, EdgeEventConstants.TOPIC_CYCLE_AFTER_WRITE);
 
 		} catch (Throwable t) {
-			this.parent.logWarn(this.log,
-					"Error in Scheduler. " + t.getClass().getSimpleName() + ": " + t.getMessage());
-			if (t instanceof ClassCastException || t instanceof NullPointerException) {
-				t.printStackTrace();
-			}
+			this.log.warn("Error in Scheduler. {}: {}", t.getClass().getSimpleName(), t.getMessage(), t);
 		}
 
 		// Measure actual Cycle-Time
 		var totalMs = stopwatch.elapsed(TimeUnit.MILLISECONDS);
-		this.parent._setMeasuredCycleTime(totalMs);
+		setValue(this.parent, Cycle.ChannelId.MEASURED_CYCLE_TIME, totalMs);
 		if (verbosity.ordinal() >= CycleLogVerbosity.SUMMARY.ordinal()) {
-			this.log.info("_cycle [MeasuredCycleTime: " + totalMs + " ms]");
+			this.log.info("_cycle [MeasuredCycleTime: {} ms]", totalMs);
 		}
 	}
 
@@ -131,17 +131,20 @@ public class CycleWorker extends AbstractWorker {
 	 * @param required the required verbosity to measure this step
 	 * @param name     the name for the measurement log
 	 * @param runnable the task to execute
+	 * @return {@code true} if the step completed without throwing an exception
 	 */
-	private void executeCycleStep(CycleLogVerbosity current, CycleLogVerbosity required, String name,
+	private boolean executeCycleStep(CycleLogVerbosity current, CycleLogVerbosity required, String name,
 			ThrowingRunnable<Exception> runnable) {
 		try {
 			if (current.ordinal() < required.ordinal()) {
 				runnable.run();
-				return;
+			} else {
+				DebugUtils.measure(this.log, name, runnable);
 			}
-			DebugUtils.measure(this.log, name, runnable);
+			return true;
 		} catch (Exception e) {
-			this.log.warn("Error in Cycle-Step [" + name + "]: " + e.getMessage(), e);
+			this.log.warn("Error in Cycle-Step [{}]: {}", name, e.getMessage(), e);
+			return false;
 		}
 	}
 
@@ -157,7 +160,7 @@ public class CycleWorker extends AbstractWorker {
 
 	private boolean executeSchedulersWithOptionalMeasure(CycleLogVerbosity verbosity) {
 		if (this.parent.schedulers.isEmpty()) {
-			this.parent.logWarn(this.log, "There are no Schedulers configured!");
+			this.log.warn("There are no Schedulers configured!");
 			return false;
 		}
 
@@ -170,8 +173,8 @@ public class CycleWorker extends AbstractWorker {
 				try {
 					var component = this.parent.componentManager.getPossiblyDisabledComponent(controllerId);
 					if (!(component instanceof Controller controller)) {
-						this.parent.logWarn(this.log, "Scheduler [" + scheduler.id() + "]: Controller [" + controllerId
-								+ "] is not a Controller!");
+						this.log.warn("Scheduler [{}]: Controller [{}] is not a Controller!", scheduler.id(),
+								controllerId);
 						schedulerControllerIsMissing = true;
 						continue;
 					}
@@ -181,31 +184,18 @@ public class CycleWorker extends AbstractWorker {
 						continue;
 					}
 
-					try {
-						this.executeCycleStep(verbosity, CycleLogVerbosity.CONTROLLERS,
-								"Controller [" + controller.id() + "]", controller::run);
-						controller._setRunFailed(false);
+					var success = this.executeCycleStep(verbosity, CycleLogVerbosity.CONTROLLERS,
+							"Controller [" + controller.id() + "]", controller::run);
+					setValue(controller, Controller.ChannelId.RUN_FAILED, !success);
 
-					} catch (Exception e) {
-						this.parent.logWarn(this.log, "Error in Controller [" + controller.id() + "]. "
-								+ e.getClass().getSimpleName() + ": " + e.getMessage());
-						if (e instanceof ClassCastException//
-								|| e instanceof NullPointerException//
-								|| e instanceof IllegalArgumentException//
-						) {
-							this.parent.logWarn(this.log, "Scheduler [" + scheduler.id() + "]: Controller ["
-									+ controllerId + "] is missing. " + e.getMessage());
-						}
-						controller._setRunFailed(true);
-					}
 				} catch (Exception e) {
-					this.parent.logWarn(this.log, "Scheduler [" + scheduler.id() + "]: Controller [" + controllerId
-							+ "] is missing. " + e.getMessage());
+					this.log.warn("Scheduler [{}]: Controller [{}] is missing. {}", scheduler.id(), controllerId,
+							e.getMessage());
 					schedulerControllerIsMissing = true;
 				}
 			}
 
-			scheduler._setControllerIsMissing(schedulerControllerIsMissing);
+			setValue(scheduler, Scheduler.ChannelId.CONTROLLER_IS_MISSING, schedulerControllerIsMissing);
 		}
 
 		return hasDisabledController;

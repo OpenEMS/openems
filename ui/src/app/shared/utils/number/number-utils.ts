@@ -89,11 +89,11 @@ export namespace NumberUtils {
     export function divideSafely(dividend: number | null, divisor: number | null): number | null {
         if (dividend == null || divisor == null) {
             return null;
-        } else if (divisor == 0) {
-            return null; // divide by zero
-        } else {
-            return dividend / divisor;
         }
+        if (divisor == 0) {
+            return null; // divide by zero
+        }
+        return dividend / divisor;
     }
 
     /**

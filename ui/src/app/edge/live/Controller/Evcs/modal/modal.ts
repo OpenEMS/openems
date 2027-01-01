@@ -8,8 +8,6 @@ import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { Formatter } from "src/app/shared/components/shared/formatter";
 import { ChannelAddress, CurrentData, EdgeConfig, Service, Utils, Websocket } from "src/app/shared/shared";
 
-import { Language } from "src/app/shared/type/language";
-import { DocsUtils } from "src/app/shared/utils/docs/docs.utils";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { environment } from "src/environments";
 import { AdministrationComponent } from "../administration/administration.component";
@@ -49,10 +47,6 @@ export class ModalComponent extends AbstractModal {
     protected helpKey: string | null = null;
     private showKEBAwarning: boolean = false;
     private environment = environment;
-    private kebaP40HelpLink = DocsUtils.replaceDocsLanguage(
-        environment.links.REDIRECT.EVCS_KEBA_HELP,
-        Language.getDocsLang(this.translate.getCurrentLang()),
-    );
 
     private chargePoint: EvcsComponent | null = null;
 
@@ -261,11 +255,13 @@ export class ModalComponent extends AbstractModal {
 
         this.subscription.add(
             energyLimitCtrl.valueChanges.subscribe((isEnergyLimit: boolean) => {
-                const newValue = isEnergyLimit
-                    ? energySessionLimitCtrl.value === 0
-                        ? DEFAULT_ENERGY_SESSION_LIMIT
-                        : energySessionLimitCtrl.value
-                    : 0;
+                let newValue = 0;
+                if (isEnergyLimit) {
+                    newValue =
+                        energySessionLimitCtrl.value === 0
+                            ? DEFAULT_ENERGY_SESSION_LIMIT
+                            : energySessionLimitCtrl.value;
+                }
 
                 energySessionLimitCtrl.setValue(newValue);
                 energySessionLimitCtrl.markAsDirty();

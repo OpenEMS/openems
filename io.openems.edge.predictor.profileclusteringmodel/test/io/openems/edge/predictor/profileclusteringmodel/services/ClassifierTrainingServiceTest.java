@@ -1,8 +1,8 @@
 package io.openems.edge.predictor.profileclusteringmodel.services;
 
 import static io.openems.edge.predictor.profileclusteringmodel.ColumnNames.LABEL;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -11,9 +11,9 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDate;
 import java.util.List;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.edge.predictor.api.common.TrainingException;
 import io.openems.edge.predictor.api.mlcore.classification.Classifier;
@@ -21,13 +21,13 @@ import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.profileclusteringmodel.PredictorConfig.ClassifierFitter;
 import io.openems.edge.predictor.profileclusteringmodel.training.TrainingError;
 
-@RunWith(MockitoJUnitRunner.class)
-public class ClassifierTrainingServiceTest {
+@ExtendWith(MockitoExtension.class)
+class ClassifierTrainingServiceTest {
 
 	private static final String COLUMN_FEATURE = "feature";
 
 	@Test
-	public void testTrainClassifier_ShouldCallFitWithCorrectFeaturesAndLabels() throws Exception {
+	void testTrainClassifier_ShouldCallFitWithCorrectFeaturesAndLabels() throws Exception {
 		int minTrainingSamples = 2;
 		int maxTrainingSamples = 3;
 
@@ -62,7 +62,7 @@ public class ClassifierTrainingServiceTest {
 	}
 
 	@Test
-	public void testTrainClassifier_SchouldThrowException_WhenNotEnoughData() {
+	void testTrainClassifier_SchouldThrowException_WhenNotEnoughData() {
 		int minTrainingSamples = 4;
 		int maxTrainingSamples = 4;
 
@@ -86,7 +86,7 @@ public class ClassifierTrainingServiceTest {
 	}
 
 	@Test
-	public void testTrainClassifier_ShouldOnlyUseMaxTrainingSamples() throws Exception {
+	void testTrainClassifier_ShouldOnlyUseMaxTrainingSamples() throws Exception {
 		int minTrainingSamples = 1;
 		int maxTrainingSamples = 2;
 

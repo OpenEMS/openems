@@ -22,7 +22,7 @@ import io.openems.edge.common.test.AbstractDummyOpenemsComponent;
 import io.openems.edge.common.test.TestUtils;
 import io.openems.edge.core.componentmanager.jsonrpc.ChannelExportXlsxResponse.ChannelRow;
 
-public class ChannelExportXlsxResponseTest {
+class ChannelExportXlsxResponseTest {
 
 	private static class DummyComponent extends AbstractDummyOpenemsComponent<DummyComponent>
 			implements OpenemsComponent {
@@ -49,7 +49,7 @@ public class ChannelExportXlsxResponseTest {
 	}
 
 	@Test
-	public void testChannelRow() {
+	void testChannelRow() {
 		var c = generateChannel("Foo0", new IntegerDoc());
 		assertEquals(//
 				new ChannelRow("Foo0", "UNDEFINED", "", "", "", "RO", "Integer", ""), //
@@ -81,7 +81,7 @@ public class ChannelExportXlsxResponseTest {
 	}
 
 	@Test
-	public void testChannelRowStateCollector() {
+	void testChannelRowStateCollector() {
 		final var foo3 = (StateChannel) generateChannel("Foo3", Doc.of(Level.WARNING));
 		TestUtils.withValue(foo3, true);
 		TestUtils.activateNextProcessImage(COMPONENT);
@@ -98,7 +98,7 @@ public class ChannelExportXlsxResponseTest {
 	}
 
 	@Test
-	public void testChannelRowEnum() {
+	void testChannelRowEnum() {
 		var c = generateChannel("Foo4", Doc.of(DummyOptionsEnum.values()));
 		assertEquals(//
 				new ChannelRow("Foo4", "-1:Undefined", "", "1:One", "", "RO", "Enum", ""), //

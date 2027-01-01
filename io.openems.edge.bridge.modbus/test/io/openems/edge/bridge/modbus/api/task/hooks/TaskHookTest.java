@@ -122,7 +122,7 @@ class TaskHookTest {
 			}
 
 			@Activate
-			public void activate(ComponentContext context, MyConfigSerial config) {
+			void activate(ComponentContext context, MyConfigSerial config) {
 				super.activate(context, config);
 			}
 		};

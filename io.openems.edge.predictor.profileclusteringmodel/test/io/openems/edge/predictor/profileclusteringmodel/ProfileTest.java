@@ -1,18 +1,18 @@
 package io.openems.edge.predictor.profileclusteringmodel;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.stream.IntStream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class ProfileTest {
+class ProfileTest {
 
 	@Test
-	public void testProfile_ShouldCreateProfile() {
+	void testProfile_ShouldCreateProfile() {
 		var index = IntStream.range(0, Profile.LENGTH)//
 				.boxed()//
 				.toList();
@@ -34,7 +34,7 @@ public class ProfileTest {
 	}
 
 	@Test
-	public void testProfile_ShouldThrowException_WhenSeriesLengthIsInvalid() {
+	void testProfile_ShouldThrowException_WhenSeriesLengthIsInvalid() {
 		var indexShort = IntStream.range(0, 50)//
 				.boxed()//
 				.toList();
@@ -62,7 +62,7 @@ public class ProfileTest {
 	}
 
 	@Test
-	public void testFromArray_ShouldCreateProfile() {
+	void testFromArray_ShouldCreateProfile() {
 		double[] values = IntStream.range(0, Profile.LENGTH)//
 				.asDoubleStream()//
 				.toArray();
@@ -77,7 +77,7 @@ public class ProfileTest {
 	}
 
 	@Test
-	public void testFromArray_ShouldThrowException_WhenArrayLengthIsInvalid() {
+	void testFromArray_ShouldThrowException_WhenArrayLengthIsInvalid() {
 		double[] valuesShort = new double[50];
 		double[] valuesLong = new double[Profile.LENGTH];
 

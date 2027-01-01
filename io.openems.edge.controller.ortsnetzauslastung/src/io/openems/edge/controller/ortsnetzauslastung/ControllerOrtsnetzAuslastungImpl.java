@@ -45,6 +45,7 @@ import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.oem.OpenemsEdgeOem;
 import io.openems.common.types.DebugMode;
+import io.openems.common.types.HttpStatus;
 import io.openems.common.types.MeterType;
 import io.openems.common.utils.JsonUtils;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
@@ -88,9 +89,6 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 	 * are rejected with 422 ("Input should be less than or equal to 150").
 	 */
 	private static final int MAX_BATTERY_CAPACITY = 150_000; // [Wh]
-
-	private static final int HTTP_FORBIDDEN = 403;
-	private static final int HTTP_UNPROCESSABLE_ENTITY = 422;
 
 	private final Logger log = LoggerFactory.getLogger(ControllerOrtsnetzAuslastungImpl.class);
 
@@ -349,12 +347,13 @@ public class ControllerOrtsnetzAuslastungImpl extends AbstractOpenemsComponent
 		}
 		case HttpError.ResponseError e -> {
 			this.lastHttpResult = "HTTP:" + e.status;
-			final var code = e.status.code();
-			if (code == HTTP_UNPROCESSABLE_ENTITY) {
+			if (e.status == HttpStatus.UNPROCESSABLE_ENTITY) {
 				this.logWarn(this.log, "Measurement rejected: " + e.body);
 			}
-			this.setRequestStates(code != HTTP_FORBIDDEN && code != HTTP_UNPROCESSABLE_ENTITY,
-					code == HTTP_FORBIDDEN, code == HTTP_UNPROCESSABLE_ENTITY);
+			this.setRequestStates(//
+					e.status != HttpStatus.FORBIDDEN && e.status != HttpStatus.UNPROCESSABLE_ENTITY,
+					e.status == HttpStatus.FORBIDDEN, //
+					e.status == HttpStatus.UNPROCESSABLE_ENTITY);
 			this.applyResponse(null);
 		}
 		default -> {

@@ -1,17 +1,17 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class ColumnApplyTransformerTest {
+class ColumnApplyTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldApplyFunctionToSpecifiedColumn() {
+	void testTransformDataFrame_ShouldApplyFunctionToSpecifiedColumn() {
 		var dataframe = new DataFrame<>(//
 				List.of(0, 1), //
 				List.of("column1", "column2"), //

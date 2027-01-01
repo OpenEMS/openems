@@ -1,8 +1,8 @@
 package io.openems.edge.weather.openmeteo.data;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -11,26 +11,26 @@ import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
 import io.openems.common.utils.JsonUtils;
 
-public class DefaultWeatherDataParserTest {
+class DefaultWeatherDataParserTest {
 
 	private WeatherDataParser weatherDataParser;
 	private JsonObject testJson;
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach
+	void setUp() throws Exception {
 		this.weatherDataParser = new DefaultWeatherDataParser();
 		this.testJson = JsonUtils.parse(JSON_RESPONSE).getAsJsonObject();
 	}
 
 	@Test
-	public void testParseQuarterly_ShouldParseAllFieldsCorrectly() {
+	void testParseQuarterly_ShouldParseAllFieldsCorrectly() {
 		var apiBlock = this.testJson.getAsJsonObject("minutely_15");
 		var responseOffset = ZoneOffset.ofTotalSeconds(this.testJson.get("utc_offset_seconds").getAsInt());
 		var targetZone = ZoneId.of("Europe/Berlin");
@@ -67,7 +67,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseQuarterly_ShouldConvertTimeZoneCorrectly() {
+	void testParseQuarterly_ShouldConvertTimeZoneCorrectly() {
 		var apiBlock = this.testJson.getAsJsonObject("minutely_15");
 		var responseOffset = ZoneOffset.ofTotalSeconds(this.testJson.get("utc_offset_seconds").getAsInt());
 		var targetZone = ZoneId.of("Europe/Moscow");
@@ -81,7 +81,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseQuarterly_ShouldConvertTimeZoneCorrectly_WhenDaylightSavingTimeChange() throws Exception {
+	void testParseQuarterly_ShouldConvertTimeZoneCorrectly_WhenDaylightSavingTimeChange() throws Exception {
 		var apiBlock = JsonUtils.parse(JSON_RESPONSE_DST_TRANSITION)//
 				.getAsJsonObject()//
 				.getAsJsonObject("minutely_15");
@@ -110,7 +110,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseHourly_ShouldParseAllFieldsCorrectly() {
+	void testParseHourly_ShouldParseAllFieldsCorrectly() {
 		var apiBlock = this.testJson.getAsJsonObject("hourly");
 		var responseOffset = ZoneOffset.ofTotalSeconds(this.testJson.get("utc_offset_seconds").getAsInt());
 		var targetZone = ZoneId.of("Europe/Berlin");
@@ -139,7 +139,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseHourly_ShouldConvertTimeZoneCorrectly() {
+	void testParseHourly_ShouldConvertTimeZoneCorrectly() {
 		var apiBlock = this.testJson.getAsJsonObject("hourly");
 		var responseOffset = ZoneOffset.ofTotalSeconds(this.testJson.get("utc_offset_seconds").getAsInt());
 		var targetZone = ZoneId.of("Europe/Moscow");
@@ -153,7 +153,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseHourly_ShouldConvertTimeZoneCorrectly_WhenDaylightSavingTimeChange() throws Exception {
+	void testParseHourly_ShouldConvertTimeZoneCorrectly_WhenDaylightSavingTimeChange() throws Exception {
 		var apiBlock = JsonUtils.parse(JSON_RESPONSE_DST_TRANSITION)//
 				.getAsJsonObject()//
 				.getAsJsonObject("hourly");
@@ -182,7 +182,7 @@ public class DefaultWeatherDataParserTest {
 	}
 
 	@Test
-	public void testParseDaily_ShouldParseAllFieldsCorrectly() {
+	void testParseDaily_ShouldParseAllFieldsCorrectly() {
 		var apiBlock = this.testJson.getAsJsonObject("daily");
 		final var result = this.weatherDataParser.parseDaily(apiBlock);
 
@@ -224,7 +224,7 @@ public class DefaultWeatherDataParserTest {
 			    ],
 			    "direct_radiation": [
 			      200.0,
-			      220.0	
+			      220.0
 			    ],
 			    "diffuse_radiation": [
 			      300.0,
@@ -301,7 +301,7 @@ public class DefaultWeatherDataParserTest {
 			   "shortwave_radiation": [
 			      0.0,
 			      2.0,
-			      4.0, 
+			      4.0,
 			      6.0,
 			      8.0			    ],
 			    "direct_normal_irradiance": [

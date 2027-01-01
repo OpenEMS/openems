@@ -1,11 +1,11 @@
 package io.openems.edge.predictor.lstm;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 import io.openems.edge.predictor.lstm.common.LstmPredictor;
@@ -44,7 +44,7 @@ import io.openems.edge.predictor.lstm.preprocessing.DataModification;
  * {@link HyperParameters#getScalingMax()}.
  * </p>
  */
-public class LstmPredictorTest {
+class LstmPredictorTest {
 	private static HyperParameters hyperParameters = new HyperParameters();
 
 	private static ArrayList<ArrayList<Double>> modelTrend = new ArrayList<>(Arrays.asList(
@@ -63,7 +63,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest() {
+	void predictTest() {
 
 		/*
 		 * IMPULSE RESPONSE : impulses are the sudden change in consumption for a very
@@ -94,7 +94,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest1() {
+	void predictTest1() {
 		double result;
 		// STEP RESPONSE : Example: plugging in EV for charging
 		var stepSimulation1 = new ArrayList<>(createList(55.0, 45.0, 150.0, 150.0));
@@ -113,7 +113,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest2() {
+	void predictTest2() {
 		double result;
 
 		var stepSimulation2 = new ArrayList<>(createList(45.0, 150.0, 150.0, 150.0));
@@ -131,7 +131,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest3() {
+	void predictTest3() {
 		double result;
 
 		var stepSimulation3 = new ArrayList<>(createList(150.0, 150.0, 150.0, 150.0));
@@ -149,7 +149,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest4() {
+	void predictTest4() {
 		double result;
 
 		// RESPONSE TO RAMP INPUT
@@ -169,7 +169,7 @@ public class LstmPredictorTest {
 	}
 
 	@Test
-	public void predictTest5() {
+	void predictTest5() {
 		double result;
 
 		// RESPONSE to exponential input

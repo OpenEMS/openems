@@ -12,10 +12,10 @@ import io.openems.edge.controller.api.modbus.LogVerbosity;
 import io.openems.edge.controller.api.modbus.MyTcpConfig;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerApiModbusTcpReadOnlyImplTest {
+class ControllerApiModbusTcpReadOnlyImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerApiModbusTcpReadOnlyImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //

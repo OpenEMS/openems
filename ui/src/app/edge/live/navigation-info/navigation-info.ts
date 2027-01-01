@@ -5,12 +5,11 @@ import { IonIcon, ModalController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { HelpButtonComponent } from "src/app/shared/components/modal/help-button/help-button";
-import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { Service, Websocket } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
 import { Icon } from "src/app/shared/type/widget";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -54,17 +53,7 @@ const EVSE_DOC_LINKS = {
 } as const;
 
 function initializeNavigationInfoTranslations(translate: TranslateService): void {
-    void Language.normalizeAdditionalTranslationFiles({
-        cs: cz,
-        de: de,
-        en: en,
-        es: es,
-        fr: fr,
-        ja: ja,
-        lt: lt,
-        nl: nl,
-        sv: sv,
-    }).then((translations) => {
+    void Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
         for (const { lang, translation, shouldMerge } of translations) {
             translate.setTranslation(lang, translation, shouldMerge);
         }
@@ -115,7 +104,6 @@ export class NavigationInfoComponent extends AbstractModal {
     } | null = null;
 
     private readonly routeService = inject(RouteService);
-    private navigationService = inject(NavigationService);
 
     constructor(
         protected override websocket: Websocket,
@@ -215,11 +203,6 @@ export class NavigationInfoComponent extends AbstractModal {
     override ngOnInit() {
         super.ngOnInit();
         this.resolveSourceAndMode();
-        this.setHeaderTitle();
-    }
-
-    protected override onIsInitialized(): void {
-        this.setHeaderTitle();
     }
 
     private resolveSourceAndMode(): void {
@@ -236,11 +219,5 @@ export class NavigationInfoComponent extends AbstractModal {
                 };
             }
         }
-    }
-
-    private setHeaderTitle(): void {
-        this.navigationService.headerTitle.set({
-            text: this.translate.instant(this.isGlobalInfo() ? "GENERAL.HELP" : "GENERAL.INFO"),
-        });
     }
 }

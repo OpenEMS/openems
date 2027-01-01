@@ -1,6 +1,6 @@
 package io.openems.edge.battery.pylontech.powercubem2;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.types.ChannelAddress;
@@ -13,7 +13,7 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class PylontechPowercubeM2GenericEssIntegrationTest {
+class PylontechPowercubeM2GenericEssIntegrationTest {
 
 	private static final ChannelAddress STATE_MACHINE = new ChannelAddress("battery0",
 			PylontechPowercubeM2Battery.ChannelId.STATE_MACHINE.id());
@@ -23,7 +23,7 @@ public class PylontechPowercubeM2GenericEssIntegrationTest {
 			StartStoppable.ChannelId.START_STOP.id());
 
 	@Test
-	public void startBatteryTest() throws Exception {
+	void startBatteryTest() throws Exception {
 		var sut = new PylontechPowercubeM2BatteryImpl();
 		var test = new ComponentTest(sut) //
 				.addReference("cm", new DummyConfigurationAdmin()) //

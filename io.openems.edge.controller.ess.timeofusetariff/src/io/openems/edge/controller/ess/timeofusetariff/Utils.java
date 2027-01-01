@@ -11,6 +11,7 @@ import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_DISCHARGE;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHARGE_CONSUMPTION;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHARGE_GRID;
+import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.FUSE_PROTECTION;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.LIMIT_CHARGE;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.PEAK_SHAVING;
 import static io.openems.edge.energy.api.EnergyUtils.findFirstPeakIndex;
@@ -82,7 +83,7 @@ public final class Utils {
 	}
 
 	static ApplyMode calculateApplyMode(//
-			Sum sum, ManagedSymmetricEss ess, GridLimit gridLimit,
+			Sum sum, ManagedSymmetricEss ess, GridLimit.Immutable gridLimit,
 			DifferentModes.Period<StateMachine, OptimizationContext> period, StateMachine forceMode, Clock clock) {
 		final Integer gridActivePower = sum.getGridActivePower().get();
 		final Integer essActivePower = ess.getActivePower().get();
@@ -95,12 +96,21 @@ public final class Utils {
 		final var optimizationContext = period.coc();
 
 		final int balancingSetpoint = gridActivePower + essActivePower;
+		final var activeGridBuyLimit = gridLimit.activeGridBuyLimit(//
+				gridActivePower, //
+				sum.getGridActivePowerL1().get(), //
+				sum.getGridActivePowerL2().get(), //
+				sum.getGridActivePowerL3().get());
+		final var gridBuyLimitMode = switch (activeGridBuyLimit.reason()) {
+		case FUSE_PROTECTION -> FUSE_PROTECTION;
+		case SOFT_LIMIT -> PEAK_SHAVING;
+		};
 
 		final var applyMode = switch (mode) {
 		case BALANCING -> new ApplyMode(BALANCING, balancingSetpoint);
 		case DELAY_DISCHARGE -> calculateDelayDischarge(ess, essActivePower, balancingSetpoint);
-		case CHARGE_GRID, PEAK_SHAVING -> calculateChargeGrid(ess, essActivePower, gridActivePower, balancingSetpoint,
-				gridLimit.activeGridBuySoftLimit(), optimizationContext);
+		case CHARGE_GRID, PEAK_SHAVING, FUSE_PROTECTION -> calculateChargeGrid(ess, essActivePower, gridActivePower,
+				balancingSetpoint, activeGridBuyLimit.power(), optimizationContext, gridBuyLimitMode);
 		case DISCHARGE_GRID -> calculateDischargeGrid(essActivePower, gridActivePower);
 		case DELAY_CHARGE -> calculateLimitCharge(ess, essActivePower, 0, balancingSetpoint);
 		case LIMIT_CHARGE -> {
@@ -111,12 +121,18 @@ public final class Utils {
 			calculateDischargeConsumption(balancingSetpoint, sum.getProductionActivePower().get());
 		};
 
-		return postProcessApplyMode(applyMode, balancingSetpoint, gridLimit.activeGridBuySoftLimit(),
-				gridLimit.gridSellHardLimitWithBuffer());
+		return postProcessApplyMode(applyMode, balancingSetpoint, activeGridBuyLimit.power(),
+				gridLimit.gridSellHardLimitWithBuffer(), gridBuyLimitMode);
 	}
 
 	static ApplyMode calculateChargeGrid(ManagedSymmetricEss ess, int essActivePower, int gridActivePower,
 			int pwrBalancing, Integer gridSoftLimit, OptimizationContext coc) {
+		return calculateChargeGrid(ess, essActivePower, gridActivePower, pwrBalancing, gridSoftLimit, coc,
+				PEAK_SHAVING);
+	}
+
+	static ApplyMode calculateChargeGrid(ManagedSymmetricEss ess, int essActivePower, int gridActivePower,
+			int pwrBalancing, Integer gridSoftLimit, OptimizationContext coc, StateMachine gridBuyLimitMode) {
 		var realGridPower = gridActivePower + essActivePower; // 'real', without current ESS charge/discharge
 		var targetChargePower = -coc.essChargePowerInChargeGrid() //
 				+ min(0, realGridPower); // add excess production
@@ -124,8 +140,8 @@ public final class Utils {
 
 		// CHARGE_GRID...
 		if (peakShavingPower != null && peakShavingPower > 0) {
-			// ...but discharging is required for peak-shaving to gridSoftLimit
-			return new ApplyMode(PEAK_SHAVING, peakShavingPower);
+			// ...but discharging is required for peak-shaving / fuse protection
+			return new ApplyMode(gridBuyLimitMode, peakShavingPower);
 
 		} else {
 			// Charge from Grid; limited by gridSoftLimit
@@ -212,17 +228,20 @@ public final class Utils {
 	}
 
 	static ApplyMode postProcessApplyMode(//
-			ApplyMode applyMode, int balancingSetpoint, Integer gridBuySoftLimit, int gridSellHardLimit) {
+			ApplyMode applyMode, int balancingSetpoint, Integer gridBuyLimit, int gridSellHardLimit,
+			StateMachine gridBuyLimitMode) {
 		final int setPoint = applyMode.setPoint();
+		final int maxSetpoint = balancingSetpoint + gridSellHardLimit;
+		// Grid-sell limit takes priority over grid-buy limit: never force discharging
+		// beyond maxSetpoint (e.g. when a negative phase-aware fuse limit conflicts
+		// with a strict grid-sell limit).
+		final Integer minSetpoint = gridBuyLimit != null ? Math.min(balancingSetpoint - gridBuyLimit, maxSetpoint)
+				: null;
 
-		if (gridBuySoftLimit != null) {
-			final int minSetpoint = balancingSetpoint - gridBuySoftLimit;
-			if (setPoint < minSetpoint) {
-				return new ApplyMode(PEAK_SHAVING, minSetpoint);
-			}
+		if (minSetpoint != null && setPoint < minSetpoint) {
+			return new ApplyMode(gridBuyLimitMode, minSetpoint);
 		}
 
-		final int maxSetpoint = balancingSetpoint + gridSellHardLimit;
 		if (setPoint > maxSetpoint) {
 			return new ApplyMode(AVOID_GRID_SELL_LIMIT, maxSetpoint);
 		}

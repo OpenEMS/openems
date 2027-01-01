@@ -10,12 +10,10 @@ import io.openems.edge.common.userevent.UserEventDefinition;
 import io.openems.edge.common.userevent.UserEventPayload;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 import io.openems.edge.controller.evse.single.Mode;
-import io.openems.edge.controller.evse.userevent.EvseUserEventManager.EshContext;
-import io.openems.edge.controller.evse.userevent.EvseUserEventManager.RunContext;
 import io.openems.edge.controller.evse.userevent.EvseUserEventManager.ScheduleContext;
 
-public class EvseManualUserEventDef implements
-		UserEventDefinition<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext, EvseUserEventManager.ScheduleContext> {
+public class EvseManualUserEventDef
+		implements UserEventDefinition<EvseUserEvent, EvseUserEventManager.ScheduleContext> {
 
 	public static final String KEY = "Manual";
 
@@ -38,7 +36,7 @@ public class EvseManualUserEventDef implements
 	}
 
 	@Override
-	public void schedule(StoredUserEvent stored, ScheduleBuilder<RunContext, EshContext, ScheduleContext> builder,
+	public void schedule(StoredUserEvent stored, ScheduleBuilder<EvseUserEvent, ScheduleContext> builder,
 			EvseUserEventManager.ScheduleContext scheduleContext) {
 		final var start = stored.getTask().start().toLocalTime();
 		final var end = stored.getTask().start().plus(stored.getTask().duration()).toLocalTime();

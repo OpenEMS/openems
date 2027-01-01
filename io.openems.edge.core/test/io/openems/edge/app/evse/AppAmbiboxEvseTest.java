@@ -69,10 +69,11 @@ class AppAmbiboxEvseTest {
 						.addProperty("username", "ems") //
 						.addProperty("password", "secret") //
 						.build()), //
-				new EdgeConfig.Component("evseChargePoint0", null, "Evse.ChargePoint.Ambibox", JsonUtils.buildJsonObject() //
-						.addProperty("mqtt.id", "mqtt0") //
-						.addProperty("readOnly", false) //
-						.build()), //
+				new EdgeConfig.Component("evseChargePoint0", null, "Evse.ChargePoint.Ambibox",
+						JsonUtils.buildJsonObject() //
+								.addProperty("mqtt.id", "mqtt0") //
+								.addProperty("readOnly", false) //
+								.build()), //
 				new EdgeConfig.Component("ctrlEvseSingle0", null, "Evse.Controller.Single", JsonUtils.buildJsonObject() //
 						.addProperty("electricVehicle.id", "evseElectricVehicle0") //
 						.addProperty("chargePoint.id", "evseChargePoint0") //
@@ -80,9 +81,8 @@ class AppAmbiboxEvseTest {
 	}
 
 	private OpenemsAppInstance createApp(String vehicleId) throws Exception {
-		return this.appManagerTestBundle.sut
-				.handleAddAppInstanceRequest(DUMMY_ADMIN,
-						new AddAppInstance.Request(this.ambiboxEvse.getAppId(), "key", "Ambibox", properties(vehicleId)))
+		return this.appManagerTestBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
+				new AddAppInstance.Request(this.ambiboxEvse.getAppId(), "key", "Ambibox", properties(vehicleId)))
 				.instance();
 	}
 

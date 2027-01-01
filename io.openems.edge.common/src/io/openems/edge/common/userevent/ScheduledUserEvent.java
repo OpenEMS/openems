@@ -2,9 +2,16 @@ package io.openems.edge.common.userevent;
 
 import java.util.UUID;
 
-import io.openems.edge.common.userevent.schedule.ScheduleEditor;
-
-public interface ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> {
+/**
+ * A user event that is placed in a schedule.
+ *
+ * <p>
+ * Components using a
+ * {@link io.openems.edge.common.userevent.manager.UserEventManager} provide
+ * their own base class implementing this interface, which defines how the event
+ * is executed (e.g. a {@code run()} method with a component specific context).
+ */
+public interface ScheduledUserEvent {
 
 	/**
 	 * Returns the key that identifies this event. The events are compared with each
@@ -16,34 +23,11 @@ public interface ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> {
 	Key getKey();
 
 	/**
-	 * Checks whether this event can be executed with the current context.
-	 *
-	 * @param context the context used to evaluate whether execution is possible
-	 * @return {@code true} if the event can be executed
-	 */
-	boolean isExecutionPossible(RUN_CONTEXT context);
-
-	/**
-	 * Executes this event and updates the schedule as needed.
-	 *
-	 * @param context        the context for executing the event
-	 * @param scheduleEditor the editor used to update the schedule
-	 */
-	void run(RUN_CONTEXT context, ScheduleEditor scheduleEditor);
-
-	/**
-	 * Adds this event's details to the energy schedule handler context.
-	 *
-	 * @param context the context to which the event details are added
-	 */
-	void buildEshDetails(ESH_CONTEXT context);
-
-	/**
 	 * Copies implementation-specific state from an existing instance of this event.
 	 *
 	 * @param existingEvent the existing event whose state should be copied
 	 */
-	default void applyStateFromExistingEvent(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> existingEvent) {
+	default void applyStateFromExistingEvent(ScheduledUserEvent existingEvent) {
 	}
 
 	interface Key {

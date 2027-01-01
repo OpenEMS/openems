@@ -22,8 +22,10 @@ import { Role } from "./type/role";
 
 addIcons({
     "oe-user": environment.icons.COMMON.USER,
+    "oe-user-filled": environment.icons.COMMON.USER_FILLED,
     "oe-settings": environment.icons.COMMON.SETTINGS,
     "oe-cockpit": environment.icons.COMMON.COCKPIT,
+    "oe-cockpit-filled": environment.icons.COMMON.COCKPIT_FILLED,
     "oe-consumption": environment.icons.COMMON.CONSUMPTION,
     "oe-heatpump": environment.icons.COMPONENT.HEATPUMP,
     "oe-heating-element": environment.icons.COMPONENT.HEATING_ELEMENT,
@@ -45,6 +47,7 @@ addIcons({
     "oe-time-of-use-thin": environment.icons.COMMON.TIME_OF_USE.TIME_OF_USE_THIN,
     "oe-generator": environment.icons.COMMON.GENERATOR,
     "oe-energy-journey": environment.icons.ENERGY_JOURNEY,
+    "oe-energy-journey-filled": environment.icons.ENERGY_JOURNEY_FILLED,
     "oe-battery-extension": environment.icons.BATTERY_EXTENSION,
     "oe-wrap-up": environment.icons.WRAP_UP,
     "oe-phase-switching-1": environment.icons.COMPONENT.EVCS_PHASE_SWITCHING_1,
@@ -52,6 +55,7 @@ addIcons({
     "oe-favorites": environment.icons.COMMON.FAVORITES,
     "oe-favorites-filled": environment.icons.COMMON.FAVORITES_FILLED,
     "oe-schedule": environment.icons.COMMON.SCHEDULE,
+    "oe-schedule-filled": environment.icons.COMMON.SCHEDULE_FILLED,
 });
 
 export class Permission {}
@@ -75,6 +79,16 @@ export class EdgePermission {
      */
     public static isUserAllowedToSetupProtocolDownload(edge: Edge): boolean {
         return Role.isAtLeast(edge.role, Role.OWNER);
+    }
+
+    /**
+     * Checks if edge has implemented the schedule notification
+     *
+     * @param edge The edge
+     * @returns True, if the edge supports schedule notifications
+     */
+    public static hasScheduleNotification(edge: Edge | null): boolean {
+        return edge != null && edge.isVersionAtLeast("2027.12.2");
     }
 
     /**
@@ -191,18 +205,21 @@ export class UserPermission {
 export enum Producttype {}
 
 export namespace Currency {
+    export type Code = "EUR" | "SEK" | "CHF";
+
     /**
      * This method returns the corresponding label based on the user-selected currency in "core.meta."
      *
-     * @param currency The currency enum.
+     * @param currency The currency code.
      * @returns The Currencylabel
      */
-    export function getCurrencyLabelByCurrency(currency: string | null): Label {
+    export function getCurrencyLabelByCurrency(currency: Code | null): Label {
         switch (currency) {
             case "SEK":
                 return Label.OERE_PER_KWH;
             case "CHF":
                 return Label.RAPPEN_PER_KWH;
+            case "EUR":
             case null:
             default:
                 return Label.CENT_PER_KWH;
@@ -212,15 +229,17 @@ export namespace Currency {
     /**
      * This method returns the corresponding label for the chart based on the user-selected currency.
      *
-     * @param currency The currency enum.
+     * @param currency The currency code.
      * @returns The Currency Unit label
      */
-    export function getChartCurrencyUnitLabel(currency: string) {
+    export function getChartCurrencyUnitLabel(currency: Code | null): Unit {
         switch (currency) {
             case "SEK":
                 return Unit.OERE;
             case "CHF":
                 return Unit.RAPPEN;
+            case "EUR":
+            case null:
             default:
                 return Unit.CENT;
         }

@@ -22,7 +22,7 @@ import io.openems.edge.common.test.ComponentTest;
  * Several subscriptions to the same topic filter, e.g. two Components sharing
  * an acknowledgement topic.
  */
-public class BridgeMqttImplSubscriptionTest {
+class BridgeMqttImplSubscriptionTest {
 
 	/** Records broker (un)subscriptions and keeps the dispatchers. */
 	private static class FakeConnectionHandler implements MqttConnectionHandler {
@@ -74,7 +74,7 @@ public class BridgeMqttImplSubscriptionTest {
 	private FakeConnectionHandler broker;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.bridge = new BridgeMqttImpl();
 		// Disabled: activates without connecting to a real broker.
 		new ComponentTest(this.bridge) //
@@ -89,7 +89,7 @@ public class BridgeMqttImplSubscriptionTest {
 	}
 
 	@Test
-	public void bothSubscribersToTheSameFilterReceiveItsMessages() {
+	void bothSubscribersToTheSameFilterReceiveItsMessages() {
 		var first = new ArrayList<String>();
 		var second = new ArrayList<String>();
 		this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE, msg -> first.add(msg.payloadAsString()));
@@ -103,7 +103,7 @@ public class BridgeMqttImplSubscriptionTest {
 	}
 
 	@Test
-	public void unsubscribingOneKeepsTheOtherAndTheBrokerSubscription() throws Exception {
+	void unsubscribingOneKeepsTheOtherAndTheBrokerSubscription() throws Exception {
 		var second = new ArrayList<String>();
 		var firstSubscription = this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE, _ -> doNothing());
 		final var secondSubscription = this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE,
@@ -119,7 +119,7 @@ public class BridgeMqttImplSubscriptionTest {
 	}
 
 	@Test
-	public void overlappingFiltersEachGetTheirOwnMessagesOnce() {
+	void overlappingFiltersEachGetTheirOwnMessagesOnce() {
 		var wildcard = new ArrayList<String>();
 		var exact = new ArrayList<String>();
 		this.bridge.subscribe("device/#", QoS.AT_LEAST_ONCE, msg -> wildcard.add(msg.topic()));

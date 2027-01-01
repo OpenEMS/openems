@@ -505,6 +505,14 @@ export namespace DummyConfig {
             ],
         };
 
+        export const ESS_CONTROLLER_SINGLE: Factory = {
+            id: "Ess.Controller.Single",
+            natureIds: [
+                "io.openems.edge.common.component.OpenemsComponent",
+                "io.openems.edge.controller.api.Controller",
+            ],
+        };
+
         export const METER_MICROCARE_SDM630: Factory = {
             id: "Meter.Microcare.SDM630",
             natureIds: [
@@ -723,6 +731,24 @@ export namespace DummyConfig {
                 enabled: "true",
                 ["ess.id"]: "ess0",
             },
+            channels: {},
+        });
+
+        export const ESS_CONTROLLER_SINGLE = (
+            id: string = "ctrlEssSingle0",
+            alias?: string,
+            properties: { [property: string]: any } = {},
+        ): Component => ({
+            id: id,
+            alias: alias ?? id,
+            factory: Factory.ESS_CONTROLLER_SINGLE,
+            factoryId: Factory.ESS_CONTROLLER_SINGLE.id,
+            properties: {
+                enabled: true,
+                "ess.id": "ess0",
+                ...properties,
+            },
+            isEnabled: properties["enabled"] ?? true,
             channels: {},
         });
 
@@ -1670,5 +1696,33 @@ describe("getComponentFromOtherComponentsProperty", () => {
         };
         const config = DummyConfig.from(ess, controllerWithNullReference);
         expect(config.getComponentFromOtherComponentsProperty("ctrlEmergencyCapacityReserve0", "ess.id")).toBeNull();
+    });
+});
+
+describe("EdgeConfig", () => {
+    it("filters enabled components by factory and nature", () => {
+        const enabledControllerId = "ctrl1";
+        const factory = DummyConfig.Factory.CONTROLLER_ESS_TIME_OF_USE_TARIFF;
+        const config = DummyConfig.from(
+            {
+                id: "ctrl0",
+                alias: "",
+                factory,
+                properties: { enabled: false },
+            },
+            {
+                id: enabledControllerId,
+                alias: "",
+                factory,
+                properties: { enabled: true },
+            },
+        );
+
+        expect(config.getEnabledComponentsByFactory(factory.id).map((c) => c.id)).toEqual([enabledControllerId]);
+        expect(config.getFirstEnabledComponentByFactory(factory.id)?.id).toBe(enabledControllerId);
+        expect(config.getFirstEnabledComponentByFactory("Controller.Ess.FixActivePower")).toBeNull();
+        expect(
+            config.getEnabledComponentsImplementingNature("io.openems.edge.controller.api.Controller").map((c) => c.id),
+        ).toEqual([enabledControllerId]);
     });
 });

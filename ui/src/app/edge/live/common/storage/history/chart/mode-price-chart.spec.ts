@@ -106,6 +106,16 @@ describe("Storage mode price history", () => {
             .output({ Mode: [EssMode.EmergencyCapacityReserve] })
             .find((value) => value.name === "Emergency capacity reserve");
         expect(reserve?.color).toBe(ChartConstants.Colors.ESS_MODE_EMERGENCY_CAPACITY_RESERVE);
+
+        const forceOutput = data.output({
+            Mode: [EssMode.ForceCharge, EssMode.ForceDischarge, EssMode.FuseProtection],
+        });
+        const forceCharge = forceOutput.find((value) => value.name === "Manual charging");
+        const forceDischarge = forceOutput.find((value) => value.name === "Manual discharging");
+        const fuseProtection = forceOutput.find((value) => value.name === "Fuse protection");
+        expect(forceCharge?.color).toBe(ChartConstants.Colors.ESS_MODE_CHARGE_FROM_GRID);
+        expect(forceDischarge?.color).toBe(ChartConstants.Colors.ESS_MODE_DISCHARGE_TO_GRID);
+        expect(fuseProtection?.color).toBe(ChartConstants.Colors.ESS_MODE_FUSE_PROTECTION);
     });
 
     it("requests quarter-hourly history and renders fallback prices", async () => {
@@ -186,12 +196,9 @@ function config(environment = "BETA", enabled: boolean | string | null = true) {
         },
     ];
     if (enabled != null) {
-        components.push({
-            id: "ctrlSingle0",
-            alias: "Single",
-            factory: { id: "Ess.Controller.Single", natureIds: [] },
-            properties: { enabled, ess_id: "ess0" },
-        });
+        components.push(
+            DummyConfig.Component.ESS_CONTROLLER_SINGLE("ctrlSingle0", "Single", { enabled, ess_id: "ess0" }),
+        );
     }
     return DummyConfig.convertDummyEdgeConfigToRealEdgeConfig(DummyConfig.from(...components));
 }

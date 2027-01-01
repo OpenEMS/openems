@@ -25,13 +25,13 @@ import io.openems.edge.core.appmanager.DummyPseudoComponentManager;
 import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.dependency.Tasks;
 
-public class ComponentAggregateTaskImplTest {
+class ComponentAggregateTaskImplTest {
 
 	private ComponentAggregateTask task;
 	private DummyPseudoComponentManager componentManager;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.componentManager = new DummyPseudoComponentManager();
 		this.componentManager.setConfigurationAdmin(new DummyConfigurationAdmin());
 		this.task = new ComponentAggregateTaskImpl(this.componentManager);
@@ -39,7 +39,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testAggregate() {
+	void testAggregate() {
 		final var config = new ComponentConfiguration(//
 				new EdgeConfig.Component("test0", "test", "Test.test", JsonUtils.buildJsonObject() //
 						.build()) //
@@ -53,7 +53,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreate() throws Exception {
+	void testCreate() throws Exception {
 		final var dummyComponentId = "test0";
 		final var config = new ComponentConfiguration(//
 				new EdgeConfig.Component(dummyComponentId, "test", "Test.test", JsonUtils.buildJsonObject() //
@@ -67,7 +67,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateWithExistingComponentNotFromOtherAppSameConfig() throws Exception {
+	void testCreateWithExistingComponentNotFromOtherAppSameConfig() throws Exception {
 		final var config = new ComponentConfiguration(//
 				new EdgeConfig.Component("test0", "test", "Test.test", JsonUtils.buildJsonObject() //
 						.build()) //
@@ -87,7 +87,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateWithExistingComponentNotFromOtherAppDifferentConfig() throws Exception {
+	void testCreateWithExistingComponentNotFromOtherAppDifferentConfig() throws Exception {
 		final var dummyComponentId = "test0";
 		final var config = new ComponentConfiguration(//
 				new EdgeConfig.Component(dummyComponentId, "test", "Test.test", JsonUtils.buildJsonObject() //
@@ -114,7 +114,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateWithExistingComponentFromOtherAppSameConfig() throws Exception {
+	void testCreateWithExistingComponentFromOtherAppSameConfig() throws Exception {
 		final var config = new ComponentConfiguration(//
 				new EdgeConfig.Component("test0", "test", "Test.test", JsonUtils.buildJsonObject() //
 						.build()) //
@@ -139,7 +139,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testCreateWithExistingComponentFromOtherAppDifferentConfig() throws Exception {
+	void testCreateWithExistingComponentFromOtherAppDifferentConfig() throws Exception {
 		final var dummyComponentId = "test0";
 		final var config = AppConfiguration.create() //
 				.addTask(Tasks.component(new EdgeConfig.Component(dummyComponentId, "test", "Test.test",
@@ -164,7 +164,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testDelete() throws Exception {
+	void testDelete() throws Exception {
 		final var dummyComponentId = "test0";
 		try {
 			final var config = new ComponentConfiguration(//
@@ -183,7 +183,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetGeneralFailMessage() {
+	void testGetGeneralFailMessage() {
 		final var dt = TranslationUtil.enableDebugMode();
 
 		for (var l : Language.values()) {
@@ -193,7 +193,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidate() throws Exception {
+	void testValidate() throws Exception {
 		final var config = AppConfiguration.create() //
 				.addTask(Tasks
 						.component(new EdgeConfig.Component("test0", "test", "Test.test", JsonUtils.buildJsonObject() //
@@ -209,7 +209,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testValidateDetectMissingComponent() throws Exception {
+	void testValidateDetectMissingComponent() throws Exception {
 		final var config = AppConfiguration.create() //
 				.addTask(Tasks
 						.component(new EdgeConfig.Component("test0", "test", "Test.test", JsonUtils.buildJsonObject() //
@@ -222,7 +222,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetCreatedComponents() throws Exception {
+	void testGetCreatedComponents() throws Exception {
 		assertTrue(this.task.getCreatedComponents().isEmpty());
 		final var dummyComponentId = "test0";
 		final var config = new ComponentConfiguration(//
@@ -239,7 +239,7 @@ public class ComponentAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetDeletedComponents() throws Exception {
+	void testGetDeletedComponents() throws Exception {
 		assertTrue(this.task.getDeletedComponents().isEmpty());
 		final var dummyComponentId = "test0";
 		final var config = new ComponentConfiguration(//

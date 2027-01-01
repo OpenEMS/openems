@@ -1,25 +1,25 @@
 package io.openems.backend.timedata.aggregatedinflux;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Lists;
 
 import io.openems.backend.timedata.aggregatedinflux.AllowedChannels.DataType;
 
-public class AllowedChannelsTest {
+class AllowedChannelsTest {
 
 	@Test
-	public void testInitialization() {
+	void testInitialization() {
 		// to avoid initialization errors for duplicated channels
 		final var type = AllowedChannels.getChannelType("_sum/ConsumptionActiveEnergy");
 		assertEquals(AllowedChannels.ChannelType.MAX, type);
 	}
 
 	@Test
-	public void testMultiChannels() {
+	void testMultiChannels() {
 		final var mutliChannels = AllowedChannels.multiChannels("component", 0, 5, "channel", DataType.DOUBLE);
 
 		final var expectedChannels = Lists.newArrayList(//
@@ -36,7 +36,7 @@ public class AllowedChannelsTest {
 	}
 
 	@Test
-	public void testMultiChannelsWithChannelNumber() {
+	void testMultiChannelsWithChannelNumber() {
 		final var mutliChannels = AllowedChannels.multiChannels("component", 0, 5, "channel", 1, 3, DataType.DOUBLE);
 
 		final var expectedChannels = Lists.newArrayList(//
@@ -52,7 +52,7 @@ public class AllowedChannelsTest {
 				"component4/channel2" //
 		);
 		for (var entry : mutliChannels) {
-			assertTrue(entry.getKey(), expectedChannels.remove(entry.getKey()));
+			assertTrue(expectedChannels.remove(entry.getKey()), entry.getKey());
 		}
 		assertTrue(expectedChannels.isEmpty());
 	}

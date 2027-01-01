@@ -17,10 +17,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyHybridEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ControllerEssLimitTotalDischargeImplTest {
+class ControllerEssLimitTotalDischargeImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerEssLimitTotalDischargeImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //
@@ -56,7 +56,7 @@ public class ControllerEssLimitTotalDischargeImplTest {
 	}
 
 	@Test
-	public void testGetAcPower() throws OpenemsException, Exception {
+	void testGetAcPower() throws OpenemsException, Exception {
 		var hybridEss = new DummyHybridEss("ess0") //
 				.withActivePower(7000) //
 				.withDcDischargePower(3000); //

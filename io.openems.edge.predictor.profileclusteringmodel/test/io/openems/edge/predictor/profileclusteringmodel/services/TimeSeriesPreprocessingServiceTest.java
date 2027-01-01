@@ -1,13 +1,13 @@
 package io.openems.edge.predictor.profileclusteringmodel.services;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.common.PredictionException;
 import io.openems.edge.predictor.api.common.TrainingException;
@@ -15,10 +15,10 @@ import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 import io.openems.edge.predictor.profileclusteringmodel.prediction.PredictionError;
 import io.openems.edge.predictor.profileclusteringmodel.training.TrainingError;
 
-public class TimeSeriesPreprocessingServiceTest {
+class TimeSeriesPreprocessingServiceTest {
 
 	@Test
-	public void testPreprocessTimeSeriesForTraining_ShouldCleanAndInterpolateData() throws Exception {
+	void testPreprocessTimeSeriesForTraining_ShouldCleanAndInterpolateData() throws Exception {
 		var maxGapSizeInterpolation = 3;
 		var service = new TimeSeriesPreprocessingService(maxGapSizeInterpolation);
 
@@ -55,7 +55,7 @@ public class TimeSeriesPreprocessingServiceTest {
 	}
 
 	@Test
-	public void testPreprocessTimeSeriesForTraining_ShouldDropDaysWithTooLargeGaps() {
+	void testPreprocessTimeSeriesForTraining_ShouldDropDaysWithTooLargeGaps() {
 		var maxGapSizeInterpolation = 2;
 		var service = new TimeSeriesPreprocessingService(maxGapSizeInterpolation);
 
@@ -87,7 +87,7 @@ public class TimeSeriesPreprocessingServiceTest {
 	}
 
 	@Test
-	public void testPreprocessTimeSeriesForPrediction_ShouldCleanAndInterpolateData() throws Exception {
+	void testPreprocessTimeSeriesForPrediction_ShouldCleanAndInterpolateData() throws Exception {
 		var maxGapSizeInterpolation = 3;
 		var service = new TimeSeriesPreprocessingService(maxGapSizeInterpolation);
 
@@ -124,7 +124,7 @@ public class TimeSeriesPreprocessingServiceTest {
 	}
 
 	@Test
-	public void testPreprocessTimeSeriesForPrediction_ShouldDropDaysWithTooLargeGaps() {
+	void testPreprocessTimeSeriesForPrediction_ShouldDropDaysWithTooLargeGaps() {
 		var maxGapSizeInterpolation = 2;
 		var service = new TimeSeriesPreprocessingService(maxGapSizeInterpolation);
 

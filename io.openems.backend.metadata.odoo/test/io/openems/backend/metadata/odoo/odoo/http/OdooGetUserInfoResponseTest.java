@@ -8,10 +8,10 @@ import io.openems.common.session.Language;
 import io.openems.common.session.Role;
 import io.openems.common.utils.JsonUtils;
 
-public class OdooGetUserInfoResponseTest {
+class OdooGetUserInfoResponseTest {
 
 	@Test
-	public void testSettingsAsString() throws Exception {
+	void testSettingsAsString() throws Exception {
 		final var deviceData = OdooGetUserInfoResponse.serializer().deserialize("""
 				        {
 				            "user": {
@@ -40,7 +40,7 @@ public class OdooGetUserInfoResponseTest {
 	}
 
 	@Test
-	public void testSettingsAsObject() throws Exception {
+	void testSettingsAsObject() throws Exception {
 		final var deviceData = OdooGetUserInfoResponse.serializer().deserialize("""
 				        {
 				            "user": {

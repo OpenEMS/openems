@@ -1,4 +1,24 @@
 {
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "Einmalige manuelle Beladung aktiv: Ziel {{targetSoc}} % mit {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "Einmalige manuelle Entladung aktiv: Ziel {{targetSoc}} % mit {{power}}",
+        "ACTIVE_SMART_SUMMARY": "Einmalige smarte Beladung aktiv: Ziel {{targetSoc}} % bis {{endTime}} Uhr",
+        "CONTROL_MODE": "Steuerungsart",
+        "CONTROL_TYPE": "Steuerung",
+        "CURRENT_POWER": "Aktuelle Leistung",
+        "END_TIME": "Zielzeit",
+        "MANUAL_INFO": "Belädt oder entlädt den Speicher sofort mit fester Leistung bis zum Ziel-Ladezustand.",
+        "POWER_LIMIT_INFO": "Die tatsächliche Belade- bzw. Entladeleistung kann niedriger sein als eingestellt, z. B. durch Grenzen von Wechselrichter, Batterie, Netzeinstellungen oder Schutzfunktionen wie die Notstromreserve.",
+        "SMART_CHARGE": "Smartes Beladen",
+        "SMART_INFO": "Der Fahrplan belädt den Speicher bis zur gewählten Zielzeit möglichst kostengünstig auf den Ziel-Ladezustand.",
+        "SMART_TARIFF_REQUIRED": "Smartes Beladen erfordert, dass die aktive Beladung aus dem Netz in den Speichereinstellungen aktiviert ist.",
+        "START": "Starten",
+        "STOP": "Stoppen",
+        "STORAGE_SETTINGS_LINK": "Zu den Speichereinstellungen",
+        "TARGET_POWER": "Soll-Leistung",
+        "TYPE_MANUAL": "Manuell",
+        "TYPE_SMART": "Smart"
+    },
     "STORAGE_SETTINGS": {
         "CHARGE_FROM_GRID": "Beladung aus dem Netz",
         "CHARGE_FROM_GRID_DESCRIPTION": "Bei günstigen Strompreisen lädt der Speicher aus dem Netz. Die Energie steht später zur Verfügung, wenn Strom teurer ist.",

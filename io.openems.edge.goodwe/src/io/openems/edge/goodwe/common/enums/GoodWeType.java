@@ -2,6 +2,7 @@ package io.openems.edge.goodwe.common.enums;
 
 import static io.openems.edge.battery.fenecon.home.BatteryFeneconHomeHardwareType.BATTERY_52;
 import static io.openems.edge.battery.fenecon.home.BatteryFeneconHomeHardwareType.BATTERY_64;
+import static io.openems.edge.battery.fenecon.home.BatteryFeneconHomeHardwareType.BATTERY_71;
 
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -22,19 +23,19 @@ public enum GoodWeType implements OptionsEnum {
 	FENECON_FHI_10_DAH(30, "FENECON FHI 10 DAH", Series.ET, //
 			authorisedLimit(25, 25, 0), serialNrFilter("010K", "ETU"), notHomeBattery52Ah(), 10_000, 10_000), //
 	FENECON_FHI_20_DAH(120, "FENECON FHI 20 DAH", Series.ETT, //
-			authorisedLimit(50, 0, 50), serialNrFilter("020K", "ETT"), notHomeBattery64Ah(), 20_000, 20_000), //
+			authorisedLimit(50, 0, 50), serialNrFilter("020K", "ETT"), notHomeBattery64AhOr71Ah(), 20_000, 20_000), //
 	FENECON_FHI_29_9_DAH(130, "FENECON FHI 30 DAH", Series.ETT, //
-			authorisedLimit(50, 0, 50), home30Filter("29K9", "030K"), notHomeBattery64Ah(), 30_000, 30_000), //
+			authorisedLimit(50, 0, 50), home30Filter("29K9", "030K"), notHomeBattery64AhOr71Ah(), 30_000, 30_000), //
 	FENECON_GEN2_6K(140, "FENECON ET Gen2 6K", Series.EUB, //
-			authorisedLimit(40, 25, 40), serialNrFilter("6000", "EUB"), notHomeBattery52Or64Ah(), 9_000, 6_600), //
+			authorisedLimit(40, 25, 40), serialNrFilter("6000", "EUB"), notHomeBattery52Or64AhOr71Ah(), 9_000, 6_600), //
 	FENECON_GEN2_10K(150, "FENECON ET Gen2 10K", Series.EUB, //
-			authorisedLimit(40, 25, 40), serialNrFilter("010K", "EUB"), notHomeBattery52Or64Ah(), 16_000, 11_000), //
+			authorisedLimit(40, 25, 40), serialNrFilter("010K", "EUB"), notHomeBattery52Or64AhOr71Ah(), 16_000, 11_000), //
 	FENECON_GEN2_15K(160, "FENECON ET Gen2 15K", Series.EUB, //
-			authorisedLimit(40, 25, 40), serialNrFilter("015K", "EUB"), notHomeBattery52Or64Ah(), 24_000, 16_500), //
+			authorisedLimit(40, 25, 40), serialNrFilter("015K", "EUB"), notHomeBattery52Or64AhOr71Ah(), 24_000, 16_500), //
 	FENECON_50K(170, "FENECON 50K", Series.ETF, //
-			authorisedLimit(100, 0, 100), serialNrFilter("050K", "ETF"), notHomeBattery64Ah(), 55_000, 55_000), //
+			authorisedLimit(100, 0, 100), serialNrFilter("050K", "ETF"), notHomeBattery64AhOr71Ah(), 55_000, 55_000), //
 	FENECON_100K(180, "FENECON 100K", Series.NBC, //
-			authorisedLimit(100, 0, 100), serialNrFilter("100K", "NBC"), notHomeBattery64Ah(), 55_000, 55_000), //
+			authorisedLimit(100, 0, 100), serialNrFilter("100K", "NBC"), notHomeBattery64AhOr71Ah(), 55_000, 55_000), //
 	;
 
 	public static enum Series {
@@ -161,12 +162,12 @@ public enum GoodWeType implements OptionsEnum {
 		return (batteryType) -> batteryType != BATTERY_52;
 	}
 
-	private static Predicate<BatteryFeneconHomeHardwareType> notHomeBattery64Ah() {
-		return (batteryType) -> batteryType != BATTERY_64;
+	private static Predicate<BatteryFeneconHomeHardwareType> notHomeBattery64AhOr71Ah() {
+		return batteryType -> batteryType != BATTERY_64 && batteryType != BATTERY_71;
 	}
 
-	private static Predicate<BatteryFeneconHomeHardwareType> notHomeBattery52Or64Ah() {
-		return (batteryType) -> batteryType != BATTERY_52 && batteryType != BATTERY_64;
+	private static Predicate<BatteryFeneconHomeHardwareType> notHomeBattery52Or64AhOr71Ah() {
+		return batteryType -> batteryType != BATTERY_52 && batteryType != BATTERY_64 && batteryType != BATTERY_71;
 	}
 
 	/**
@@ -186,6 +187,7 @@ public enum GoodWeType implements OptionsEnum {
 			return switch (batteryType) {
 			case BATTERY_52 -> limit52AhBattery;
 			case BATTERY_64 -> limit64AhBattery;
+			case BATTERY_71 -> limit64AhBattery;
 			};
 		};
 	}

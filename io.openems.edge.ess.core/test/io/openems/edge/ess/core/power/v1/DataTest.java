@@ -1,11 +1,11 @@
 package io.openems.edge.ess.core.power.v1;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.Lists;
 
@@ -16,13 +16,13 @@ import io.openems.edge.ess.core.power.EssPowerImpl;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class DataTest {
+class DataTest {
 
 	private static Data data;
 	private static List<ManagedSymmetricEss> esss;
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		EssPower powerComponent = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
 				.setPower(powerComponent) //
@@ -44,13 +44,13 @@ public class DataTest {
 	}
 
 	@Test
-	public void testNoOfCoefficientsSymmetric() {
+	void testNoOfCoefficientsSymmetric() {
 		data.setSymmetricMode(true);
 		assertEquals(esss.size() /* symmetric */ * 2 /* pwr */, data.getCoefficients().getNoOfCoefficients());
 	}
 
 	@Test
-	public void testNoOfCoefficientsAsymmetric() {
+	void testNoOfCoefficientsAsymmetric() {
 		data.setSymmetricMode(false);
 		assertEquals(esss.size() * 4 /* phases + all */ * 2 /* pwr */, data.getCoefficients().getNoOfCoefficients());
 	}
@@ -61,7 +61,7 @@ public class DataTest {
 	 * never tries to call applyPower() on the wrapper.
 	 */
 	@Test
-	public void testNoInverterForMetaEss() {
+	void testNoInverterForMetaEss() {
 		data.setSymmetricMode(true);
 		// esss = [ess0(MetaEss), ess1, ess2] → only ess1 and ess2 should have inverters
 		assertEquals(2, data.getInverters().size());
@@ -74,7 +74,7 @@ public class DataTest {
 	 * createZeroConstraintsForOrphanedMetaEssMembers().
 	 */
 	@Test
-	public void testMemberCoefficientsRegisteredWhenOnlyClusterInEsss() {
+	void testMemberCoefficientsRegisteredWhenOnlyClusterInEsss() {
 		EssPower powerComponent = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1").setPower(powerComponent);
 		var ess2 = new DummyManagedSymmetricEss("ess2").setPower(powerComponent);
@@ -93,7 +93,7 @@ public class DataTest {
 	 * distribution independently.
 	 */
 	@Test
-	public void testNoInverterForStandaloneWhenClusterPresent() {
+	void testNoInverterForStandaloneWhenClusterPresent() {
 		EssPower powerComponent = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1").setPower(powerComponent);
 		var ess2 = new DummyManagedSymmetricEss("ess2").setPower(powerComponent);
@@ -121,7 +121,7 @@ public class DataTest {
 	 *
 	 */
 	@Test
-	public void testTimingGapClusterAddedBeforeUpdateInverters() throws Exception {
+	void testTimingGapClusterAddedBeforeUpdateInverters() throws Exception {
 		EssPower powerComponent = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
 				.setPower(powerComponent) //

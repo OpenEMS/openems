@@ -146,9 +146,9 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 		case MqttTopic.FREQUENCY // Hz -> mHz
 			-> this.setIntValueWithFactor(ElectricityMeter.ChannelId.FREQUENCY, payload, 1000);
 		case MqttTopic.ENERGY_IMPORT //
-			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, payload);
-		case MqttTopic.ENERGY_EXPORT //
 			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, payload);
+		case MqttTopic.ENERGY_EXPORT //
+			-> setValue(this, ElectricityMeter.ChannelId.ACTIVE_CONSUMPTION_ENERGY, payload);
 		case MqttTopic.ENERGY_IMPORT_SESSION //
 			-> setValue(this, EvseChargePointAmbibox.ChannelId.ENERGY_SESSION, payload);
 		case MqttTopic.INVERTER_TEMPERATURE //
@@ -199,15 +199,9 @@ public class EvseChargePointAmbiboxImpl extends AbstractOpenemsComponent
 	}
 
 	private void handleControlMode(String payload) {
-		final var controlMode = Optional.ofNullable(EnumUtils.toEnum(ControlMode.class, payload))
+		final var controlMode = Optional.ofNullable(EnumUtils.toEnum(ControlMode.class, payload)) //
 				.orElse(ControlMode.UNDEFINED);
 		setValue(this, EvseChargePointAmbibox.ChannelId.CONTROL_MODE, controlMode);
-		setValue(this, EvseChargePointAmbibox.ChannelId.STATE_CONTROL_DISABLED, //
-				!this.config.readOnly() //
-						&& switch (controlMode) {
-						case DISABLED -> true;
-						case CONTROLLABLE, LIMITABLE, UNDEFINED -> false;
-						});
 	}
 
 	@Override

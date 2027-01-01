@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit
 import { FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyFieldConfig, FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { environment } from "src/environments";
 import { ComponentJsonApiRequest } from "../../jsonrpc/request/componentJsonApiRequest";
 import { Service, Websocket } from "../../shared";
@@ -12,7 +12,7 @@ import { ObjectUtils } from "../../utils/object/object-utils";
 import { PromiseUtils } from "../../utils/promise/promise.utils";
 import { Edge } from "../edge/edge";
 import { FormlyUtils } from "../formly/formly-utils";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -74,7 +74,7 @@ export type SaveResult =
     templateUrl: "./system-location-validator.component.html",
     standalone: true,
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [IonicModule, ReactiveFormsModule, FormlyModule, TranslatePipe],
 })
 export class SystemLocationValidatorComponent implements OnInit {
     @Input() public systemLocation!: SystemLocationSource;
@@ -242,17 +242,7 @@ export class SystemLocationValidatorComponent implements OnInit {
 
     private async initTranslationsAndFields() {
         const [error, translations] = await PromiseUtils.Functions.handle(
-            Language.normalizeAdditionalTranslationFiles({
-                cs: cz,
-                de: de,
-                en: en,
-                es: es,
-                fr: fr,
-                ja: ja,
-                lt: lt,
-                nl: nl,
-                sv: sv,
-            }),
+            Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }),
         );
 
         if (error) {

@@ -81,7 +81,8 @@ public class KMtronic8Channel extends AbstractOpenemsAppWithProps<KMtronic8Chann
 				.wrapField((_, _, l, _, field) -> {
 					field.requireTrue(l);//
 
-					// TODO find better way to distinguish if the current form is for installing or updating
+					// TODO find better way to distinguish if the current form is for installing or
+					// updating
 					field.onlyShowIf(Exp.currentModelValue(IO_ID).isNull());
 				})), //
 		;

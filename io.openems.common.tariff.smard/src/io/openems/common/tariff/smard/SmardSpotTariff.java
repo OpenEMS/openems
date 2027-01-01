@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
+import io.openems.common.bridge.http.api.HttpBridgeServiceDefinition;
 import io.openems.common.bridge.http.api.HttpError;
 import io.openems.common.tariff.api.TariffProvider;
 import io.openems.common.tariff.api.TariffUpdateStatus;
@@ -23,6 +24,7 @@ public class SmardSpotTariff implements SpotTariff, SingletonPool.SingletonPoolI
 	private final BridgeHttpFactory httpBridgeFactory;
 	private final Clock clock;
 	private final String identifier;
+	private final HttpBridgeServiceDefinition<?> metricServiceDefinition;
 
 	private final BehaviorSubject<TariffData> data = new BehaviorSubject<>(null);
 	private final BehaviorSubject<TariffUpdateStatus> lastUpdateStatus = new BehaviorSubject<>(null);
@@ -32,10 +34,16 @@ public class SmardSpotTariff implements SpotTariff, SingletonPool.SingletonPoolI
 
 	public SmardSpotTariff(SmardBiddingZone biddingZone, SmardTariffConfig config, BridgeHttpFactory httpBridgeFactory,
 			Clock clock, String componentId) {
+		this(biddingZone, config, httpBridgeFactory, clock, componentId, null);
+	}
+
+	public SmardSpotTariff(SmardBiddingZone biddingZone, SmardTariffConfig config, BridgeHttpFactory httpBridgeFactory,
+			Clock clock, String componentId, HttpBridgeServiceDefinition<?> metricServiceDefinition) {
 		this.biddingZone = biddingZone;
 		this.httpBridgeFactory = httpBridgeFactory;
 		this.clock = clock;
 		this.identifier = String.format("%s[%s]", componentId, biddingZone.getBiddingZone().name());
+		this.metricServiceDefinition = metricServiceDefinition;
 
 		this.lastUpdateStatus.setValue(new TariffUpdateStatus.NotFetchedYet(this.clock.instant()));
 	}
@@ -43,6 +51,9 @@ public class SmardSpotTariff implements SpotTariff, SingletonPool.SingletonPoolI
 	@Override
 	public void activate() {
 		this.httpBridge = this.httpBridgeFactory.get();
+		if (this.metricServiceDefinition != null) {
+			this.httpBridge.createService(this.metricServiceDefinition);
+		}
 		this.smardApi = this.httpBridge.createService(new SmardApiDefinition(this.biddingZone, this.clock));
 		this.smardApi.subscribePrices(this::handleNewPrices, this::handleError);
 	}

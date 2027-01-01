@@ -48,18 +48,19 @@ export class TourService {
      * Checks whether the navigation tour is available for the current device layout.
      *
      * Requires a tour provided by the theme and a backend connection: a local edge cannot store the tutorial state, so
-     * the tour would start again in every session. The tour is released step by step: desktop first, smartphones and
-     * tablets follow later. It also requires the new side menu navigation, as the tour steps point to its entries.
+     * the tour would start again in every session. It also requires the new navigation, as the tour steps point to its
+     * entries: the side menu on desktops or the bottom bar on smartphones. Tablets use the side menu in a layout the
+     * desktop steps are not made for, so they follow later.
      *
      * @returns Whether {@link startNavigationTour} would start a tour.
      */
     public canStartNavigationTour(): boolean {
-        return (
-            this.navigationTour != null &&
-            environment.backend !== "OpenEMS Edge" &&
-            this.deviceService.isDesktop() &&
-            this.navigationService.position() === "left"
-        );
+        if (this.navigationTour == null || environment.backend === "OpenEMS Edge") {
+            return false;
+        }
+
+        const position = this.navigationService.position();
+        return (position === "left" && this.deviceService.isDesktop()) || position === "bottom";
     }
 
     /** Starts the theme's navigation tour matching the current device layout. */
@@ -167,14 +168,19 @@ export class TourService {
      * @param shouldStart Decides based on the steps of the current layout whether the tour starts.
      */
     private startNavigationTourWhen(shouldStart: (steps: TourStep[]) => boolean): void {
-        // Mobile is released later and will use tour.getMobileSteps()
         if (!this.canStartNavigationTour()) {
             return;
         }
 
         this.loadNavigationTour()
             .then((tour) => {
-                const steps = tour.getDesktopSteps();
+                // The layout can change while the tour is loading, e.g. after the navigation was disabled
+                if (!this.canStartNavigationTour()) {
+                    return;
+                }
+
+                const steps =
+                    this.navigationService.position() === "bottom" ? tour.getMobileSteps() : tour.getDesktopSteps();
                 if (shouldStart(steps)) {
                     this.start(this.resolveHandbookLanguage(steps));
                 }
@@ -207,7 +213,7 @@ export class TourService {
      * @returns The steps with resolved handbook links.
      */
     private resolveHandbookLanguage(steps: TourStep[]): TourStep[] {
-        const docsLanguage = Language.getDocsLang(this.translate.getCurrentLang());
+        const docsLanguage = Language.getDocsLang(this.translate.getCurrentLang() ?? Language.DEFAULT.key);
 
         return steps.map((step) => ({
             ...step,

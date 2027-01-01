@@ -7,10 +7,10 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class HekatronB9X2Test {
+class HekatronB9X2Test {
 
 	@Test
-	public void testM0Module() throws Exception {
+	void testM0Module() throws Exception {
 		final var blue0 = new HekatronB9X2Impl();
 		new ComponentTest(blue0) //
 				.addReference("cm", new DummyConfigurationAdmin())//
@@ -25,7 +25,7 @@ public class HekatronB9X2Test {
 	}
 
 	@Test
-	public void testIndustrialXlV1DetectorAlarmBits() throws Exception {
+	void testIndustrialXlV1DetectorAlarmBits() throws Exception {
 		new ComponentTest(new HekatronB9X2Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -50,7 +50,7 @@ public class HekatronB9X2Test {
 	}
 
 	@Test
-	public void testIndustrialXlV2DetectorAlarmBits() throws Exception {
+	void testIndustrialXlV2DetectorAlarmBits() throws Exception {
 		new ComponentTest(new HekatronB9X2Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //

@@ -3,14 +3,12 @@ import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "src/app/shared/shared";
-import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
-import { DocsUtils } from "src/app/shared/utils/docs/docs.utils";
 import { environment } from "src/environments";
 import { LiveDataService } from "../../../livedataservice";
 import { CONVERT_EVCS_STATUS } from "../new-navigation/new-navigation";
@@ -34,7 +32,7 @@ type EvcsSettingsViewModel = {
             }
         `,
     ],
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
     changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsViewModel> {
@@ -140,14 +138,8 @@ export class EvcsSettingsComponent extends AbstractFormlyComponent<EvcsSettingsV
                 html: translate.instant("EDGE.INDEX.WIDGETS.EVCS.KEBA_WARNING", {
                     edgeShortName: environment.edgeShortName,
                     edgeLongName: environment.edgeLongName,
-                    link: DocsUtils.replaceDocsLanguage(
-                        environment.links.REDIRECT.EVCS_KEBA_HELP,
-                        Language.getDocsLang(translate.getCurrentLang()),
-                    ),
-                    automaticMode: translate.instant("GENERAL.AUTOMATIC"),
-                    minChargingOption: translate.instant("EDGE.INDEX.WIDGETS.EVCS.OPTIMIZED_CHARGE_MODE.MIN_CHARGING"),
                 }),
-                customClass: "ion-border-danger ion-font-color-danger ion-font-size-larger",
+                customClass: "ion-font-size-larger",
                 hide: (el) => SHOW_WARNING_MIN_GUARANTEE(el) || ctrl == null || component.factoryId !== "Evcs.Keba.P40",
             },
             { type: "horizontal-line" },

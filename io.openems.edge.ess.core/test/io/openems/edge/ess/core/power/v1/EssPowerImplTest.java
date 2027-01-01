@@ -981,7 +981,7 @@ class EssPowerImplTest {
 	 * Removing the Ess and adding the ess.
 	 */
 	@Test
-	public void testClusterWithOneSubEssDeactivated() throws Exception {
+	void testClusterWithOneSubEssDeactivated() throws Exception {
 		var powerComponent = new EssPowerImpl();
 		var ess1 = new DummyManagedSymmetricEss("ess1") //
 				.setPower(powerComponent) //

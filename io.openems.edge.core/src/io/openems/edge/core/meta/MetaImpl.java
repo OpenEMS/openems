@@ -36,6 +36,7 @@ import io.openems.common.OpenemsConstants;
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.channel.AccessMode;
+import io.openems.common.jscalendar.GetOneTasks;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.oem.OpenemsEdgeOem;
 import io.openems.common.session.Role;
@@ -200,6 +201,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 	}
 
 	@Override
+	public Integer getInstalledPvPeakPower() {
+		return this.config.installedPvPeakPower() > 0 ? this.config.installedPvPeakPower() : null;
+	}
+
+	@Override
 	public SubdivisionCode getSubdivisionCode() {
 		return this.config.subdivisionCode();
 	}
@@ -237,7 +243,14 @@ public class MetaImpl extends AbstractOpenemsComponent
 		JSCalendarApi.buildJsonApiRoutes(builder, GridLimit.Power.serializer(), //
 				() -> this.configuredGridBuySoftLimit, //
 				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.id(),
-						"gridBuySoftLimit"));
+						"gridBuySoftLimit"), //
+				false);
+
+		builder.handleRequest(new GetOneTasks<>(GridLimit.Power.serializer()), endpoint -> {
+			endpoint.setGuards(roleIsAtleast(Role.GUEST));
+		}, call -> {
+			return GetOneTasks.Response.create(call.getRequest(), this.getGridLimit().gridBuySoftLimit());
+		});
 
 		builder.handleRequest(new GeocodeJsonRpcEndpoint(), endpoint -> {
 			endpoint.setGuards(roleIsAtleast(Role.OWNER));

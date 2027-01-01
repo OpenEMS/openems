@@ -26,24 +26,23 @@
     }
   }
 
-  <div #tooltip class="tour-tooltip" [class.visible]="tooltipPosition() != null" [style.left.px]="tooltipPosition()?.left" [style.top.px]="tooltipPosition()?.top">
+  <div #tooltip class="tour-tooltip" [class.compact]="isSmartphone" [class.visible]="tooltipPosition() != null" [style.left.px]="tooltipPosition()?.left" [style.top.px]="tooltipPosition()?.top">
     <ion-card class="ion-no-margin ion-no-padding tour-tooltip-card">
-      <ion-card-header class="ion-no-padding">
-        <ion-item lines="none" class="ion-no-padding">
-          <ion-note color="medium">
-            {{ tourService.stepNumber() }}
-            /
-            {{ tourService.stepCount() }}
-          </ion-note>
-          <ion-button type="button" fill="clear" size="small" slot="end" [attr.aria-label]="'TOUR.CLOSE' | translate" (click)="tourService.skip()">
-            <ion-icon slot="icon-only" name="close-outline" color="primary" aria-hidden="true" size="large"></ion-icon>
-          </ion-button>
-        </ion-item>
-
-        @if (step.title != null) {
-          <ion-card-title [style.color]="'var(--ion-color-primary)'" style="font-weight: bold" class="ion-padding-bottom">{{ step.title }}</ion-card-title>
-        }
-      </ion-card-header>
+      <!-- Grid instead of ion-card-header, which reverses its children in iOS mode -->
+      <ion-grid class="ion-no-padding ion-padding-bottom tour-header">
+        <ion-row class="ion-align-items-center ion-nowrap">
+          <ion-col>
+            @if (step.title != null) {
+              <ion-card-title class="ion-link ion-text-bold">{{ step.title }}</ion-card-title>
+            }
+          </ion-col>
+          <ion-col size="auto">
+            <ion-button type="button" fill="clear" size="small" [attr.aria-label]="'TOUR.CLOSE' | translate" (click)="tourService.skip()">
+              <ion-icon slot="icon-only" name="close-outline" color="primary" aria-hidden="true" size="large"></ion-icon>
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
 
       <ion-card-content class="ion-no-padding tour-content">
         <div class="tour-text-layout">
@@ -54,7 +53,7 @@
             @if ((step.contentBlocks?.length ?? 0) > 0) {
               @for (block of step.contentBlocks; track $index) {
                 @if (block.heading != null) {
-                  <ion-card-subtitle style="font-weight: bold">{{ block.heading }}</ion-card-subtitle>
+                  <ion-card-subtitle class="ion-text-bold">{{ block.heading }}</ion-card-subtitle>
                 }
                 @if (block.text != null) {
                   <p class="ion-no-margin-bottom" [innerHTML]="block.text"></p>
@@ -84,7 +83,7 @@
         </div>
       </ion-card-content>
 
-      <ion-grid class="ion-padding-top-double">
+      <ion-grid class="ion-padding-top-double tour-footer">
         <ion-row class="ion-align-items-center">
           <ion-col size="auto">
             @if (!tourService.isFirstStep()) {
@@ -96,7 +95,16 @@
               <ion-button type="button" fill="clear" (click)="tourService.cancel()" style="text-decoration: underline"> {{ "TOUR.WATCH_LATER" | translate }}</ion-button>
             }
           </ion-col>
-          <ion-col></ion-col>
+          <ion-col class="ion-text-center">
+            <!-- The first step needs the room for the wider "watch later" button -->
+            @if (!tourService.isFirstStep()) {
+              <ion-note color="medium">
+                {{ tourService.stepNumber() }}
+                /
+                {{ tourService.stepCount() }}
+              </ion-note>
+            }
+          </ion-col>
           <ion-col size="auto">
             <ion-button type="button" color="primary" fill="solid" (click)="tourService.next()">
               @if (tourService.isLastStep()) {

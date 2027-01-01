@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import com.ghgande.j2mod.modbus.util.BitVector;
 
-public class AbstractReadDigitalInputsTaskTest {
+class AbstractReadDigitalInputsTaskTest {
 
 	@Test
-	public void testToBooleanArray() {
+	void testToBooleanArray() {
 		var bv = new BitVector(5);
 		bv.setBit(0, false);
 		bv.setBit(1, true);
