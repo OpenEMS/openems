@@ -325,7 +325,7 @@ export class RGBColor<T extends RGBValue = RGBValue> {
                 throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
             }
             const value = Number(part);
-            if (!Number.isInteger(value) || value > 255) {
+            if (value < 0 || value > 255) {
                 throw new Error(RGBColor.INVALID_RGB_VALUES_ERROR);
             }
             return value as RGBValue;
