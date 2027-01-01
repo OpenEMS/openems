@@ -2,29 +2,18 @@ package io.openems.edge.victron.pvinverterviadccharger;
 
 import org.junit.jupiter.api.Test;
 
-import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.MeterType;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
+import io.openems.edge.meter.api.ElectricityMeter;
 
 public class VictronPvInverterViaDcChargerImplTest {
-
-	private static final String PV_INVERTER_ID = "pvInverter0";
-	private static final String MODBUS_ID = "modbus0";
-
-	private static final ChannelAddress ACTIVE_POWER = new ChannelAddress(PV_INVERTER_ID, "ActivePower");
-	private static final ChannelAddress ACTIVE_PRODUCTION_ENERGY = new ChannelAddress(PV_INVERTER_ID,
-			"ActiveProductionEnergy");
-	private static final ChannelAddress PV_POWER_TRACKER_0 = new ChannelAddress(PV_INVERTER_ID, "PvPowerTracker0");
-	private static final ChannelAddress PV_POWER_TRACKER_1 = new ChannelAddress(PV_INVERTER_ID, "PvPowerTracker1");
-	private static final ChannelAddress PV_POWER_TRACKER_2 = new ChannelAddress(PV_INVERTER_ID, "PvPowerTracker2");
-	private static final ChannelAddress PV_POWER_TRACKER_3 = new ChannelAddress(PV_INVERTER_ID, "PvPowerTracker3");
 
 	@Test
 	public void test() throws Exception {
 		new ComponentTest(new VictronPvInverterViaDcChargerImpl()) //
-				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0") //
 						.withRegisters(771,
 								// BATTERY_VOLTAGE, BATTERY_CURRENT, BATTERY_TEMPERATURE (registers 771-773)
 								5200, 40, 250,
@@ -53,21 +42,21 @@ public class VictronPvInverterViaDcChargerImplTest {
 								// ACTIVE_POWER (register 3730) - 11000W
 								11_000)) //
 				.activate(MyConfig.create() //
-						.setId(PV_INVERTER_ID) //
+						.setId("pvInverter0") //
 						.setAlias("Victron SmartSolar MPPT RS") //
 						.setEnabled(true) //
-						.setModbusId(MODBUS_ID) //
+						.setModbusId("modbus0") //
 						.setModbusUnitId(100) //
 						.setType(MeterType.PRODUCTION) //
 						.build()) //
 				.next(new TestCase(), 5) // One LOW priority task per cycle
 				.next(new TestCase() //
-						.output(ACTIVE_POWER, 11_000) //
-						.output(ACTIVE_PRODUCTION_ENERGY, 70_000_000L) //
-						.output(PV_POWER_TRACKER_0, 2750) //
-						.output(PV_POWER_TRACKER_1, 2750) //
-						.output(PV_POWER_TRACKER_2, 2750) //
-						.output(PV_POWER_TRACKER_3, 2750));
+						.output(ElectricityMeter.ChannelId.ACTIVE_POWER, 11_000) //
+						.output(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, 70_000_000L) //
+						.output(VictronPvInverterViaDcCharger.ChannelId.PV_POWER_TRACKER_0, 2750) //
+						.output(VictronPvInverterViaDcCharger.ChannelId.PV_POWER_TRACKER_1, 2750) //
+						.output(VictronPvInverterViaDcCharger.ChannelId.PV_POWER_TRACKER_2, 2750) //
+						.output(VictronPvInverterViaDcCharger.ChannelId.PV_POWER_TRACKER_3, 2750));
 	}
 
 }

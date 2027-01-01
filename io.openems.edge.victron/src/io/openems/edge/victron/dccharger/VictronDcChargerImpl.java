@@ -164,7 +164,7 @@ public class VictronDcChargerImpl extends AbstractOpenemsModbusComponent
 				new FC3ReadRegistersTask(3728, Priority.LOW,
 						this.m(EssDcCharger.ChannelId.ACTUAL_ENERGY, new UnsignedDoublewordElement(3728),
 								SCALE_FACTOR_3),
-						this.m(EssDcCharger.ChannelId.ACTUAL_POWER, new UnsignedWordElement(3730)))); //
+						this.m(EssDcCharger.ChannelId.ACTUAL_POWER, new UnsignedWordElement(3730))));
 
 	}
 

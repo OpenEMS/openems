@@ -173,7 +173,7 @@ public class VictronPvInverterViaDcChargerImpl extends AbstractOpenemsModbusComp
 				new FC3ReadRegistersTask(3728, Priority.LOW,
 						this.m(ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY, new UnsignedDoublewordElement(3728),
 								SCALE_FACTOR_3),
-						this.m(ElectricityMeter.ChannelId.ACTIVE_POWER, new UnsignedWordElement(3730)))); //
+						this.m(ElectricityMeter.ChannelId.ACTIVE_POWER, new UnsignedWordElement(3730))));
 
 	}
 
