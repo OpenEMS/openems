@@ -33,7 +33,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
@@ -43,6 +42,7 @@ import com.google.gson.JsonObject;
 import io.openems.backend.common.alerting.OfflineEdgeAlertingSetting;
 import io.openems.backend.common.alerting.SumStateAlertingSetting;
 import io.openems.backend.common.alerting.UserAlertingSettings;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.common.metadata.EdgeUser;
 import io.openems.backend.common.metadata.Metadata.ProtocolType;
@@ -81,7 +81,7 @@ public class OdooHandler {
 	protected final MetadataOdoo parent;
 	private final EdgeCache edgeCache;
 
-	private final Logger log = LoggerFactory.getLogger(OdooHandler.class);
+	private final Logger log;
 	private final Credentials credentials;
 
 	private volatile CompletableFuture<String> adminLoginFuture = CompletableFuture
@@ -94,6 +94,7 @@ public class OdooHandler {
 			DebugExecutor executor) {
 		this.parent = parent;
 		this.edgeCache = edgeCache;
+		this.log = AbstractOpenemsBackendComponent.getComponentLogger(OdooHandler.class, parent);
 		this.credentials = Credentials.fromConfig(config);
 		this.refreshToken = refreshToken;
 		this.executor = executor;
@@ -110,7 +111,7 @@ public class OdooHandler {
 			OdooUtils.write(this.credentials, Field.EdgeDevice.ODOO_MODEL, new Integer[] { edge.getOdooId() },
 					fieldValues);
 		} catch (OdooException | OpenemsException e) {
-			this.parent.logError(this.log, "Unable to update Edge [" + edge.getId() + "] " //
+			this.log.error("Unable to update Edge [" + edge.getId() + "] " //
 					+ "Odoo-ID [" + edge.getOdooId() + "] " //
 					+ "Fields [" + Stream.of(fieldValues).map(FieldValue::toString).collect(Collectors.joining(","))
 					+ "]: " + e.getMessage());
@@ -128,7 +129,7 @@ public class OdooHandler {
 			OdooUtils.write(this.credentials, Field.EdgeDeviceUserRole.ODOO_MODEL, new Integer[] { edgeUser.getId() },
 					fieldValues);
 		} catch (OdooException | OpenemsException e) {
-			this.parent.logError(this.log, "Unable to update EdgeUser [" + edgeUser.getId() + "] " //
+			this.log.error("Unable to update EdgeUser [" + edgeUser.getId() + "] " //
 					+ "Edge [" + edgeUser.getEdgeId() + "] " //
 					+ "User [" + edgeUser.getUserId() + "] " //
 					+ "Fields [" + Stream.of(fieldValues).map(FieldValue::toString).collect(Collectors.joining(","))
@@ -1290,7 +1291,7 @@ public class OdooHandler {
 				return Optional.of(emsTypeString);
 			}
 		} catch (OpenemsException ex) {
-			this.parent.logInfo(this.log, "Unable to find serial number for Edge [" + edgeId + "]");
+			this.log.info("Unable to find serial number for Edge [" + edgeId + "]");
 		}
 
 		return Optional.empty();
@@ -1804,7 +1805,7 @@ public class OdooHandler {
 
 	private void logDebug(String message) {
 		if (this.parent.getDebugMode().isAtLeast(DebugMode.DETAILED)) {
-			this.parent.logInfo(this.log, message);
+			this.log.info(message);
 		}
 	}
 }

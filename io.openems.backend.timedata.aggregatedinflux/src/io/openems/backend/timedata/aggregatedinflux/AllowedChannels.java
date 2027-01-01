@@ -139,6 +139,7 @@ public final class AllowedChannels {
 				.putAll(multiChannels(heat, "Temperature", DataType.LONG)) //
 				.putAll(multiChannels(heat, "ActivePower", DataType.LONG)) //
 				.putAll(multiChannels(enerix, "RemoteControlMode", DataType.LONG)) //
+				.put("batteryInverter0/FeedPowerParaSet", DataType.LONG) //
 				.build();
 
 		ALLOWED_CUMULATED_CHANNELS = ImmutableMap.<String, DataType>builder() //

@@ -28,6 +28,7 @@ class QueryHistoricEnergyPerPeriodTest {
 	private static final ChannelAddress CHANNEL_1 = new ChannelAddress("comp1", "Channel1");
 	private static final ChannelAddress CHANNEL_2 = new ChannelAddress("comp1", "Channel2");
 	private static final ChannelAddress CHANNEL_UNDEFINED = new ChannelAddress("some0", "RandomChannel");
+	private static final ChannelAddress CHANNEL_INVALID = new ChannelAddress("null", "CumulatedRestrictionTime");
 
 	@BeforeEach
 	void before() {
@@ -134,6 +135,19 @@ class QueryHistoricEnergyPerPeriodTest {
 		assertEquals(2, entry.size());
 		assertEquals(new JsonPrimitive(50), entry.get(CHANNEL_1));
 		assertEquals(JsonNull.INSTANCE, entry.get(CHANNEL_UNDEFINED));
+	}
+
+	@Test
+	void testInvalidChannelIsIgnored() throws Exception {
+		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
+		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
+		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to,
+				Set.of(CHANNEL_1, CHANNEL_INVALID), new Resolution(1, ChronoUnit.DAYS));
+
+		assertEquals(1, result.size());
+		final var entry = result.get(result.firstKey());
+		assertEquals(1, entry.size());
+		assertEquals(new JsonPrimitive(50), entry.get(CHANNEL_1));
 	}
 
 }

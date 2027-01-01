@@ -10,10 +10,12 @@ import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.jsonrpc.base.JsonrpcNotification;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponseSuccess;
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.websocket.AbstractWebsocketServer;
 
 public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
+	private final Logger log;
 	private final OnHandshake onHandshake;
 	private final OnOpen onOpen;
 	private final OnRequest onRequest;
@@ -25,11 +27,12 @@ public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 			BackendEdgeServerApp app, //
 			Runnable connectedEdgesChanged) {
 		super(name, port, poolSize);
+		this.log = new ContextLogger(WebsocketServer.class, name);
 		this.onHandshake = new OnHandshake(name, app);
 		this.onOpen = new OnOpen(connectedEdgesChanged);
 		this.onRequest = new OnRequest(name, app);
 		this.onNotification = new OnNotification(name, app);
-		this.onError = new OnError(this::logError);
+		this.onError = new OnError(name);
 		this.onClose = new OnClose(connectedEdgesChanged);
 	}
 
@@ -107,16 +110,16 @@ public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
 	@Override
 	protected void logInfo(Logger log, String message) {
-		log.info("[" + this.getName() + "] " + message);
+		this.log.info(message);
 	}
 
 	@Override
 	protected void logWarn(Logger log, String message) {
-		log.warn("[" + this.getName() + "] " + message);
+		this.log.warn(message);
 	}
 
 	@Override
 	protected void logError(Logger log, String message) {
-		log.error("[" + this.getName() + "] " + message);
+		this.log.error(message);
 	}
 }
