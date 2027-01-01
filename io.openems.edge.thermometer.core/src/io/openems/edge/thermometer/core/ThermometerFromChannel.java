@@ -1,4 +1,4 @@
-package io.openems.edge.thermometer.channel;
+package io.openems.edge.thermometer.core;
 
 import io.openems.common.channel.Level;
 import io.openems.edge.common.channel.Doc;
@@ -6,19 +6,19 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.thermometer.api.Thermometer;
 
 /**
- * A {@link Thermometer} that mirrors the value of any other Channel.
+ * A {@link Thermometer} that exposes the value of any other Channel.
  *
  * <p>
- * See {@link ThermometerChannelImpl} for the implementation.
+ * See {@link ThermometerFromChannelImpl} for the implementation.
  */
-public interface ThermometerChannel extends Thermometer, OpenemsComponent {
+public interface ThermometerFromChannel extends Thermometer, OpenemsComponent {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 		/**
 		 * The configured source Channel-Address could not be resolved.
 		 *
 		 * <ul>
-		 * <li>Interface: ThermometerChannel
+		 * <li>Interface: ThermometerFromChannel
 		 * <li>Type: State
 		 * </ul>
 		 */
@@ -29,7 +29,7 @@ public interface ThermometerChannel extends Thermometer, OpenemsComponent {
 		 * converted automatically. Configure the source unit explicitly.
 		 *
 		 * <ul>
-		 * <li>Interface: ThermometerChannel
+		 * <li>Interface: ThermometerFromChannel
 		 * <li>Type: State
 		 * </ul>
 		 */

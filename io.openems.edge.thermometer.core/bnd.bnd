@@ -1,4 +1,4 @@
-Bundle-Name: OpenEMS Edge Thermometer Channel
+Bundle-Name: OpenEMS Edge Thermometer Core
 Bundle-License: https://opensource.org/licenses/EPL-2.0
 Bundle-Vendor: FENECON GmbH
 Bundle-Version: 1.0.0.${tstamp}

@@ -1,4 +1,4 @@
-package io.openems.edge.thermometer.channel;
+package io.openems.edge.thermometer.core;
 
 import io.openems.common.test.AbstractComponentConfig;
 
@@ -61,6 +61,6 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	@Override
 	public String webconsole_configurationFactory_nameHint() {
-		return "Thermometer Channel [" + this.id() + "]";
+		return "Thermometer from Channel [" + this.id() + "]";
 	}
 }

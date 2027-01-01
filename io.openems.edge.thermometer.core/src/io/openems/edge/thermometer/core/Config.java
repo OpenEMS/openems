@@ -1,10 +1,10 @@
-package io.openems.edge.thermometer.channel;
+package io.openems.edge.thermometer.core;
 
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
 @ObjectClassDefinition(//
-		name = "Thermometer Channel", //
+		name = "Thermometer from Channel", //
 		description = "Exposes the value of any (temperature) Channel as a Thermometer component.")
 @interface Config {
 
@@ -25,6 +25,6 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 			description = "Unit of the source Channel. AUTO reads the Channel's declared unit and converts it to 0.1 °C.")
 	InputUnit sourceUnit() default InputUnit.AUTO;
 
-	String webconsole_configurationFactory_nameHint() default "Thermometer Channel [{id}]";
+	String webconsole_configurationFactory_nameHint() default "Thermometer from Channel [{id}]";
 
 }

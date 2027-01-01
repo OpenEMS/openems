@@ -1,4 +1,4 @@
-package io.openems.edge.thermometer.channel;
+package io.openems.edge.thermometer.core;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
 
@@ -19,7 +19,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.thermometer.api.Thermometer;
 import io.openems.edge.thermometer.test.DummyThermometer;
 
-class ThermometerChannelImplTest {
+class ThermometerFromChannelImplTest {
 
 	@Test
 	void testAutoDecidegree() throws Exception {
@@ -30,7 +30,8 @@ class ThermometerChannelImplTest {
 				.next(new TestCase() //
 						// DummyThermometer TEMPERATURE is already in [0.1 °C] -> pass through
 						.input("temp0", Thermometer.ChannelId.TEMPERATURE, 235) //
-						.output(Thermometer.ChannelId.TEMPERATURE, 235)) //
+						.output(Thermometer.ChannelId.TEMPERATURE, 235) //
+						.outputReadValue(Thermometer.ChannelId.TEMPERATURE, 235)) //
 				.deactivate();
 	}
 
@@ -44,7 +45,8 @@ class ThermometerChannelImplTest {
 				new DummyThermometer("temp0")) //
 				.next(new TestCase() //
 						.input("temp0", Thermometer.ChannelId.TEMPERATURE, 23) //
-						.output(Thermometer.ChannelId.TEMPERATURE, 230)) //
+						.output(Thermometer.ChannelId.TEMPERATURE, 230) //
+						.outputReadValue(Thermometer.ChannelId.TEMPERATURE, 230)) //
 				.deactivate();
 	}
 
@@ -54,7 +56,7 @@ class ThermometerChannelImplTest {
 				c -> c //
 						.setSourceChannelAddress("temp0/Temperature")) //
 				.next(new TestCase() //
-						.output(ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true) //
+						.output(ThermometerFromChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true) //
 						.output(Thermometer.ChannelId.TEMPERATURE, null)) //
 				.deactivate();
 	}
@@ -65,8 +67,8 @@ class ThermometerChannelImplTest {
 				c -> c //
 						.setSourceChannelAddress("invalid")) //
 				.next(new TestCase() //
-						.output(ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true) //
-						.output(ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false) //
+						.output(ThermometerFromChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true) //
+						.output(ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, false) //
 						.output(Thermometer.ChannelId.TEMPERATURE, null)) //
 				.deactivate();
 	}
@@ -80,8 +82,8 @@ class ThermometerChannelImplTest {
 				new DummySourceComponent("source0")) //
 				.next(new TestCase() //
 						.input("source0", sourceChannel, 100) //
-						.output(ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false) //
-						.output(ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, true) //
+						.output(ThermometerFromChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false) //
+						.output(ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, true) //
 						.output(Thermometer.ChannelId.TEMPERATURE, null)) //
 				.deactivate();
 	}
@@ -94,8 +96,8 @@ class ThermometerChannelImplTest {
 				new DummySourceComponent("source0")) //
 				.next(new TestCase() //
 						.input("source0", "Text", "not a number") //
-						.output(ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false) //
-						.output(ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false) //
+						.output(ThermometerFromChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false) //
+						.output(ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, false) //
 						.output(Thermometer.ChannelId.TEMPERATURE, null)) //
 				.deactivate();
 	}
@@ -112,7 +114,7 @@ class ThermometerChannelImplTest {
 	private static ComponentTest prepareTest(Consumer<MyConfig.Builder> configCallback, OpenemsComponent... components)
 			throws Exception {
 		final var clock = createDummyClock();
-		final var sut = new ThermometerChannelImpl();
+		final var sut = new ThermometerFromChannelImpl();
 		var test = new ComponentTest(sut) //
 				.addReference("componentManager", new DummyComponentManager(clock));
 		for (var component : components) {

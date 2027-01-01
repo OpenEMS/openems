@@ -1,4 +1,4 @@
-package io.openems.edge.thermometer.channel;
+package io.openems.edge.thermometer.core;
 
 /**
  * Defines how the unit of the source Channel is determined.
