@@ -7,8 +7,8 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 
 	protected static class Builder {
 		private String id;
-		private String sourceChannelAddress;
-		private InputUnit sourceUnit = InputUnit.AUTO;
+		private String sourceComponentId;
+		private String sourceChannelId;
 
 		private Builder() {
 		}
@@ -18,13 +18,13 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 			return this;
 		}
 
-		public Builder setSourceChannelAddress(String sourceChannelAddress) {
-			this.sourceChannelAddress = sourceChannelAddress;
+		public Builder setSourceComponentId(String sourceComponentId) {
+			this.sourceComponentId = sourceComponentId;
 			return this;
 		}
 
-		public Builder setSourceUnit(InputUnit sourceUnit) {
-			this.sourceUnit = sourceUnit;
+		public Builder setSourceChannelId(String sourceChannelId) {
+			this.sourceChannelId = sourceChannelId;
 			return this;
 		}
 
@@ -50,13 +50,13 @@ public class MyConfig extends AbstractComponentConfig implements Config {
 	}
 
 	@Override
-	public String sourceChannelAddress() {
-		return this.builder.sourceChannelAddress;
+	public String sourceComponentId() {
+		return this.builder.sourceComponentId;
 	}
 
 	@Override
-	public InputUnit sourceUnit() {
-		return this.builder.sourceUnit;
+	public String sourceChannelId() {
+		return this.builder.sourceChannelId;
 	}
 
 	@Override

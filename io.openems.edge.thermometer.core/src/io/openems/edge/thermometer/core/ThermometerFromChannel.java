@@ -15,7 +15,7 @@ public interface ThermometerFromChannel extends Thermometer, OpenemsComponent {
 
 	public enum ChannelId implements io.openems.edge.common.channel.ChannelId {
 		/**
-		 * The configured source Channel-Address could not be resolved.
+		 * The configured source Component or Channel could not be resolved.
 		 *
 		 * <ul>
 		 * <li>Interface: ThermometerFromChannel
@@ -23,10 +23,10 @@ public interface ThermometerFromChannel extends Thermometer, OpenemsComponent {
 		 * </ul>
 		 */
 		SOURCE_CHANNEL_NOT_FOUND(Doc.of(Level.WARNING)//
-				.text("The configured source Channel could not be found")), //
+				.translationKey(ThermometerFromChannel.class, "sourceChannelNotFound")), //
 		/**
 		 * The source Channel does not carry a temperature unit, so the value cannot be
-		 * converted automatically. Configure the source unit explicitly.
+		 * converted automatically.
 		 *
 		 * <ul>
 		 * <li>Interface: ThermometerFromChannel
@@ -34,7 +34,7 @@ public interface ThermometerFromChannel extends Thermometer, OpenemsComponent {
 		 * </ul>
 		 */
 		WRONG_SOURCE_UNIT(Doc.of(Level.WARNING)//
-				.text("The source Channel has no temperature unit; configure the source unit explicitly")); //
+				.translationKey(ThermometerFromChannel.class, "wrongSourceUnit")); //
 
 		private final Doc doc;
 

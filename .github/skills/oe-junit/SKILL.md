@@ -56,14 +56,9 @@ For small and clear changes, continue without waiting for confirmation.
 When several tests in a class share the same `ComponentTest` setup (SUT, references, config activation), extract one `private static prepareTest` helper instead of repeating the boilerplate per test. Accept a `Consumer<MyConfig.Builder>` callback so each test customizes only its own config properties; this keeps the helper signature stable when tests need different config values. Existing idiom: `HeatingElementRegressionTest` in `io.openems.edge.controller.io.heatingelement`.
 
 ```java
-private static ComponentTest prepareTest(Consumer<MyConfig.Builder> configCallback,
-		OpenemsComponent... components) throws Exception {
+private static ComponentTest prepareTest(Consumer<MyConfig.Builder> configCallback) throws Exception {
 	var test = new ComponentTest(new MyImpl()) //
-			.addReference("componentManager", new DummyComponentManager(createDummyClock()));
-	for (var component : components) {
-		test.addComponent(component);
-	}
-	var config = MyConfig.create() //
+			.addReference("componentManager", new DummyComponentManager(createDummyClock())) //
 			.setId("my0"); // shared defaults here
 	configCallback.accept(config);
 	return test.activate(config.build());
@@ -76,14 +71,12 @@ Because `prepareTest` returns the activated `ComponentTest`, each test is a sing
 prepareTest(//
 		c -> c //
 				.setSomeProperty("value"), //
-		new DummyComponent("component0")) //
 		.next(new TestCase() //
 				.input(...) //
 				.output(...)) //
 		.deactivate();
 ```
 
-- Add references before `addComponent` calls; component lookup resolves against registered references.
 - Put shared config defaults (e.g. `setId`) in the helper; the callback sets only what differs per test. Rely on `MyConfig.Builder` defaults where they exist.
 - Keep inputs, execution, and expected outputs in the test itself - the helper hides setup only, not behavior.
 

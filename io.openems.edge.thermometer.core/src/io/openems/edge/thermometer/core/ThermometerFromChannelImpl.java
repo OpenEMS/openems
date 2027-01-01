@@ -1,6 +1,8 @@
 package io.openems.edge.thermometer.core;
 
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
+import static org.osgi.service.component.annotations.ReferenceCardinality.OPTIONAL;
+import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
 
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -17,13 +19,11 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.metatype.annotations.Designate;
 
 import io.openems.common.channel.Unit;
-import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.function.Disposable;
-import io.openems.common.types.ChannelAddress;
+import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
-import io.openems.edge.common.component.ComponentManager;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.event.EdgeEventConstants;
 import io.openems.edge.thermometer.api.Thermometer;
@@ -37,10 +37,13 @@ import io.openems.edge.thermometer.api.Thermometer;
  * register) usable wherever a {@link Thermometer} component is required.
  *
  * <p>
+ * The source Component is injected via a dynamic {@link Reference}, so this
+ * Component is notified when the source Component is activated or deactivated.
  * The source value is copied instantly via an Update-Listener on the source
  * Channel and converted to the Thermometer unit [0.1 °C], so consumers see the
- * value in the same Cycle. The Cycle-event handler only keeps the Listener
- * subscription in sync with the configured source Channel.
+ * value in the same Cycle. If the source Channel does not exist yet, e.g.
+ * because it is created asynchronously, the Cycle-event handler retries
+ * resolving it until it appears.
  */
 @Designate(ocd = Config.class, factory = true)
 @Component(//
@@ -50,15 +53,14 @@ import io.openems.edge.thermometer.api.Thermometer;
 		property = { //
 				"event.topics=" + EdgeEventConstants.TOPIC_CYCLE_AFTER_PROCESS_IMAGE //
 		})
+@GenerateTargetsFromReferences({ "source" })
 public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 		implements ThermometerFromChannel, Thermometer, OpenemsComponent, EventHandler {
 
-	@Reference
-	private ComponentManager componentManager;
-
 	private Config config;
 	private boolean initialized;
-	private Channel<?> sourceChannel;
+	private OpenemsComponent source;
+	private volatile Channel<?> sourceChannel;
 	private Disposable subscription;
 
 	public ThermometerFromChannelImpl() {
@@ -84,9 +86,21 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 		this.updateSubscription();
 	}
 
+	@Reference(cardinality = OPTIONAL, policy = DYNAMIC, //
+			target = "(&(id=${config.sourceComponentId})(enabled=true))")
+	protected synchronized void bindSource(OpenemsComponent source) {
+		this.source = source;
+		this.updateSubscription();
+	}
+
+	protected synchronized void unbindSource(OpenemsComponent source) {
+		this.source = null;
+		this.updateSubscription();
+	}
+
 	@Override
 	@Deactivate
-	protected void deactivate() {
+	protected synchronized void deactivate() {
 		this.disposeSubscription();
 		super.deactivate();
 	}
@@ -97,17 +111,22 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 			return;
 		}
 		switch (event.getTopic()) {
-		case EdgeEventConstants.TOPIC_CYCLE_AFTER_PROCESS_IMAGE //
-			-> this.updateSubscription();
+		case EdgeEventConstants.TOPIC_CYCLE_AFTER_PROCESS_IMAGE -> {
+			// Fallback for asynchronously created Channels: retry resolving while no
+			// source Channel is subscribed. Once subscribed, this is a no-op.
+			if (this.sourceChannel == null) {
+				this.updateSubscription();
+			}
+		}
 		}
 	}
 
 	/**
-	 * Keeps the Update-Listener subscription in sync with the configured source
-	 * Channel, e.g. if the source Component appears late or was restarted. The
-	 * actual value copy happens instantly in {@link #onSourceUpdate(Value)}.
+	 * Keeps the Update-Listener subscription in sync with the bound source
+	 * Component and the configured source Channel. The actual value copy happens
+	 * instantly in {@link #onSourceUpdate(Channel, Value)}.
 	 */
-	private void updateSubscription() {
+	private synchronized void updateSubscription() {
 		final Channel<?> channel = this.resolveSourceChannel();
 		if (this.initialized && channel == this.sourceChannel) {
 			return; // unchanged
@@ -123,25 +142,18 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 		}
 		setValue(this, ThermometerFromChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false);
 		this.subscription = this.subscribe(channel);
-		this.onSourceUpdate(channel.value()); // initial sync
+		this.onSourceUpdate(channel, channel.value()); // initial sync
 	}
 
 	private Channel<?> resolveSourceChannel() {
-		final ChannelAddress address;
-		try {
-			address = ChannelAddress.fromString(this.config.sourceChannelAddress());
-		} catch (OpenemsNamedException e) {
+		if (this.config == null || this.source == null) {
 			return null;
 		}
-		try {
-			return this.componentManager.getChannel(address);
-		} catch (IllegalArgumentException | OpenemsNamedException e) {
-			return null;
-		}
+		return this.source.channelOrNull(this.config.sourceChannelId());
 	}
 
 	private <T> Disposable subscribe(Channel<T> channel) {
-		final Consumer<Value<T>> callback = this::onSourceUpdate;
+		final Consumer<Value<T>> callback = value -> this.onSourceUpdate(channel, value);
 		channel.onUpdate(callback);
 		return () -> channel.removeOnUpdateCallback(callback);
 	}
@@ -149,6 +161,7 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 	private void disposeSubscription() {
 		if (this.subscription != null) {
 			this.subscription.dispose();
+			this.subscription = null;
 		}
 	}
 
@@ -156,9 +169,10 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 	 * Copies the source value instantly: converts it to [0.1 °C] and applies it to
 	 * the {@link Thermometer.ChannelId#TEMPERATURE} Channel in the same Cycle.
 	 *
-	 * @param value the source Channel value
+	 * @param sourceChannel the source Channel
+	 * @param value         the source Channel value
 	 */
-	private void onSourceUpdate(Value<?> value) {
+	private void onSourceUpdate(Channel<?> sourceChannel, Value<?> value) {
 		final var rawValue = value.get();
 		if (!(rawValue instanceof Number number)) {
 			// No (numeric) value available -> pass through 'undefined'
@@ -167,34 +181,26 @@ public class ThermometerFromChannelImpl extends AbstractOpenemsComponent
 			return;
 		}
 
-		// Determine the source unit
-		final var sourceUnit = switch (this.config.sourceUnit()) {
-		case AUTO -> this.sourceChannel.channelDoc().getUnit();
-		case DEGREE_CELSIUS -> Unit.DEGREE_CELSIUS;
-		case DEZIDEGREE_CELSIUS -> Unit.DEZIDEGREE_CELSIUS;
-		};
+		// Determine the source unit from the Channel's declared unit
+		final var sourceUnit = sourceChannel.channelDoc().getUnit();
 
-		// Find the scale factor of the source unit relative to [°C]
-		final Integer scaleToDegree;
+		final boolean isWrongSourceUnit;
+		final Integer temperature;
 		if (sourceUnit == Unit.DEGREE_CELSIUS) {
-			scaleToDegree = 0;
+			isWrongSourceUnit = false;
+			// Convert from [°C] to [0.1 °C] (the Thermometer TEMPERATURE unit)
+			temperature = (int) Math.round(number.doubleValue() * 10);
 		} else if (sourceUnit.baseUnit == Unit.DEGREE_CELSIUS) {
-			scaleToDegree = sourceUnit.scaleFactor;
+			isWrongSourceUnit = false;
+			// Convert to [0.1 °C] (the Thermometer TEMPERATURE unit)
+			final var factor = Math.pow(10, sourceUnit.scaleFactor + 1);
+			temperature = (int) Math.round(number.doubleValue() * factor);
 		} else {
-			scaleToDegree = null;
+			isWrongSourceUnit = true;
+			temperature = null;
 		}
-
-		if (scaleToDegree == null) {
-			// Source unit is not a temperature unit -> cannot convert
-			setValue(this, ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, true);
-			this.applyTemperature(null);
-			return;
-		}
-		setValue(this, ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, false);
-
-		// Convert to [0.1 °C] (the Thermometer TEMPERATURE unit)
-		final var factor = Math.pow(10, scaleToDegree + 1);
-		this.applyTemperature((int) Math.round(number.doubleValue() * factor));
+		setValue(this, ThermometerFromChannel.ChannelId.WRONG_SOURCE_UNIT, isWrongSourceUnit);
+		this.applyTemperature(temperature);
 	}
 
 	/**

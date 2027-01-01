@@ -19,6 +19,8 @@ Java review focus areas: Java 21/25 new features, concurrent programming (virtua
 
 - Exception Handling
 
+- Code Maintainability
+
 - Review Checklist
 
 ---
@@ -303,7 +305,50 @@ public class GlobalExceptionHandler {
 // API exception types where needed.
 
 ```
- 
+
+---
+
+## Code Maintainability
+
+### Actively Setting Channel Values (Final Variables without Initializer)
+
+When a Channel value is computed in an if-else chain, declare the result variable `final` **without** an initializer, assign it exactly once in every branch, and call `setValue` once after the chain. This guarantees the Channel is actively set on every cycle and every execution path. The compiler enforces definite assignment: a missed branch fails compilation instead of leaving the Channel untouched with a stale value.
+
+```java
+final boolean isValid;
+final Integer result;
+if (conditionA) {
+	isValid = true;
+	result = computeA();
+} else if (conditionB) {
+	isValid = true;
+	result = computeB();
+} else {
+	isValid = false;
+	result = null; // actively set 'undefined'
+}
+setValue(this, ChannelId.IS_VALID, isValid);
+setValue(this, ChannelId.RESULT, result);
+```
+
+Every path assigns the variables, so the `setValue` calls after the chain always execute - even when the result is `null`, which actively sets the Channel to 'undefined' instead of leaving a stale value.
+
+### Translatable Channel Texts
+
+User-facing Channel texts (e.g. State-Channels shown in the UI) must not be hardcoded via `Doc.text(...)`. Use `Doc.translationKey(...)` with a camelCase key and provide the translations in `translation_<lang>.properties` files in the same package as the interface (e.g. `translation_en.properties`, `translation_de.properties`). The texts are resolved via `TextProvider` from the ResourceBundle `<package>.translation`.
+
+```java
+SOURCE_CHANNEL_NOT_FOUND(Doc.of(Level.WARNING)//
+		.translationKey(ThermometerFromChannel.class, "sourceChannelNotFound")), //
+```
+
+`translation_en.properties` (same package as the interface):
+
+```properties
+# ThermometerFromChannel
+sourceChannelNotFound = The configured source Component or Channel could not be found.
+```
+
 ---
 
 ## Review Checklist
@@ -329,6 +374,10 @@ public class GlobalExceptionHandler {
 - [ ] Collection operations prefer Stream API or `Collections` utility methods
 
 - [ ] `Optional` used only as a return type, not as a field or parameter
+
+- [ ] Every Channel is actively set on every cycle and execution path - no branch leaves it stale; recommended pattern: `final` variables without initializer, assigned once per branch, single `setValue` after the if-else chain
+
+- [ ] User-facing Channel texts use `Doc.translationKey(...)` with `translation_<lang>.properties` files in the same package instead of hardcoded `Doc.text(...)`
 
 ### Concurrency & Performance
 

@@ -15,8 +15,6 @@ Bundle names follow `io.openems.edge.<domain>.<qualifier>`:
 - `.<vendor-or-protocol>` = hardware driver (e.g. `io.openems.edge.onewire.thermometer`).
 - `.core` = activatable components of the domain without own hardware (e.g. `io.openems.edge.thermometer.core`).
 
-Avoid meaningless qualifiers like `.channel` and misleading ones like `.virtual`: a "virtual" meter (e.g. `io.openems.edge.meter.virtual`) is a synthetic entity that does not physically exist, while a wrapper component exposes a real, physically existing measurement.
-
 Component names lead with the nature, then the function, e.g. "Thermometer from Channel" with factory-pid `Thermometer.FromChannel`.
 
 ## Signal Natures versus Device Natures
