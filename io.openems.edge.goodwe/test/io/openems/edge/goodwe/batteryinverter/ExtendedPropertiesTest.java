@@ -2,7 +2,7 @@ package io.openems.edge.goodwe.batteryinverter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.startstop.StartStopConfig;
 import io.openems.edge.goodwe.common.enums.ControlMode;
@@ -14,10 +14,10 @@ import io.openems.edge.goodwe.common.enums.ReactivePowerMode;
 import io.openems.edge.goodwe.common.enums.SafetyCountry;
 import io.openems.edge.goodwe.common.enums.SafetyParameterEnums;
 
-public class ExtendedPropertiesTest {
+class ExtendedPropertiesTest {
 
 	@Test
-	public void testApmSettings() {
+	void testApmSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test1") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -71,7 +71,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testPuCurveSettings() {
+	void testPuCurveSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test2") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -113,7 +113,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testRpmSettings() {
+	void testRpmSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test3") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -169,7 +169,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testRpmCosPhiSettings() {
+	void testRpmCosPhiSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test4") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -221,7 +221,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testQpSettings() {
+	void testQpSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test5") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -271,7 +271,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testVppSettings() {
+	void testVppSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test6") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -325,7 +325,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testFppSettings() {
+	void testFppSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test7") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -375,7 +375,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testCpSettings() {
+	void testCpSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test8") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -421,7 +421,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testLvrtSettings() {
+	void testLvrtSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test9") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -479,7 +479,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testHvrtSettings() {
+	void testHvrtSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test10") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -537,7 +537,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testVrtSettings() {
+	void testVrtSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test11") //
 				.setControlMode(ControlMode.REMOTE) //
@@ -574,7 +574,7 @@ public class ExtendedPropertiesTest {
 	}
 
 	@Test
-	public void testFrtSettings() {
+	void testFrtSettings() {
 		MyConfig config = MyConfig.create() //
 				.setId("test12") //
 				.setControlMode(ControlMode.REMOTE) //

@@ -1,39 +1,36 @@
 package io.openems.backend.b2bwebsocket;
 
-import static io.openems.common.websocket.WebsocketUtils.getAsString;
+import static io.openems.common.websocket.WebsocketUtils.getAsStringOrNull;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.Handshakedata;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.backend.authentication.api.AuthUserPasswordAuthenticationService;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.common.exceptions.OpenemsError;
+import io.openems.common.utils.ErrorUtils;
 
 public class OnOpen implements io.openems.common.websocket.OnOpen {
 
-	private final Logger log = LoggerFactory.getLogger(OnOpen.class);
+	private final Logger log;
 	private final Supplier<Metadata> metadata;
 	private final Supplier<AuthUserPasswordAuthenticationService> userAuthService;
-	private final BiConsumer<Logger, String> logInfo;
 
 	public OnOpen(//
 			Supplier<Metadata> metadata, //
 			Supplier<AuthUserPasswordAuthenticationService> userAuthService, //
-			BiConsumer<Logger, String> logInfo) {
+			Backend2BackendWebsocket parent) {
 		this.metadata = metadata;
 		this.userAuthService = userAuthService;
-		this.logInfo = logInfo;
+		this.log = AbstractOpenemsBackendComponent.getComponentLogger(OnOpen.class, parent);
 	}
 
 	@Override
@@ -48,7 +45,7 @@ public class OnOpen implements io.openems.common.websocket.OnOpen {
 	private OpenemsError doApply(WebSocket ws, Handshakedata handshakedata) {
 		// Read "Authorization" header for Simple HTTP authentication. Source:
 		// https://stackoverflow.com/questions/16000517/how-to-get-password-from-http-basic-authentication
-		final var authorization = getAsString(handshakedata, "authorization");
+		final var authorization = getAsStringOrNull(handshakedata, "authorization");
 		if (authorization == null || !authorization.toLowerCase().startsWith("basic")) {
 			return OpenemsError.COMMON_AUTHENTICATION_FAILED;
 		}
@@ -72,16 +69,24 @@ public class OnOpen implements io.openems.common.websocket.OnOpen {
 			final var authResult = this.userAuthService.get().authenticateWithPassword(username, password).get(30,
 					TimeUnit.SECONDS);
 			user = this.metadata.get().getUserByExternalId(authResult.userId()).get(30, TimeUnit.SECONDS);
-		} catch (ExecutionException | TimeoutException e) {
-			return OpenemsError.COMMON_AUTHENTICATION_FAILED;
-		} catch (InterruptedException e) {
+		} catch (InterruptedException _) {
 			Thread.currentThread().interrupt();
 			return OpenemsError.COMMON_AUTHENTICATION_FAILED;
+		} catch (Exception ex) {
+			var unpacked = ErrorUtils.unpackException(ex);
+			if (unpacked instanceof OpenemsError.OpenemsNamedRuntimeException e) {
+				return e.getError();
+			} else if (unpacked instanceof OpenemsError.OpenemsNamedException e) {
+				return e.getError();
+			} else {
+				this.log.error("Error authenticating user " + username, unpacked);
+				return OpenemsError.INTERNAL_SERVER_ERROR;
+			}
 		}
 
 		WsData wsData = ws.getAttachment();
 		wsData.setUser(user);
-		this.logInfo.accept(this.log, "User [" + user.getName() + "] logged in");
+		this.log.info("User [" + user.getName() + "] logged in");
 
 		return null; // No error
 	}

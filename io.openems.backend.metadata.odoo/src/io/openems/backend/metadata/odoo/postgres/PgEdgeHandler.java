@@ -1,5 +1,12 @@
 package io.openems.backend.metadata.odoo.postgres;
 
+import static io.openems.backend.metadata.odoo.Field.EdgeConfigUpdate.DETAILS;
+import static io.openems.backend.metadata.odoo.Field.EdgeConfigUpdate.DEVICE_ID;
+import static io.openems.backend.metadata.odoo.Field.EdgeConfigUpdate.TEASER;
+import static io.openems.backend.metadata.odoo.Field.EdgeDevice.ODOO_TABLE;
+import static io.openems.backend.metadata.odoo.Field.EdgeDevice.OPENEMS_CONFIG;
+import static io.openems.backend.metadata.odoo.Field.EdgeDevice.PRODUCTTYPE;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
@@ -8,6 +15,9 @@ import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.postgresql.util.PGobject;
+
+import com.google.gson.JsonObject;
 import com.zaxxer.hikari.HikariDataSource;
 
 import io.openems.backend.common.metadata.Metadata.GenericSystemLog;
@@ -18,11 +28,34 @@ import io.openems.common.channel.Level;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.types.EdgeConfig;
-import io.openems.common.types.EdgeConfig.Component.JsonFormat;
 import io.openems.common.types.EdgeConfigDiff;
 import io.openems.common.utils.JsonUtils;
 
 public final class PgEdgeHandler {
+
+	private static final String SELECT_EDGE_CONFIG_SQL = //
+			"SELECT " + OPENEMS_CONFIG.id() //
+					+ " FROM " + ODOO_TABLE //
+					+ " WHERE name = ?" //
+					+ " LIMIT 1;";
+
+	private static final String UPDATE_EDGE_CONFIG_SQL = //
+			"UPDATE " + ODOO_TABLE //
+					+ " SET " + OPENEMS_CONFIG.id() + " = ?" //
+					+ " WHERE id = ?";
+
+	private static final String INSERT_EDGE_CONFIG_UPDATE_SQL = //
+			"INSERT INTO " + EdgeConfigUpdate.ODOO_TABLE //
+					+ " (create_date" //
+					+ ", " + DEVICE_ID.id() //
+					+ ", " + TEASER.id() //
+					+ ", " + DETAILS.id() //
+					+ ") VALUES(?, ?, ?, ?)";
+
+	private static final String UPDATE_PRODUCT_TYPE_SQL = //
+			"UPDATE " + ODOO_TABLE //
+					+ " SET " + PRODUCTTYPE.id() + " = ?" //
+					+ " WHERE id = ?";
 
 	private final HikariDataSource dataSource;
 
@@ -40,12 +73,7 @@ public final class PgEdgeHandler {
 	 */
 	public EdgeConfig getEdgeConfig(String edgeId) throws SQLException, OpenemsNamedException {
 		try (var con = this.dataSource.getConnection(); //
-				var pst = con.prepareStatement(new StringBuilder() //
-						.append("SELECT ").append(EdgeDevice.OPENEMS_CONFIG.id()) //
-						.append(" FROM ").append(EdgeDevice.ODOO_TABLE) //
-						.append(" WHERE name = ?") //
-						.append(" LIMIT 1;") //
-						.toString())) {
+				var pst = con.prepareStatement(SELECT_EDGE_CONFIG_SQL)) {
 			pst.setString(1, edgeId);
 			try (ResultSet rs = pst.executeQuery()) {
 				while (rs.next()) {
@@ -71,18 +99,19 @@ public final class PgEdgeHandler {
 	 */
 	public void updateEdgeConfig(int odooId, EdgeConfig edgeConfig) throws SQLException, OpenemsNamedException {
 		try (var con = this.dataSource.getConnection(); //
-				var pst = con.prepareStatement(new StringBuilder() //
-						.append("UPDATE ").append(EdgeDevice.ODOO_TABLE) //
-						.append(" SET ") //
-						.append(EdgeDevice.OPENEMS_CONFIG.id()).append(" = ?, ") //
-						.append(EdgeDevice.OPENEMS_CONFIG_COMPONENTS.id()).append(" = ?") //
-						.append(" WHERE id = ?") //
-						.toString())) {
-			pst.setString(1, JsonUtils.prettyToString(edgeConfig.toJson()));
-			pst.setString(2, JsonUtils.prettyToString(edgeConfig.componentsToJson(JsonFormat.WITHOUT_CHANNELS)));
-			pst.setInt(3, odooId);
+				var pst = con.prepareStatement(UPDATE_EDGE_CONFIG_SQL)) {
+
+			pst.setObject(1, asPgJsonB(edgeConfig.toJson()));
+			pst.setInt(2, odooId);
 			pst.execute();
 		}
+	}
+
+	private static PGobject asPgJsonB(JsonObject jsonObject) throws SQLException {
+		final var pgObject = new PGobject();
+		pgObject.setType("jsonb");
+		pgObject.setValue(jsonObject.toString());
+		return pgObject;
 	}
 
 	/**
@@ -95,14 +124,7 @@ public final class PgEdgeHandler {
 	 */
 	public void insertEdgeConfigUpdate(int odooId, EdgeConfigDiff diff) throws SQLException, OpenemsNamedException {
 		try (var con = this.dataSource.getConnection(); //
-				var pst = con.prepareStatement(new StringBuilder() //
-						.append("INSERT INTO ").append(EdgeConfigUpdate.ODOO_TABLE) //
-						.append(" (create_date") //
-						.append(", ").append(EdgeConfigUpdate.DEVICE_ID.id()) //
-						.append(", ").append(EdgeConfigUpdate.TEASER.id()) //
-						.append(", ").append(EdgeConfigUpdate.DETAILS.id()) //
-						.append(") VALUES(?, ?, ?, ?)") //
-						.toString())) {
+				var pst = con.prepareStatement(INSERT_EDGE_CONFIG_UPDATE_SQL)) {
 			pst.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(ZoneOffset.UTC)));
 			pst.setInt(2, odooId);
 			pst.setString(3, diff.getAsText());
@@ -122,14 +144,7 @@ public final class PgEdgeHandler {
 	public void insertGenericSystemLog(int odooId, GenericSystemLog systemLog)
 			throws SQLException, OpenemsNamedException {
 		try (var con = this.dataSource.getConnection(); //
-				var pst = con.prepareStatement(new StringBuilder() //
-						.append("INSERT INTO ").append(EdgeConfigUpdate.ODOO_TABLE) //
-						.append(" (create_date") //
-						.append(", ").append(EdgeConfigUpdate.DEVICE_ID.id()) //
-						.append(", ").append(EdgeConfigUpdate.TEASER.id()) //
-						.append(", ").append(EdgeConfigUpdate.DETAILS.id()) //
-						.append(") VALUES(?, ?, ?, ?)") //
-						.toString())) {
+				var pst = con.prepareStatement(INSERT_EDGE_CONFIG_UPDATE_SQL)) {
 			pst.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now(ZoneOffset.UTC)));
 			pst.setInt(2, odooId);
 			pst.setString(3, systemLog.teaser());
@@ -178,12 +193,7 @@ public final class PgEdgeHandler {
 	 */
 	public void updateProductType(int odooId, String producttype) throws SQLException, OpenemsNamedException {
 		try (var con = this.dataSource.getConnection(); //
-				var pst = con.prepareStatement(new StringBuilder() //
-						.append("UPDATE ").append(EdgeDevice.ODOO_TABLE) //
-						.append(" SET ") //
-						.append(EdgeDevice.PRODUCTTYPE.id()).append(" = ?") //
-						.append(" WHERE id = ?") //
-						.toString())) {
+				var pst = con.prepareStatement(UPDATE_PRODUCT_TYPE_SQL)) {
 			pst.setString(1, producttype);
 			pst.setInt(2, odooId);
 			pst.execute();

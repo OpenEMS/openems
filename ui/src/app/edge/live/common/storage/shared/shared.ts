@@ -22,21 +22,23 @@ import { SharedControllerPeakShavingSymmetric } from "../../../Controller/peak-s
 
 import { SharedControllerTimeslotPeakshaving } from "../../../Controller/peak-shaving/Symmetric_TimeSlot/shared/shared";
 import { SharedSchedulerJsCalendar } from "../../../scheduler/js-calendar/shared-scheduler-js-calendar";
+import { SharedEssOneShot } from "../manual-control/shared";
+import { SharedEssModes } from "./ess-mode";
 
 export namespace SharedStorage {
     export function getNavigationTree(edge: Edge, translate: TranslateService, config: EdgeConfig) {
+        const singleControllerActive = SharedEssModes.getActiveSingleController(config) != null;
         const essController: NavigationTree[] = [
             ...config
-                .getComponentsByFactory("Scheduler.JSCalendar")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Scheduler.JSCalendar")
                 .map(
                     (component) =>
                         new NavigationTree(...SharedSchedulerJsCalendar.getNavigationTree(translate, component)),
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Ess.Time-Of-Use-Tariff")
+                .filter(() => !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -45,16 +47,15 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Ess.GridOptimizedCharge")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Ess.GridOptimizedCharge")
+                .filter(() => !singleControllerActive)
                 .map(
                     (component) =>
                         new NavigationTree(...SharedGridOptimizedCharge.getNavigationTree(translate, component)),
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Ess.FixActivePower")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Ess.FixActivePower")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -67,8 +68,7 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Symmetric.FixReactivePower")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Symmetric.FixReactivePower")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -81,8 +81,7 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Api.ModbusTcp.ReadWrite")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Api.ModbusTcp.ReadWrite")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -91,8 +90,7 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.TimeslotPeakshaving")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.TimeslotPeakshaving")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -101,8 +99,7 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Symmetric.PeakShaving")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Symmetric.PeakShaving")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -111,8 +108,7 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Asymmetric.PeakShaving")
-                .filter((component) => component.isEnabled)
+                .getEnabledComponentsByFactory("Controller.Asymmetric.PeakShaving")
                 .map(
                     (component) =>
                         new NavigationTree(
@@ -121,10 +117,8 @@ export namespace SharedStorage {
                 ),
 
             ...config
-                .getComponentsByFactory("Controller.Clever-PV")
-                .filter((component) => {
-                    return component.isEnabled && component.getPropertyFromComponent<boolean>("readOnly") === false;
-                })
+                .getEnabledComponentsByFactory("Controller.Clever-PV")
+                .filter((component) => component.getPropertyFromComponent<boolean>("readOnly") === false)
                 .map(
                     (component) =>
                         new NavigationTree(...SharedControllerEnerixControl.getNavigationTree(translate, component)),
@@ -132,8 +126,8 @@ export namespace SharedStorage {
         ];
 
         const essComponents = config
-            ?.getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
-            .filter((component) => component.isEnabled && !component.factoryId.includes("Ess.Cluster"));
+            ?.getEnabledComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
+            .filter((component) => !component.factoryId.includes("Ess.Cluster"));
 
         const historyChildren =
             essComponents.length <= 1
@@ -153,7 +147,8 @@ export namespace SharedStorage {
 
         const emergencyReserveCtrl = config.getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve");
         const prepareBatteryExtensionCtrl = config.getComponentsByFactory("Controller.Ess.PrepareBatteryExtension");
-        const hasAtLeastOneController = emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0;
+        const hasAtLeastOneController =
+            emergencyReserveCtrl.length > 0 || prepareBatteryExtensionCtrl.length > 0 || singleControllerActive;
 
         const systemComponents = config.getComponentsByFactories(
             "System.Fenecon.Industrial.S",
@@ -177,6 +172,19 @@ export namespace SharedStorage {
             [
                 ...(systemNavigationTrees != null && systemNavigationTrees.length > 0
                     ? systemNavigationTrees.map((el) => new NavigationTree(...el))
+                    : []),
+                ...(singleControllerActive && SharedEssOneShot.isSupportedEdgeVersion(edge)
+                    ? [
+                          new NavigationTree(
+                              "storage-manual-control",
+                              { baseString: "manual-control" },
+                              { name: "swap-vertical-outline", color: "normal" },
+                              translate.instant("STORAGE.FIX_ACTIVE_POWER.TITLE"),
+                              "label",
+                              [],
+                              null,
+                          ),
+                      ]
                     : []),
                 ...essController,
                 NavigationConstants.CommonNodes.PHASE_ACCURATE(translate, "details", "success", "storage"),
@@ -235,12 +243,12 @@ export namespace SharedStorage {
         // Round thisValue to Integer when decimal place equals 0
         if (thisValue != null && thisValue > 0) {
             return Formatter.FORMAT_KILO_WATT(thisValue);
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if thisValue is 0, then show only when charge and not discharge
             return Formatter.FORMAT_KILO_WATT(0);
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     export function powerInW(value: number | null, divisor: number = 1, isCharge?: boolean) {
@@ -252,12 +260,12 @@ export namespace SharedStorage {
         // Round value to Integer when decimal place equals 0
         if (thisValue != null && thisValue > 0) {
             return Formatter.FORMAT_WATT(thisValue);
-        } else if (thisValue == 0 && isCharge) {
+        }
+        if (thisValue == 0 && isCharge) {
             // if value is 0, then show only when charge and not discharge
             return Formatter.FORMAT_WATT(0);
-        } else {
-            return "-";
         }
+        return "-";
     }
 
     export function getBatteryCapacityExtensionStatus(
@@ -301,18 +309,15 @@ export namespace SharedStorage {
                 color: "green",
                 text: translate.instant("EDGE.INDEX.RETROFITTING.REACHED_TARGET_SOC"),
             };
-        } else if (
-            (essIsCharging != null && essIsCharging == 1) ||
-            (essIsDischarging != null && essIsDischarging == 1)
-        ) {
+        }
+        if ((essIsCharging != null && essIsCharging == 1) || (essIsDischarging != null && essIsDischarging == 1)) {
             // If Ess is charging to or discharging to the targetSoc
             return {
                 color: "orange",
                 text: translate.instant("EDGE.INDEX.RETROFITTING.PREPARING"),
             };
-        } else {
-            return null;
         }
+        return null;
     }
 
     export function getChargeDischargeLinesInKw(
@@ -320,9 +325,7 @@ export namespace SharedStorage {
         config: EdgeConfig,
         translate: TranslateService,
     ): OeFormlyField[] {
-        const isHybridEss: boolean = config
-            .getNatureIdsByFactoryId(ess.factoryId)
-            .includes("io.openems.edge.ess.api.HybridEss");
+        const isHybridEss: boolean = config.hasComponentNature("io.openems.edge.ess.api.HybridEss", ess.id);
 
         const channelId: ChannelAddress["channelId"] = isHybridEss ? "DcDischargePower" : "ActivePower";
         return [
@@ -346,9 +349,7 @@ export namespace SharedStorage {
         config: EdgeConfig,
         translate: TranslateService,
     ): OeFormlyField[] {
-        const isHybridEss: boolean = config
-            .getNatureIdsByFactoryId(ess.factoryId)
-            .includes("io.openems.edge.ess.api.HybridEss");
+        const isHybridEss: boolean = config.hasComponentNature("io.openems.edge.ess.api.HybridEss", ess.id);
 
         const channelId: ChannelAddress["channelId"] = isHybridEss ? "DcDischargePower" : "ActivePower";
         return [
@@ -466,11 +467,24 @@ export namespace SharedStorage {
     }
 
     export function getEssComponents(config: EdgeConfig) {
-        return config.getComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss").filter((component) => {
-            return (
-                (component.isEnabled || component.getPropertyFromComponent<boolean>("enabled") == true) &&
-                !config.getNatureIdsByFactoryId(component.factoryId).includes("io.openems.edge.ess.api.MetaEss")
-            );
-        });
+        return config
+            .getEnabledComponentsImplementingNature("io.openems.edge.ess.api.SymmetricEss")
+            .filter((component) => !config.hasComponentNature("io.openems.edge.ess.api.MetaEss", component.id));
+    }
+
+    export function findControllerForEss(
+        config: EdgeConfig,
+        factoryId: string,
+        essId: string,
+        enabledOnly: boolean = false,
+    ): EdgeConfig.Component | null {
+        const components = enabledOnly
+            ? config.getEnabledComponentsByFactory(factoryId)
+            : config.getComponentsByFactory(factoryId);
+        return (
+            components.find(
+                (component) => (component.getPropertyFromComponent<string>("ess.id") ?? "ess0") === essId,
+            ) ?? null
+        );
     }
 }

@@ -16,7 +16,7 @@ import static java.time.temporal.ChronoUnit.SECONDS;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
@@ -29,10 +29,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerFastFrequencyReserveImplTest2 {
+class ControllerFastFrequencyReserveImplTest2 {
 
 	@Test
-	public void test1() throws Exception {
+	void test1() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2023-07-13T08:45:00.00Z"), ZoneOffset.UTC);
 		new ControllerTest(new ControllerFastFrequencyReserveImpl()) //
 				.addReference("componentManager", new DummyComponentManager(clock)) //

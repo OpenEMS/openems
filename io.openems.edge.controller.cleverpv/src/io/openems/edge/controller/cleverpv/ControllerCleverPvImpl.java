@@ -138,7 +138,7 @@ public class ControllerCleverPvImpl extends AbstractOpenemsComponent
 
 		final var delay = DelayTimeProvider.Delay.of(Duration.ofSeconds(SEND_SECONDS));
 		final var delayTime = new DefaultDelayTimeProvider<HttpResponse<String>>(DelayTimeProvider.Delay::immediate,
-				t -> delay, t -> delay);
+				_ -> delay, _ -> delay);
 		final var timeService = this.httpBridge.createService(HttpBridgeTimeServiceDefinition.INSTANCE);
 
 		timeService.subscribeJsonTime(delayTime, () -> {
@@ -296,7 +296,7 @@ public class ControllerCleverPvImpl extends AbstractOpenemsComponent
 				.map(s -> switch (s) {
 				case BALANCING, DELAY_DISCHARGE -> true; // allow NO_DISCHARGE
 				case CHARGE_GRID, DISCHARGE_GRID, PEAK_SHAVING, DELAY_CHARGE, LIMIT_CHARGE, AVOID_GRID_SELL_LIMIT,
-						DISCHARGE_CONSUMPTION ->
+						DISCHARGE_CONSUMPTION, FUSE_PROTECTION ->
 					false; // no available modes in these cases
 				}) //
 				.orElse(true); // No ToU-Ctrl -> allow NO_DISCHARGE

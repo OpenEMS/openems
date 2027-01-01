@@ -97,6 +97,9 @@ public class AppInstallWorker extends AbstractWorker {
 				.map(j -> j.getAsString()) //
 				.orElse(app.getName(Language.DEFAULT));
 
+		// Installation of free apps does still run through the backend validation.
+		// The user needs to be null otherwise the user gets validated and the
+		// installation fails because the user does not exist.
 		this.parent.handleAddAppInstanceRequest(null,
 				new AddAppInstance.Request(appId, this.keyForFreeApps, alias, requestProperties));
 	}

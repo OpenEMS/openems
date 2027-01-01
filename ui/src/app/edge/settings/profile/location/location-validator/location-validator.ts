@@ -7,7 +7,7 @@ import { SystemLocationValidatorComponent } from "src/app/shared/components/syst
 import { Edge, EdgeConfig, Service } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
 import { PromiseUtils } from "src/app/shared/utils/promise/promise.utils";
-import cz from "../i18n/cz.json";
+import cs from "../i18n/cs.json";
 import de from "../i18n/de.json";
 import en from "../i18n/en.json";
 import es from "../i18n/es.json";
@@ -27,21 +27,22 @@ import sv from "../i18n/sv.json";
                         <ion-item color="light" lines="full">
                             <ion-icon slot="start" name="location-outline" color="primary"></ion-icon>
                             <ion-label>
-                                <ion-card-title class="ion-text-wrap" style="color: var(--ion-text-color)" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_TITLE</ion-card-title
-                                >
-                                <ion-card-subtitle class="ion-text-wrap" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_SUBTITLE</ion-card-subtitle
-                                >
-                                <ion-card-subtitle class="ion-text-wrap" translate
-                                    >SETTINGS_PROFILE_LOCATION.EDIT_CARD_INFO</ion-card-subtitle
-                                >
+                                <ion-card-title class="ion-text-wrap" style="color: var(--ion-text-color)">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_TITLE" | translate
+                                }}</ion-card-title>
+                                <ion-card-subtitle class="ion-text-wrap">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_SUBTITLE" | translate
+                                }}</ion-card-subtitle>
+                                <ion-card-subtitle class="ion-text-wrap">{{
+                                    "SETTINGS_PROFILE_LOCATION.EDIT_CARD_INFO" | translate
+                                }}</ion-card-subtitle>
                                 @if (hasValidatedCoordinates === true) {
                                     <ion-card-subtitle
                                         style="color: var(--ion-color-success)"
                                         class="ion-padding-top"
-                                        translate
-                                        >SETTINGS_PROFILE_LOCATION.ADRESS_IS_VALIDATED</ion-card-subtitle
+                                        >{{
+                                            "SETTINGS_PROFILE_LOCATION.ADRESS_IS_VALIDATED" | translate
+                                        }}</ion-card-subtitle
                                     >
                                 }
                             </ion-label>
@@ -88,17 +89,7 @@ export class LocationValidatorComponent implements OnInit {
     private translate: TranslateService = inject(TranslateService);
 
     public async ngOnInit() {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }

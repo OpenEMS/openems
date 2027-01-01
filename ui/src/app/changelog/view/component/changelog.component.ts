@@ -12,7 +12,7 @@ import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
 import { environment } from "src/environments";
 import { Service } from "../../../shared/shared";
 import { Role } from "../../../shared/type/role";
-import cz from "../../i18n/cz.json";
+import cs from "../../i18n/cs.json";
 import de from "../../i18n/de.json";
 import en from "../../i18n/en.json";
 import es from "../../i18n/es.json";
@@ -63,17 +63,7 @@ export class ChangelogComponent {
             await this.setChangelogs(user);
         });
 
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }

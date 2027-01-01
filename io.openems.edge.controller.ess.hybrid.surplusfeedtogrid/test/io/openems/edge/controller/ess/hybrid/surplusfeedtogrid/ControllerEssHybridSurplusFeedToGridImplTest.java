@@ -9,10 +9,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyHybridEss;
 
-public class ControllerEssHybridSurplusFeedToGridImplTest {
+class ControllerEssHybridSurplusFeedToGridImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var ess = new DummyHybridEss("ess0");
 		final var test = new ControllerTest(new ControllerEssHybridSurplusFeedToGridImpl()) //
 				.addReference("ess", ess) //

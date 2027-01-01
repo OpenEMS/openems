@@ -28,7 +28,7 @@ import io.openems.edge.common.host.Host;
 import io.openems.edge.core.appmanager.validator.ValidatorConfig;
 import io.openems.edge.predictor.api.manager.PredictorManager;
 
-public class AppManagerImplTest {
+class AppManagerImplTest {
 
 	private AppManagerTestBundle appManagerTestBundle;
 
@@ -39,7 +39,7 @@ public class AppManagerImplTest {
 	private StromdaoCorrently stromdao;
 
 	@BeforeEach
-	public void beforeEach() throws Exception {
+	void beforeEach() throws Exception {
 
 		final var essId = "ess0";
 		final var modbusIdInternal = "modbus0";
@@ -377,7 +377,7 @@ public class AppManagerImplTest {
 	}
 
 	@Test
-	public void testAppValidateWorker() throws Exception {
+	void testAppValidateWorker() throws Exception {
 		final var componentTask = this.appManagerTestBundle.addComponentAggregateTask();
 		this.appManagerTestBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 		this.appManagerTestBundle.addPredictorManagerByCentralOrderAggregateTask();
@@ -388,18 +388,18 @@ public class AppManagerImplTest {
 	}
 
 	@Test
-	public void testGetInstantiatedApps() {
+	void testGetInstantiatedApps() {
 		assertThrows(UnsupportedOperationException.class,
 				() -> this.appManagerTestBundle.sut.getInstantiatedApps().add(null));
 	}
 
 	@Test
-	public void testFindAppById() {
+	void testFindAppById() {
 		assertEquals(this.homeApp, this.appManagerTestBundle.sut.findAppById("App.FENECON.Home").orElse(null));
 	}
 
 	@Test
-	public void testCheckCardinalitySingle() throws Exception {
+	void testCheckCardinalitySingle() throws Exception {
 		var checkable = this.appManagerTestBundle.getCheckCardinality();
 		checkable.setProperties(new ValidatorConfig.MapBuilder<>(new TreeMap<String, Object>()) //
 				.put("openemsApp", this.homeApp) //
@@ -409,7 +409,7 @@ public class AppManagerImplTest {
 	}
 
 	@Test
-	public void testCheckCardinalityMultiple() throws Exception {
+	void testCheckCardinalityMultiple() throws Exception {
 		this.appManagerTestBundle.sut.instantiatedApps.add(new OpenemsAppInstance(this.kebaEvcsApp.getAppId(), "alias",
 				UUID.randomUUID(), JsonUtils.buildJsonObject().build(), null));
 		this.appManagerTestBundle.sut.instantiatedApps.add(new OpenemsAppInstance(this.kebaEvcsApp.getAppId(), "alias",
@@ -423,7 +423,7 @@ public class AppManagerImplTest {
 	}
 
 	@Test
-	public void testCheckCardinalitySingleInCategorie() throws Exception {
+	void testCheckCardinalitySingleInCategorie() throws Exception {
 		this.appManagerTestBundle.sut.instantiatedApps.add(new OpenemsAppInstance(this.awattarApp.getAppId(), "alias",
 				UUID.randomUUID(), JsonUtils.buildJsonObject().build(), null));
 		var checkable = this.appManagerTestBundle.getCheckCardinality();

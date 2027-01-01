@@ -7,9 +7,12 @@ import { NgxSpinnerComponent } from "ngx-spinner";
 import { Subject } from "rxjs";
 import { filter, switchMap, takeUntil } from "rxjs/operators";
 import { ChosenFilter, Filter, FilterComponent, FilterOption } from "src/app/index/filter/filter.component";
+import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
 import { DomChangeDirective } from "src/app/shared/directive/oe-dom-change";
 import { ComponentJsonApiRequest } from "src/app/shared/jsonrpc/request/componentJsonApiRequest";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
+import { TourService } from "src/app/shared/tour/tour.service";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { Language } from "src/app/shared/type/language";
 import { Role } from "src/app/shared/type/role";
 import { StringUtils } from "src/app/shared/utils/string/string.utils";
@@ -17,7 +20,7 @@ import { Environment, environment } from "src/environments";
 import { CommonUiModule } from "../../../shared/common-ui.module";
 import { Edge, Service, Websocket } from "../../../shared/shared";
 import { ExecuteSystemUpdate } from "../system/executeSystemUpdate";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -106,7 +109,10 @@ export class IndexComponent implements OnInit, OnDestroy {
     private inputValue: string;
 
     private readonly cdRef: ChangeDetectorRef = inject(ChangeDetectorRef);
+    private readonly tourService = inject(TourService);
+    private readonly navigationService = inject(NavigationService);
     private readonly areTranslationsLoaded = signal<boolean>(false);
+    private readonly tutorialTargetId = TutorialTargetId;
 
     public constructor(
         private route: ActivatedRoute,
@@ -116,17 +122,7 @@ export class IndexComponent implements OnInit, OnDestroy {
         private router: Router,
         private modalController: ModalController,
     ) {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -135,6 +131,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     }
 
     public ngOnInit() {
+        this.navigationService.setHeaderTitle(this.translate.instant("EDGE.CONFIG.APP.NAME"));
         this.init();
         this.router.events
             .pipe(
@@ -152,6 +149,7 @@ export class IndexComponent implements OnInit, OnDestroy {
     }
 
     public ngOnDestroy(): void {
+        this.navigationService.setHeaderTitle(null);
         this.stopOnDestroy.next();
         this.stopOnDestroy.complete();
     }
@@ -342,7 +340,7 @@ export class IndexComponent implements OnInit, OnDestroy {
             this.router.navigate(["single"], {
                 queryParams: { name: app.name, appId: app.appId },
                 state: {
-                    app: app,
+                    app,
                     appKey: this.key.keyId,
                     useMasterKey: this.useMasterKey,
                 },
@@ -384,6 +382,11 @@ export class IndexComponent implements OnInit, OnDestroy {
             return;
         }
         if (this.numberOfUnusedRegisteredKeys() === 0) {
+            return;
+        }
+
+        // The popover overlays the tour and would block it; show it on a later visit instead
+        if (this.tourService.isActive()) {
             return;
         }
 

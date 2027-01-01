@@ -1,24 +1,29 @@
-import { Directive, effect, EffectRef, inject, Injector, OnDestroy, OnInit, signal, Type } from "@angular/core";
-import { FormGroup } from "@angular/forms";
+import { Directive, effect, EffectRef, inject, Injector, OnDestroy, OnInit, signal, Type, untracked, } from "@angular/core";
+import { FormGroup, ValidatorFn } from "@angular/forms";
 import { IonInput, IonRange } from "@ionic/angular";
 import { FormlyFieldConfig } from "@ngx-formly/core";
 import { TranslateService } from "@ngx-translate/core";
-import { Subject } from "rxjs";
-import { filter, take, takeUntil } from "rxjs/operators";
+import { combineLatest, from, Subject } from "rxjs";
+import { filter, startWith, switchMap, take, takeUntil } from "rxjs/operators";
+import { User } from "../../jsonrpc/shared";
 import { RouteService } from "../../service/route/route.service";
+import { UserService } from "../../service/user.service";
 import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Websocket } from "../../shared";
 import { SharedModule } from "../../shared.module";
-import { MultiLengthArray, TIntRange } from "../../type/utility";
+import { TIntRange } from "../../type/utility";
 import { Icon } from "../../type/widget";
 import { AssertionUtils } from "../../utils/assertions/assertions.utils";
 import { FormUtils } from "../../utils/form/form.utils";
 import { NumberUtils } from "../../utils/number/number-utils";
+import { ObjectUtils } from "../../utils/object/object-utils";
+import { TypeUtils } from "../../utils/type/type-utils";
 import { AbstractModalLine } from "../modal/abstract-modal-line";
 import { ButtonLabel } from "../modal/modal-button/modal-button";
-import type { InfoLineLink } from "../modal/modal-info-line/modal-info-line";
 import { TextIndentation } from "../modal/modal-line/modal-line";
 import { NavigationService } from "../navigation/service/navigation.service";
+import type { CardStyle } from "../oe-card/oe-card";
 import { OeImageComponent } from "../oe-img/oe-img";
+import type { OeLink } from "../oe-link/oe-link";
 import { Stat } from "../stats/stats";
 import { Converter } from "./converter";
 import { DataService } from "./dataservice";
@@ -42,7 +47,8 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
 
     /** Skips next two currentData events */
     protected skipCurrentData: boolean = false;
-    private injector: Injector = inject(Injector);
+    protected readonly injector: Injector = inject(Injector);
+    private readonly viewRefresh = new Subject<void>();
     private subscription: EffectRef | null = null;
     private initEffect: EffectRef | null = null;
 
@@ -51,6 +57,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
 
         this.translate = SharedModule.injector.get<TranslateService>(TranslateService);
         this.navigationService = SharedModule.injector.get<NavigationService>(NavigationService);
+        const userService = SharedModule.injector.get<UserService>(UserService);
         this.dataService = inject(DataService);
 
         this.service.getCurrentEdge().then(async (edge) => {
@@ -63,17 +70,26 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                 )
                 .subscribe(() => this.subscribeChannels(this.service));
 
-            edge.getConfig(this.service.websocket)
+            combineLatest([
+                edge.getConfig(this.service.websocket).pipe(filter((config) => !!config)),
+                this.viewRefresh.pipe(startWith(undefined)),
+            ])
                 .pipe(
-                    filter((config) => !!config),
+                    switchMap(([config]) =>
+                        from(
+                            Promise.resolve(
+                                this.generateView({
+                                    edge: edge,
+                                    config: config,
+                                    translate: this.translate,
+                                    user: userService.currentUser(),
+                                }),
+                            ),
+                        ),
+                    ),
                     takeUntil(this.stopOnDestroy),
                 )
-                .subscribe(async (config) => {
-                    const view = await this.generateView({
-                        edge: edge,
-                        config: config,
-                        translate: this.translate,
-                    });
+                .subscribe((view) => {
                     this.view.set(view);
                     this.form.set(this.getFormGroup());
                     this.setFields(view, this.form(), this.service.websocket);
@@ -93,18 +109,21 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
     ngOnInit() {
         const view = this.view();
         this.navigationService.headerTitle.set({
-            text: view?.useCiFont ? view!.title : null,
-            useCiFont: view?.useCiFont ?? false,
+            text: view?.headerTitle ?? (view?.useCiFont ? view.title : null),
+            useCiFont: view?.headerTitle != null || (view?.useCiFont ?? false),
+            icon: view?.useCiFont ? (view.icon ?? null) : null,
         });
     }
 
     public async ngOnDestroy() {
-        if (this.navigationService.headerTitle().text === this.view()!.title) {
+        const view = this.view();
+        if (this.navigationService.headerTitle().text === (view?.headerTitle ?? view?.title)) {
             this.navigationService.headerTitle.set({ text: null });
         }
         this.initializeView();
         this.stopOnDestroy.next();
         this.stopOnDestroy.complete();
+        this.viewRefresh.complete();
         this.subscription?.destroy();
         this.dataService?.unsubscribeFromChannels(await this.getChannelAddresses());
     }
@@ -134,6 +153,11 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
         AssertionUtils.assertIsDefined(edge);
 
         return edge;
+    }
+
+    /** Triggers a rebuild of the Formly view using the latest edge config. */
+    protected refreshView(): void {
+        untracked(() => this.viewRefresh.next());
     }
 
     /**
@@ -253,7 +277,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
             const control = fg.controls[key];
 
             // Check if formControl-value didn't change
-            if (control.pristine) {
+            if (control.pristine || FormUtils.isIgnoredFormControl(control)) {
                 continue;
             }
 
@@ -393,10 +417,12 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                         },
                         hooks: {
                             onInit: (field) => {
-                                // Evaluate hide immediately so fields are not all
-                                // briefly visible before the first valueChanges fires.
-                                field.hide = el.hide?.(field.form?.value) ?? false;
-                                field.form?.valueChanges.subscribe((value) => {
+                                const disabledFn =
+                                    el.type === "button-from-form-control-line" &&
+                                    typeof el.button.disabled === "function"
+                                        ? el.button.disabled
+                                        : null;
+                                const evaluateDynamicFields = (value: T) => {
                                     field.hide = el.hide?.(value) ?? false;
                                     if (
                                         el.nameCallback != null &&
@@ -405,7 +431,29 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                                     ) {
                                         el.name = el.nameCallback(value);
                                     }
+                                    if (disabledFn != null && el.type === "button-from-form-control-line") {
+                                        el.button.disabled = disabledFn(value);
+                                    }
+                                };
+                                // Evaluate immediately so fields are not all
+                                // briefly visible/enabled before the first valueChanges fires.
+                                evaluateDynamicFields(field.form?.value);
+                                field.form?.valueChanges.subscribe((value) => {
+                                    evaluateDynamicFields(value);
                                 });
+                                // formly's clearControl wipes control-level validators on every fields change;
+                                // re-apply validators declared on the line. Done here (not via field key) so the
+                                // control's initial value is not overwritten from the empty model.
+                                if (
+                                    ObjectUtils.hasKeysWithPropertyType(el, {
+                                        validators: (v: unknown): v is ValidatorFn | ValidatorFn[] => Array.isArray(v),
+                                        controlName: TypeUtils.isString,
+                                    })
+                                ) {
+                                    const control = field.form?.get(el.controlName);
+                                    control?.setValidators(el.validators);
+                                    control?.updateValueAndValidity();
+                                }
                             },
                         },
                     };
@@ -432,6 +480,7 @@ export abstract class AbstractFormlyComponent<T = unknown> implements OnDestroy,
                                   }
                                 : {}),
                             ...(view.useCiFont != null ? { useCiFont: view.useCiFont } : {}),
+                            ...(view.tourId != null ? { tourId: view.tourId } : {}),
                         },
                     ],
                     onSubmit: (fg: FormGroup) => {
@@ -456,13 +505,17 @@ export type ViewContext = Readonly<{
     edge: Edge;
     config: EdgeConfig;
     translate: TranslateService;
+    user: User | null;
 }>;
 
 export type OeFormlyView<T = unknown> = {
     title: string;
+    /** Title for the app header, if it differs from `title`; `title` then stays in the page content */
+    headerTitle?: string;
     lines: OeFormlyField<T>[];
     useCiFont?: boolean;
     helpKey?: string | null;
+    tourId?: string | null;
     icon?: Icon;
     component?: EdgeConfig.Component | null;
     edge?: Edge;
@@ -475,6 +528,7 @@ export type OeFormlyField<T = any> = (
     | OeFormlyField.InputLine
     | OeFormlyField.SelectLine
     | OeFormlyField.ToggleLine
+    | OeFormlyField.CardLine
     | OeFormlyField.ChildrenLine
     | OeFormlyField.NameLine
     | OeFormlyField.ChannelLine
@@ -486,7 +540,7 @@ export type OeFormlyField<T = any> = (
     | OeFormlyField.WeekdayCheckboxLine
     | OeFormlyField.ValueFromChannelsLine
     | OeFormlyField.ValueFromFormControlLine
-    | OeFormlyField.ButtonFromFormControlLine
+    | OeFormlyField.ButtonFromFormControlLine<T>
     | OeFormlyField.ButtonsFromFormControlLine
     | OeFormlyField.RangeButtonFromFormControlLine
     | OeFormlyField.DualKnobRangeButtonFromFormControlLine
@@ -510,8 +564,11 @@ export type OeFormlyField<T = any> = (
         | "ion-padding-right"
         | "ion-text-font-style-italic"
         | "ion-padding-top-triple"
-        | "ion-font-size-smaller";
+        | "ion-font-size-smaller"
+        | string;
     leftColumnWidth?: TIntRange<0, 101>;
+    /** CSS class to apply to the wrapper component of this line */
+    componentWrapperCssClass?: string;
 };
 
 export namespace OeFormlyField {
@@ -532,7 +589,7 @@ export namespace OeFormlyField {
 
         export type AdvancedStatsLine = {
             type: "stats-line";
-            stats: MultiLengthArray<Stat, 1 | 2 | 3 | 4 | 6>;
+            stats: Stat[];
         };
     }
 
@@ -543,7 +600,17 @@ export namespace OeFormlyField {
         customClass?: string;
         icon?: Icon;
         lineStyle?: string;
-        link?: InfoLineLink;
+        link?: OeLink;
+    };
+
+    export type CardLine = {
+        type: "card-line";
+        text?: string;
+        html?: string;
+        icon?: Icon;
+        cardStyle?: CardStyle;
+        link?: OeLink;
+        componentWrapperCssClass?: string;
     };
 
     export type ImageLine = {
@@ -555,9 +622,6 @@ export namespace OeFormlyField {
         type: "component-line";
         component: Type<T>;
         inputs?: Record<string, unknown>;
-
-        /** Will be applied on the wrapper component */
-        componentWrapperCssClass?: string;
     };
 
     export type ReorderGroupLine = {
@@ -620,10 +684,12 @@ export namespace OeFormlyField {
         name?: string;
     };
 
-    export type ButtonFromFormControlLine = {
+    export type ButtonFromFormControlLine<T = any> = {
         type: "button-from-form-control-line";
         name: string;
-        button: ButtonLabel;
+        button: Omit<ButtonLabel, "disabled"> & {
+            disabled?: boolean | ((field: T) => boolean);
+        };
     };
 
     export type RadioButtonsFromFormControlLine = {
@@ -680,6 +746,7 @@ export namespace OeFormlyField {
         type: "name-line";
         name: string | { channel: ChannelAddress; converter: (value: any) => string };
         filter?: Filter;
+        componentCssClass?: string;
     };
 
     export type PercentageBarFromFormControlLine = {
@@ -692,6 +759,7 @@ export namespace OeFormlyField {
         name: string;
         controlName: string;
     };
+
     export type ToggleLineWithValue<T> = {
         type: "toggle-line-with-formcontrol-value";
         name: string;
@@ -707,6 +775,11 @@ export namespace OeFormlyField {
             unit: string;
             type?: IonInput["type"];
         };
+        /**
+         * Validators applied to the formControl. Declared on the line (not only on the FormControl) because formly's
+         * clearControl wipes control-level validators on every fields change; setFields re-applies them in onInit.
+         */
+        validators?: ValidatorFn[];
     };
 
     export type SelectLine = {
@@ -724,6 +797,7 @@ export namespace OeFormlyField {
         type: "time-line";
         name: string;
         controlName: string;
+        minuteValues?: string;
     };
 
     export type DateTimeLine = {
@@ -734,4 +808,22 @@ export namespace OeFormlyField {
         /** Indicates whether only future values are allowed to be set */
         onlyFutureValuesAllowed?: boolean;
     };
+}
+
+export namespace OeFormlyAdvancedFields {
+    export const SECTION_TITLE_LINE = (name: string, style: OeFormlyField["style"] = {}): OeFormlyField => ({
+        type: "name-line",
+        name,
+        style: {
+            ...style,
+            name: {
+                color: "var(--ion-text-color-secondary)",
+                fontWeight: "600",
+                fontSize: "small",
+                textTransform: "uppercase",
+                ...style?.name,
+            },
+        },
+        componentCssClass: "ion-display-block ion-padding-top",
+    });
 }

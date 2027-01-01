@@ -1,19 +1,19 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class DropColumnsTransformerTest {
+class DropColumnsTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldDropSpecifiedColumns() {
+	void testTransformDataFrame_ShouldDropSpecifiedColumns() {
 		var dataframe = new DataFrame<>(//
 				List.of(0), //
 				List.of("column1", "column2"), //

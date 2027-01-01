@@ -690,6 +690,34 @@ public final class JsonUtils {
 	}
 
 	/**
+	 * Sanitizes the json element and returns a deep copy of it; e.g. for logging.
+	 * 
+	 * @param j the sanitized {@link JsonElement}; new instance with deep copy
+	 * @return a sanitized copy of the given {@link JsonElement}
+	 */
+	public static JsonElement sanitize(JsonElement j) {
+		final var sanitized = j.deepCopy();
+		hidePasswordRecursive(sanitized);
+		return sanitized;
+	}
+
+	private static void hidePasswordRecursive(JsonElement element) {
+		if (element.isJsonObject()) {
+			var obj = element.getAsJsonObject();
+			if (obj.has("password")) {
+				obj.addProperty("password", "HIDDEN");
+			}
+			for (var key : Set.copyOf(obj.keySet())) {
+				hidePasswordRecursive(obj.get(key));
+			}
+		} else if (element.isJsonArray()) {
+			for (var item : element.getAsJsonArray()) {
+				hidePasswordRecursive(item);
+			}
+		}
+	}
+
+	/**
 	 * Creates a JsonElement from the {@link Number} value.
 	 *
 	 * @param number the {@link Number}

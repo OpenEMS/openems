@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { Edge } from "../components/edge/edge";
 import { EdgeConfig } from "../components/edge/edgeconfig";
 import { TEnumKeys } from "./utility";
@@ -23,6 +22,8 @@ export enum WidgetNature {
 }
 
 export enum WidgetFactory {
+    "Battery.Fenecon.F2B.Cluster.Serial",
+    "Battery.Fenecon.F2B.Fisker",
     "Controller.Api.ModbusRtu.ReadWrite",
     "Controller.Api.ModbusTcp.ReadWrite",
     "Controller.Asymmetric.PeakShaving",
@@ -35,6 +36,7 @@ export enum WidgetFactory {
     "Controller.Ess.FixActivePower",
     "Controller.Ess.GridOptimizedCharge",
     "Controller.Ess.Limiter14a",
+    "Controller.Ess.PrepareBatteryExtension",
     "Controller.Ess.RippleControlReceiver",
     "Controller.Ess.Time-Of-Use-Tariff.Discharge",
     "Controller.Ess.Time-Of-Use-Tariff",
@@ -48,8 +50,10 @@ export enum WidgetFactory {
     "Controller.Symmetric.FixReactivePower",
     "Controller.Symmetric.PeakShaving",
     "Controller.TimeslotPeakshaving",
+    "Core.Meta",
     "Core.Sum",
     "Edge2Edge.Websocket.Ess",
+    "Ess.Controller.Single",
     "Ess.Generic.ManagedSymmetric",
     "Evcs.Cluster.PeakShaving",
     "Evcs.Cluster.SelfConsumption",
@@ -62,6 +66,9 @@ export enum WidgetFactory {
     "Evse.Controller.Cluster",
     "Evse.Controller.Single",
     "Evse.ElectricVehicle.Generic",
+    "Fenecon.Dess.PvMeter",
+    "Fenecon.Mini.PvMeter",
+    "Fenecon.Pro.PvMeter",
     "GoodWe.Charger-PV1",
     "GoodWe.Charger.Mppt.Two-String",
     "GoodWe.Grid-Meter",
@@ -71,6 +78,7 @@ export enum WidgetFactory {
     "Meter.Microcare.SDM630",
     "Meter.Socomec.Threephase",
     "Scheduler.JSCalendar",
+    "Simulator.ProductionMeter.Acting",
     "SolarEdge.PV-Inverter",
     "System.Fenecon.Industrial.L",
     "System.Fenecon.Industrial.M",
@@ -92,9 +100,9 @@ export type ImageIcon = {
 };
 
 export class Widget {
-    public name: TEnumKeys<typeof WidgetNature | typeof WidgetFactory> | string;
-    public componentId: string;
-    public alias: string;
+    public name!: TEnumKeys<typeof WidgetNature | typeof WidgetFactory> | string;
+    public componentId!: string;
+    public alias!: string;
 }
 
 export class Widgets {
@@ -128,9 +136,9 @@ export class Widgets {
                     case "Consumption":
                         if (config.hasMeter() == true || config.hasProducer() == true || config.hasStorage() == true) {
                             return true;
-                        } else {
-                            return false;
                         }
+                        return false;
+
                     case "Storage":
                         return config.hasStorage();
                     case "Common_Production":

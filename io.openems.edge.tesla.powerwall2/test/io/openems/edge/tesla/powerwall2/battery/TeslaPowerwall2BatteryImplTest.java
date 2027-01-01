@@ -8,10 +8,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.tesla.powerwall2.core.TeslaPowerwall2CoreImpl;
 
-public class TeslaPowerwall2BatteryImplTest {
+class TeslaPowerwall2BatteryImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new TeslaPowerwall2BatteryImpl()) //
 				.addReference("core", new TeslaPowerwall2CoreImpl()) //
 				.activate(MyConfig.create() //

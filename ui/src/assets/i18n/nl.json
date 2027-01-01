@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Aanmelden bij {{ oauthName }} gebeurt via de webbrowser, niet via de {{ edgeLongName }}-app.",
                     "CONNECT": "Verbinden met {{ oauthName }}",
+                    "CONNECT_FAILED": "Inloggen mislukt of geannuleerd: {{ error }}",
+                    "DISCONNECT_FAILED": "Verbinding verbreken mislukt: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Kan de verbinding niet initiëren: {{ error }}",
                     "LOG_IN": "{{ oauthName }} aanmelden",
                     "LOG_OUT": "Afmelden",
+                    "PROVIDER_FETCH_FAILED": "Kan de OAuth-provider niet ophalen: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-omleidingsstatus ontbreekt of is ongeldig. Probeer het opnieuw.",
                     "STATES_MISMATCH": "Er is een probleem opgetreden bij het aanmelden. Probeer het opnieuw.",
                     "SWITCH_TO_BROWSER": "Overschakelen naar browser",
                     "UNABLE_TO_CONNECT_CODE": "Kan de code niet verbinden. Probeer het opnieuw. {{ error }}"
@@ -250,6 +255,7 @@
                 "SETTINGS_LINK": "Naar de netinstellingen"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Beperkte systeemwerking - De capaciteit kan nu worden uitgebreid",
                 "EXPANSION_RUNNING": "Beperkte systeemwerking - Uitbreiding van de capaciteit wordt voorbereid",
                 "INFORMATION_FOR_INSTANT_START": "De accu wordt met maximaal vermogen geladen of gelost om zo snel mogelijk een laadtoestand van {{targetSoc}} % te bereiken voor een uitbreiding. Hierdoor kan netafname of netvoeding optreden. Deze laadtoestand wordt {{targetTimeBuffer}} minuten gehandhaafd, waarna, of na het uitbreiden van de capaciteit, het opslagsysteem terugkeert naar de normale bedrijfsstatus.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Verwacht wordt dat de accu vanaf {{targetTime}} op {{targetDate}} wordt geladen/gelost om voor de geplande uitbreiding een laadtoestand van {{targetSoc}} % te bereiken. Hierbij kan netafname of netvoeding optreden. Deze laadtoestand wordt {{targetTimeBuffer}} minuten gehandhaafd, waarna, of na de capaciteitsuitbreiding, het opslagsysteem terugkeert naar de normale bedrijfsstatus.",
@@ -342,6 +348,7 @@
                         "INFO": "In deze modus wordt het laden van de auto afgedwongen, d.w.z. het is altijd gegarandeerd dat de auto wordt opgeladen, zelfs als het laadstation toegang moet hebben tot netstroom.",
                         "MAX_CHARGING": "Maximale laadstroom",
                         "MAX_CHARGING_DETAILS": "Als de auto de ingevoerde maximale waarde niet kan laden, wordt het vermogen automatisch beperkt.",
+                        "MAX_CHARGING_PER_PHASE": "Maximaal laadvermogen per fase",
                         "NAME": "Gedwongen laden",
                         "SHORT_NAME": "handmatig"
                     },
@@ -349,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3-fase",
                     "HYSTERESIS": "Minimale omschakeltijd van het laadstation actief",
                     "HYSTERESIS_INFO": "Om laadonderbrekingen als gevolg van te vaak starten/pauzeren van het laadproces te voorkomen, wordt de huidige laadmodus nog enkele minuten voortgezet.",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er momenteel een fout optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „Automatisch“ met „Minimale lading garanderen“ te activeren. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Bij verbindingsproblemen tussen uw KEBA P40 wallbox en {{ edgeShortName }} adviseren KEBA en {{ edgeLongName }} de firmware van uw wallbox bij te werken naar firmwareversie 1.5.4. De betreffende firmware ontvangt u via uw KEBA-account.",
                     "MAX_ENERGY_RESTRICTION": "Beperk de maximale energie per lading",
                     "MINIMUM": "PV-overschot met gegarandeerde lading",
                     "NOT_AUTHORIZED": "Geen bevoegdheid",
@@ -367,7 +374,7 @@
                             "STORAGE": "Opslagruimte"
                         },
                         "INFO": "In deze modus wordt de belasting van de auto aangepast aan de huidige productie en het huidige verbruik.",
-                        "MIN_CHARGE_POWER": "Loading rate",
+                        "MIN_CHARGE_POWER": "Laadsnelheid",
                         "MIN_CHARGING": "Minimale vergoeding betalen",
                         "MIN_INFO": "Als u wilt voorkomen dat de auto s nachts niet oplaadt, kunt u een minimale lading instellen.",
                         "NAME": "Geoptimaliseerd laden",
@@ -391,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Basismodus",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kan er een fout optreden in combinatie met de KEBA P40. Wij adviseren deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „PV-overschot met gegarandeerde lading“ of „Snel laden“ te gebruiken. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Bij verbindingsproblemen tussen uw KEBA P40 wallbox en {{ edgeShortName }} adviseren KEBA en {{ edgeLongName }} de firmware van uw wallbox bij te werken naar firmwareversie 1.5.4. De betreffende firmware ontvangt u via uw KEBA-account.",
                     "SCHEDULE": {
                         "ADD_TASK": "Taak toevoegen",
                         "SCHEDULE": "Tijdschema"
@@ -425,7 +432,7 @@
                     "MAXIMUM_CHARGE": "Maximale lading",
                     "MAXIMUM_GRIDSELL_WITH_CHARGE": "Maximale netvoeding door middel van acculading",
                     "MAXIMUM_GRID_FEED_IN": "Maximaal toegestane teruglevering",
-                    "MEDIUM": "Medium",
+                    "MEDIUM": "Gemiddeld",
                     "MINIMUM_CHARGE": "Minimale lading",
                     "RISK_DESCRIPTION": {
                         "HIGH": {
@@ -482,13 +489,18 @@
                     "ENDTIME": "Einde tijd",
                     "ENERGY": "Energie",
                     "ENERGY_SINCE_BEGINNING": "Energie sinds het begin",
+                    "FAST_HEAT": "Snel verwarmen",
+                    "FAST_HEAT_DESCRIPTION": "Het verwarmingselement verwarmt op de hoogst beschikbare verwarmingsstand.",
                     "GUARANTEE_HEATING": "Minimale verwarmingsenergie garanderen",
                     "GUARANTEE_MINIMUM_HEATING": "Minimale verwarming garanderen",
                     "GUARANTEE_MODE": "Garantiemodus",
                     "GUARANTEE_NONE": "Geen modus",
                     "HEATINGELEMENT": "Verwarmingselement",
                     "HEATING_POWER": "Verwarmingsvermogen",
+                    "LEVEL_FIVE": "Niveau 5",
+                    "LEVEL_FOUR": "Niveau 4",
                     "LEVEL_ONE": "Niveau 1",
+                    "LEVEL_SIX": "Niveau 6",
                     "LEVEL_THREE": "Niveau 3",
                     "LEVEL_TWO": "Niveau 2",
                     "MESSAGE_UNREACHABLE": "De energielimiet kan niet op tijd worden gehaald",
@@ -497,7 +509,9 @@
                     "MINIMUM_DURATION": "Minimale duur",
                     "MINIMUM_ENERGY": "Minimale energie",
                     "MINIMUM_RUN_TIME": "Minimale looptijd",
+                    "NO_HEATING_DESCRIPTION": "Het verwarmingselement blijft uitgeschakeld.",
                     "PRIORITY": "Prioriteit",
+                    "PV_SURPLUS_DESCRIPTION": "Het verwarmingselement past zijn verwarmingsvermogen automatisch aan het beschikbare PV-overschot aan.",
                     "SET_ENDTIME": "Eindtijd instellen",
                     "TIME": "Tijd",
                     "TIME_COUNTDOWN": "Tijd om te beginnen",
@@ -600,6 +614,7 @@
                         "DELAY_DISCHARGE": "Lossen vertragen",
                         "DISCHARGE_CONSUMPTION": "Lossen naar verbruik",
                         "DISCHARGE_GRID": "Lossen naar het net",
+                        "FUSE_PROTECTION": "Zekeringbeveiliging",
                         "LIMIT_CHARGE": "Laden beperken",
                         "PEAK_SHAVING": "Piekbelasting afsnijden"
                     }
@@ -654,11 +669,24 @@
                 "STANDARD": "Standaardtarief"
             },
             "TITLE": "{{ year }} bijkomende kosten"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} is geen geldig e-mailadres.",
+            "INVALID_ZIPCODE": "Ongeldig postcodeformaat",
+            "MANDATORY_FIELD": "Dit is een verplicht veld",
+            "MAX": "Voer een waarde in die kleiner is dan {{ max }}.",
+            "MIN": "Voer een waarde in die groter is dan {{ min }}"
         }
     },
     "GENERAL": {
         "ACTIVE": "Actief",
-        "ACTUAL_POWER": "e-car Laad vermogen",
+        "ACTUAL_POWER": "Laadvermogen elektrisch voertuig",
+        "ADDRESS": {
+            "CITY": "Plaats",
+            "COUNTRY": "Land",
+            "STREET_ADDRESS": "Straat / huisnummer",
+            "ZIP": "Postcode"
+        },
         "ALL": "Alle",
         "APPLY": "Toepassen",
         "AUTARCHY": "Autarkie",
@@ -713,6 +741,7 @@
         "GRID": "Net",
         "GRID_BUY": "Netafname",
         "GRID_BUY_ADVANCED": "Netafname",
+        "GRID_BUY_LIMIT": "Netafname limiet",
         "GRID_BUY_PRICE": "Stroomprijs",
         "GRID_SELL": "Netteruglevering",
         "GRID_SELL_ADVANCED": "Netteruglevering",
@@ -776,6 +805,7 @@
         "SEARCH": "Zoeken",
         "SELF_CONSUMPTION": "Eigen consumptie",
         "SOC": "Laadstatus",
+        "SO_FAR": "Tot nu toe",
         "STATE": "Staat",
         "STATE_MACHINE": {
             "ERROR": "Fout",
@@ -786,13 +816,13 @@
             "UNDEFINED": "Onbekend"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "nog verwacht",
         "STORAGE_SYSTEM": "Batterij",
         "SUFFIX": {
             "HOUR": "uur"
         },
         "SUM_STATE": "Systeemstatus",
         "SURVEY": "Hier kunt u uw feedback over de bètatest met ons delen:",
-        "SURVEY_LINK": "Deelnemen aan de bètatest-enquête",
         "SYSTEM": "systeem",
         "SYSTEM_OUTAGE": "Door onderhoudswerkzaamheden is online monitoring tijdelijk niet beschikbaar. Probeer het later opnieuw. Meer informatie vindt u op",
         "SYSTEM_STATE": "Systeemstatus",
@@ -812,6 +842,8 @@
         },
         "TIME_SCHEDULE": "Tijdschema",
         "TO": "Tot",
+        "TODAY": "Vandaag",
+        "TOMORROW": "Morgen",
         "TOTAL": "totale verbruik",
         "TOTAL_CHARGE": "Totale lading",
         "TOTAL_DISCHARGE": "Totaal gelost",
@@ -848,11 +880,13 @@
         "CONNECTION_SUCCESSFUL": "Succesvol verbonden met {{ value }}.",
         "DEVICE_OFFLINE": "Het apparaat is niet aangesloten!",
         "FIRST_SETUP_PROTOCOL": "Eerste installatie",
+        "INSTALLATION_RECOMMENDATION": "Klik hieronder op de knop „Toevoegen” als je een {{ edgeShortName }} in bedrijf wilt nemen.",
         "IS_OFFLINE": "OpenEMS is offline!",
         "LOGGED_IN_AS": "Geregistreerd als",
         "NO_EDGE_AVAILABLE": "U heeft nog geen {{edgeShortName}} toegevoegd.",
         "NO_EDGE_FOR_USER": "Helaas is er nog geen {{ edgeShortName }} gekoppeld aan uw account.",
         "OFFLINE_SINCE": "Offline sinds",
+        "REMOVE_ALL": "Alles verwijderen",
         "TO_ENERGYMONITOR": "Naar Energiemonitor...",
         "TYPE": "Type",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nadat uw {{ edgeShortName }} door een installateur in bedrijf is gesteld, ziet u deze op deze plek."
@@ -891,6 +925,7 @@
         "ACCESS_LEVEL": "Toegangsniveau",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "instellingen",
         "EDGE_SYSTEM_SETTINGS": "Systeeminstellingen",
         "FAVORITES": "Favorieten",
@@ -1058,7 +1093,31 @@
             "UPDATE_PROGRESS": "Update wordt uitgevoerd.",
             "UPDATE_SEARCH": "Zoeken naar updates...",
             "UPDATE_TIME": "(Dit kan tot {{minutes}} minuten duren)",
-            "WARNING": "Na de systeemupdate wordt de software opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
+            "WARNING": "Na de systeemupdate wordt {{system}} opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Optimalisatie van eigen verbruik",
+                "CHARGE_FROM_GRID": "Laden vanuit het net",
+                "DELAY_CHARGE": "Vertraagd laden",
+                "DELAY_DISCHARGE": "Vertraagd ontladen",
+                "DISCHARGE_CONSUMPTION": "Ontladen voor eigen verbruik",
+                "DISCHARGE_TO_GRID": "Ontladen naar het net",
+                "EMERGENCY_CAPACITY_RESERVE": "Noodcapaciteitsreserve",
+                "FORCE_CHARGE": "Handmatig laden",
+                "FORCE_DISCHARGE": "Handmatig ontladen",
+                "FUSE_PROTECTION": "Zekeringbeveiliging",
+                "GRID_BUY_LIMIT": "Piekbelasting afsnijden",
+                "GRID_SELL_LIMIT": "Terugleverlimiet vermijden",
+                "LIMIT_CHARGE": "Netgeoptimaliseerde lading",
+                "UNDEFINED": "Onbekende modus",
+                "ZERO": "Geen lading of ontlading"
+            }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Eenmalige lading/ontlading"
         }
     }
 }

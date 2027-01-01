@@ -1,5 +1,5 @@
 import { inject, NgModule } from "@angular/core";
-import { NoPreloading, RedirectFunction, RouterModule, Routes } from "@angular/router";
+import { NoPreloading, RedirectFunction, Router, RouterModule, Routes } from "@angular/router";
 import { CookieService } from "ngx-cookie-service";
 import { EdgeComponent } from "./edge/edge.component";
 import { DelayedSellToGridChartOverviewComponent } from "./edge/history/delayedselltogrid/symmetricpeakshavingchartoverview/delayedselltogridchartoverview.component";
@@ -30,14 +30,20 @@ import { ControllerPeakShavingAsymmetricOverviewComponent as AsymmetricPeakshavi
 import { ControllerPeakShavingSymmetricOverviewComponent as SymmetricPeakshavingChartOverviewComponent } from "./edge/live/Controller/peak-shaving/symmetric/history/overview/overview";
 import { ControllerPeakShavingTimeslotOverviewComponent as TimeslotPeakshavingChartOverviewComponent } from "./edge/live/Controller/peak-shaving/Symmetric_TimeSlot/history/overview/overview";
 import { LiveDataService } from "./edge/live/livedataservice";
+import { NavigationInfoComponent } from "./edge/live/navigation-info/navigation-info";
 import { ScheduleComponent } from "./edge/schedule/schedule";
+import { Dashboard } from "./index/dashboard/dashboard";
 import { LoginComponent } from "./index/login.component";
-import { OverViewComponent } from "./index/overview/overview.component";
+import { OverviewComponent } from "./index/overview/overview.component";
 import { CurrentAndVoltageOverviewComponent } from "./shared/components/edge/meter/currentVoltage/overview/currentVoltage.overview";
 import { EmptyPageComponent } from "./shared/components/navigation/empty-page/empty-page";
 import { DataService } from "./shared/components/shared/dataservice";
+import { anyOf, hasUserRole, hasUserSettings } from "./shared/guards/functional-guards";
 import { suffixMatcher } from "./shared/guards/url-matcher";
+import { UserSettings } from "./shared/jsonrpc/shared";
 import { OAuthCallBackComponent } from "./shared/service/auth/oauthcallback.component";
+import { Role } from "./shared/type/role";
+import { ObjectUtils } from "./shared/utils/object/object-utils";
 import { UserComponent } from "./user/user.component";
 
 export const history: (/** Determines if titles in headers can be set */ customHeaders: boolean) => Routes = (
@@ -200,7 +206,12 @@ export const routes: Routes = [
         component: LoginComponent,
     },
 
-    { path: "overview", component: OverViewComponent },
+    { path: "overview", component: OverviewComponent },
+    {
+        path: "dashboard",
+        component: Dashboard,
+        canActivate: [anyOf(hasUserRole(Role.ADMIN), hasUserSettings(UserSettings.IS_SERVICE_USER))],
+    },
 
     // Edge Pages
     {
@@ -284,6 +295,10 @@ export const routes: Routes = [
                 path: "schedule",
                 children: [{ path: "", component: ScheduleComponent, pathMatch: "full" }],
             },
+            {
+                matcher: suffixMatcher("navigation-info"),
+                component: NavigationInfoComponent,
+            },
         ],
     },
 
@@ -320,26 +335,25 @@ export class AppRoutingModule {}
  * @param defaultRoute The default route to navigate to if no oauth state is present
  * @returns The created RedirectFunction
  */
-function oauthRedirectFunction(defaultRoute: string): RedirectFunction {
+export function oauthRedirectFunction(defaultRoute: string): RedirectFunction {
     return (redirectData) => {
         const state = redirectData.queryParams["state"] as string | undefined;
-        if (!state) {
+        if (state === undefined || state === "") {
             return defaultRoute;
         }
 
         const cookieService = inject(CookieService);
-        const oauthRedirectStateRaw = cookieService.get("oauthredirectstate");
-        if (!oauthRedirectStateRaw) {
+        const oauthRedirectState = ObjectUtils.parseFromString<{ href: string }>(
+            cookieService.get("oauthredirectstate"),
+        );
+        if (oauthRedirectState == null) {
             return defaultRoute;
         }
 
-        const queryParamsString = Object.entries(redirectData.queryParams)
-            .map(([key, value]) => key + "=" + value)
-            .join("&");
-
-        const oauthRedirectState = JSON.parse(oauthRedirectStateRaw) as {
-            href: string;
-        };
-        return oauthRedirectState.href + "?" + queryParamsString;
+        // queryParams are already decoded; let the UrlSerializer re-encode them instead of hand-building the string.
+        const router = inject(Router);
+        return router.createUrlTree([oauthRedirectState.href], {
+            queryParams: redirectData.queryParams,
+        });
     };
 }

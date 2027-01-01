@@ -1,12 +1,12 @@
 package io.openems.edge.common.jsonapi;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.Optional;
 import java.util.UUID;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
@@ -14,15 +14,15 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.jsonrpc.base.GenericJsonrpcResponseSuccess;
 
-public class SingleJsonApiBinderTest {
+class SingleJsonApiBinderTest {
 
 	@Test
-	public void testBind() throws Exception {
+	void testBind() throws Exception {
 		final var binder = new SingleJsonApiBinder();
 
 		final var id = UUID.randomUUID();
 		final var response = new GenericJsonrpcResponseSuccess(id);
-		binder.bind(new DummyJsonApi(new JsonApiBuilder().handleRequest("method", call -> response)));
+		binder.bind(new DummyJsonApi(new JsonApiBuilder().handleRequest("method", _ -> response)));
 
 		final var handledResponse = binder
 				.handleRequest(new GenericJsonrpcRequest(id, "method", new JsonObject(), Optional.empty())).get();
@@ -30,12 +30,12 @@ public class SingleJsonApiBinderTest {
 	}
 
 	@Test
-	public void testUnbind() throws Exception {
+	void testUnbind() throws Exception {
 		final var binder = new SingleJsonApiBinder();
 
 		final var id = UUID.randomUUID();
 		final var response = new GenericJsonrpcResponseSuccess(id);
-		binder.bind(new DummyJsonApi(new JsonApiBuilder().handleRequest("method", call -> response)));
+		binder.bind(new DummyJsonApi(new JsonApiBuilder().handleRequest("method", _ -> response)));
 
 		final var handledResponse = binder
 				.handleRequest(new GenericJsonrpcRequest(id, "method", new JsonObject(), Optional.empty())).get();

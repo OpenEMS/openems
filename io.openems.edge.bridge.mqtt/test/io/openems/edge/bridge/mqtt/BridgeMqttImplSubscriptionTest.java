@@ -1,7 +1,8 @@
 package io.openems.edge.bridge.mqtt;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static io.openems.common.utils.FunctionUtils.doNothing;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -10,8 +11,8 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttMessage;
 import io.openems.edge.bridge.mqtt.api.QoS;
@@ -21,7 +22,7 @@ import io.openems.edge.common.test.ComponentTest;
  * Several subscriptions to the same topic filter, e.g. two Components sharing
  * an acknowledgement topic.
  */
-public class BridgeMqttImplSubscriptionTest {
+class BridgeMqttImplSubscriptionTest {
 
 	/** Records broker (un)subscriptions and keeps the dispatchers. */
 	private static class FakeConnectionHandler implements MqttConnectionHandler {
@@ -72,8 +73,8 @@ public class BridgeMqttImplSubscriptionTest {
 	private BridgeMqttImpl bridge;
 	private FakeConnectionHandler broker;
 
-	@Before
-	public void setUp() throws Exception {
+	@BeforeEach
+	void setUp() throws Exception {
 		this.bridge = new BridgeMqttImpl();
 		// Disabled: activates without connecting to a real broker.
 		new ComponentTest(this.bridge) //
@@ -88,7 +89,7 @@ public class BridgeMqttImplSubscriptionTest {
 	}
 
 	@Test
-	public void bothSubscribersToTheSameFilterReceiveItsMessages() {
+	void bothSubscribersToTheSameFilterReceiveItsMessages() {
 		var first = new ArrayList<String>();
 		var second = new ArrayList<String>();
 		this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE, msg -> first.add(msg.payloadAsString()));
@@ -98,14 +99,13 @@ public class BridgeMqttImplSubscriptionTest {
 
 		assertEquals(List.of("ok"), first);
 		assertEquals(List.of("ok"), second);
-		assertEquals("one broker subscription is shared", List.of("device/ack"), this.broker.subscribed);
+		assertEquals(List.of("device/ack"), this.broker.subscribed, "one broker subscription is shared");
 	}
 
 	@Test
-	public void unsubscribingOneKeepsTheOtherAndTheBrokerSubscription() throws Exception {
+	void unsubscribingOneKeepsTheOtherAndTheBrokerSubscription() throws Exception {
 		var second = new ArrayList<String>();
-		var firstSubscription = this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE, msg -> {
-		});
+		var firstSubscription = this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE, _ -> doNothing());
 		final var secondSubscription = this.bridge.subscribe("device/ack", QoS.AT_LEAST_ONCE,
 				msg -> second.add(msg.payloadAsString()));
 
@@ -115,12 +115,11 @@ public class BridgeMqttImplSubscriptionTest {
 		assertEquals(List.of("ok"), second);
 
 		secondSubscription.unsubscribe().get();
-		assertEquals("the last one removes the broker subscription", List.of("device/ack"),
-				this.broker.unsubscribed);
+		assertEquals(List.of("device/ack"), this.broker.unsubscribed, "the last one removes the broker subscription");
 	}
 
 	@Test
-	public void overlappingFiltersEachGetTheirOwnMessagesOnce() {
+	void overlappingFiltersEachGetTheirOwnMessagesOnce() {
 		var wildcard = new ArrayList<String>();
 		var exact = new ArrayList<String>();
 		this.bridge.subscribe("device/#", QoS.AT_LEAST_ONCE, msg -> wildcard.add(msg.topic()));

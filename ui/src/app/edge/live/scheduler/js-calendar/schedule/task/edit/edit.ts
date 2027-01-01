@@ -7,13 +7,12 @@ import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { EditTaskComponent } from "src/app/shared/components/schedule/edit/edit-task.component";
-import { TaskFormComponent } from "src/app/shared/components/schedule/form/task-form.component";
 import { JsCalendarEditTaskComponent } from "src/app/shared/components/schedule/js-calendar-edit-task";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Service, Websocket } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
-import { TSignalValue } from "src/app/shared/type/utility";
-import cz from "../../../i18n/cz.json";
+import cs from "../../../i18n/cs.json";
 import de from "../../../i18n/de.json";
 import en from "../../../i18n/en.json";
 import es from "../../../i18n/es.json";
@@ -41,7 +40,10 @@ export class SchedulerJsCalendarEditTaskComponent extends JsCalendarEditTaskComp
     public payload = model<SharedSchedulerJsCalendar.SchedulerJsCalendarPayload>(
         new SharedSchedulerJsCalendar.SchedulerJsCalendarPayload(),
     );
-    protected allowedPeriods: TSignalValue<TaskFormComponent["allowedPeriods"]> = ["daily", "weekly", "monthly"];
+    protected payloadFactory = new SinglePayloadFactory(
+        () => new SharedSchedulerJsCalendar.SchedulerJsCalendarPayload(),
+        "Manual",
+    );
     protected controllerOptions: { value: string; label: string }[] = [];
 
     constructor(
@@ -54,17 +56,7 @@ export class SchedulerJsCalendarEditTaskComponent extends JsCalendarEditTaskComp
         public override ref: ChangeDetectorRef,
     ) {
         super(websocket, route, service, modalController, translate, formBuilder, ref);
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 this.translate.setTranslation(lang, translation, shouldMerge);
             }

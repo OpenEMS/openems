@@ -1,32 +1,31 @@
-import { Component, signal } from "@angular/core";
+import { signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
-import { Route, Router, Routes, provideRouter } from "@angular/router";
+import { Router, provideRouter } from "@angular/router";
 import { RouterTestingHarness } from "@angular/router/testing";
 import { AngularDelegate, GestureController, ModalController } from "@ionic/angular";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { routes } from "src/app/app-routing.module";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
-import { energyJourneyRoutes } from "src/app/edge/settings/energy-journey/energy-journey-routing.module";
-import { settingsRoutes } from "src/app/edge/settings/settings-routing.module";
 import { PlatFormService } from "src/app/platform.service";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { PipeComponentsModule } from "src/app/shared/pipe/pipe.module";
 import { Pagination } from "src/app/shared/service/pagination";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { DummyWebsocket } from "src/app/shared/service/test/dummywebsocket";
+import { toProbeRoutes } from "src/app/shared/service/test/probe-routes";
 import { UserService } from "src/app/shared/service/user.service";
 import { Service, Websocket } from "src/app/shared/shared";
 import { Language } from "src/app/shared/type/language";
 import { EdgeSettings } from "../../edge/edge";
 import { EdgeConfig } from "../../edge/edgeconfig";
 import { DummyConfig, Component as TComponent } from "../../edge/edgeconfig.spec";
-import { newNavigationRoutes } from "../navigation-routing.module";
 import { NavigationId, NavigationTree } from "../shared";
 import { NavigationService } from "./navigation.service";
 
 describe("NavigationService", () => {
     const dummConfigComponents: TComponent[] = [
         // common
+        DummyConfig.Component.META(),
         DummyConfig.Component.SUM(),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger0"),
         DummyConfig.Component.GOODWE_CHARGER_MPPT_TWO_STRING("charger1"),
@@ -115,9 +114,9 @@ describe("NavigationService", () => {
     beforeEach(async () => {
         service = jasmine.createSpyObj<Service>("Service", ["getCurrentEdge"], {});
         await TestBed.configureTestingModule({
-            declarations: [],
-            imports: [TranslateModule.forRoot(), PipeComponentsModule],
+            imports: [PipeComponentsModule],
             providers: [
+                provideTranslateService(),
                 { provide: Service, useValue: serviceSpyObject },
                 { provide: AngularDelegate, useValue: {} },
                 { provide: Websocket, useValue: DummyWebsocket },
@@ -171,7 +170,6 @@ describe("NavigationService", () => {
             const edge = DummyConfig.dummyEdge({});
             edge["_config"] = signal(edgeConfig([]));
             const navigationTree = await NavigationService.createNavigationTree(translateService, edge, service, user);
-
             await testRoutes(navigationTree, harness);
         });
     });
@@ -204,6 +202,16 @@ describe("NavigationService", () => {
                     node.routerLink.baseString.split("/").includes(NavigationId.FAVORITES),
             );
             expect(favoriteNode).toBeDefined();
+            // Favorites must not reuse the tour id of their original entry, otherwise the tour highlights the copy
+            expect(favoriteNode?.tourId).toBe(NavigationId.FAVORITES + "-" + favoriteNode?.id);
+            expect(
+                updatedTrees.some(
+                    (node) =>
+                        node.id === favoriteNode?.id &&
+                        node.tourId === node.id &&
+                        !node.routerLink.baseString.split("/").includes(NavigationId.FAVORITES),
+                ),
+            ).toBeTrue();
             expect(
                 updatedTrees.some(
                     (node) =>
@@ -348,73 +356,4 @@ async function testRoutes(navigationTree: NavigationTree | null, harness: Router
     }
 
     expect(failedRoutes).toEqual([]);
-}
-
-function toProbeRoutes(routes: Routes, parentPath = ""): Routes {
-    return routes.map((route): Route => {
-        if (route.redirectTo != null) {
-            return {
-                path: route.path,
-                pathMatch: route.pathMatch,
-                redirectTo: route.redirectTo,
-            };
-        }
-
-        const children = getResolvedChildren(route, parentPath);
-
-        return {
-            path: route.path,
-            matcher: route.matcher,
-            pathMatch: route.pathMatch,
-            children,
-            component: RouteProbeComponent,
-            canActivate: [],
-            canActivateChild: [],
-            canDeactivate: [],
-            canMatch: [],
-            resolve: {},
-        };
-    });
-}
-
-@Component({
-    standalone: true,
-    template: "",
-})
-class RouteProbeComponent {}
-
-/* Unfortunately there is no way to inject lazy loaded routes synchronously and throughout unit tests */
-function getResolvedChildren(route: Route, parentPath: string): Routes | undefined {
-    const fullPath = [parentPath, route.path ?? ""]
-        .filter((part) => part.length > 0)
-        .join("/")
-        .replace(/\/+/g, "/");
-
-    if (route.children != null) {
-        return toProbeRoutes(route.children, fullPath);
-    }
-
-    if (route.loadChildren == null) {
-        return undefined;
-    }
-
-    // No way around this
-    switch (fullPath) {
-        case "device/:edgeId":
-        case "device/:edgeId/live":
-        case "device/:edgeId/favorites":
-            return toProbeRoutes(newNavigationRoutes, fullPath);
-
-        case "device/:edgeId/settings":
-        case "device/:edgeId/profile/settings":
-        case "device/:edgeId/live/settings":
-            return toProbeRoutes(settingsRoutes, fullPath);
-
-        case "device/:edgeId/energy-journey":
-        case "device/:edgeId/live/energy-journey":
-            return toProbeRoutes(energyJourneyRoutes, fullPath);
-
-        default:
-            return undefined;
-    }
 }

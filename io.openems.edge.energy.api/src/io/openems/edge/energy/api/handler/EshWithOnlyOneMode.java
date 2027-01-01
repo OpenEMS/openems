@@ -8,7 +8,9 @@ import java.util.function.Function;
 import com.google.common.base.MoreObjects.ToStringHelper;
 import com.google.common.collect.ImmutableSortedMap;
 
+import io.openems.edge.energy.api.handler.OneMode.Evaluator;
 import io.openems.edge.energy.api.handler.OneMode.Simulator;
+import io.openems.edge.energy.api.handler.OneMode.SimulatorBeforeControllers;
 import io.openems.edge.energy.api.simulation.EnergyFlow;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.GlobalScheduleContext;
@@ -17,8 +19,9 @@ public final class EshWithOnlyOneMode<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> //
 		extends AbstractEnergyScheduleHandler<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> //
 		implements EnergyScheduleHandler.WithOnlyOneMode {
 
+	private final SimulatorBeforeControllers<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers;
 	private final Simulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator;
-	private final OneMode.Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator;
+	private final Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator;
 	private final SortedMap<ZonedDateTime, OneMode.Period<OPTIMIZATION_CONTEXT>> schedule = new TreeMap<>();
 
 	protected EshWithOnlyOneMode(//
@@ -26,9 +29,11 @@ public final class EshWithOnlyOneMode<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> //
 			Serializer<?> serializer, //
 			Function<GlobalOptimizationContext, OPTIMIZATION_CONTEXT> cocFunction, //
 			Function<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> cscFunction, //
+			SimulatorBeforeControllers<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulatorBeforeControllers, //
 			Simulator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> simulator, //
-			OneMode.Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator) {
+			Evaluator<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> evaluator) {
 		super(parentFactoryPid, parentId, serializer, cocFunction, cscFunction);
+		this.simulatorBeforeControllers = simulatorBeforeControllers;
 		this.simulator = simulator;
 		this.evaluator = evaluator;
 	}
@@ -37,6 +42,14 @@ public final class EshWithOnlyOneMode<OPTIMIZATION_CONTEXT, SCHEDULE_CONTEXT> //
 	@Override
 	public final SCHEDULE_CONTEXT createScheduleContext() {
 		return super.createScheduleContext();
+	}
+
+	@SuppressWarnings("unchecked")
+	@Override
+	public void simulateBeforeControllers(GlobalOptimizationContext.Period period, GlobalScheduleContext gsc,
+			Object csc, EnergyFlow.Model ef, Fitness.Builder fitness) {
+		this.simulatorBeforeControllers.simulate(this.getParentId(), period, gsc, this.coc, (SCHEDULE_CONTEXT) csc, ef,
+				fitness);
 	}
 
 	@SuppressWarnings("unchecked")

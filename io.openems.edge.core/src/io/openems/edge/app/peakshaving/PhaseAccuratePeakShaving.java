@@ -1,5 +1,6 @@
 package io.openems.edge.app.peakshaving;
 
+import static io.openems.edge.app.peakshaving.PeakShavingComponents.batteryInverter;
 import static io.openems.edge.core.appmanager.validator.Checkables.checkAppsNotInstalled;
 import static io.openems.edge.core.appmanager.validator.Checkables.checkCommercial100;
 import static io.openems.edge.core.appmanager.validator.Checkables.checkCommercial50Gen3;
@@ -174,6 +175,14 @@ public class PhaseAccuratePeakShaving
 									.withPriority(10))),
 							ComponentDef.Configuration.defaultConfig()) //
 			);
+
+			final var batteryInverterComponents = this.componentManager.getEdgeConfig()
+					.getComponentsByFactory("GoodWe.BatteryInverter");
+
+			if (!batteryInverterComponents.isEmpty()) {
+				final var batteryInverterComponent = batteryInverterComponents.getFirst();
+				components.add(batteryInverter(batteryInverterComponent));
+			}
 
 			return AppConfiguration.create() //
 					.addTask(Tasks.componentFromComponentConfig(components)) //

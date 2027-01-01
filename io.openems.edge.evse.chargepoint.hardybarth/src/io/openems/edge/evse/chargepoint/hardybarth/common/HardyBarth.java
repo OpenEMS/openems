@@ -33,7 +33,7 @@ public interface HardyBarth extends OpenemsComponent, ElectricityMeter {
 				"secc", "port0", "ci", "evse", "basic", "phase_count"), //
 		RAW_PHASE_ACTUAL(Doc.of(INTEGER), //
 				"secc", "port0", "ci", "evse", "phase", "actual"), //
-		RAW_PHYSICAL_CURRENT_LIMIT(Doc.of(STRING),
+		RAW_PHYSICAL_CURRENT_LIMIT(Doc.of(STRING), //
 				"secc", "port0", "ci", "evse", "basic", "physical_current_limit"), //
 
 		// CHARGE
@@ -74,9 +74,9 @@ public interface HardyBarth extends OpenemsComponent, ElectricityMeter {
 				"secc", "port0", "salia", "firmwareprogress"), //
 		RAW_SALIA_PUBLISH(Doc.of(STRING), //
 				"secc", "port0", "salia", "publish"), //
-		RAW_SALIA_SOCKET_MAX_AMP(Doc.of(STRING),
+		RAW_SALIA_SOCKET_MAX_AMP(Doc.of(STRING), //
 				"secc", "port0", "salia", "socketmaxamp"), //
-		RAW_SALIA_INTCTRL_LIMIT(Doc.of(STRING),
+		RAW_SALIA_INTCTRL_LIMIT(Doc.of(STRING), //
 				"secc", "port0", "salia", "intctrl_limit"), //
 
 		// SESSION
@@ -251,7 +251,6 @@ public interface HardyBarth extends OpenemsComponent, ElectricityMeter {
 		return this.getSoftwareVersionChannel().value().get();
 	}
 
-
 	/**
 	 * get raw device model name channel.
 	 *
@@ -333,7 +332,6 @@ public interface HardyBarth extends OpenemsComponent, ElectricityMeter {
 		var status = this.getSaliaPhaseSwitchingStatusChannel().value().get();
 		return "idle".equals(status) || "progress".equals(status);
 	}
-
 
 	public interface PathProvider {
 

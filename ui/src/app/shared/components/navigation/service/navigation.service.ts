@@ -2,12 +2,14 @@ import { Directive, effect, inject, Injector, signal, untracked, WritableSignal 
 import { Router } from "@angular/router";
 import { GestureController } from "@ionic/angular";
 import { TranslateService } from "@ngx-translate/core";
+import { SharedEssModes } from "src/app/edge/live/common/storage/shared/ess-mode";
 import { PlatFormService } from "src/app/platform.service";
+import { JsonRpcUtils } from "src/app/shared/jsonrpc/jsonrpcutils";
 import { User } from "src/app/shared/jsonrpc/shared";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { UserService } from "src/app/shared/service/user.service";
 import { TEnumKeys, TMutable } from "src/app/shared/type/utility";
-import { WidgetClass } from "src/app/shared/type/widget";
+import { Icon, WidgetClass } from "src/app/shared/type/widget";
 import { Widgets } from "src/app/shared/type/widgets";
 import { Edge, EdgeConfig, Service } from "../../../shared";
 import { ArrayUtils } from "../../../utils/array/array.utils";
@@ -29,6 +31,8 @@ export class NavigationService {
     public headerTitle: WritableSignal<{
         text: string | null;
         useCiFont?: boolean;
+        /** Shown in front of the text; rendered in the header text color */
+        icon?: Pick<Icon, "name"> | null;
     }> = signal({
         text: null,
         useCiFont: false,
@@ -37,7 +41,6 @@ export class NavigationService {
     private readonly platFormService = inject(PlatFormService);
     private isInitialized = signal<boolean>(false);
     private readonly gestureCtrl = inject(GestureController);
-    private readonly translateService: TranslateService;
     private readonly injector = inject(Injector);
 
     constructor(
@@ -47,7 +50,6 @@ export class NavigationService {
         private router: Router,
         translate: TranslateService,
     ) {
-        this.translateService = translate;
         this.setGestures();
 
         effect(() => {
@@ -75,7 +77,11 @@ export class NavigationService {
 
             untracked(() => {
                 currentEdge?.getFirstValidConfig(service.websocket).then(async (config: EdgeConfig) => {
-                    this.updateNavigationNodes(_currentUrl, currentEdge, translate);
+                    this.updateNavigationNodes(
+                        untracked(() => this.routeService.currentUrl()) ?? _currentUrl,
+                        currentEdge,
+                        translate,
+                    );
                 });
             });
         });
@@ -89,6 +95,10 @@ export class NavigationService {
     public static forceNewNavigation(config: EdgeConfig | null): boolean {
         if (config == null) {
             return false;
+        }
+
+        if (SharedEssModes.getActiveSingleController(config) != null) {
+            return true;
         }
 
         // Check for writable Heat components
@@ -126,12 +136,9 @@ export class NavigationService {
         function buildAbsoluteLink(node: NavigationTree): NavigationTree {
             const segments: (string | null)[] = [];
             const current: NavigationTree | null = node;
-            if (
-                ArrayUtils.containsStrings(
-                    node.routerLink.baseString.split("/"),
-                    current?.parent?.routerLink?.baseString?.split("/") ?? [],
-                )
-            ) {
+            const parentBase = current?.parent?.routerLink?.baseString?.replace(/^\/+|\/+$/g, "") ?? "";
+            const nodeBase = node.routerLink.baseString.replace(/^\/+|\/+$/g, "");
+            if (parentBase !== "" && (nodeBase === parentBase || nodeBase.startsWith(parentBase + "/"))) {
                 return node;
             }
 
@@ -225,13 +232,15 @@ export class NavigationService {
     }
 
     private static matchesNavigationUrl(node: NavigationTree, url: string): boolean {
-        const urlSegments = url.split("/").slice().reverse();
-        const linkSegments = node.routerLink.baseString.split("/").slice().reverse();
+        const urlSegments = url.split("/").filter(Boolean);
+        const linkSegments = node.routerLink.baseString.split("/").filter(Boolean);
 
-        return ArrayUtils.containsAll({
-            strings: urlSegments.slice(0, linkSegments.length),
-            arr: linkSegments,
-        });
+        if (linkSegments.length === 0 || urlSegments.length < linkSegments.length) {
+            return false;
+        }
+
+        const offset = urlSegments.length - linkSegments.length;
+        return linkSegments.every((segment, index) => urlSegments[offset + index] === segment);
     }
 
     private static findNavigationIdInCandidates(
@@ -244,7 +253,7 @@ export class NavigationService {
                 continue;
             }
 
-            const result = NavigationService.getNavigationIds(candidate, url, false);
+            const result = NavigationService.getNavigationId(candidate, url, false);
             if (result != null) {
                 return result;
             }
@@ -253,7 +262,7 @@ export class NavigationService {
         return null;
     }
 
-    private static getNavigationIds(
+    private static getNavigationId(
         tree: NavigationTree | null,
         url: string | null,
         searchParent = true,
@@ -289,6 +298,15 @@ export class NavigationService {
     }
 
     /**
+     * Shows a static (non-alias) page title in the app header.
+     *
+     * @param text The translated title, or null to remove it
+     */
+    public setHeaderTitle(text: string | null): void {
+        this.headerTitle.set(text == null ? { text: null } : { text: text, useCiFont: true });
+    }
+
+    /**
      * Updates the navigation nodes
      *
      * @param config The edge config
@@ -312,7 +330,7 @@ export class NavigationService {
         this.executeNavigationCallbacks(navigationTree);
         this.navigationTree.set(navigationTree);
 
-        this.initNavigation(
+        await this.initNavigation(
             currentUrl,
             untracked(() => this.navigationTree()),
         );
@@ -396,13 +414,13 @@ export class NavigationService {
             return;
         }
         const newSegments = [...link.routerLink.baseString.split("/")];
-        const currentNavigationNode = NavigationService.getNavigationIds(
+        const currentNavigationNode = NavigationService.getNavigationId(
             untracked(() => this.navigationTree()),
             link.routerLink.baseString,
         );
 
         if (!currentNavigationNode) {
-            return;
+            return Promise.reject(new Error("Navigation node not found"));
         }
 
         // Navigate forward
@@ -454,7 +472,7 @@ export class NavigationService {
 
         const _nodes = NavigationTree.of(node);
         const flattenedNavigationTree: NavigationTree | null = _nodes;
-        const currentNavigationNode = NavigationService.getNavigationIds(
+        const currentNavigationNode = NavigationService.getNavigationId(
             flattenedNavigationTree as NavigationTree,
             cleanedCurrentUrl,
         );
@@ -498,12 +516,46 @@ export class NavigationService {
      * Initializes the navigation service
      *
      * @param currentUrl The current url
-     * @param nodes The navigation tree
+     * @param navigationTree The navigation tree
      */
     private async initNavigation(currentUrl: string | null, navigationTree: NavigationTree | null) {
-        this.setActiveNavigationTreeNode(currentUrl, navigationTree);
+        const favoritesFallback = this.getMissingFavoritesFallback(currentUrl, navigationTree);
+        if (favoritesFallback != null) {
+            const [err] = await JsonRpcUtils.handle(this.navigateAbsolute(favoritesFallback));
+            if (err) {
+                return;
+            }
+            this.setActiveNavigationTreeNode(favoritesFallback.routerLink.baseString, navigationTree);
+        } else {
+            this.setActiveNavigationTreeNode(currentUrl, navigationTree);
+        }
         this.setPosition();
         this.isInitialized.set(true);
+    }
+
+    private getMissingFavoritesFallback(
+        currentUrl: string | null,
+        navigationTree: NavigationTree | null,
+    ): NavigationTree | null {
+        if (currentUrl == null || navigationTree == null) {
+            return null;
+        }
+        if (this.findActiveNavigationTreeNode(navigationTree, currentUrl) != null) {
+            return null;
+        }
+
+        const favoritesNode = NavigationTree.findById(navigationTree, NavigationId.FAVORITES);
+        if (favoritesNode == null) {
+            return null;
+        }
+
+        const currentSegments = currentUrl.split(/[?#]/, 1)[0].split("/").filter(Boolean);
+        const favoritesSegments = favoritesNode.routerLink.baseString.split("/").filter(Boolean);
+        const isFavoritesSubRoute =
+            currentSegments.length > favoritesSegments.length &&
+            favoritesSegments.every((segment, index) => currentSegments[index] === segment);
+
+        return isFavoritesSubRoute ? favoritesNode : null;
     }
 
     /**
@@ -514,9 +566,14 @@ export class NavigationService {
      */
     private setActiveNavigationTreeNode(currentUrl: string | null, navigationTree: NavigationTree | null) {
         const activeNode = this.findActiveNavigationTreeNode(navigationTree, currentUrl);
-        this.position.set(activeNode?.parent == null ? "disabled" : untracked(() => this.position()));
         this.headerOptions.set({ showBackButton: activeNode == null });
         this.currentNode.set(NavigationTree.of(activeNode));
+
+        if (activeNode?.parent == null) {
+            this.position.set("disabled");
+        } else {
+            this.setPosition();
+        }
     }
 
     /**
@@ -527,10 +584,14 @@ export class NavigationService {
      * - Disabled: not visible
      */
     private async setPosition() {
-        const user = this.userService.currentUser();
-        const edge = this.service.currentEdge();
+        const user = untracked(() => this.userService.currentUser());
+        const edge = untracked(() => this.service.currentEdge());
         const config = await untracked(() => edge?.getFirstValidConfig(this.service.websocket));
-        if (edge != null && edge.isOnline && NavigationService.isNewNavigation(user, config)) {
+        if (untracked(() => this.currentNode()?.parent == null)) {
+            this.position.set("disabled");
+            return;
+        }
+        if (edge != null && NavigationService.isNewNavigation(user, config)) {
             const device = this.platFormService.getDevice();
             this.position.set(device.isSmartphone() ? "bottom" : "left");
         } else {

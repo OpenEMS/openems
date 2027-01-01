@@ -1,7 +1,7 @@
 package io.openems.edge.evcs.alpitronic;
 
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.INVERT;
-import static io.openems.edge.bridge.modbus.api.ElementToChannelConverter.SCALE_FACTOR_MINUS_2;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.INVERT;
+import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.SCALE_FACTOR_MINUS_2;
 import static io.openems.edge.common.channel.ChannelUtils.setValue;
 
 import java.util.concurrent.atomic.AtomicInteger;
@@ -478,7 +478,7 @@ public class EvcsAlpitronicImpl extends AbstractOpenemsModbusComponent
 		if (this.detectedFirmwareVersion != null
 				&& !AlpitronicVersionUtils.isVersion25OrLater(this.detectedFirmwareVersion)) {
 			// Calculate power from voltage and current
-			final Consumer<Value<Double>> calculatePower = ignore -> {
+			final Consumer<Value<Double>> calculatePower = _ -> {
 				var voltage = this.getChargingVoltageChannel().getNextValue().get();
 				var current = this.getChargingCurrentChannel().getNextValue().get();
 				this._setActivePower(voltage != null && current != null ? TypeUtils.getAsType(OpenemsType.INTEGER,

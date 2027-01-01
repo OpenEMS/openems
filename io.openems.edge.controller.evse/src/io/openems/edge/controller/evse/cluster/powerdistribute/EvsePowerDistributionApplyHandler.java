@@ -57,7 +57,7 @@ public record EvsePowerDistributionApplyHandler(PowerDistributionResult powerDis
 		if (!this.params().canCurrentlyDoPhaseSwitch() || this.params().phaseSwitching() != PhaseSwitching.AUTOMATIC) {
 			return;
 		}
-		if (this.powerDistributionResult.params().state() != EvseSingleState.CHARGE_PAUSED) {
+		if (this.powerDistributionResult.params().params().state() != EvseSingleState.CHARGE_PAUSED) {
 			return;
 		}
 		if (this.powerDistributionResult.setPointInWatt() != 0) {
@@ -68,7 +68,7 @@ public record EvsePowerDistributionApplyHandler(PowerDistributionResult powerDis
 			// We can not charge anyway
 			return;
 		}
-		if (!canStartCharging.test(this.powerDistributionResult.params())) {
+		if (!canStartCharging.test(this.powerDistributionResult.params().params())) {
 			// We are not allowed to start charging yet
 			return;
 		}
@@ -290,7 +290,7 @@ public record EvsePowerDistributionApplyHandler(PowerDistributionResult powerDis
 	}
 
 	private Params params() {
-		return this.powerDistributionResult.params();
+		return this.powerDistributionResult.params().params();
 	}
 
 	private void logTrace(String msg) {

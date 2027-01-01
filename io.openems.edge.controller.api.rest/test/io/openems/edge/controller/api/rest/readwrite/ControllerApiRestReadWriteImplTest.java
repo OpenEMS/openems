@@ -7,8 +7,8 @@ import static io.openems.edge.common.test.DummyUser.DUMMY_GUEST;
 import static io.openems.edge.common.test.DummyUser.DUMMY_INSTALLER;
 import static io.openems.edge.common.test.DummyUser.DUMMY_OWNER;
 import static io.openems.edge.controller.api.rest.readwrite.ControllerApiRestReadWrite.ChannelId.API_WORKER_LOG;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -17,7 +17,7 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.util.Base64;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.osgi.framework.Constants;
 
 import com.google.common.collect.ImmutableMap;
@@ -51,10 +51,10 @@ import io.openems.edge.controller.api.rest.handler.BindingRoutesJsonApiHandler;
 import io.openems.edge.controller.api.rest.handler.RootRequestHandler;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerApiRestReadWriteImplTest {
+class ControllerApiRestReadWriteImplTest {
 
 	@Test
-	public void test() throws OpenemsException, Exception {
+	void test() throws OpenemsException, Exception {
 		final var port = findRandomOpenPortOnAllLocalInterfaces();
 
 		final var componentManager = new DummyComponentManager();

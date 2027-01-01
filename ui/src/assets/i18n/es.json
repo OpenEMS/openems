@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "El inicio de sesión en {{ oauthName }} se realiza a través del navegador web, no a través de la app de {{ edgeLongName }}.",
                     "CONNECT": "Conectar con {{ oauthName }}",
+                    "CONNECT_FAILED": "Error al iniciar sesión o se canceló: {{ error }}",
+                    "DISCONNECT_FAILED": "No se pudo desconectar: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "No se pudo iniciar la conexión: {{ error }}",
                     "LOG_IN": "Iniciar sesión en {{ oauthName }}",
                     "LOG_OUT": "Cerrar sesión",
+                    "PROVIDER_FETCH_FAILED": "No se pudo obtener el proveedor de OAuth: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "El estado de redirección de OAuth falta o no es válido. Inténtelo de nuevo.",
                     "STATES_MISMATCH": "Hubo un problema al iniciar sesión. Inténtelo de nuevo.",
                     "SWITCH_TO_BROWSER": "Cambiar al navegador",
                     "UNABLE_TO_CONNECT_CODE": "No se pudo conectar el código. Inténtelo de nuevo. {{ error }}"
@@ -250,6 +255,7 @@
                 "SETTINGS_LINK": "Ir a los ajustes de red"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Operación del sistema limitada - Ahora se puede ampliar la capacidad",
                 "EXPANSION_RUNNING": "Operación del sistema limitada - Se está preparando la ampliación de capacidad",
                 "INFORMATION_FOR_INSTANT_START": "La batería se carga o descarga con la máxima potencia para alcanzar lo antes posible un estado de carga del {{targetSoc}} % para una ampliación. Esto puede provocar consumo de red o vertido a la red. Este estado de carga se mantiene durante {{targetTimeBuffer}} minutos, tras lo cual, o tras ampliarse la capacidad, el sistema de almacenamiento vuelve a su estado de funcionamiento normal.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Se espera que la batería se cargue/descargue a partir de las {{targetTime}} del {{targetDate}} para alcanzar un estado de carga del {{targetSoc}} % para la ampliación prevista. En el proceso puede haber consumo de red o vertido a la red. Este estado de carga se mantiene durante {{targetTimeBuffer}} minutos, tras lo cual, o tras la ampliación de la capacidad, el sistema de almacenamiento vuelve a su estado de funcionamiento normal.",
@@ -342,6 +348,7 @@
                         "INFO": "En este modo se aplica la carga del automóvil, i. Siempre se garantiza que el automóvil se cargará, incluso si la estación de carga necesita acceder a la red eléctrica.",
                         "MAX_CHARGING": "Fuerza de carga maxima:",
                         "MAX_CHARGING_DETAILS": "Si el automóvil no puede cargar el valor máximo introducido, la potencia se limita automáticamente.",
+                        "MAX_CHARGING_PER_PHASE": "Potencia de carga máxima por fase",
                         "NAME": "Carga forzada",
                         "SHORT_NAME": "a mano"
                     },
@@ -349,7 +356,7 @@
                     "FORCE_THREE_PHASE": "Trifásico",
                     "HYSTERESIS": "Tiempo mínimo de conmutación de la estación de carga activo",
                     "HYSTERESIS_INFO": "Para evitar interrupciones de carga debido a arranques/pausas demasiado frecuentes del proceso de carga, el modo de carga seleccionado actualmente continuará durante los próximos minutos.",
-                    "KEBA_WARNING": "Nota: Al usar este modo puede producirse actualmente un error en combinación con la KEBA P40. Por ello recomendamos no usar este modo temporalmente y elegir en su lugar el modo „Automático“ con la opción „Garantizar carga mínima“ activada. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "En caso de problemas de conexión entre su wallbox KEBA P40 y {{ edgeShortName }}, KEBA y {{ edgeLongName }} recomiendan actualizar el firmware de su wallbox a la versión 1.5.4. Puede obtener el firmware correspondiente a través de su cuenta de KEBA.",
                     "MAX_ENERGY_RESTRICTION": "Limite la energía máxima por carga",
                     "MINIMUM": "Excedente fotovoltaico con carga garantizada",
                     "NOT_AUTHORIZED": "No autorizado",
@@ -391,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Modo básico",
-                    "KEBA_WARNING": "Nota: Al usar este modo puede producirse un error en combinación con la KEBA P40. Por ello recomendamos no usar este modo por ahora y utilizar temporalmente el modo „Excedente fotovoltaico con carga garantizada“ o „Carga rápida“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Más información</a>",
+                    "KEBA_WARNING": "En caso de problemas de conexión entre su wallbox KEBA P40 y {{ edgeShortName }}, KEBA y {{ edgeLongName }} recomiendan actualizar el firmware de su wallbox a la versión 1.5.4. Puede obtener el firmware correspondiente a través de su cuenta de KEBA.",
                     "SCHEDULE": {
                         "ADD_TASK": "Añadir tarea",
                         "SCHEDULE": "Programación"
@@ -482,13 +489,18 @@
                     "ENDTIME": "Los días pasados",
                     "ENERGY": "Energía",
                     "ENERGY_SINCE_BEGINNING": "Energía desde el comienzo",
+                    "FAST_HEAT": "Calentamiento rápido",
+                    "FAST_HEAT_DESCRIPTION": "La resistencia calienta al nivel de calentamiento máximo disponible.",
                     "GUARANTEE_HEATING": "Garantizar energía de calefacción mínima",
                     "GUARANTEE_MINIMUM_HEATING": "Garantizar la calefacción mínima",
                     "GUARANTEE_MODE": "Modo de garantía",
                     "GUARANTEE_NONE": "Ninguno",
                     "HEATINGELEMENT": "Elemento de calefacción",
                     "HEATING_POWER": "Potencia de calefacción",
+                    "LEVEL_FIVE": "Nivel 5",
+                    "LEVEL_FOUR": "Nivel 4",
                     "LEVEL_ONE": "Nivel 1",
+                    "LEVEL_SIX": "Nivel 6",
                     "LEVEL_THREE": "Nivel 3",
                     "LEVEL_TWO": "Nivel 2",
                     "MESSAGE_UNREACHABLE": "No se puede alcanzar el límite de energía a tiempo",
@@ -497,7 +509,9 @@
                     "MINIMUM_DURATION": "Duración mínima",
                     "MINIMUM_ENERGY": "Energía mínima",
                     "MINIMUM_RUN_TIME": "Plazo mínimo",
+                    "NO_HEATING_DESCRIPTION": "La resistencia permanece apagada.",
                     "PRIORITY": "Prioridad",
+                    "PV_SURPLUS_DESCRIPTION": "La resistencia ajusta automáticamente su potencia de calentamiento al excedente fotovoltaico disponible.",
                     "SET_ENDTIME": "Establecer hora final",
                     "TIME": "Tiempo",
                     "TIME_COUNTDOWN": "Hora de empezar",
@@ -600,6 +614,7 @@
                         "DELAY_DISCHARGE": "Retrasar la descarga",
                         "DISCHARGE_CONSUMPTION": "Descarga al consumo",
                         "DISCHARGE_GRID": "Descarga a la red",
+                        "FUSE_PROTECTION": "Protección de fusibles",
                         "LIMIT_CHARGE": "Limitar la carga",
                         "PEAK_SHAVING": "Recorte de picos"
                     }
@@ -654,11 +669,24 @@
                 "STANDARD": "Tarifa estándar"
             },
             "TITLE": "Costes accesorios de {{ year }}"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} no es una dirección de correo electrónico válida.",
+            "INVALID_ZIPCODE": "Formato de código postal no válido",
+            "MANDATORY_FIELD": "Este es un campo obligatorio",
+            "MAX": "Introduce un valor menor que {{ max }}.",
+            "MIN": "Introduce un valor mayor que {{ min }}"
         }
     },
     "GENERAL": {
         "ACTIVE": "Activo",
-        "ACTUAL_POWER": "e-car Carga",
+        "ACTUAL_POWER": "Potencia de carga del VE",
+        "ADDRESS": {
+            "CITY": "Localidad",
+            "COUNTRY": "País",
+            "STREET_ADDRESS": "Calle / número",
+            "ZIP": "Código postal"
+        },
         "ALL": "Todos",
         "APPLY": "Aplicar",
         "AUTARCHY": "Autosuficiencia",
@@ -713,6 +741,7 @@
         "GRID": "Red",
         "GRID_BUY": "Relación",
         "GRID_BUY_ADVANCED": "Relación",
+        "GRID_BUY_LIMIT": "Límite de compra de red",
         "GRID_BUY_PRICE": "Precio de la electricidad",
         "GRID_SELL": "Fuente de alimentación",
         "GRID_SELL_ADVANCED": "Fuente de alimentación",
@@ -776,6 +805,7 @@
         "SEARCH": "Búsqueda",
         "SELF_CONSUMPTION": "Autoconsumo",
         "SOC": "Cargo",
+        "SO_FAR": "Hasta ahora",
         "STATE": "Estado",
         "STATE_MACHINE": {
             "ERROR": "Error",
@@ -786,13 +816,13 @@
             "UNDEFINED": "Desconocido"
         },
         "STATUS": "Estado",
+        "STILL_EXPECTED": "aún esperado",
         "STORAGE_SYSTEM": "Almacenamiento",
         "SUFFIX": {
             "HOUR": "h"
         },
         "SUM_STATE": "Estado del sistema",
         "SURVEY": "Aquí puede compartir con nosotros su feedback sobre la prueba beta:",
-        "SURVEY_LINK": "Participar en la encuesta de la prueba beta",
         "SYSTEM": "sistema",
         "SYSTEM_OUTAGE": "Debido a trabajos de mantenimiento, el monitoreo en línea no está disponible temporalmente. Inténtelo de nuevo más tarde. Para más información, consulte",
         "SYSTEM_STATE": "Estado del sistema",
@@ -812,6 +842,8 @@
         },
         "TIME_SCHEDULE": "Programación horaria",
         "TO": "Hasta",
+        "TODAY": "Hoy",
+        "TOMORROW": "Mañana",
         "TOTAL": "consumo total",
         "TOTAL_CHARGE": "Carga total",
         "TOTAL_DISCHARGE": "Descarga total",
@@ -848,11 +880,13 @@
         "CONNECTION_SUCCESSFUL": "Conexión a {{ value }} hecho.",
         "DEVICE_OFFLINE": "El aparato no está conectado!",
         "FIRST_SETUP_PROTOCOL": "Puesta en servicio inicial",
+        "INSTALLATION_RECOMMENDATION": "Haz clic en el botón «Añadir» de abajo si quieres poner en servicio un {{ edgeShortName }}.",
         "IS_OFFLINE": "OpenEMS está fuera de línea!",
         "LOGGED_IN_AS": "Conectado como",
         "NO_EDGE_AVAILABLE": "Todavía no ha añadido ningún {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Lo sentimos, todavía no se ha asociado ningún {{ edgeShortName }} a su cuenta.",
         "OFFLINE_SINCE": "Sin conexión desde",
+        "REMOVE_ALL": "Eliminar todo",
         "TO_ENERGYMONITOR": "Al monitor de energía...",
         "TYPE": "Tipo",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Cuando su {{ edgeShortName }} haya sido puesto en servicio por un instalador, lo verá en este punto."
@@ -891,6 +925,7 @@
         "ACCESS_LEVEL": "Nivel de acceso",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Panel",
         "EDGE_SETTINGS": "Configuración",
         "EDGE_SYSTEM_SETTINGS": "Ajustes del sistema",
         "FAVORITES": "Favoritos",
@@ -1058,7 +1093,31 @@
             "UPDATE_PROGRESS": "Actualización en curso.",
             "UPDATE_SEARCH": "Buscando actualizaciones...",
             "UPDATE_TIME": "(Puede tardar hasta {{minutes}} minutos)",
-            "WARNING": "El software se reiniciará tras la actualización del sistema. Durante este tiempo no se registran datos ni se controlan componentes. Asegúrese de que todo el sistema esté en un estado seguro."
+            "WARNING": "{{system}} se reiniciará tras la actualización del sistema. Durante este tiempo no se registran datos ni se controlan componentes. Asegúrese de que todo el sistema esté en un estado seguro."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Optimización del autoconsumo",
+                "CHARGE_FROM_GRID": "Carga desde la red",
+                "DELAY_CHARGE": "Carga retrasada",
+                "DELAY_DISCHARGE": "Descarga retrasada",
+                "DISCHARGE_CONSUMPTION": "Descarga para autoconsumo",
+                "DISCHARGE_TO_GRID": "Descarga a la red",
+                "EMERGENCY_CAPACITY_RESERVE": "Reserva de capacidad de emergencia",
+                "FORCE_CHARGE": "Carga manual",
+                "FORCE_DISCHARGE": "Descarga manual",
+                "FUSE_PROTECTION": "Protección de fusibles",
+                "GRID_BUY_LIMIT": "Recorte de picos",
+                "GRID_SELL_LIMIT": "Evitar límite de inyección",
+                "LIMIT_CHARGE": "Carga optimizada de red",
+                "UNDEFINED": "Modo desconocido",
+                "ZERO": "Sin carga ni descarga"
+            }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Carga/descarga única"
         }
     }
 }

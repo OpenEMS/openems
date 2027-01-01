@@ -1,11 +1,13 @@
 import { CommonModule } from "@angular/common";
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
 import { FormControl, FormGroup, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { FormlyModule } from "@ngx-formly/core";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
+import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
+import { TaskService } from "src/app/shared/components/schedule/task-service";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Name } from "src/app/shared/components/shared/name";
@@ -14,6 +16,9 @@ import { ChannelAddress, CurrentData, Edge, EdgeConfig, Service, Utils } from "s
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { LiveDataService } from "../../../livedataservice";
+import { SharedEssOneShot } from "../manual-control/shared";
+import { SharedEssModes } from "../shared/ess-mode";
+import { loadStorageTranslations } from "../shared/i18n/load-storage-translations";
 import { SharedStorage } from "../shared/shared";
 import { ChargeDischargeChartComponent } from "./chart/charge-discharge-chart";
 import { ModeChartComponent } from "./chart/mode-chart";
@@ -25,10 +30,17 @@ import { CommonStoragePercentagebarComponent } from "./percentagebar/percentageb
     templateUrl: "../../../../../shared/components/formly/formly-field-modal/template.html",
     providers: [{ provide: DataService, useClass: LiveDataService }],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule, TranslateModule],
+    imports: [CommonModule, IonicModule, ReactiveFormsModule, FormlyModule],
 })
 export class CommonStorageHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
+    private readonly taskService = inject(TaskService);
+    private readonly translationsReady: Promise<void>;
+
+    constructor() {
+        super();
+        this.translationsReady = loadStorageTranslations(this.translate);
+    }
 
     public static async getFormlyGeneralView(
         translate: TranslateService,
@@ -36,11 +48,21 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        oneShotTasks: JsCalendar.Task<Record<string, unknown>>[] = [],
+        injector: Injector,
     ): Promise<OeFormlyView> {
         return {
             title: translate.instant("GENERAL.STORAGE_SYSTEM"),
             helpKey: "REDIRECT.COMMON_STORAGE",
-            lines: await CommonStorageHomeComponent.getLines(translate, service, edge, config, energyScheduler),
+            lines: await CommonStorageHomeComponent.getLines(
+                translate,
+                service,
+                edge,
+                config,
+                energyScheduler,
+                oneShotTasks,
+                injector,
+            ),
             component: new EdgeConfig.Component(),
             useCiFont: true,
         };
@@ -52,14 +74,15 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        oneShotTasks: JsCalendar.Task<Record<string, unknown>>[] = [],
+        injector: Injector,
     ): Promise<OeFormlyField[]> {
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
         const essComponents: EdgeConfig.Component[] = SharedStorage.getEssComponents(config);
         const emergencyReserveComponents: {
             [essId: string]: EdgeConfig.Component;
         } = config
-            .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -67,8 +90,7 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
                 };
             }, {});
         const prepareBatteryExtensionCtrl: { [essId: string]: EdgeConfig.Component } = config
-            .getComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
-            .filter((component) => component.isEnabled)
+            .getEnabledComponentsByFactory("Controller.Ess.PrepareBatteryExtension")
             .reduce((result, component) => {
                 return {
                     ...result,
@@ -197,36 +219,50 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
                     },
                 },
             );
+        }
 
-            if (config.hasFactories(["Controller.Ess.Time-Of-Use-Tariff"])) {
-                lines.push(
-                    {
-                        type: "channel-line",
-                        name: translate.instant("GENERAL.MODE"),
-                        channel: new ChannelAddress("ctrlEssTimeOfUseTariff0", "StateMachine").toString(),
-                        converter: Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(translate),
-                        style: {
-                            name: { fontSize: "large" },
-                            value: { fontSize: "large" },
-                        },
-                        cssClass: "ion-padding-top",
-                    },
-                    {
-                        type: "component-line",
-                        component: ModeChartComponent,
-                        inputs: {
-                            edge: edge,
-                            refresh: false,
-                            data: energyScheduler.schedule,
-                        },
-                    },
+        const hasSchedule = energyScheduler.schedule !== GetSchedule.Response.empty;
+        const source = SharedEssModes.getSource(config);
+        if (source != null && (source.type === "single-controller" || hasSchedule)) {
+            const component = source.component;
+            lines.push({
+                type: "channel-line",
+                name: translate.instant("GENERAL.MODE"),
+                channel: new ChannelAddress(
+                    component.id,
+                    source.type === "single-controller" ? "ActualMode" : "StateMachine",
+                ).toString(),
+                converter:
+                    source.type === "single-controller"
+                        ? SharedEssModes.createModeLabelConverter(translate)
+                        : Utils.CONVERT_TIME_OF_USE_TARIFF_STATE(translate),
+                style: { name: { fontSize: "large" }, value: { fontSize: "large" } },
+                cssClass: "ion-padding-top",
+            });
+            if (source.type === "single-controller" && SharedEssOneShot.isSupportedEdgeVersion(edge)) {
+                const activeOneShotText = SharedEssOneShot.getActiveOneShotStatusText(
+                    translate,
+                    oneShotTasks.length > 0 ? oneShotTasks : component.properties["jsCalendar"],
                 );
-
+                if (activeOneShotText != null) {
+                    lines.push({
+                        type: "info-line",
+                        name: activeOneShotText,
+                        lineStyle: "text-align: right; color: var(--ion-text-color-secondary);",
+                    });
+                }
+            }
+            if (hasSchedule) {
                 lines.push({
-                    type: "horizontal-line",
+                    type: "component-line",
+                    component: ModeChartComponent,
+                    inputs: { edge, refresh: false, data: energyScheduler.schedule, modeSource: source },
                 });
             }
+            lines.push({ type: "horizontal-line" });
+        }
 
+        if (hasSchedule || source?.type === "single-controller") {
             lines.push({
                 type: "name-line",
                 name: translate.instant("GENERAL.DETAILS"),
@@ -248,13 +284,19 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
     }
 
     protected override async generateView(): Promise<OeFormlyView> {
+        await this.translationsReady;
         const edge = this.service.currentEdge();
         AssertionUtils.assertIsDefined(edge);
 
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
 
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
+        const source = SharedEssModes.getSource(config);
+        const oneShotTasks =
+            source?.type === "single-controller" && SharedEssOneShot.isSupportedEdgeVersion(edge)
+                ? await this.taskService.fetchTasks<Record<string, unknown>>(source.component.id).catch(() => [])
+                : [];
 
         return await CommonStorageHomeComponent.getFormlyGeneralView(
             this.translate,
@@ -262,6 +304,8 @@ export class CommonStorageHomeComponent extends AbstractFormlyComponent {
             edge,
             config,
             energy,
+            oneShotTasks,
+            this.injector,
         );
     }
 
@@ -288,14 +332,14 @@ export const ESS_CHARGE_OR_DISCHARGE =
                     "danger",
                     translate.instant("GENERAL.DISCHARGE"),
                 );
-            } else if (value < 0) {
+            }
+            if (value < 0) {
                 return displayText(
                     Converter.POWER_IN_KILO_WATT(Math.abs(value)),
                     "success",
                     translate.instant("GENERAL.CHARGE"),
                 );
-            } else {
-                return Converter.POWER_IN_KILO_WATT(value);
             }
+            return Converter.POWER_IN_KILO_WATT(value);
         });
     };

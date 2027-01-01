@@ -20,7 +20,6 @@ import org.osgi.service.event.Event;
 import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
-import org.slf4j.Logger;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -130,21 +129,6 @@ public class UiWebsocketImpl extends AbstractOpenemsBackendComponent
 	}
 
 	@Override
-	protected void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
-	}
-
-	@Override
-	protected void logWarn(Logger log, String message) {
-		super.logWarn(log, message);
-	}
-
-	@Override
-	protected void logError(Logger log, String message) {
-		super.logError(log, message);
-	}
-
-	@Override
 	public boolean send(UUID websocketId, JsonrpcNotification notification) {
 		final var wsData = this.getWsDataForIdOrNull(websocketId);
 		if (wsData == null) {
@@ -250,7 +234,7 @@ public class UiWebsocketImpl extends AbstractOpenemsBackendComponent
 	 */
 	public void addEdgeSubscriptions(WsData wsData, Set<String> edgeIds) {
 		for (var edgeId : edgeIds) {
-			this.edgeSubscriptions.computeIfAbsent(edgeId, id -> ConcurrentHashMap.newKeySet()).add(wsData);
+			this.edgeSubscriptions.computeIfAbsent(edgeId, _ -> ConcurrentHashMap.newKeySet()).add(wsData);
 		}
 	}
 
@@ -278,7 +262,7 @@ public class UiWebsocketImpl extends AbstractOpenemsBackendComponent
 	}
 
 	private void removeEdgeSubscription(String edgeId, WsData wsData) {
-		this.edgeSubscriptions.computeIfPresent(edgeId, (id, wsDatas) -> {
+		this.edgeSubscriptions.computeIfPresent(edgeId, (_, wsDatas) -> {
 			wsDatas.remove(wsData);
 			return wsDatas.isEmpty() ? null : wsDatas;
 		});

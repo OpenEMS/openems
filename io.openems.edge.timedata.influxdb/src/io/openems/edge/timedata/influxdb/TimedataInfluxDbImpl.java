@@ -1,5 +1,6 @@
 package io.openems.edge.timedata.influxdb;
 
+import static io.openems.common.utils.FunctionUtils.doNothing;
 import static java.util.Collections.emptySortedMap;
 
 import java.net.URI;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.SortedMap;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.osgi.service.component.ComponentContext;
@@ -93,9 +95,7 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 		this.influxConnector = new InfluxConnector(config.id(), config.queryLanguage(), URI.create(config.url()),
 				config.org(), config.apiKey(), config.bucket(), this.oem.getInfluxdbTag(), config.isReadOnly(), 5,
 				config.maxQueueSize(), //
-				(e) -> {
-					// ignore
-				});
+				_ -> doNothing());
 	}
 
 	@Override
@@ -224,7 +224,8 @@ public class TimedataInfluxDbImpl extends AbstractOpenemsComponent
 					return Optional.empty();
 				}
 			} catch (Exception e) {
-				this.log.error("Error getting latest value", e);
+				this.log.warn("Unable to query [{}] from InfluxDB: {}", channelAddress, e.getMessage());
+				throw new CompletionException("Unable to query [" + channelAddress + "] from InfluxDB", e);
 			}
 			return Optional.empty();
 		});

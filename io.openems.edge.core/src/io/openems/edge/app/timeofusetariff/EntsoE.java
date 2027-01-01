@@ -78,10 +78,8 @@ public class EntsoE extends AbstractOpenemsAppWithProps<EntsoE, Property, Type.P
 		BIDDING_ZONE(AppDef.of(EntsoE.class)//
 				.setTranslatedLabelWithAppPrefix(".biddingZone.label") //
 				.setTranslatedDescriptionWithAppPrefix(".biddingZone.description") //
-				.setRequired(true)
-				.setField(JsonFormlyUtil::buildSelectFromNameable, (app, property, l, parameter, field) -> {
-					field.setOptions(BiddingZone.optionsFactory(), l);
-				})),
+				.setRequired(true).setField(JsonFormlyUtil::buildSelectFromNameable, (_, _, l, _, field) -> field//
+						.setOptions(BiddingZone.optionsFactory(), l))),
 
 		@Deprecated
 		RESOLUTION(defaultDef()), //
@@ -129,8 +127,8 @@ public class EntsoE extends AbstractOpenemsAppWithProps<EntsoE, Property, Type.P
 			final var alias = this.getString(p, l, Property.ALIAS);
 			final var biddingZone = this.getString(p, l, Property.BIDDING_ZONE);
 			final var paragraph14aCheck = this.getBoolean(p, Property.PARAGRAPH_14A_CHECK);
-			final var germanDso = paragraph14aCheck ? this.getEnum(p, GermanDSO.class, Property.GERMAN_DSO) : null;
-			final var tariffTable = paragraph14aCheck && germanDso == GermanDSO.OTHER
+			final var germanDso = paragraph14aCheck ? this.getString(p, Property.GERMAN_DSO) : null;
+			final var tariffTable = paragraph14aCheck && GermanDSO.isOther(germanDso)
 					? this.getJsonArray(p, Property.TARIFF_TABLE)
 					: null;
 

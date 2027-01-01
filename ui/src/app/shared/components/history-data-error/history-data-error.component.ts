@@ -1,4 +1,3 @@
-// @ts-strict-ignore
 import { Component, Input, ChangeDetectionStrategy } from "@angular/core";
 import { JsonrpcResponseError } from "src/app/shared/jsonrpc/base";
 
@@ -13,7 +12,7 @@ import { JsonrpcResponseError } from "src/app/shared/jsonrpc/base";
                         <span [innerHTML]="'EDGE.INDEX.ENERGYMONITOR.ERROR_TOO_LONG' | translate"></span>
                     }
                     @case ("TEMPORARY") {
-                        <span translate>EDGE.INDEX.ENERGYMONITOR.ERROR_TEMPORARY</span>
+                        {{ "EDGE.INDEX.ENERGYMONITOR.ERROR_TEMPORARY" | translate }}
                     }
                 }
             </ion-label>
@@ -23,7 +22,7 @@ import { JsonrpcResponseError } from "src/app/shared/jsonrpc/base";
     standalone: false,
 })
 export class HistoryDataErrorComponent {
-    protected type: ErrorType;
+    private type: ErrorType = null;
 
     @Input()
     set response(response: JsonrpcResponseError | null) {

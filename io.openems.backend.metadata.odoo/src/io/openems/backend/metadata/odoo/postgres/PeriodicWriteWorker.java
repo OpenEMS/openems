@@ -25,13 +25,13 @@ import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 
 import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.metadata.odoo.MyEdge;
 import io.openems.common.channel.Level;
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.utils.ThreadPoolUtils;
 
 /**
@@ -47,7 +47,7 @@ public class PeriodicWriteWorker {
 
 	private static final int UPDATE_INTERVAL_IN_SECONDS = 30;
 
-	private final Logger log = LoggerFactory.getLogger(PeriodicWriteWorker.class);
+	private final Logger log;
 	private final PostgresHandler parent;
 
 	/**
@@ -63,6 +63,7 @@ public class PeriodicWriteWorker {
 
 	public PeriodicWriteWorker(PostgresHandler parent) {
 		this.parent = parent;
+		this.log = new ContextLogger(PeriodicWriteWorker.class, "Metadata.Odoo");
 	}
 
 	/**
@@ -110,10 +111,9 @@ public class PeriodicWriteWorker {
 			edge.updateOpenemsIsConnected(edgesByConnection.getOrDefault(false, emptySet()), false);
 			edge.updateOpenemsIsConnected(edgesByConnection.getOrDefault(true, emptySet()), true);
 			if (PeriodicWriteWorker.DEBUG_MODE) {
-				this.parent.logInfo(this.log,
-						"Update Edge connection states online["
-								+ edgesByConnection.getOrDefault(true, emptySet()).size() + "] offline["
-								+ edgesByConnection.getOrDefault(false, emptySet()).size() + "]");
+				this.log.info("Update Edge connection states online["
+						+ edgesByConnection.getOrDefault(true, emptySet()).size() + "] offline["
+						+ edgesByConnection.getOrDefault(false, emptySet()).size() + "]");
 			}
 
 			// Sum-State
@@ -124,7 +124,7 @@ public class PeriodicWriteWorker {
 				edge.updateSumState(stateEntry.getValue(), stateEntry.getKey());
 			}
 			if (PeriodicWriteWorker.DEBUG_MODE) {
-				this.parent.logInfo(this.log, "Update Edge sum states " + Stream.of(Level.values()) //
+				this.log.info("Update Edge sum states " + Stream.of(Level.values()) //
 						.map(level -> {
 							final var itemsToUpdate = edgesByState.getOrDefault(level, emptySet());
 							return level.getName() + "[" + itemsToUpdate.size() + "]";
@@ -192,7 +192,7 @@ public class PeriodicWriteWorker {
 	private synchronized void debugLog() {
 		var now = LocalDateTime.now();
 		if (this.lastExecute != null) {
-			this.parent.logInfo(this.log, "PeriodicWriteWorker. " //
+			this.log.info("PeriodicWriteWorker. " //
 					+ "Time since last run: [" + ChronoUnit.SECONDS.between(this.lastExecute, now) + "s]" //
 			);
 		}

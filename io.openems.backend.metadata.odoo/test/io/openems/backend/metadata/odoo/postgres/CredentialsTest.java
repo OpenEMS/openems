@@ -12,7 +12,7 @@ import io.openems.common.types.DebugMode;
 public class CredentialsTest {
 
 	public static final Credentials DUMMY_ODOO_CREDENTIALS = new Credentials("http://127.0.0.1:8069", 1, "admin",
-			"admin", "db");
+			"admin", "db", DebugMode.OFF);
 
 	@Test
 	void testFrom() {

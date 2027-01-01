@@ -25,6 +25,10 @@ import io.openems.edge.common.meta.types.SubdivisionCode;
 	@PropertyChannel(localPersistencePriority = PersistencePriority.HIGH, remotePersistencePriority = PersistencePriority.HIGH)
 	int maximumGridFeedInLimit() default -1;
 
+	@AttributeDefinition(name = "Installed PV Peak Power [Wp]", description = "Sum of the module power of all PV modules of the system, e.g. the reference for the 0/30/60 % restriction of a ripple control receiver; 0 if unknown")
+	@PropertyChannel(localPersistencePriority = PersistencePriority.HIGH, remotePersistencePriority = PersistencePriority.HIGH)
+	int installedPvPeakPower() default 0;
+
 	@AttributeDefinition(name = "Is Ess Charge From Grid Allowed", description = "Charging the battery from grid is allowed.")
 	boolean isEssChargeFromGridAllowed() default false;
 
@@ -52,7 +56,10 @@ import io.openems.edge.common.meta.types.SubdivisionCode;
 	@AttributeDefinition(name = "Timezone", description = "The local time zone, e.g. 'Europe/Berlin'.")
 	String timezone() default "";
 
-	@AttributeDefinition(name = "Grid-Buy Soft-Limit [W]", description = "A Schedule of manually configured Soft-Limits on the grid. Controllers will try to achieve this Soft-Limit, e.g. via Peak-Shaving with an ESS. Limits are capped at the Hard-Limit and gaps use the Hard-Limit internally.")
+	@AttributeDefinition(name = "Static Grid-Buy Soft-Limit [W]", description = "The static target soft-limit for buy-from-grid power [W]; -1 for no fixed soft-limit. Controllers will try to achieve this Soft-Limit, e.g. via Peak-Shaving with an ESS. Capped at the Hard-Limit.")
+	int staticGridBuySoftLimit() default -1;
+
+	@AttributeDefinition(name = "Grid-Buy Soft-Limit [W]", description = "A schedule of manually configured time-based Soft-Limits on the grid. Limits are capped at the Static Grid-Buy Soft-Limit and gaps use the Static Grid-Buy Soft-Limit internally.")
 	String gridBuySoftLimit() default "[]";
 
 	@AttributeDefinition(name = "Third-Party Usage Acceptance", description = "Indicates whether the user has accepted, declined, or not yet decided on third-party usage.")

@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Prisijungimas prie {{ oauthName }} atliekamas per žiniatinklio naršyklę, o ne per {{ edgeLongName }} programą.",
                     "CONNECT": "Prisijungti naudojant {{ oauthName }}",
+                    "CONNECT_FAILED": "Prisijungti nepavyko arba ji buvo atšaukta: {{ error }}",
+                    "DISCONNECT_FAILED": "Nepavyko atsijungti: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Nepavyko inicijuoti ryšio: {{ error }}",
                     "LOG_IN": "{{ oauthName }} prisijungimas",
                     "LOG_OUT": "Atsijungti",
+                    "PROVIDER_FETCH_FAILED": "Nepavyko gauti OAuth teikėjo: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth peradresavimo būsena trūksta arba yra neteisinga. Bandykite dar kartą.",
                     "STATES_MISMATCH": "Prisijungiant kilo problema. Bandykite dar kartą.",
                     "SWITCH_TO_BROWSER": "Pereiti į naršyklę",
                     "UNABLE_TO_CONNECT_CODE": "Nepavyko prijungti kodo. Bandykite dar kartą. {{ error }}"
@@ -250,6 +255,7 @@
                 "SETTINGS_LINK": "Eiti į tinklo nustatymus"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Apribotas sistemos veikimas - Talpos didinimą dabar galima atlikti",
                 "EXPANSION_RUNNING": "Apribotas sistemos veikimas - ruošiamas talpos didinimas",
                 "INFORMATION_FOR_INSTANT_START": "Akumuliatorius yra kraunamas arba iškraunamas maksimalia galia, kad plėtimui kuo greičiau būtų pasiektas {{targetSoc}} % įkrovos lygis. Dėl to gali kilti suvartojimas iš tinklo arba tiekimas į tinklą. Šis įkrovos lygis palaikomas {{targetTimeBuffer}} minučių, o po to arba po to, kai talpa bus išplėsta, kaupimo sistema grįžta į įprastinę darbo būseną.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Numatoma, kad akumuliatorius bus kraunamas/iškraunamas nuo {{targetTime}} {{targetDate}}, kad planuojamam plėtimui būtų pasiektas {{targetSoc}} % įkrovos lygis. Šio proceso metu gali kilti suvartojimas iš tinklo arba tiekimas į tinklą. Šis įkrovos lygis palaikomas {{targetTimeBuffer}} minučių, o po to arba po talpos plėtimo, kaupimo sistema grįžta į įprastinę darbo būseną.",
@@ -342,6 +348,7 @@
                         "INFO": "Šiame režime automobilio krovimas yra priverstinis, t. y. visada garantuojama, kad automobilis bus įkrautas, net jei krovimo stotelei reikia naudoti energiją iš tinklo.",
                         "MAX_CHARGING": "Maksimali krovimo galia",
                         "MAX_CHARGING_DETAILS": "Jei automobilis negali priimti įvestos maksimalios vertės, galia bus automatiškai apribota.",
+                        "MAX_CHARGING_PER_PHASE": "Maksimali krovimo galia vienai fazei",
                         "NAME": "Priverstinis krovimas",
                         "SHORT_NAME": "Rankiniu būdu"
                     },
@@ -349,7 +356,7 @@
                     "FORCE_THREE_PHASE": "Trifazis",
                     "HYSTERESIS": "Aktyvus minimalus krovimo stotelės perjungimo laikas",
                     "HYSTERESIS_INFO": "Siekiant išvengti krovimo pertraukimų dėl dažno krovimo proceso paleidimo ir pristabdymo, šiuo metu pasirinktas krovimo režimas tęsiamas dar kelias minutes.",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą kartu su KEBA P40 šiuo metu gali įvykti klaida. Todėl rekomenduojame šio režimo laikinai nenaudoti ir vietoj to pasirinkti režimą „Automatinis“ su įjungta parinktimi „Garantuoti minimalų įkrovimą“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Jei kyla ryšio problemų tarp jūsų KEBA P40 įkrovimo stotelės ir {{ edgeShortName }}, KEBA ir {{ edgeLongName }} rekomenduoja atnaujinti įkrovimo stotelės programinę aparatinę įrangą iki 1.5.4 versijos. Atitinkamą programinę aparatinę įrangą galite gauti per savo KEBA paskyrą.",
                     "MAX_ENERGY_RESTRICTION": "Riboti maksimalią energiją vienam krovimui",
                     "MINIMUM": "PV perteklius su garantuotu įkrovimu",
                     "NOT_AUTHORIZED": "Neautorizuota",
@@ -391,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Pagrindinis režimas",
-                    "KEBA_WARNING": "Pastaba: naudojant šį režimą kartu su KEBA P40 gali įvykti klaida. Todėl rekomenduojame šio režimo šiuo metu nenaudoti ir vietoj to laikinai naudoti režimą „PV perteklius su garantuotu įkrovimu“ arba „Greitas įkrovimas“. <a class=\"ion-link\" href={{link}} target=\"_blank\">Daugiau informacijos</a>",
+                    "KEBA_WARNING": "Jei kyla ryšio problemų tarp jūsų KEBA P40 įkrovimo stotelės ir {{ edgeShortName }}, KEBA ir {{ edgeLongName }} rekomenduoja atnaujinti įkrovimo stotelės programinę aparatinę įrangą iki 1.5.4 versijos. Atitinkamą programinę aparatinę įrangą galite gauti per savo KEBA paskyrą.",
                     "SCHEDULE": {
                         "ADD_TASK": "Pridėti užduotį",
                         "SCHEDULE": "Grafikas"
@@ -482,13 +489,18 @@
                     "ENDTIME": "Pabaigos laikas",
                     "ENERGY": "Energija",
                     "ENERGY_SINCE_BEGINNING": "Energija nuo pradžios",
+                    "FAST_HEAT": "Greitas šildymas",
+                    "FAST_HEAT_DESCRIPTION": "Kaitinimo elementas šildo didžiausiu galimu šildymo lygiu.",
                     "GUARANTEE_HEATING": "Garantuoti minimalią šildymo energiją",
                     "GUARANTEE_MINIMUM_HEATING": "Garantuoti minimalų šildymo laiką",
                     "GUARANTEE_MODE": "Garantavimo režimas",
                     "GUARANTEE_NONE": "Nėra",
                     "HEATINGELEMENT": "Šildymo elementas",
                     "HEATING_POWER": "Šildymo galia",
+                    "LEVEL_FIVE": "5 lygis",
+                    "LEVEL_FOUR": "4 lygis",
                     "LEVEL_ONE": "1 lygis",
+                    "LEVEL_SIX": "6 lygis",
                     "LEVEL_THREE": "3 lygis",
                     "LEVEL_TWO": "2 lygis",
                     "MESSAGE_UNREACHABLE": "Energijos limito negalima pasiekti laiku",
@@ -497,7 +509,9 @@
                     "MINIMUM_DURATION": "Minimali trukmė",
                     "MINIMUM_ENERGY": "Minimali energija",
                     "MINIMUM_RUN_TIME": "Minimalus veikimo laikas",
+                    "NO_HEATING_DESCRIPTION": "Kaitinimo elementas lieka išjungtas.",
                     "PRIORITY": "Prioritetas",
+                    "PV_SURPLUS_DESCRIPTION": "Kaitinimo elementas automatiškai pritaiko šildymo galią prie esamo saulės elektrinės energijos pertekliaus.",
                     "SET_ENDTIME": "Nustatyti pabaigos laiką",
                     "TIME": "Laikas",
                     "TIME_COUNTDOWN": "Laikas iki paleidimo",
@@ -600,6 +614,7 @@
                         "DELAY_DISCHARGE": "Atidėta iškrova",
                         "DISCHARGE_CONSUMPTION": "Iškrova vartojimui",
                         "DISCHARGE_GRID": "Iškrova į tinklą",
+                        "FUSE_PROTECTION": "Saugiklių apsauga",
                         "LIMIT_CHARGE": "Ribotas įkrovimas",
                         "PEAK_SHAVING": "Peak shaving"
                     }
@@ -654,11 +669,24 @@
                 "STANDARD": "Standartinis tarifas"
             },
             "TITLE": "{{ year }} papildomos išlaidos"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} nėra galiojantis el. pašto adresas.",
+            "INVALID_ZIPCODE": "Neteisingas pašto kodo formatas",
+            "MANDATORY_FIELD": "Tai privalomas laukas",
+            "MAX": "Įveskite reikšmę, mažesnę nei {{ max }}.",
+            "MIN": "Įveskite reikšmę, didesnę nei {{ min }}"
         }
     },
     "GENERAL": {
         "ACTIVE": "Aktyvus",
         "ACTUAL_POWER": "EV krovinimo galia",
+        "ADDRESS": {
+            "CITY": "Miestas",
+            "COUNTRY": "Šalis",
+            "STREET_ADDRESS": "Gatvės adresas",
+            "ZIP": "Pašto kodas"
+        },
         "ALL": "Visi",
         "APPLY": "Taikyti",
         "AUTARCHY": "Autarkija",
@@ -713,6 +741,7 @@
         "GRID": "Tinklas",
         "GRID_BUY": "Pirkimas iš tinklo",
         "GRID_BUY_ADVANCED": "Pirkimas",
+        "GRID_BUY_LIMIT": "Pirkimo iš tinklo limitas",
         "GRID_BUY_PRICE": "Elektros kaina",
         "GRID_SELL": "Pardavimas į tinklą",
         "GRID_SELL_ADVANCED": "Pardavimas",
@@ -776,6 +805,7 @@
         "SEARCH": "Ieškoti",
         "SELF_CONSUMPTION": "Savitiekis suvartojimas",
         "SOC": "Įkrovimo lygis",
+        "SO_FAR": "Iki šiol",
         "STATE": "Būsena",
         "STATE_MACHINE": {
             "ERROR": "Klaida",
@@ -786,13 +816,13 @@
             "UNDEFINED": "Nežinoma"
         },
         "STATUS": "Statusas",
+        "STILL_EXPECTED": "dar tikimasi",
         "STORAGE_SYSTEM": "Kaupimo sistema",
         "SUFFIX": {
             "HOUR": ""
         },
         "SUM_STATE": "Sistemos būsena",
         "SURVEY": "Čia galite pasidalinti su mumis savo atsiliepimu apie beta testavimą:",
-        "SURVEY_LINK": "Dalyvauti beta testavimo apklausoje",
         "SYSTEM": "sistema",
         "SYSTEM_OUTAGE": "Dėl techninės priežiūros darbų internetinis stebėjimas laikinai neprieinamas. Prašome pabandyti vėliau. Daugiau informacijos rasite",
         "SYSTEM_STATE": "Sistemos būsena",
@@ -812,6 +842,8 @@
         },
         "TIME_SCHEDULE": "Laiko grafikas",
         "TO": "Iki",
+        "TODAY": "Šiandien",
+        "TOMORROW": "Rytoj",
         "TOTAL": "Iš viso",
         "TOTAL_CHARGE": "Iš viso įkrauta",
         "TOTAL_DISCHARGE": "Iš viso iškrauta",
@@ -848,11 +880,13 @@
         "CONNECTION_SUCCESSFUL": "Sėkmingai prisijungta prie {{ value }}.",
         "DEVICE_OFFLINE": "Įrenginys neprijungtas!",
         "FIRST_SETUP_PROTOCOL": "Pradinis paleidimas",
+        "INSTALLATION_RECOMMENDATION": "Jei norite paleisti {{ edgeShortName }}, spustelėkite žemiau esantį mygtuką \"Pridėti\".",
         "IS_OFFLINE": "OpenEMS neprisijungęs!",
         "LOGGED_IN_AS": "Prisijungta kaip",
         "NO_EDGE_AVAILABLE": "Dar nepridėjote nė vieno {{edgeShortName}}.",
         "NO_EDGE_FOR_USER": "Deja, su jūsų paskyra kol kas nėra susietas joks {{ edgeShortName }}.",
         "OFFLINE_SINCE": "Neprisijungęs nuo",
+        "REMOVE_ALL": "Pašalinti visus",
         "TO_ENERGYMONITOR": "Į energijos monitorių...",
         "TYPE": "Tipas",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Kai montuotojas sukonfigūruos ir paleis jūsų {{ edgeShortName }}, matysite jį čia."
@@ -891,6 +925,7 @@
         "ACCESS_LEVEL": "Prieigos lygis",
         "CHANGELOG": "Pakeitimų sąrašas",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Valdymo skydas",
         "EDGE_SETTINGS": "Nustatymai",
         "EDGE_SYSTEM_SETTINGS": "Sistemos nustatymai",
         "FAVORITES": "Parankiniai",
@@ -1059,7 +1094,31 @@
             "UPDATE_PROGRESS": "Atnaujinimas vyksta.",
             "UPDATE_SEARCH": "Tikrinama, ar yra atnaujinimų...",
             "UPDATE_TIME": "(Tai gali užtrukti iki {{minutes}} minučių)",
-            "WARNING": "Po sistemos atnaujinimo programinė įranga bus paleista iš naujo. Šiuo metu duomenys nėra įrašomi, o komponentai nevaldomi. Įsitikinkite, kad visa sistema yra saugioje būsenoje."
+            "WARNING": "Po sistemos atnaujinimo {{system}} bus paleista iš naujo. Šiuo metu duomenys nėra įrašomi, o komponentai nevaldomi. Įsitikinkite, kad visa sistema yra saugioje būsenoje."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Savivarto optimizavimas",
+                "CHARGE_FROM_GRID": "Krovimas iš tinklo",
+                "DELAY_CHARGE": "Uždelstas krovimas",
+                "DELAY_DISCHARGE": "Uždelstas iškrovimas",
+                "DISCHARGE_CONSUMPTION": "Iškrovimas savivarto",
+                "DISCHARGE_TO_GRID": "Iškrovimas į tinklą",
+                "EMERGENCY_CAPACITY_RESERVE": "Avarinė talpos atsarga",
+                "FORCE_CHARGE": "Rankinis krovimas",
+                "FORCE_DISCHARGE": "Rankinis iškrovimas",
+                "FUSE_PROTECTION": "Saugiklių apsauga",
+                "GRID_BUY_LIMIT": "Pikų ribojimas",
+                "GRID_SELL_LIMIT": "Atidavimo limito vengimas",
+                "LIMIT_CHARGE": "Tinklui optimizuotas krovimas",
+                "UNDEFINED": "Nežinomas režimas",
+                "ZERO": "Nėra krovimo ar iškrovimo"
+            }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Vienkartinis krovimas/iškrovimas"
         }
     }
 }

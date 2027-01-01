@@ -2,7 +2,6 @@ package io.openems.edge.core.mdns;
 
 import static java.util.stream.Collectors.toMap;
 
-import java.net.InetAddress;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +29,7 @@ public class MDnsDiscoveryImpl implements MDnsDiscovery {
 
 	@Activate
 	private void activate() throws Exception {
-		this.jmDns = JmDNS.create(InetAddress.getLocalHost());
+		this.jmDns = JmDNS.create();
 	}
 
 	@Deactivate

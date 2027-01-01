@@ -31,7 +31,6 @@ import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.influxdb.client.domain.WriteConsistency;
@@ -64,7 +63,7 @@ import io.openems.shared.influxdb.InfluxConnector;
 )
 public class AggregatedInflux extends AbstractOpenemsBackendComponent implements Timedata, DebugLoggable {
 
-	private final Logger log = LoggerFactory.getLogger(AggregatedInflux.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 
 	private WriteParameters writeParametersAvgPoints;
 	private WriteParameters writeParametersMaxPoints;
@@ -90,7 +89,7 @@ public class AggregatedInflux extends AbstractOpenemsBackendComponent implements
 	@Activate
 	private void activate(Config config) throws OpenemsNamedException, IllegalArgumentException {
 		this.config = config;
-		this.logInfo(this.log, "Activate [" //
+		this.log.info("Activate [" //
 				+ "url=" + config.url() + ";"//
 				+ "bucket=" + config.bucket() + ";"//
 				+ "apiKey=" + (config.apiKey() != null ? "ok" : "NOT_SET") + ";"//
@@ -111,8 +110,8 @@ public class AggregatedInflux extends AbstractOpenemsBackendComponent implements
 				config.org(), config.apiKey(), config.bucket(), this.oem.getInfluxdbTag(), config.isReadOnly(),
 				config.poolSize(), config.maxQueueSize(), //
 				(throwable) -> {
-					this.logError(this.log, "Unable to write to InfluxDB. " + throwable.getClass().getSimpleName()
-							+ ": " + throwable.getMessage());
+					this.log.error("Unable to write to InfluxDB. " + throwable.getClass().getSimpleName() + ": "
+							+ throwable.getMessage());
 				}, true /* enable safe write */, this.writeParametersAvgPoints, this.writeParametersMaxPoints);
 	}
 

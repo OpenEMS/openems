@@ -1,0 +1,36 @@
+{
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "Charge manuelle unique active : objectif {{targetSoc}} % à {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "Décharge manuelle unique active : objectif {{targetSoc}} % à {{power}}",
+        "ACTIVE_SMART_SUMMARY": "Charge intelligente unique active : objectif {{targetSoc}} % avant {{endTime}}",
+        "CONTROL_MODE": "Type de contrôle",
+        "CONTROL_TYPE": "Contrôle",
+        "CURRENT_POWER": "Puissance actuelle",
+        "END_TIME": "Heure cible",
+        "MANUAL_INFO": "Charge ou décharge immédiatement le stockage à puissance fixe jusqu'à ce que l'état de charge cible soit atteint.",
+        "POWER_LIMIT_INFO": "La puissance réelle de charge ou de décharge peut être inférieure à celle configurée, par exemple en raison des limites de l'onduleur, de la batterie, des paramètres réseau ou des fonctions de protection telles que la réserve de capacité d'urgence.",
+        "SMART_CHARGE": "Charge intelligente",
+        "SMART_INFO": "La programmation charge le stockage à l'état de charge cible avant l'heure cible sélectionnée de manière aussi rentable que possible.",
+        "SMART_TARIFF_REQUIRED": "La charge intelligente nécessite que la charge active depuis le réseau soit activée dans les paramètres de stockage.",
+        "START": "Démarrer",
+        "STOP": "Arrêter",
+        "STORAGE_SETTINGS_LINK": "Aller aux paramètres de stockage",
+        "TARGET_POWER": "Puissance cible",
+        "TYPE_MANUAL": "Manuel",
+        "TYPE_SMART": "Intelligent"
+    },
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Charge depuis le réseau",
+        "CHARGE_FROM_GRID_DESCRIPTION": "Lorsque les prix de l'électricité sont bas, la batterie se charge depuis le réseau. L'énergie est disponible plus tard lorsque l'électricité est plus chère.",
+        "DYNAMIC_TARIFF": "Tarif électrique dynamique",
+        "FEED_IN_AND_GRID": "Injection et réseau",
+        "FEED_IN_OPTIMIZATION": "Garder la capacité de la batterie disponible pour plus tard",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "La batterie se charge plus tard ou libère de l'énergie à l'avance. Cela laisse de la place pour l'excédent d'électricité lorsque l'injection dans le réseau n'en vaut pas la peine ou que la production serait sinon réduite.",
+        "GRID_BUY_OPTIMIZATION": "Décharge différée",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "L'énergie stockée est conservée pour les périodes où les prix de l'électricité sont plus élevés. Cela signifie que vous devez acheter moins d'électricité du réseau à ces moments-là.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "Activez d'abord la décharge différée. Cela permet à la batterie d'économiser l'électricité chargée à bas prix pour des périodes plus chères.",
+        "GRID_OPTIMIZED_CHARGE": "Charge optimisée pour le réseau",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Une charge uniforme et douce réduit les pics d'injection et le temps passé complètement chargé.",
+        "GRID_PERMISSION_REQUIRED": "Avant que la batterie puisse se charger depuis le réseau, vous devez l'autoriser dans les paramètres réseau."
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "1回限りの手動充電が有効です: 目標 {{targetSoc}}% で {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "1回限りの手動放電が有効です: 目標 {{targetSoc}}% で {{power}}",
+        "ACTIVE_SMART_SUMMARY": "1回限りのスマート充電が有効です: {{endTime}} までに目標 {{targetSoc}}%",
+        "CONTROL_MODE": "制御タイプ",
+        "CONTROL_TYPE": "制御",
+        "CURRENT_POWER": "現在の電力",
+        "END_TIME": "目標時刻",
+        "MANUAL_INFO": "目標充電状態に達するまで、一定の電力でストレージを即座に充電または放電します。",
+        "POWER_LIMIT_INFO": "実際の充電または放電電力は、設定値より低くなる場合があります。例えば、インバーター、バッテリー、系統設定、または緊急容量リザーブなどの保護機能の制限によるものです。",
+        "SMART_CHARGE": "スマート充電",
+        "SMART_INFO": "スケジュールは、選択した目標時刻までに目標充電状態までストレージを可能な限り費用対効果高く充電します。",
+        "SMART_TARIFF_REQUIRED": "スマート充電には、ストレージ設定で系統からのアクティブ充電が有効になっている必要があります。",
+        "START": "開始",
+        "STOP": "停止",
+        "STORAGE_SETTINGS_LINK": "ストレージ設定へ移動",
+        "TARGET_POWER": "目標電力",
+        "TYPE_MANUAL": "手動",
+        "TYPE_SMART": "スマート"
+    },
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "系統からの充電",
+        "CHARGE_FROM_GRID_DESCRIPTION": "電気料金が安い時、バッテリーは系統から充電されます。電気料金が高くなった時にエネルギーを利用できます。",
+        "DYNAMIC_TARIFF": "動的電気料金",
+        "FEED_IN_AND_GRID": "売電と系統",
+        "FEED_IN_OPTIMIZATION": "後で使用するためにバッテリー容量を確保",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "バッテリーは後で充電するか、事前にエネルギーを放出します。売電が割に合わない場合や、そうしないと発電が抑制される場合に、余剰電力のための余裕を残します。",
+        "GRID_BUY_OPTIMIZATION": "遅延放電",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "蓄えられたエネルギーは、電気料金が高い時間帯のために保持されます。つまり、その時間帯に系統から購入する電力が少なくて済みます。",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "まず遅延放電を有効にしてください。これにより、バッテリーは安い価格で充電した電気を高い時間帯のために保存できます。",
+        "GRID_OPTIMIZED_CHARGE": "系統最適化充電",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "均一で穏やかな充電は、売電のピークと満充電状態の時間を削減します。",
+        "GRID_PERMISSION_REQUIRED": "バッテリーが系統から充電する前に、系統設定で許可する必要があります。"
+    }
+}

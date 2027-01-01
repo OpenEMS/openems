@@ -1,6 +1,5 @@
 <ion-content>
   <ion-grid>
-
     <ion-row class="ion-justify-content-center">
       <ion-col size="12" size-md="6">
         <ion-card>
@@ -10,8 +9,7 @@
           </ion-item>
 
           <ion-card-content>
-            <formly-form [model]="model" [fields]="fields" [options]="options" [form]="form"
-              (modelChange)="updatePredefined()" class="hide-empty-list-header"></formly-form>
+            <formly-form [model]="model" [fields]="fields" [options]="options" [form]="form" (modelChange)="updatePredefined()" class="hide-empty-list-header"></formly-form>
           </ion-card-content>
         </ion-card>
       </ion-col>
@@ -26,8 +24,7 @@
           <ion-card-content>
             <form [formGroup]="form" (ngSubmit)="submit()">
               <ion-item>
-                <ion-input formControlName="username" type="text" label="Username">
-                </ion-input>
+                <ion-input formControlName="username" type="text" label="Username"> </ion-input>
               </ion-item>
               <ion-item>
                 <ion-input formControlName="password" type="password" label="Password"></ion-input>
@@ -36,12 +33,10 @@
                 <ion-input formControlName="timeoutSeconds" type="number" label="Timeout"></ion-input>
               </ion-item>
               <ion-item>
-                <ion-toggle tabindex="0" mode="md" formControlName="runInBackground" label="Run in Background"
-                  justify="space-between">Run in background</ion-toggle>
+                <ion-toggle tabindex="0" mode="md" formControlName="runInBackground" label="Run in Background" justify="space-between">Run in background</ion-toggle>
               </ion-item>
               <ion-item>
-                <ion-textarea class="command-textbox" auto-grow="true" formControlName="command" type="text"
-                  label="Command" label-placement="floating"></ion-textarea>
+                <ion-textarea class="command-textbox" auto-grow="true" formControlName="command" type="text" label="Command" label-placement="floating"></ion-textarea>
               </ion-item>
               <ion-button expand="block" type=" submit" color="primary">Send</ion-button>
             </form>
@@ -67,8 +62,8 @@
                     <ion-item-divider>
                       <ion-label>Output</ion-label>
                     </ion-item-divider>
-                    <ion-item style="font-family: monospace; white-space: pre;">
-                      @for (line of stdout; track line) {
+                    <ion-item style="font-family: monospace; white-space: pre">
+                      @for (line of stdout; track $index) {
                         {{ line }}<br />
                       }
                     </ion-item>
@@ -79,8 +74,8 @@
                     <ion-item-divider>
                       <ion-label>Error</ion-label>
                     </ion-item-divider>
-                    <ion-item style="font-family: monospace; white-space: pre;">
-                      @for (line of stderr; track line) {
+                    <ion-item style="font-family: monospace; white-space: pre">
+                      @for (line of stderr; track $index) {
                         {{ line }}<br />
                       }
                     </ion-item>
@@ -116,18 +111,13 @@
                   </ion-col>
                   <ion-col size="1"></ion-col>
                 </ion-row>
-                @for (l of commandLogs; track l) {
+                @for (l of commandLogs; track $index) {
                   <ion-row>
                     <ion-col size="1">{{ l.params.timeoutSeconds }}</ion-col>
                     <ion-col size="1">{{ l.params.runInBackground }}</ion-col>
                     <ion-col size="9">{{ l.params.command }}</ion-col>
                     <ion-col size="1">
-                      <ion-button (click)="formGroup.controls.username.value = l.params.username;
-                formGroup.controls.password.value = l.params.password;
-                formGroup.controls.timeoutSeconds.value = l.params.timeoutSeconds;
-                formGroup.controls.runInBackground.value = l.params.runInBackground;
-                formGroup.controls.command.value = l.params.command">Repeat
-                      </ion-button>
+                      <ion-button (click)="formGroup.controls.username.value = l.params.username; formGroup.controls.password.value = l.params.password; formGroup.controls.timeoutSeconds.value = l.params.timeoutSeconds; formGroup.controls.runInBackground.value = l.params.runInBackground; formGroup.controls.command.value = l.params.command">Repeat </ion-button>
                     </ion-col>
                   </ion-row>
                 }

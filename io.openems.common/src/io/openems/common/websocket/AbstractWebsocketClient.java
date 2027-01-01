@@ -13,7 +13,6 @@ import org.java_websocket.client.WebSocketClient;
 import org.java_websocket.drafts.Draft;
 import org.java_websocket.drafts.Draft_6455;
 import org.java_websocket.exceptions.InvalidDataException;
-import org.java_websocket.extensions.permessage_deflate.PerMessageDeflateExtension;
 import org.java_websocket.framing.CloseFrame;
 import org.java_websocket.handshake.ClientHandshake;
 import org.java_websocket.handshake.ServerHandshake;
@@ -32,11 +31,11 @@ import io.openems.common.utils.FunctionUtils;
  *
  * @param <T> the type of websocket attachments inheriting {@link WsData}
  */
-public abstract class AbstractWebsocketClient<T extends WsData> extends AbstractWebsocket<T> {
+public abstract class AbstractWebsocketClient<T extends WsData> extends AbstractWebsocket {
 
 	public static final Map<String, String> NO_HTTP_HEADERS = new HashMap<>();
 	public static final Proxy NO_PROXY = null;
-	public static final Draft DEFAULT_DRAFT = new Draft_6455(new PerMessageDeflateExtension());
+	public static final Draft DEFAULT_DRAFT = new Draft_6455();
 
 	protected final WebSocketClient ws;
 
@@ -180,6 +179,15 @@ public abstract class AbstractWebsocketClient<T extends WsData> extends Abstract
 			this.ws.setProxy(proxy);
 		}
 	}
+
+	/**
+	 * Creates an empty WsData object that is attached to the given
+	 * {@link WebSocket} as early as possible.
+	 * 
+	 * @param ws the {@link WebSocket}
+	 * @return the typed {@link WsData}
+	 */
+	protected abstract T createWsData(WebSocket ws);
 
 	protected void onWebsocketHandshakeSent(ClientHandshake request) {
 		// nothing

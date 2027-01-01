@@ -28,7 +28,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.openems.common.jsonrpc.base.JsonrpcMessage;
 import io.openems.common.utils.ThreadPoolUtils;
 
-public abstract class AbstractWebsocketServer<T extends WsData> extends AbstractWebsocket<T> {
+public abstract class AbstractWebsocketServer<T extends WsData> extends AbstractWebsocket {
 
 	/**
 	 * Shared {@link ExecutorService}.
@@ -67,7 +67,7 @@ public abstract class AbstractWebsocketServer<T extends WsData> extends Abstract
 			@Override
 			public ServerHandshakeBuilder onWebsocketHandshakeReceivedAsServer(//
 					WebSocket ws, Draft draft, ClientHandshake request) throws InvalidDataException {
-				final T wsData = AbstractWebsocketServer.this.onHandshake(ws, draft, request);
+				final T wsData = AbstractWebsocketServer.this.getOnHandshake().apply(ws, draft, request);
 				ws.setAttachment(wsData);
 				return super.onWebsocketHandshakeReceivedAsServer(ws, draft, request);
 			}
@@ -170,17 +170,29 @@ public abstract class AbstractWebsocketServer<T extends WsData> extends Abstract
 	 * @return the debug metrics
 	 */
 	public Map<String, Number> debugMetrics() {
-		final var metrics = new HashMap<String, Number>();
-		metrics.putAll(ThreadPoolUtils.debugMetrics(this.executor));
+		final var metrics = new HashMap<String, Number>(ThreadPoolUtils.debugMetrics(this.executor));
 		metrics.put("Connections", this.connections.size());
 		return metrics;
 	}
+
+	/**
+	 * Callback for the WebSocket handshake as server.
+	 * 
+	 * <p>
+	 * The handler validates the incoming handshake request and creates the
+	 * connection specific {@link WsData} attachment. It is called synchronously
+	 * during the handshake, before any message is processed, and can reject the
+	 * handshake by throwing an {@link InvalidDataException}.
+	 *
+	 * @return the {@link OnHandshake} callback
+	 */
+	protected abstract OnHandshake<T> getOnHandshake();
 
 	@Override
 	protected OnInternalError getOnInternalError() {
 		return (t, wsDataString) -> {
 			switch (t) {
-			case BindException be //
+			case BindException _ //
 				-> this.logError(this.log, "Unable to Bind to port [" + this.port + "]");
 			default //
 				-> this.logError(this.log, new StringBuilder() //
@@ -190,24 +202,6 @@ public abstract class AbstractWebsocketServer<T extends WsData> extends Abstract
 			}
 			this.log.error(t.getMessage(), t);
 		};
-	}
-
-	/**
-	 * Handles the WebSocket handshake and creates the connection specific
-	 * {@link WsData} attachment.
-	 *
-	 * <p>
-	 * Override this method to validate the incoming handshake request and reject it
-	 * by throwing an {@link InvalidDataException}.
-	 *
-	 * @param ws      the current {@link WebSocket} connection
-	 * @param draft   the negotiated WebSocket {@link Draft}
-	 * @param request the incoming client handshake
-	 * @return the {@link WsData} object that is attached to the WebSocket
-	 * @throws InvalidDataException if the handshake should be rejected
-	 */
-	protected T onHandshake(WebSocket ws, Draft draft, ClientHandshake request) throws InvalidDataException {
-		return this.createWsData(ws);
 	}
 
 	public Collection<WebSocket> getConnections() {

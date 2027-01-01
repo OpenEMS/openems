@@ -1,0 +1,36 @@
+{
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "Engångs manuell laddning aktiv: mål {{targetSoc}}% med {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "Engångs manuell urladdning aktiv: mål {{targetSoc}}% med {{power}}",
+        "ACTIVE_SMART_SUMMARY": "Engångs smart laddning aktiv: mål {{targetSoc}}% till {{endTime}}",
+        "CONTROL_MODE": "Kontrolltyp",
+        "CONTROL_TYPE": "Kontroll",
+        "CURRENT_POWER": "Aktuell effekt",
+        "END_TIME": "Måltid",
+        "MANUAL_INFO": "Laddar eller urladdar omedelbart lagret med fast effekt tills mål-laddningsnivån har uppnåtts.",
+        "POWER_LIMIT_INFO": "Den faktiska laddnings- eller urladdningseffekten kan vara lägre än konfigurerad, t.ex. på grund av gränser för växelriktaren, batteriet, nätinställningar eller skyddsfunktioner som nödkapacitetsreserven.",
+        "SMART_CHARGE": "Smart laddning",
+        "SMART_INFO": "Schemat laddar lagret till mål-laddningsnivån till den valda måltiden så kostnadseffektivt som möjligt.",
+        "SMART_TARIFF_REQUIRED": "Smart laddning kräver att aktiv laddning från nätet är aktiverad i lagringsinställningarna.",
+        "START": "Start",
+        "STOP": "Stopp",
+        "STORAGE_SETTINGS_LINK": "Gå till lagringsinställningar",
+        "TARGET_POWER": "Måleffekt",
+        "TYPE_MANUAL": "Manuell",
+        "TYPE_SMART": "Smart"
+    },
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Ladda från nätet",
+        "CHARGE_FROM_GRID_DESCRIPTION": "När elpriserna är låga laddas batteriet från nätet. Energin är tillgänglig senare när elen är dyrare.",
+        "DYNAMIC_TARIFF": "Dynamisk eltaxa",
+        "FEED_IN_AND_GRID": "Inmatning och nät",
+        "FEED_IN_OPTIMIZATION": "Hålla batterikapacitet tillgänglig för senare",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "Batteriet laddas senare eller avger energi i förväg. Detta lämnar utrymme för överskottsel när inmatning till nätet inte lönar sig eller produktionen annars skulle begränsas.",
+        "GRID_BUY_OPTIMIZATION": "Fördröjd urladdning",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "Lagrad energi sparas för tider med högre elpriser. Detta innebär att du behöver köpa mindre el från nätet vid dessa tidpunkter.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "Aktivera först fördröjd urladdning. Detta låter batteriet spara billig laddad el för dyrare tider.",
+        "GRID_OPTIMIZED_CHARGE": "Nätoptimerad laddning",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Jämn och skonsam laddning minskar inmatningstoppar och tiden som tillbringas fulladdad.",
+        "GRID_PERMISSION_REQUIRED": "Innan batteriet kan ladda från nätet måste du tillåta det i nätinställningarna."
+    }
+}

@@ -22,7 +22,6 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableSortedSet;
 import com.google.gson.JsonElement;
@@ -61,7 +60,7 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 
 	}
 
-	private final Logger log = LoggerFactory.getLogger(TimedataManagerImpl.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 
 	private List<String> _configTimedataIds;
 	private final List<Timedata> _rawTimedatas = new ArrayList<>();
@@ -125,12 +124,13 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 			Resolution resolution //
 	) throws OpenemsNamedException {
 
+		channels = removeInvalidChannels(channels);
 		final var resultData = this.queryTimestampedValues(channels,
 				(t, c) -> t.queryHistoricData(edgeId, fromDate, toDate, c, resolution));
 
 		if (resultData.isEmpty()) {
-			this.logWarn(this.log, "No timedata result for 'queryHistoricData' on Edge=" + edgeId + "; FromDate="
-					+ fromDate + "; ToDate=" + toDate + "; Channels=" + channels + "; Resolution=" + resolution);
+			this.log.warn("No timedata result for 'queryHistoricData' on Edge=" + edgeId + "; FromDate=" + fromDate
+					+ "; ToDate=" + toDate + "; Channels=" + channels + "; Resolution=" + resolution);
 			throw new OpenemsException("Unable to query historic data. Result is null");
 		}
 
@@ -151,13 +151,14 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 			Set<ChannelAddress> channels //
 	) throws OpenemsNamedException {
 
+		channels = removeInvalidChannels(channels);
 		final var resultData = this.querySingleValues(channels,
 				(t, c) -> t.queryHistoricEnergy(edgeId, fromDate, toDate, c));
 
 		if (resultData.isEmpty()) {
 			// no result
-			this.logWarn(this.log, "No timedata result for 'queryHistoricEnergy' on Edge=" + edgeId + "; FromDate="
-					+ fromDate + "; ToDate=" + toDate + "; Channels=" + channels);
+			this.log.warn("No timedata result for 'queryHistoricEnergy' on Edge=" + edgeId + "; FromDate=" + fromDate
+					+ "; ToDate=" + toDate + "; Channels=" + channels);
 			throw new OpenemsException("Unable to query historic data. Result is null");
 		}
 
@@ -179,13 +180,13 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 			Resolution resolution //
 	) throws OpenemsNamedException {
 
+		channels = removeInvalidChannels(channels);
 		final var resultData = this.queryTimestampedValues(channels,
 				(t, c) -> t.queryHistoricEnergyPerPeriod(edgeId, fromDate, toDate, c, resolution));
 
 		if (resultData.isEmpty()) {
-			this.logWarn(this.log,
-					"No timedata result for 'queryHistoricEnergyPerPeriod' on Edge=" + edgeId + "; FromDate=" + fromDate
-							+ "; ToDate=" + toDate + "; Channels=" + channels + "; Resolution=" + resolution);
+			this.log.warn("No timedata result for 'queryHistoricEnergyPerPeriod' on Edge=" + edgeId + "; FromDate="
+					+ fromDate + "; ToDate=" + toDate + "; Channels=" + channels + "; Resolution=" + resolution);
 			throw new OpenemsException("Unable to query historic energy per period. Result is null");
 		}
 
@@ -199,15 +200,22 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 			Set<ChannelAddress> channels //
 	) throws OpenemsNamedException {
 
+		channels = removeInvalidChannels(channels);
 		final var resultData = this.querySingleValues(channels, (t, c) -> t.queryFirstValueBefore(edgeId, date, c));
 
 		if (resultData.isEmpty()) {
-			this.logWarn(this.log, "No timedata result for 'queryFirstValueBefore' on Edge=" + edgeId + "; Date=" + date
+			this.log.warn("No timedata result for 'queryFirstValueBefore' on Edge=" + edgeId + "; Date=" + date
 					+ "; Channels=" + channels);
 			throw new OpenemsException("Unable to query first value before. Result is null");
 		}
 
 		return resultData;
+	}
+
+	private static Set<ChannelAddress> removeInvalidChannels(Set<ChannelAddress> channels) {
+		final var result = new HashSet<>(channels);
+		result.removeIf(channel -> "null".equals(channel.getComponentId()));
+		return result;
 	}
 
 	private SortedMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>> queryTimestampedValues(//
@@ -217,6 +225,9 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 
 		final var resultData = new TreeMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>>();
 		final var missingChannels = new HashSet<>(channels);
+		if (missingChannels.isEmpty()) {
+			return resultData;
+		}
 
 		OpenemsNamedException potentialError = null;
 		for (var result : this.iterateTimedataResults(t -> mapper.apply(t, missingChannels))) {
@@ -265,6 +276,9 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 
 		final var resultData = new TreeMap<ChannelAddress, JsonElement>();
 		final var missingChannels = new HashSet<>(channels);
+		if (missingChannels.isEmpty()) {
+			return resultData;
+		}
 
 		OpenemsNamedException potentialError = null;
 		for (var result : this.iterateTimedataResults(t -> mapper.apply(t, missingChannels))) {
@@ -328,7 +342,7 @@ public class TimedataManagerImpl extends AbstractOpenemsBackendComponent impleme
 			try {
 				method.accept(timedata, edgeId, data);
 			} catch (OpenemsException e) {
-				this.logWarn(this.log, "Timedata write failed for Edge=" + edgeId);
+				this.log.warn("Timedata write failed for Edge=" + edgeId);
 			}
 		}
 	}

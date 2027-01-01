@@ -41,12 +41,12 @@ public class WeatherForecastPersistenceService {
 	 */
 	public void startHourlyPersistenceJob() {
 		this.updateWeatherForecastChannels();
-		
+
 		if (this.scheduler != null) {
 			this.deactivateHourlyPersistenceJob();
 		}
 		this.scheduler = Executors.newSingleThreadScheduledExecutor();
-		
+
 		long initialDelay = this.computeInitialDelayToNextFullHour();
 		this.scheduler.scheduleAtFixedRate(//
 				this::updateWeatherForecastChannels, //
@@ -99,7 +99,7 @@ public class WeatherForecastPersistenceService {
 			throw new IllegalStateException("Daily weather forecast is null or empty");
 		}
 
-		var todayForecast = dailyForecast.get(0);
+		var todayForecast = dailyForecast.getFirst();
 		this.parent._setTodaysSunshineDuration(round(todayForecast.sunshineDuration()));
 		this.parent._setTodaysMinTemperature(round(todayForecast.minTemperature()));
 		this.parent._setTodaysMaxTemperature(round(todayForecast.maxTemperature()));

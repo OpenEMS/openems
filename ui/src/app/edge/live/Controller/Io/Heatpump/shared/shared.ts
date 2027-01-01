@@ -44,6 +44,7 @@ export namespace SharedControllerIoHeatpump {
     ): OeFormlyView<{ mode: HeatpumpMode }> => {
         return {
             title: translate.instant("MENU.SETTINGS"),
+            useCiFont: true,
             helpKey: "REDIRECT.CONTROLLER_IO_HEAT_PUMP_SG_READY",
             icon: { name: "settings-outline", color: "medium", size: "large" },
             lines: [
@@ -72,6 +73,7 @@ export namespace SharedControllerIoHeatpump {
     ): OeFormlyView<{ mode: HeatpumpMode }> => {
         return {
             title: translate.instant("GENERAL.BASE_MODE"),
+            useCiFont: true,
             helpKey: "REDIRECT.CONTROLLER_IO_HEAT_PUMP_SG_READY",
             icon: { name: "repeat-outline", color: "production", size: "large" },
             lines: [
@@ -81,7 +83,7 @@ export namespace SharedControllerIoHeatpump {
                         url: "icons/component/heatpump.svg",
                         width: 20,
                         height: 20,
-                        color: "var(--ion-color-heatpump-base)",
+                        color: "var(--ion-color-normal)",
                         style: {
                             maxWidth: "20rem",
                             justifySelf: "center",

@@ -7,11 +7,16 @@ Bundle-Description: Manager for connections from Backend Edge Applications
 -buildpath: \
 	${buildpath},\
 	io.openems.backend.common,\
+	io.openems.backend.luox,\
 	io.openems.backend.metrics.prometheus,\
 	io.openems.backend.oauthregistry,\
+	io.openems.backend.rabotcharge,\
 	io.openems.backend.tariff,\
 	io.openems.common,\
+	io.openems.common.bridge.http,\
 	io.openems.wrapper.Java-WebSocket,\
+	io.openems.wrapper.auth0-java-jwt,\
+	io.openems.wrapper.auth0-jwks-rsa,\
 	io.prometheus.metrics-config,\
 	io.prometheus.metrics-core,\
 	io.prometheus.metrics-exporter-common,\
@@ -21,4 +26,7 @@ Bundle-Description: Manager for connections from Backend Edge Applications
 	io.prometheus.metrics-model,\
 
 -testpath: \
-	${testpath}
+	${testpath},\
+	com.fasterxml.jackson.core.jackson-annotations,\
+	com.fasterxml.jackson.core.jackson-core,\
+	com.fasterxml.jackson.core.jackson-databind,\

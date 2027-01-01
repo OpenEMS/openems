@@ -10,12 +10,13 @@ import java.util.function.Consumer;
 
 import io.openems.common.exceptions.OpenemsRuntimeException;
 import io.openems.common.jscalendar.JSCalendar;
-import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.DummyComponentManager;
+import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.controller.evse.cluster.ControllerEvseClusterImpl;
 import io.openems.edge.controller.evse.cluster.DistributionStrategy;
+import io.openems.edge.controller.evse.single.ChargeSession;
 import io.openems.edge.controller.evse.single.CombinedAbilities;
 import io.openems.edge.controller.evse.single.ControllerEvseSingle;
 import io.openems.edge.controller.evse.single.ControllerEvseSingleImpl;
@@ -25,8 +26,8 @@ import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.controller.evse.single.Params;
 import io.openems.edge.controller.evse.single.PhaseSwitching;
 import io.openems.edge.controller.evse.single.Types.History;
-import io.openems.edge.controller.evse.single.Types.Payload;
 import io.openems.edge.controller.evse.test.DummyControllerEvseSingle;
+import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.evse.api.chargepoint.Profile.ChargePointAbilities;
 import io.openems.edge.evse.api.chargepoint.dummy.DummyEvseChargePoint;
@@ -129,7 +130,6 @@ public class TestUtils {
 		try {
 			final var test = new ControllerTest(ctrlSingle) //
 					.addReference("componentManager", new DummyComponentManager(clock)) //
-					.addReference("cm", new DummyConfigurationAdmin()) //
 					.addReference("chargePoint", chargePoint) //
 					.addReference("electricVehicle", electricVehicle) //
 					.activate(myConfig.build());
@@ -147,19 +147,25 @@ public class TestUtils {
 				.setCapacity(64000) //
 				.setSinglePhaseLimitInMilliAmpere(6000, 32000) //
 				.setThreePhaseLimitInMilliAmpere(6000, 16000); //
+		private final Clock clock;
 
 		private String ctrlSingleId = "ctrlEvseSingle0";
 		private String chargePointId = "evseChargePoint0";
 		private Mode mode = Mode.ZERO;
 		private Integer activePower = null;
-		private int sessionEnergy = 0;
+		private ChargeSession chargeSession;
 		private Integer sessionEnergyLimit = null;
 		private Long probableNextPhaseSwitchEpochSeconds = null;
 		private History history = new History();
 		private PhaseSwitching phaseSwitching = PhaseSwitching.DISABLE;
 		private Consumer<CombinedAbilities.Builder> combinedAbilitiesCallback;
-		private JSCalendar.Tasks<Payload> tasks = JSCalendar.Tasks.empty();
 		private EvseSingleState state;
+		private JSCalendar.Tasks<StoredUserEvent.GenericPayload> tasks;
+
+		public CtrlBuilder(Clock clock) {
+			this.clock = clock;
+			this.chargeSession = ChargeSession.create(clock);
+		}
 
 		public CtrlBuilder setCtrlSingleId(String ctrlSingleId) {
 			this.ctrlSingleId = ctrlSingleId;
@@ -181,8 +187,13 @@ public class TestUtils {
 			return this;
 		}
 
+		public CtrlBuilder setChargeSession(ChargeSession chargeSession) {
+			this.chargeSession = chargeSession;
+			return this;
+		}
+
 		public CtrlBuilder setSessionEnergy(int sessionEnergy) {
-			this.sessionEnergy = sessionEnergy;
+			this.chargeSession = ChargeSession.create(this.clock, sessionEnergy);
 			return this;
 		}
 
@@ -222,7 +233,7 @@ public class TestUtils {
 			return this;
 		}
 
-		public CtrlBuilder setTasks(JSCalendar.Tasks<Payload> tasks) {
+		public CtrlBuilder setTasks(JSCalendar.Tasks<StoredUserEvent.GenericPayload> tasks) {
 			this.tasks = tasks;
 			return this;
 		}
@@ -238,11 +249,19 @@ public class TestUtils {
 			if (this.combinedAbilitiesCallback != null) {
 				this.combinedAbilitiesCallback.accept(combinedAbilities);
 			}
+			final var builtCombinedAbilities = combinedAbilities.build();
+
+			var userEventManager = EvseUserEventManager.byTasks(this.tasks, this.clock,
+					new EvseUserEventManager.EvseState(builtCombinedAbilities.chargePointAbilities().isEvConnected(),
+							this.chargeSession));
+
 			var params = new Params(this.ctrlSingleId, this.chargePointId, this.mode, this.activePower,
-					this.sessionEnergy, this.sessionEnergyLimit, this.history, this.state, this.phaseSwitching,
-					combinedAbilities.build(), this.tasks);
+					this.chargeSession, this.sessionEnergyLimit, this.history, this.state, this.phaseSwitching,
+					builtCombinedAbilities, userEventManager);
+
 			var ctrl = new DummyControllerEvseSingle(this.ctrlSingleId) //
 					.withParams(params);
+
 			if (this.probableNextPhaseSwitchEpochSeconds != null) {
 				ctrl.channel(ControllerEvseSingle.ChannelId.PROBABLE_NEXT_PHASE_SWITCH_EPOCH_SECONDS)
 						.setNextValue(this.probableNextPhaseSwitchEpochSeconds);
@@ -253,10 +272,11 @@ public class TestUtils {
 
 	/**
 	 * Generates a {@link DummyControllerEvseSingle} via {@link CtrlBuilder}.
-	 * 
+	 *
+	 * @param clock the {@link Clock}
 	 * @return a new {@link CtrlBuilder}
 	 */
-	public static CtrlBuilder createSingleCtrl() {
-		return new CtrlBuilder();
+	public static CtrlBuilder createSingleCtrl(Clock clock) {
+		return new CtrlBuilder(clock);
 	}
 }

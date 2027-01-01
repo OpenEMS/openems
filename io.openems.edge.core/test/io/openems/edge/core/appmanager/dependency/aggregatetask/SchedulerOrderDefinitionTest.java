@@ -16,10 +16,10 @@ import org.junit.jupiter.api.Test;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderAggregateTaskImpl.SchedulerOrderDefinition;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration.SchedulerComponent;
 
-public class SchedulerOrderDefinitionTest {
+class SchedulerOrderDefinitionTest {
 
 	@Test
-	public void testOrderByFactoryId() {
+	void testOrderByFactoryId() {
 		final var order = new SchedulerOrderDefinition() //
 				.thenByFactoryId("1") //
 				.thenByFactoryId("2") //
@@ -49,7 +49,7 @@ public class SchedulerOrderDefinitionTest {
 	}
 
 	@Test
-	public void testOrderByCreatedAppId() {
+	void testOrderByCreatedAppId() {
 		final var order = new SchedulerOrderDefinition() //
 				.thenByCreatedAppId("1") //
 				.thenByCreatedAppId("2") //
@@ -79,7 +79,7 @@ public class SchedulerOrderDefinitionTest {
 	}
 
 	@Test
-	public void testOrderWithNestedOrder() {
+	void testOrderWithNestedOrder() {
 		final var order = new SchedulerOrderDefinition() //
 				.thenByFactoryId("1") //
 				.thenBy(new SchedulerOrderDefinition() //
@@ -110,7 +110,7 @@ public class SchedulerOrderDefinitionTest {
 	}
 
 	@Test
-	public void testOrderWithFilter() {
+	void testOrderWithFilter() {
 		final var order = new SchedulerOrderDefinition() //
 				.thenByFactoryId("1") //
 				.thenBy(new SchedulerOrderDefinition() //
@@ -142,7 +142,7 @@ public class SchedulerOrderDefinitionTest {
 	}
 
 	@Test
-	public void testOrderWithRest() {
+	void testOrderWithRest() {
 		final var order = new SchedulerOrderDefinition() //
 				.thenByFactoryId("1") //
 				.thenBy(new SchedulerOrderDefinition() //
@@ -180,7 +180,7 @@ public class SchedulerOrderDefinitionTest {
 	) {
 		if (items.size() == 1) {
 			final var set = setSupplier.get();
-			set.add(items.get(0));
+			set.add(items.getFirst());
 			onEachCombination.accept(set);
 			return;
 		}

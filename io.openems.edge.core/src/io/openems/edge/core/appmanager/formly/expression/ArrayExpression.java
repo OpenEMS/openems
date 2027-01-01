@@ -76,6 +76,17 @@ public record ArrayExpression(String array) {
 	}
 
 	/**
+	 * Creates a {@link BooleanExpression} which checks if the array contains the
+	 * given element.
+	 *
+	 * @param element the element to check for
+	 * @return the created {@link BooleanExpression}
+	 */
+	public BooleanExpression includes(Variable element) {
+		return new BooleanExpression(this.array() + ".includes(" + element.variable() + ")");
+	}
+
+	/**
 	 * Takes the n-Element of this array and returns it as a {@link Variable}.
 	 * 
 	 * @param index the index of the element

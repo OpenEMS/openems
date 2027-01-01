@@ -110,6 +110,12 @@ class TestTranslations {
 					.addProperty("FIXED_ELECTRICITY_TARIFF", 0.0) //
 					.addProperty("GERMAN_DSO", GermanDSO.BAYERNWERK) //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridBuyTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_BUY_PRICE", 30.0) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.fixedGridSellTariff(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("FIXED_GRID_SELL_PRICE", 8.0) //
+					.build()));
 			this.apps.add(new TestTranslation(Apps.luoxEnergy(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.awattarHourly(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.entsoE(t), true, JsonUtils.buildJsonObject() //
@@ -161,6 +167,7 @@ class TestTranslations {
 							"https://push.clever-pv.com/api/v1/first-id/electricMeters/fenecon/"
 									+ "second-id?code=code") //
 					.build()));
+			this.apps.add(new TestTranslation(Apps.ortsnetzAuslastung(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadOnly(t), true, new JsonObject()));
 			this.apps.add(new TestTranslation(Apps.modbusTcpApiReadWrite(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("API_TIMEOUT", 60) //
@@ -183,6 +190,7 @@ class TestTranslations {
 					.addProperty("PLACE_NAME", "") //
 					.addProperty("GRID_FEED_IN_LIMITATION_TYPE", GridFeedInLimitationType.NO_LIMITATION) //
 					.addProperty("MAXIMUM_GRID_FEED_IN_LIMIT", 0) //
+					.addProperty("INSTALLED_PV_PEAK_POWER", 120_000) //
 					.addProperty("POSTCODE", "12345") //
 					.addProperty("LATITUDE", -1) //
 					.addProperty("LONGITUDE", -1) //
@@ -234,6 +242,10 @@ class TestTranslations {
 					.build()));
 			this.apps.add(new TestTranslation(Apps.thresholdControl(t), true, JsonUtils.buildJsonObject() //
 					.add("OUTPUT_CHANNELS", JsonUtils.buildJsonArray().add("io0/Relay1").build()) //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.braiinsOsDiy(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("IP", "192.168.178.100") //
+					.addProperty("USERNAME", "root") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.shellyMeterDiy(t), true, JsonUtils.buildJsonObject() //
 					.add("DEVICE", JsonUtils.buildJsonObject() //
@@ -330,6 +342,9 @@ class TestTranslations {
 			this.apps.add(new TestTranslation(Apps.limiter14a(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("ESS_ID", "ess0") //
 					.addProperty("INPUT_CHANNEL_ADDRESS", "io0/Relay1") //
+					.build()));
+			this.apps.add(new TestTranslation(Apps.essSingle(t), true, JsonUtils.buildJsonObject() //
+					.addProperty("ESS_ID", "ess0") //
 					.build()));
 			this.apps.add(new TestTranslation(Apps.heatMyPv(t), true, JsonUtils.buildJsonObject() //
 					.addProperty("IP", "192.168.178.152") //

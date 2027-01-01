@@ -1,15 +1,15 @@
 package io.openems.edge.evse.api.chargepoint.dummy;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.types.MeterType;
 
-public class DummyEvseChargePointTest {
+class DummyEvseChargePointTest {
 
 	@Test
-	public void test() {
+	void test() {
 		var sut = new DummyEvseChargePoint("evseChargePoint0") //
 				.withIsReadOnly(true);
 		assertEquals(MeterType.CONSUMPTION_METERED, sut.getMeterType());

@@ -42,7 +42,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.google.gson.JsonArray;
@@ -55,7 +54,9 @@ import io.openems.backend.authentication.api.model.PasswordAuthenticationResult;
 import io.openems.backend.common.alerting.OfflineEdgeAlertingSetting;
 import io.openems.backend.common.alerting.SumStateAlertingSetting;
 import io.openems.backend.common.alerting.UserAlertingSettings;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.edge.jsonrpc.UpdateMetadataCache;
+import io.openems.backend.common.jsonrpc.request.SubmitSetupProtocolRequest;
 import io.openems.backend.common.mail.MailContext;
 import io.openems.backend.common.mail.Mailer;
 import io.openems.backend.common.mail.SendMailException;
@@ -66,6 +67,7 @@ import io.openems.backend.common.metadata.EdgeHandler;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.backend.metadata.odoo.odoo.FieldValue;
+import io.openems.backend.metadata.odoo.odoo.OdooException;
 import io.openems.backend.metadata.odoo.odoo.OdooHandler;
 import io.openems.backend.metadata.odoo.odoo.OdooUserRole;
 import io.openems.backend.metadata.odoo.odoo.OdooUtils;
@@ -109,7 +111,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	public static final String ODOO_SETUP_PROTOCOL_EDGE_FIELD = "device_id";
 	public static final int EXPECTED_NUMBER_OF_EDGES = 1_000;
 
-	private final Logger log = LoggerFactory.getLogger(MetadataOdoo.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 	private final EdgeCache edgeCache;
 	private final OdooEdgeHandler edgeHandler = new OdooEdgeHandler(this);
 	/** Maps User-ID to {@link User}. */
@@ -122,13 +124,13 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	private DebugExecutor refreshTokenExecutor;
 	private final ConcurrentHashMap<String, Boolean> pendingEdgeConfigIds = new ConcurrentHashMap<>();
 
-	private DebugExecutor requestExecutor;
+	protected DebugExecutor requestExecutor;
 
 	@Reference
 	private EventAdmin eventAdmin;
 
 	@Reference
-	private OpenemsBackendOem oem;
+	protected OpenemsBackendOem oem;
 
 	protected OdooHandler odooHandler = null;
 	protected PostgresHandler postgresHandler = null;
@@ -147,7 +149,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 	@Activate
 	private void activate(Config config, ComponentContext context) throws SQLException {
-		this.logInfo(this.log, "Activate. " //
+		this.log.info("Activate. " //
 				+ "Odoo [" + config.odooHost() + ":" + config.odooPort() + ";PW "
 				+ (config.odooPassword() != null ? "ok" : "NOT_SET") + "] " //
 				+ "Postgres [" + config.pgHost() + ":" + config.pgPort() + ";PW "
@@ -174,7 +176,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 		this.odooHandler = new OdooHandler(this, this.edgeCache, config, //
 				this.refreshTokenExecutor, this.requestExecutor);
 
-		this.postgresHandler = new PostgresHandler(this, this.edgeCache, config, () -> {
+		this.postgresHandler = new PostgresHandler(this.edgeCache, config, () -> {
 			this.setInitialized();
 		});
 
@@ -187,7 +189,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 	@Deactivate
 	private void deactivate() {
-		this.logInfo(this.log, "Deactivate");
+		this.log.info("Deactivate");
 		shutdownAndAwaitTermination(this.eventExecutor, 5);
 		shutdownAndAwaitTermination(this.requestExecutor, 5);
 		shutdownAndAwaitTermination(this.refreshTokenExecutor, 5);
@@ -214,7 +216,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 			return this.authenticate(session).thenApply(user -> {
 				return new PasswordAuthenticationResult(user.getId(), user.getName(), session);
 			});
-		} catch (OpenemsNamedException e) {
+		} catch (Exception e) {
 			return CompletableFuture.failedFuture(e);
 		}
 	}
@@ -316,21 +318,6 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	}
 
 	@Override
-	public void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
-	}
-
-	@Override
-	public void logWarn(Logger log, String message) {
-		super.logWarn(log, message);
-	}
-
-	@Override
-	public void logError(Logger log, String message) {
-		super.logError(log, message);
-	}
-
-	@Override
 	public void addEdgeToUser(User user, Edge edge) throws OpenemsNamedException {
 		this.odooHandler.assignEdgeToUser(user, (MyEdge) edge, OdooUserRole.INSTALLER);
 		this.setRole(user, edge.getId(), Role.INSTALLER);
@@ -345,8 +332,8 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	public void setUserInformation(User user, JsonObject jsonObject) throws OpenemsNamedException {
 		try {
 			this.odooHandler.setUserInformation(user, jsonObject);
-		} catch (OpenemsNamedException e) {
-			if (e.getMessage().contains("cannot marshal None unless allow_none is enabled")) {
+		} catch (OdooException.OdooRpcRemoteProcessingException e) {
+			if (e.odooMessage.contains("cannot marshal None unless allow_none is enabled")) {
 				return;
 			}
 			throw e;
@@ -355,12 +342,20 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 	@Override
 	public byte[] getSetupProtocol(User user, int setupProtocolId) throws OpenemsNamedException {
+		final var edgeId = this.odooHandler.getEdgeIdForSetupProtocol(setupProtocolId);
+		this.assertRoleIsAtLeast(user, edgeId, Role.OWNER, "getSetupProtocol");
 		return this.odooHandler.getOdooSetupProtocolReport(setupProtocolId);
 	}
 
 	@Override
 	public JsonObject getSetupProtocolData(User user, String edgeId) throws OpenemsNamedException {
 		return this.odooHandler.getSetupProtocolData(user, edgeId);
+	}
+
+	@Override
+	public void assertCanSubmitSetupProtocol(User user, JsonObject jsonObject) throws OpenemsNamedException {
+		final var edgeId = getAsString(getAsJsonObject(jsonObject, ODOO_EDGE_NAME), "id");
+		this.assertRoleIsAtLeast(user, edgeId, Role.INSTALLER, SubmitSetupProtocolRequest.METHOD);
 	}
 
 	@Override
@@ -392,25 +387,22 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 		try {
 			this.odooHandler.registerUser(jsonObject, role, oem);
-		} catch (OpenemsNamedException e) {
-			// TODO remove this workaround when Odoo is fixed
-			if (!(e.getMessage().contains("Unable to write to Odoo") && e.getMessage().contains("res.partner"))) {
-				throw e;
+		} catch (OdooException.OdooRpcRemoteProcessingException ex) {
+			// TODO remove this workaround when Odoo is fixed - the error hadn't occurred
+			// between 2026-11-26 and 2026-12-03, so probably it's fixed
+			if (ex.odooMessage.contains("res.partner")) {
+				this.log.error("[ODOO_INTERNAL_ERROR] Unable to register user: {}. Retrying... {}", //
+						ex.getMessage(), JsonUtils.sanitize(jsonObject), ex);
+				try {
+					Thread.sleep(5_000);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					throw new RuntimeException(e);
+				}
+				this.odooHandler.registerUser(jsonObject, role, oem);
+			} else {
+				throw ex;
 			}
-			// Hide password before logging (see JsonrpcUtils.simplifyJsonrpcMessage)
-			final var logJson = jsonObject.deepCopy();
-			if (logJson.has("password")) {
-				logJson.addProperty("password", "HIDDEN");
-			}
-			this.log.error("[ODOO_INTERNAL_ERROR] Unable to register user: {}. Retrying... {}", //
-					e.getMessage(), logJson, e);
-			try {
-				Thread.sleep(5_000);
-			} catch (InterruptedException ex) {
-				Thread.currentThread().interrupt();
-				throw new RuntimeException(ex);
-			}
-			this.odooHandler.registerUser(jsonObject, role, oem);
 		}
 	}
 
@@ -473,9 +465,9 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 			// Set Producttype in Odoo/Postgres
 			this.eventExecutor.submit("OnSetProducttype", () -> {
 				this.postgresHandler.edge.updateProductType(edge.getOdooId(), producttype);
-			}).whenComplete((r, t) -> {
+			}).whenComplete((_, t) -> {
 				if (t != null) {
-					this.logWarn(this.log, "Edge [" + edge.getId() + "] " //
+					this.log.warn("Edge [" + edge.getId() + "] " //
 							+ "Unable to insert update Product Type: " + t.getMessage());
 				}
 			});
@@ -488,9 +480,9 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 		this.eventExecutor.submit("LogGenericSystemLog", () -> {
 			final var edge = (MyEdge) this.getEdgeOrError(systemLog.edgeId());
 			this.postgresHandler.edge.insertGenericSystemLog(edge.getOdooId(), systemLog);
-		}).whenComplete((r, t) -> {
+		}).whenComplete((_, t) -> {
 			if (t != null) {
-				this.logWarn(this.log, "Unable to insert " + t.getMessage());
+				this.log.warn("Unable to insert " + t.getMessage());
 			}
 		});
 	}
@@ -500,8 +492,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 		if (this.pendingEdgeConfigIds.putIfAbsent(edge.getId(), Boolean.TRUE) != null) {
 			// A task for this Edge-ID is already scheduled
 			// TODO it would be better to drop the old task and not the new one
-			this.logWarn(this.log,
-					"Edge [" + edge.getId() + "]. Update config ignored: another task is already scheduled");
+			this.log.warn("Edge [" + edge.getId() + "]. Update config ignored: another task is already scheduled");
 			return;
 		}
 
@@ -514,7 +505,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 			} catch (OpenemsNamedException e) {
 				oldConfig = EdgeConfig.empty();
-				this.logWarn(this.log, "Edge [" + edge.getId() + "]. " + e.getMessage());
+				this.log.warn("Edge [" + edge.getId() + "]. " + e.getMessage());
 			}
 
 			var diff = EdgeConfigDiff.diff(newConfig, oldConfig);
@@ -522,22 +513,22 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 				// Update "EdgeConfigUpdate"
 				var diffString = diff.toString();
 				if (!diffString.isBlank()) {
-					this.logInfo(this.log, "Edge [" + edge.getId() + "]. Update config: " + diff.toString());
+					this.log.info("Edge [" + edge.getId() + "]. Update config: " + diff.toString());
 				}
 
 				try {
 					this.postgresHandler.edge.insertEdgeConfigUpdate(edge.getOdooId(), diff);
 				} catch (SQLException | OpenemsNamedException e) {
-					this.logWarn(this.log, "Edge [" + edge.getId() + "] " //
+					this.log.warn("Edge [" + edge.getId() + "] " //
 							+ "Unable to insert EdgeConfigUpdate: " + e.getMessage());
 				}
 			}
 
-			// Always update EdgeConfig, because it also updates "openems_config_components"
+			// Always update EdgeConfig in the database
 			try {
 				this.postgresHandler.edge.updateEdgeConfig(edge.getOdooId(), newConfig);
 			} catch (SQLException | OpenemsNamedException e) {
-				this.logWarn(this.log, "Edge [" + edge.getId() + "] " //
+				this.log.warn("Edge [" + edge.getId() + "] " //
 						+ "Unable to insert EdgeConfigUpdate: " + e.getMessage());
 			}
 
@@ -546,10 +537,10 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 					.addArg(Edge.Events.OnUpdateConfig.OLD_CONFIG, oldConfig) //
 					.addArg(Edge.Events.OnUpdateConfig.NEW_CONFIG, newConfig) //
 					.send();
-		}).whenComplete((r, t) -> {
+		}).whenComplete((_, t) -> {
 			this.pendingEdgeConfigIds.remove(edge.getId());
 			if (t != null) {
-				this.logWarn(this.log, "Unable to SetConfig " + t.getMessage());
+				this.log.warn("Unable to SetConfig " + t.getMessage());
 			}
 		});
 	}
@@ -684,6 +675,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 			"App.Cloud.Clever-PV", //
 			"App.Prediction.Weather", //
 			"App.Meter.Shelly", //
+			"App.LoadControl.BraiinsOs", //
 			"App.Evse.ElectricVehicle.Generic", //
 			"App.Tariff.Manual.EEG2025.GridSell" //
 	);
@@ -748,7 +740,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 						this.setRole(user, metadata.id(), metadata.role());
 						resultMetadata.add(metadata);
 					} catch (OpenemsNamedException e) {
-						this.logWarn(this.log,
+						this.log.warn(
 								"Unable to read EdgeMetadata for [" + jElement.toString() + "]: " + e.getMessage());
 						lastException = e;
 					}
@@ -765,7 +757,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 
 	@Override
 	public Role getUserRole(User user, String edgeId) {
-		final var userRoles = this.userRoles.computeIfAbsent(user.getId(), (userId) -> new ConcurrentHashMap<>());
+		final var userRoles = this.userRoles.computeIfAbsent(user.getId(), (_) -> new ConcurrentHashMap<>());
 
 		return userRoles.computeIfAbsent(edgeId, t -> {
 			try {
@@ -779,7 +771,7 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	}
 
 	private void setRole(User user, String edgeId, Role role) {
-		final var userRoles = this.userRoles.computeIfAbsent(user.getId(), (userId) -> new ConcurrentHashMap<>());
+		final var userRoles = this.userRoles.computeIfAbsent(user.getId(), (_) -> new ConcurrentHashMap<>());
 
 		userRoles.put(edgeId, role);
 	}
@@ -887,7 +879,10 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 		// TODO create detailed debug metrics for each pool
 		final var executorMetrics = new HashMap<>(eventExecutorMetrics);
 		requestExecutorMetrics.forEach((key, value) -> {
-			executorMetrics.compute(key, (t, u) -> u == null ? value : value + u);
+			executorMetrics.compute(key, //
+					(_, u) -> u == null //
+							? value
+							: value + u);
 		});
 
 		return executorMetrics.entrySet().stream() //
@@ -900,6 +895,10 @@ public class MetadataOdoo extends AbstractMetadata implements AppCenterMetadata,
 	@Override
 	public UpdateMetadataCache.Notification generateUpdateMetadataCacheNotification() {
 		return this.edgeCache.generateUpdateMetadataCacheNotification();
+	}
+
+	public DebugMode getDebugMode() {
+		return this.debugMode;
 	}
 
 }

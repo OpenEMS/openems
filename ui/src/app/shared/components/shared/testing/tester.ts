@@ -4,16 +4,17 @@ import { ChartDataset } from "chart.js";
 import { QueryHistoricTimeseriesDataResponse } from "src/app/shared/jsonrpc/response/queryHistoricTimeseriesDataResponse";
 import { QueryHistoricTimeseriesEnergyPerPeriodResponse } from "src/app/shared/jsonrpc/response/queryHistoricTimeseriesEnergyPerPeriodResponse";
 import { CurrentData, EdgeConfig } from "src/app/shared/shared";
+import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { ObjectUtils } from "src/app/shared/utils/object/object-utils";
 import { HistoryUtils, YAxisType } from "src/app/shared/utils/utils";
-
 import { AbstractHistoryChart } from "../../chart/abstracthistorychart";
 import { XAxisType } from "../../chart/chart.constants";
 import { ButtonLabel } from "../../modal/modal-button/modal-button";
 import { TextIndentation } from "../../modal/modal-line/modal-line";
 import { OeImageComponent } from "../../oe-img/oe-img";
+import { Stat } from "../../stats/stats";
 import { Converter } from "../converter";
 import { OeFormlyField, OeFormlyView } from "../oe-formly-component";
 import { OeTester } from "./common";
@@ -157,6 +158,24 @@ export class OeFormlyViewTester {
                 };
             }
 
+            case "name-line": {
+                return {
+                    type: field.type,
+                    name: field.name,
+                };
+            }
+
+            case "card-line": {
+                return {
+                    type: field.type,
+                    text: field.text,
+                    html: field.html,
+                    icon: field.icon,
+                    cardStyle: field.cardStyle,
+                    link: field.link,
+                };
+            }
+
             /** OeFormlyField.SvgLine */
             case "image-line": {
                 return {
@@ -176,6 +195,12 @@ export class OeFormlyViewTester {
                 return {
                     type: field.type,
                     component: field.component.name,
+                };
+            }
+            case "stats-line": {
+                return {
+                    type: field.type,
+                    stats: field.stats,
                 };
             }
             case "reorder-group-line": {
@@ -253,12 +278,15 @@ export class OeFormlyViewTester {
         const rawValue = field.channel && field.channel in context ? context[field.channel] : null;
 
         // Apply filter
-        if (field.filter && field.filter(rawValue) === false) {
+        if (field.filter && field.filter(rawValue as number | null) === false) {
             return null;
         }
 
         // Apply converter
-        const value = field.converter ? field.converter(rawValue) : rawValue === null ? null : "" + rawValue;
+        let value: string | null = rawValue === null ? null : "" + rawValue;
+        if (field.converter) {
+            value = field.converter(rawValue as number | null);
+        }
 
         return {
             rawValue: rawValue,
@@ -336,7 +364,7 @@ export class OeChartTester {
             chartType,
             testContext,
             channels,
-            testContext.translate.currentLang,
+            testContext.translate.getCurrentLang() ?? Language.DEFAULT.key,
             config,
             configuration.datasets,
             xAxisScalingType,
@@ -457,12 +485,12 @@ export class OeChartTester {
 }
 
 export namespace OeFormlyViewTester {
-    export type Context = { [id: string]: number | null };
+    export type Context = { [id: string]: number | string | null };
 
-    export type ChannelValue = { rawValue: number | null; value: string | null };
+    export type ChannelValue = { rawValue: number | string | null; value: string | null };
 
     export type ChannelsValue = {
-        rawValues: (number | null)[];
+        rawValues: (number | string | null)[];
         value: string | null;
         currentData: CurrentData;
     };
@@ -474,6 +502,8 @@ export namespace OeFormlyViewTester {
 
     export type Field =
         | Field.InfoLine
+        | Field.CardLine
+        | Field.NameLine
         | Field.Item
         | Field.ChannelLine
         | Field.ChildrenLine
@@ -484,10 +514,17 @@ export namespace OeFormlyViewTester {
         | Field.RadioButtonsFromFormControlLine
         | Field.ImageLine
         | Field.ComponentLine
+        | Field.StatsLine
         | Field.ReorderGroupLine
         | Field.InputLine;
 
     export namespace Field {
+        export type CardLine = OeFormlyField.CardLine;
+        export type NameLine = {
+            type: "name-line";
+            name: OeFormlyField.NameLine["name"];
+        };
+
         export type InfoLine = {
             type: "info-line";
             name: OeFormlyField.InfoLine["name"];
@@ -551,6 +588,10 @@ export namespace OeFormlyViewTester {
             component: string;
             inputs?: Record<string, unknown>;
         };
+        export type StatsLine = {
+            type: "stats-line";
+            stats: Stat[];
+        };
         export type ReorderGroupLine = {
             type: "reorder-group-line";
             controlName: string;
@@ -571,7 +612,7 @@ export namespace OeFormlyViewTester {
         // Apply filter
         if (field.filter && field.channel) {
             const rawValues = field.channel.toString() in context ? context[field.channel.toString()] : null;
-            const isVisible = field.filter(rawValues) ?? null;
+            const isVisible = field.filter(rawValues as number | null) ?? null;
 
             if (isVisible == false) {
                 return null;
@@ -579,15 +620,11 @@ export namespace OeFormlyViewTester {
         }
 
         let value: string | null = null;
-        let rawValue: number | null = null;
+        let rawValue: number | string | null = null;
 
         if (typeof field.name == "object") {
-            rawValue =
-                typeof field.name == "object"
-                    ? field.name.channel.toString() in context
-                        ? context[field.name.channel.toString()]
-                        : null
-                    : null;
+            const channelKey = field.name.channel.toString();
+            rawValue = channelKey in context ? context[channelKey] : null;
             value = field.name.converter(rawValue);
         }
 
@@ -617,7 +654,10 @@ export namespace OeFormlyViewTester {
         }
 
         // Apply converter
-        const value = field.value ? field.value(currentData) : rawValues === null ? null : "";
+        let value: string | null = rawValues === null ? null : "";
+        if (field.value) {
+            value = field.value(currentData);
+        }
 
         return {
             rawValues: rawValues,

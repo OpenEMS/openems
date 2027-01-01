@@ -3,7 +3,6 @@ import { CommonModule } from "@angular/common";
 import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnChanges, SimpleChanges } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { Chart, ChartDataset, LegendItem, LineControllerDatasetOptions, TooltipItem } from "chart.js";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
@@ -33,7 +32,6 @@ Chart.register(ChartConstants.Plugins.SYNC_CHARTS());
         BaseChartDirective,
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,
@@ -86,7 +84,7 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         this.labels = this.data.getLabels24h();
         this.errorResponse = null;
         this.loading = true;
-        this.chartType = "line";
+        this.chartType = this.getScheduleChartType();
 
         this.options.scales.x = {
             type: "time",
@@ -101,6 +99,7 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         };
 
         this.options.scales[ChartAxis.LEFT] = {
+            position: "left",
             grid: {
                 display: false,
             },
@@ -152,9 +151,17 @@ export abstract class ScheduleChartComponent extends AbstractHistoryChart implem
         }
         this.options.plugins.tooltip.filter = (item, _index, items) => item.datasetIndex === items.at(-1)?.datasetIndex;
 
+        this.configureScheduleChartOptions();
+
         this.stopSpinner();
         this.loading = false;
     }
+
+    protected getScheduleChartType(): "line" | "bar" {
+        return "line";
+    }
+
+    protected configureScheduleChartOptions(): void {}
 
     protected fillDatasets(): ChartDataset[] {
         const buildConf = this.buildDatasets();
@@ -325,7 +332,7 @@ export namespace ScheduleChartComponent {
     /** Tooltip for values in currency per kWh. */
     export function tooltipCurrency(config: EdgeConfig): (item: TooltipItem<any>) => string {
         const meta = config.getComponentSafely("_meta");
-        const currency = config.getPropertyFromComponent<string>(meta, "currency");
+        const currency = config.getPropertyFromComponent<Currency.Code>(meta, "currency");
         const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
 
         return (item: TooltipItem<any>) =>

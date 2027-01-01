@@ -18,10 +18,10 @@ import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.UpdateAppInstance;
 import io.openems.edge.core.appmanager.validator.ValidatorConfig;
 
-public class InstallationTest {
+class InstallationTest {
 
 	@Test
-	public void testIncompatibleAppInstallation() throws Exception {
+	void testIncompatibleAppInstallation() throws Exception {
 		final var dummyApp = DummyApp.create() //
 				.setValidatorConfig(ValidatorConfig.create() //
 						.setCompatibleCheckableConfigs(DummyValidator.testCheckable(() -> false)) //
@@ -42,7 +42,7 @@ public class InstallationTest {
 	}
 
 	@Test
-	public void testCompatibleAppInstallation() throws Exception {
+	void testCompatibleAppInstallation() throws Exception {
 		final var dummyApp = DummyApp.create() //
 				.setValidatorConfig(ValidatorConfig.create() //
 						.setCompatibleCheckableConfigs(DummyValidator.testCheckable(() -> true)) //
@@ -59,7 +59,7 @@ public class InstallationTest {
 	}
 
 	@Test
-	public void testNotInstallableAppInstallation() throws Exception {
+	void testNotInstallableAppInstallation() throws Exception {
 		final var dummyApp = DummyApp.create() //
 				.setValidatorConfig(ValidatorConfig.create() //
 						.setInstallableCheckableConfigs(DummyValidator.testCheckable(() -> false)).build())
@@ -79,7 +79,7 @@ public class InstallationTest {
 	}
 
 	@Test
-	public void testInstallableAppInstallation() throws Exception {
+	void testInstallableAppInstallation() throws Exception {
 		final var dummyApp = DummyApp.create() //
 				.setValidatorConfig(ValidatorConfig.create() //
 						.setInstallableCheckableConfigs(DummyValidator.testCheckable(() -> true)) //
@@ -96,9 +96,9 @@ public class InstallationTest {
 	}
 
 	@Test
-	public void testAppInstallationWithExceptionalConfiguration() throws Exception {
+	void testAppInstallationWithExceptionalConfiguration() throws Exception {
 		final var dummyApp = DummyApp.create() //
-				.setConfiguration((t, p, l) -> {
+				.setConfiguration((_, _, _) -> {
 					throw new OpenemsException("Configuration error");
 				}) //
 				.build();
@@ -117,9 +117,9 @@ public class InstallationTest {
 	}
 
 	@Test
-	public void testAppUpdateWithExceptionalConfiguration() throws Exception {
+	void testAppUpdateWithExceptionalConfiguration() throws Exception {
 		final var dummyApp = DummyApp.create() //
-				.setConfiguration((t, p, l) -> {
+				.setConfiguration((t, _, _) -> {
 					return switch (t) {
 					case UPDATE -> throw new OpenemsException("Configuration error");
 					default -> AppConfiguration.empty();
@@ -153,7 +153,7 @@ public class InstallationTest {
 			final OpenemsApp app, //
 			final ThrowingBiConsumer<AppManagerTestBundle, OpenemsApp, Exception> test //
 	) throws Exception {
-		final var appManagerTestBundle = new AppManagerTestBundle(null, null, t -> {
+		final var appManagerTestBundle = new AppManagerTestBundle(null, null, _ -> {
 			return ImmutableList.of(app);
 		}, null, new PseudoComponentManagerFactory());
 

@@ -1,14 +1,28 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, Injector, runInInjectionContext } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
 import { EnergyScheduler } from "src/app/shared/components/edge/config-components/energy/energy";
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
+import { MetaComponent } from "src/app/shared/components/edge/config-components/meta/meta";
+import { OneTasksComponent } from "src/app/shared/components/schedule/one-tasks/one-tasks";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
 import { Converter } from "src/app/shared/components/shared/converter";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { AbstractFormlyComponent, OeFormlyField, OeFormlyView, } from "src/app/shared/components/shared/oe-formly-component";
-import { ChannelAddress, ChartConstants, Currency, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { ChannelAddress, ChartConstants, Edge, EdgeConfig, Service } from "src/app/shared/shared";
+import { Language } from "src/app/shared/type/language";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { TimeLineChartComponent } from "../../../../../shared/components/chart/timeline-chart/timeline-chart";
 import { LiveDataService } from "../../../livedataservice";
+import { GridLimitPayload } from "../settings/buy-limit/grid-limit-payload";
+import cs from "../settings/buy-limit/i18n/cs.json";
+import de from "../settings/buy-limit/i18n/de.json";
+import en from "../settings/buy-limit/i18n/en.json";
+import es from "../settings/buy-limit/i18n/es.json";
+import fr from "../settings/buy-limit/i18n/fr.json";
+import ja from "../settings/buy-limit/i18n/ja.json";
+import lt from "../settings/buy-limit/i18n/lt.json";
+import nl from "../settings/buy-limit/i18n/nl.json";
+import sv from "../settings/buy-limit/i18n/sv.json";
 import { SharedGrid } from "../shared/shared";
 import { GridBuySellChartComponent } from "./chart/buy-sell-chart";
 import { GridBuyPriceChartComponent } from "./chart/price-buy-price-chart";
@@ -23,19 +37,26 @@ import { GridSellPriceChartComponent } from "./chart/price-sell-price-chart";
 })
 export class CommonGridHomeComponent extends AbstractFormlyComponent {
     protected override formlyWrapper: "formly-field-modal" | "formly-field-navigation" = "formly-field-navigation";
+    constructor() {
+        super();
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
+            for (const { lang, translation, shouldMerge } of translations) {
+                this.translate.setTranslation(lang, translation, shouldMerge);
+            }
+        });
+    }
 
     public static async getFormlyGeneralView(
-        translate: TranslateService,
-        service: Service,
         edge: Edge,
         config: EdgeConfig,
         energyScheduler: EnergyScheduler,
+        injector: Injector,
     ): Promise<OeFormlyView> {
-        await energyScheduler?.updateSchedule(edge, service.websocket);
+        const service = injector.get(Service);
+        const translate = injector.get(TranslateService);
+        await energyScheduler?.updateSchedule(edge, service.websocket, injector);
 
-        const meta = config.getComponentSafely("_meta");
-        const currency = config.getPropertyFromComponent<string>(meta, "currency");
-        const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
+        const currency = new MetaComponent(config).getCurrency();
 
         const view = SharedGrid.getFormlyView(config, edge.role, translate);
         if (energyScheduler.schedule !== GetSchedule.Response.empty) {
@@ -66,7 +87,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                     type: "component-line",
                     component: GridBuySellChartComponent,
                     inputs: {
-                        edge: edge,
+                        edge,
                         refresh: false,
                         data: energyScheduler.schedule,
                     },
@@ -79,7 +100,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "channel-line",
                         name: translate.instant("GENERAL.GRID_BUY_PRICE"),
                         channel: new ChannelAddress("_sum", "GridBuyPrice").toString(),
-                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currencyLabel),
+                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currency),
                         style: {
                             name: { fontSize: "large" },
                             value: { fontSize: "large" },
@@ -90,7 +111,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "component-line",
                         component: GridBuyPriceChartComponent,
                         inputs: {
-                            edge: edge,
+                            edge,
                             refresh: false,
                             data: energyScheduler.schedule,
                         },
@@ -104,7 +125,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "channel-line",
                         name: translate.instant("GENERAL.GRID_SELL_PRICE"),
                         channel: new ChannelAddress("_sum", "GridSellPrice").toString(),
-                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currencyLabel),
+                        converter: Converter.CURRENCY_PER_MWH_TO_KWH(currency),
                         style: {
                             name: { fontSize: "large" },
                             value: { fontSize: "large" },
@@ -115,7 +136,7 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
                         type: "component-line",
                         component: GridSellPriceChartComponent,
                         inputs: {
-                            edge: edge,
+                            edge,
                             refresh: false,
                             data: energyScheduler.schedule,
                         },
@@ -140,6 +161,20 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
             view.lines.unshift(...lines);
         }
 
+        const oneTasks: OeFormlyField = {
+            type: "component-line",
+            component: OneTasksComponent,
+            inputs: {
+                componentId: "_meta",
+                payloadFactory: runInInjectionContext(
+                    injector,
+                    () => new SinglePayloadFactory(() => new GridLimitPayload(), "Manual"),
+                ),
+            },
+        };
+
+        view.lines.push(oneTasks);
+
         return view;
     }
 
@@ -148,9 +183,9 @@ export class CommonGridHomeComponent extends AbstractFormlyComponent {
         const config = edge.getCurrentConfig();
         AssertionUtils.assertIsDefined(config);
 
-        const energy = new EnergyScheduler(config);
+        const energy = new EnergyScheduler(config, edge);
 
-        return await CommonGridHomeComponent.getFormlyGeneralView(this.translate, this.service, edge, config, energy);
+        return await CommonGridHomeComponent.getFormlyGeneralView(edge, config, energy, this.injector);
     }
 }
 
@@ -167,14 +202,14 @@ export const GRID_BUY_OR_SELL =
                     ChartConstants.Colors.BLUE_GREY,
                     translate.instant("GENERAL.GRID_BUY_ADVANCED"),
                 );
-            } else if (value < 0) {
+            }
+            if (value < 0) {
                 return displayText(
                     Converter.POWER_IN_KILO_WATT(Math.abs(value)),
                     ChartConstants.Colors.PURPLE,
                     translate.instant("GENERAL.GRID_SELL_ADVANCED"),
                 );
-            } else {
-                return Converter.POWER_IN_KILO_WATT(value);
             }
+            return Converter.POWER_IN_KILO_WATT(value);
         });
     };

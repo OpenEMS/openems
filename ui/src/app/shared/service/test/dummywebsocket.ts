@@ -8,7 +8,7 @@ export class DummyWebsocket implements WebsocketInterface {
         return Promise.resolve(new JsonrpcResponseSuccess(request.id, {}) as T);
     }
 
-    public login(request: AuthenticateWithPasswordRequest | AuthenticateWithTokenRequest) {
+    public login(request: AuthenticateWithPasswordRequest | AuthenticateWithTokenRequest): Promise<void> {
         throw new Error("Method not implemented.");
     }
 
@@ -16,7 +16,7 @@ export class DummyWebsocket implements WebsocketInterface {
         throw new Error("Method not implemented.");
     }
 
-    public sendStateFullRequest(request: JsonrpcRequest): Promise<JsonrpcResponseSuccess> {
+    public sendStatefulRequest(request: JsonrpcRequest): Promise<JsonrpcResponseSuccess> {
         return new Promise((accept, reject) => {
             reject("DummyComponent");
         });

@@ -20,6 +20,7 @@ import { JsonRpcUtils } from "../jsonrpc/jsonrpcutils";
 import { CurrentDataNotification } from "../jsonrpc/notification/currentDataNotification";
 import { EdgeConfigNotification } from "../jsonrpc/notification/edgeConfigNotification";
 import { EdgeRpcNotification } from "../jsonrpc/notification/edgeRpcNotification";
+import { ScheduleNotification } from "../jsonrpc/notification/schedule-notification";
 import { SystemLogNotification } from "../jsonrpc/notification/systemLogNotification";
 import { AuthenticateWithPasswordRequest } from "../jsonrpc/request/authenticateWithPasswordRequest";
 import { AuthenticateWithTokenRequest } from "../jsonrpc/request/authenticateWithTokenRequest";
@@ -32,6 +33,7 @@ import { User } from "../jsonrpc/shared";
 import { States } from "../states/states";
 import { Language } from "../type/language";
 import { ArrayUtils } from "../utils/array/array.utils";
+import { extractErrorMessage } from "../utils/error/error.utils";
 import { PromiseUtils } from "../utils/promise/promise.utils";
 import { AuthService } from "./auth/auth.service";
 import { AuthenticateWithOAuth2Response, AuthenticateWithOAuthRequest } from "./auth/jsonrpc";
@@ -166,7 +168,7 @@ export class Websocket implements WebsocketInterface {
                     resolve();
                 })
                 .catch((reason) => {
-                    this.checkErrorCode(reason);
+                    this.checkLoginErrorCode(reason);
                     resolve();
                 });
         });
@@ -185,20 +187,20 @@ export class Websocket implements WebsocketInterface {
     }
 
     /**
-     * Sends a statefull request, establishing a min state before actual calling the request.
+     * Sends a stateful request, establishing a min state before actual calling the request.
      *
      * @param request The json rpc request
      * @returns A promise after the request has been fullfilled
      * @beta currently tested in IBN
      */
-    public async sendStateFullRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
+    public async sendStatefulRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
         request: JsonrpcRequest,
     ): Promise<T> {
         return new Promise<T>((resolve, reject) => {
             this.jsonRpcRequestHandler
                 .establishRequestMinState(request, this)
                 .then(() => {
-                    this.sendStateLessRequest<T>(request)
+                    this.sendStatelessRequest<T>(request)
                         .then((response) => resolve(response))
                         .catch(async (reason) => await this.handleJsonRpcError(reason, request, reject, resolve));
                 })
@@ -212,7 +214,7 @@ export class Websocket implements WebsocketInterface {
      * @param request The JSON-RPC Request
      * @beta currently tested in IBN
      */
-    public async sendStateLessRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
+    public async sendStatelessRequest<T extends JsonrpcResponseSuccess = JsonrpcResponseSuccess>(
         request: JsonrpcRequest,
     ): Promise<T> {
         return new Promise<T>((res) => {
@@ -241,11 +243,10 @@ export class Websocket implements WebsocketInterface {
                     .then((response) => resolve(response))
                     .catch(async (reason) => await this.handleJsonRpcError(reason, request, reject, resolve));
             });
-        } else {
-            return Promise.reject(
-                "Websocket is not connected or authenticated! Unable to send Request: " + JSON.stringify(request),
-            );
         }
+        return Promise.reject(
+            "Websocket is not connected or authenticated! Unable to send Request: " + JSON.stringify(request),
+        );
     }
 
     public onLoggedOut(): void {
@@ -470,7 +471,13 @@ export class Websocket implements WebsocketInterface {
         }
     }
 
-    private checkErrorCode(reason: JsonrpcResponseError) {
+    private checkLoginErrorCode(reason: JsonrpcResponseError) {
+        if (reason instanceof DuplicateAuthenticationFailureException) {
+            this.service.toast(this.translate.instant("LOGIN.AUTHENTICATION_FAILED"), "danger");
+            this.onLoggedOut();
+            return;
+        }
+
         // TODO create global Errorhandler for any type of error
         switch (reason?.error?.code) {
             case 1003:
@@ -482,6 +489,7 @@ export class Websocket implements WebsocketInterface {
                 this.service.onLogout();
                 break;
             default:
+                this.service.toast(extractErrorMessage(reason), "danger");
                 this.onLoggedOut();
         }
     }
@@ -534,7 +542,7 @@ export class Websocket implements WebsocketInterface {
         const edgeId = edgeRpcNotification.params.edgeId;
         const message = edgeRpcNotification.params.payload;
 
-        const edge = this.service.currentEdge();
+        const edge = this.service.metadata.value.edges[edgeId] ?? this.service.currentEdge();
 
         if (edge == null) {
             const unsubscribeFromChannelsRequest = new EdgeRpcRequest({
@@ -546,7 +554,7 @@ export class Websocket implements WebsocketInterface {
         }
 
         if (edge.id !== edgeId) {
-            console.error("EdgeId doesnt match");
+            console.error(`Selected Edge ID "${edge.id}" does not match requested "${edgeId}"`);
             return;
         }
 
@@ -562,6 +570,10 @@ export class Websocket implements WebsocketInterface {
 
             case SystemLogNotification.METHOD:
                 edge.handleSystemLogNotification(message as SystemLogNotification);
+                break;
+
+            case ScheduleNotification.METHOD:
+                edge.handleScheduleNotification(message as ScheduleNotification);
                 break;
         }
     }

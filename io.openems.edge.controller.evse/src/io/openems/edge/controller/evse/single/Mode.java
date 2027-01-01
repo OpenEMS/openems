@@ -3,18 +3,20 @@ package io.openems.edge.controller.evse.single;
 import io.openems.common.types.OptionsEnum;
 
 public enum Mode implements OptionsEnum {
-	ZERO(0, "Zero"), //
-	MINIMUM(1, "Minimum"), //
-	SURPLUS(2, "Surplus"), //
-	FORCE(3, "Force") //
+	ZERO(0, "Zero", 5), //
+	MINIMUM(1, "Minimum", 4), //
+	SURPLUS(2, "Surplus", 1), //
+	FORCE(3, "Force", 2) //
 	;
 
 	private final int value;
 	private final String name;
+	private final int eshPreferenceRank;
 
-	private Mode(int value, String name) {
+	private Mode(int value, String name, int eshPreferenceRank) {
 		this.value = value;
 		this.name = name;
+		this.eshPreferenceRank = eshPreferenceRank;
 	}
 
 	@Override
@@ -25,6 +27,10 @@ public enum Mode implements OptionsEnum {
 	@Override
 	public String getName() {
 		return this.name;
+	}
+
+	public int getEshPreferenceRank() {
+		return this.eshPreferenceRank;
 	}
 
 	@Override

@@ -6,7 +6,7 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class FroniusGen24BatteryImplTest {
+class FroniusGen24BatteryImplTest {
 
 	@Test
 	void test() throws Exception {

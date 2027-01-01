@@ -1,22 +1,22 @@
 package io.openems.edge.timeofusetariff.manual.octopus.go;
 
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
-import static org.junit.Assert.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.time.Instant;
 import java.time.ZoneId;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class TouOctopusGoImplTest {
+class TouOctopusGoImplTest {
 
 	@Test
-	public void testWithEmptyAncillaryCosts() throws Exception {
+	void testWithEmptyAncillaryCosts() throws Exception {
 		final var clock = new TimeLeapClock(Instant.parse("2025-10-31T00:00:00Z"), ZoneId.systemDefault());
 		var sut = new TouOctopusGoImpl();
 		new ComponentTest(sut) //
@@ -31,11 +31,11 @@ public class TouOctopusGoImplTest {
 				.deactivate();
 
 		final var prices = sut.getPrices();
-		assertFalse("Prices should not be empty for DSO ", prices.isEmpty());
+		assertFalse(prices.isEmpty(), "Prices should not be empty for DSO ");
 	}
 
 	@Test
-	public void testWithDifferentProviders() throws Exception {
+	void testWithDifferentProviders() throws Exception {
 		testWithProvider("BAYERNWERK");
 		testWithProvider("NETZE_BW");
 		testWithProvider("EWE_NETZ");
@@ -60,7 +60,7 @@ public class TouOctopusGoImplTest {
 				.deactivate();
 
 		var prices = sut.getPrices();
-		assertFalse("Prices should not be empty for DSO " + dso, prices.isEmpty());
+		assertFalse(prices.isEmpty(), "Prices should not be empty for DSO " + dso);
 	}
 
 }

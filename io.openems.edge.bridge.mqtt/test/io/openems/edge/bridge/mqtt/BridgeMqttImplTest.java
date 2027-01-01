@@ -1,23 +1,24 @@
 package io.openems.edge.bridge.mqtt;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static io.openems.common.utils.FunctionUtils.doNothing;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttMessage;
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
 import io.openems.edge.bridge.mqtt.api.QoS;
 import io.openems.edge.bridge.mqtt.test.DummyBridgeMqtt;
 
-public class BridgeMqttImplTest {
+class BridgeMqttImplTest {
 
 	@Test
-	public void testDummyBridgeMqtt() throws Exception {
+	void testDummyBridgeMqtt() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0") //
 				.withMqttVersion(MqttVersion.V5) //
 				.withConnected(true);
@@ -27,7 +28,7 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testPublish() throws Exception {
+	void testPublish() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0");
 
 		mqtt.publish("test/topic", "Hello MQTT", QoS.AT_LEAST_ONCE, false).get();
@@ -41,7 +42,7 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testSubscribe() throws Exception {
+	void testSubscribe() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0");
 		var receivedMessage = new AtomicReference<MqttMessage>();
 
@@ -51,7 +52,7 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testSimulateMessage() throws Exception {
+	void testSimulateMessage() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0");
 		var receivedMessage = new AtomicReference<MqttMessage>();
 
@@ -64,11 +65,10 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testUnsubscribe() throws Exception {
+	void testUnsubscribe() throws Exception {
 		var mqtt = new DummyBridgeMqtt("mqtt0");
 
-		var subscription = mqtt.subscribe("test/topic", msg -> {
-		});
+		var subscription = mqtt.subscribe("test/topic", _ -> doNothing());
 		assertTrue(mqtt.isSubscribed("test/topic"));
 
 		subscription.unsubscribe().get();
@@ -76,7 +76,7 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testMqttMessageRecord() {
+	void testMqttMessageRecord() {
 		var message = MqttMessage.of("topic/test", "payload data", QoS.AT_MOST_ONCE, true);
 
 		assertEquals("topic/test", message.topic());
@@ -86,14 +86,14 @@ public class BridgeMqttImplTest {
 	}
 
 	@Test
-	public void testQoSFromValue() {
+	void testQoSFromValue() {
 		assertEquals(QoS.AT_MOST_ONCE, QoS.fromValue(0));
 		assertEquals(QoS.AT_LEAST_ONCE, QoS.fromValue(1));
 		assertEquals(QoS.EXACTLY_ONCE, QoS.fromValue(2));
 	}
 
 	@Test
-	public void testMqttVersionDisplayName() {
+	void testMqttVersionDisplayName() {
 		assertEquals("3.1", MqttVersion.V3_1.getDisplayName());
 		assertEquals("3.1.1", MqttVersion.V3_1_1.getDisplayName());
 		assertEquals("5.0", MqttVersion.V5.getDisplayName());

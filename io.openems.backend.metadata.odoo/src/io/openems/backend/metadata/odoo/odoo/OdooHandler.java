@@ -6,6 +6,7 @@ import static io.openems.backend.metadata.odoo.odoo.OdooUtils.getAs;
 import static io.openems.backend.metadata.odoo.odoo.OdooUtils.getAsEnum;
 import static io.openems.backend.metadata.odoo.odoo.OdooUtils.getAsOptional;
 import static io.openems.backend.metadata.odoo.odoo.OdooUtils.getAsOrElse;
+import static io.openems.common.utils.FunctionUtils.doNothing;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static io.openems.common.utils.JsonUtils.getAsJsonElement;
 import static io.openems.common.utils.JsonUtils.getAsJsonObject;
@@ -32,7 +33,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.Lists;
 import com.google.gson.JsonArray;
@@ -42,6 +42,7 @@ import com.google.gson.JsonObject;
 import io.openems.backend.common.alerting.OfflineEdgeAlertingSetting;
 import io.openems.backend.common.alerting.SumStateAlertingSetting;
 import io.openems.backend.common.alerting.UserAlertingSettings;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.common.metadata.EdgeUser;
 import io.openems.backend.common.metadata.Metadata.ProtocolType;
@@ -63,11 +64,15 @@ import io.openems.backend.metadata.odoo.odoo.OdooUtils.DateTime;
 import io.openems.backend.metadata.odoo.odoo.OdooUtils.SuccessResponseAndHeaders;
 import io.openems.backend.metrics.prometheus.DebugExecutor;
 import io.openems.common.channel.Level;
+import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
+import io.openems.common.exceptions.OpenemsRuntimeException;
 import io.openems.common.jsonrpc.request.GetEdgesRequest;
 import io.openems.common.jsonrpc.request.GetEdgesRequest.PaginationOptions;
 import io.openems.common.session.Language;
+import io.openems.common.session.Role;
+import io.openems.common.types.DebugMode;
 import io.openems.common.utils.JsonUtils;
 import io.openems.common.utils.ObjectUtils;
 
@@ -76,7 +81,7 @@ public class OdooHandler {
 	protected final MetadataOdoo parent;
 	private final EdgeCache edgeCache;
 
-	private final Logger log = LoggerFactory.getLogger(OdooHandler.class);
+	private final Logger log;
 	private final Credentials credentials;
 
 	private volatile CompletableFuture<String> adminLoginFuture = CompletableFuture
@@ -89,6 +94,7 @@ public class OdooHandler {
 			DebugExecutor executor) {
 		this.parent = parent;
 		this.edgeCache = edgeCache;
+		this.log = AbstractOpenemsBackendComponent.getComponentLogger(OdooHandler.class, parent);
 		this.credentials = Credentials.fromConfig(config);
 		this.refreshToken = refreshToken;
 		this.executor = executor;
@@ -104,8 +110,8 @@ public class OdooHandler {
 		try {
 			OdooUtils.write(this.credentials, Field.EdgeDevice.ODOO_MODEL, new Integer[] { edge.getOdooId() },
 					fieldValues);
-		} catch (OpenemsException e) {
-			this.parent.logError(this.log, "Unable to update Edge [" + edge.getId() + "] " //
+		} catch (OdooException | OpenemsException e) {
+			this.log.error("Unable to update Edge [" + edge.getId() + "] " //
 					+ "Odoo-ID [" + edge.getOdooId() + "] " //
 					+ "Fields [" + Stream.of(fieldValues).map(FieldValue::toString).collect(Collectors.joining(","))
 					+ "]: " + e.getMessage());
@@ -122,8 +128,8 @@ public class OdooHandler {
 		try {
 			OdooUtils.write(this.credentials, Field.EdgeDeviceUserRole.ODOO_MODEL, new Integer[] { edgeUser.getId() },
 					fieldValues);
-		} catch (OpenemsException e) {
-			this.parent.logError(this.log, "Unable to update EdgeUser [" + edgeUser.getId() + "] " //
+		} catch (OdooException | OpenemsException e) {
+			this.log.error("Unable to update EdgeUser [" + edgeUser.getId() + "] " //
 					+ "Edge [" + edgeUser.getEdgeId() + "] " //
 					+ "User [" + edgeUser.getUserId() + "] " //
 					+ "Fields [" + Stream.of(fieldValues).map(FieldValue::toString).collect(Collectors.joining(","))
@@ -155,8 +161,12 @@ public class OdooHandler {
 			}
 
 			return Optional.of(name);
-		} catch (OpenemsException e) {
-			this.parent.logInfo(this.log, "Unable to find Edge by setup password [" + setupPassword + "]");
+		} catch (OpenemsNamedException e) {
+			if (e.getError() == OpenemsError.COMMON_ENTITY_NOT_FOUND) {
+				this.logDebug("Unable to find Edge by setup password [" + setupPassword + "]");
+			} else {
+				throw new RuntimeException(e);
+			}
 		}
 
 		return Optional.empty();
@@ -261,8 +271,8 @@ public class OdooHandler {
 		try {
 			OdooUtils.sendJsonrpcRequest(this.credentials.url() + "/web/session/destroy", "session_id=" + sessionId,
 					new JsonObject());
-		} catch (OpenemsNamedException e) {
-			this.log.warn("Unable to logout session [" + sessionId + "]: " + e.getMessage());
+		} catch (OdooException | OpenemsNamedException e) {
+			this.logDebug("Unable to logout session [" + sessionId + "]: " + e.getMessage());
 		}
 	}
 
@@ -376,7 +386,7 @@ public class OdooHandler {
 	 * @return Fields to update
 	 * @throws OpenemsException on error
 	 */
-	private Map<String, Object> updateCompany(JsonObject companyJson) throws OpenemsException {
+	private Map<String, Object> updateCompany(JsonObject companyJson) throws OpenemsNamedException {
 		return this.updateCompany(null, companyJson);
 	}
 
@@ -391,7 +401,7 @@ public class OdooHandler {
 	 * @return Fields to update
 	 * @throws OpenemsException on error
 	 */
-	private Map<String, Object> updateCompany(User user, JsonObject companyJson) throws OpenemsException {
+	private Map<String, Object> updateCompany(User user, JsonObject companyJson) throws OpenemsNamedException {
 		var companyOpt = getAsOptionalJsonObject(companyJson, "company");
 		if (companyOpt.isEmpty()) {
 			return new HashMap<>();
@@ -431,6 +441,28 @@ public class OdooHandler {
 		}
 
 		return companyFields;
+	}
+
+	/**
+	 * Gets the Edge-ID referenced by a stored setup protocol.
+	 *
+	 * @param setupProtocolId the Odoo setup protocol id
+	 * @return the referenced edge's name
+	 * @throws OpenemsNamedException if the protocol or its edge reference is
+	 *                               invalid
+	 */
+	public String getEdgeIdForSetupProtocol(int setupProtocolId) throws OpenemsNamedException {
+		final var protocol = OdooUtils.readOne(this.credentials, Field.SetupProtocol.ODOO_MODEL, setupProtocolId,
+				Field.SetupProtocol.EDGE);
+		final var odooEdgeId = OdooUtils.getOdooReferenceId(protocol.get(Field.SetupProtocol.EDGE.id()))
+				.filter(id -> id > 0)
+				.orElseThrow(() -> new OpenemsException("Setup protocol has no valid edge reference"));
+		final var edge = OdooUtils.readOne(this.credentials, Field.EdgeDevice.ODOO_MODEL, odooEdgeId,
+				Field.EdgeDevice.NAME);
+		if (!(edge.get(Field.EdgeDevice.NAME.id()) instanceof String edgeId) || edgeId.isBlank()) {
+			throw new OpenemsException("Referenced edge has no valid name");
+		}
+		return edgeId;
 	}
 
 	/**
@@ -556,7 +588,7 @@ public class OdooHandler {
 				try {
 					OdooUtils.write(this.credentials, Field.Partner.ODOO_MODEL, new Integer[] { installerId },
 							fieldsToUpdate);
-				} catch (OpenemsNamedException e) {
+				} catch (OdooException e) {
 					this.log.info("Unable to write to " + Field.Partner.ODOO_MODEL + ", params{installerId="
 							+ installerId + ", fieldsToUpdate=[" + fieldsToUpdate.entrySet().stream()
 									.map(t -> t.getKey() + "=" + t.getValue()).collect(joining(";"))
@@ -567,7 +599,7 @@ public class OdooHandler {
 
 		try {
 			this.sendSetupProtocolMail(protocolId, edgeId);
-		} catch (OpenemsNamedException ex) {
+		} catch (OdooException | OpenemsException | OpenemsRuntimeException ex) {
 			this.log.warn("User [" + user.getUserId() + ":" + user.getName() + "] Unable to send email", ex);
 		}
 
@@ -623,6 +655,7 @@ public class OdooHandler {
 	 * @param protocolId the Odoo setup protocol id
 	 * @param edgeId     the Odoo edge
 	 * @throws OpenemsNamedException on error
+	 * @throws OdooException         an odoo exception occurred
 	 */
 	private void sendSetupProtocolMail(int protocolId, String edgeId) throws OpenemsNamedException {
 		OdooUtils.sendAdminJsonrpcRequest(this.credentials, "/openems_backend/sendSetupProtocolEmail", buildJsonObject() //
@@ -640,7 +673,7 @@ public class OdooHandler {
 	 * @param tagNames the tags to add
 	 * @throws OpenemsException on error
 	 */
-	private void addTagsToPartner(int userId, List<String> tagNames) throws OpenemsException {
+	private void addTagsToPartner(int userId, List<String> tagNames) throws OpenemsNamedException {
 		if (tagNames.isEmpty()) {
 			return;
 		}
@@ -663,7 +696,7 @@ public class OdooHandler {
 	 * @throws OpenemsException on error
 	 */
 	private int createSetupProtocol(JsonObject jsonObject, int edgeId, int customerId, int installerId)
-			throws OpenemsException {
+			throws OpenemsNamedException {
 		Integer locationId = null;
 
 		var jLocationOpt = getAsOptionalJsonObject(jsonObject, "location");
@@ -746,19 +779,19 @@ public class OdooHandler {
 						.build()) //
 				.build();
 
-		return this.executeAdminRequest(session -> {
-			return this.executor.submit("updateEdgeSettings", () -> {
-				try {
-					return getAsJsonObject(
-							OdooUtils.sendJsonrpcRequest(this.credentials.url() + "/openems_backend/set_edge_settings",
+		return this //
+				.executeAdminRequest(session -> {
+					return this.executor.submit("updateEdgeSettings", () -> {
+						try {
+							return getAsJsonObject(OdooUtils.sendJsonrpcRequest(
+									this.credentials.url() + "/openems_backend/set_edge_settings",
 									"session_id=" + session, request).result);
-				} catch (OpenemsNamedException e) {
-					throw new RuntimeException(e);
-				}
-			});
-		}).thenAccept(ignore -> {
-			// empty
-		});
+						} catch (OpenemsNamedException e) {
+							throw new RuntimeException(e);
+						}
+					});
+				}) //
+				.thenAccept(_ -> doNothing());
 	}
 
 	private record StockLot(String category, String name, String serialNumber) {
@@ -960,7 +993,7 @@ public class OdooHandler {
 		return this.getOdooPartnerId(user.getUserId());
 	}
 
-	private int getOdooPartnerId(int odooUserId) throws OpenemsException {
+	private int getOdooPartnerId(int odooUserId) throws OpenemsNamedException {
 		var odooUser = OdooUtils.readOne(this.credentials, Field.User.ODOO_MODEL, odooUserId, Field.User.PARTNER);
 		var odooPartnerIdOpt = OdooUtils.getOdooReferenceId(odooUser.get(Field.User.PARTNER.id()));
 
@@ -1003,6 +1036,15 @@ public class OdooHandler {
 	 * @throws OpenemsNamedException on error
 	 */
 	public void registerUser(JsonObject jsonObject, OdooUserRole role, String oem) throws OpenemsNamedException {
+		switch (role) {
+		case INSTALLER, OWNER, GUEST -> doNothing();
+		case ADMIN -> {
+			// Security: ADMIN users cannot be created here
+			this.log.warn("Rejected registerUser attempt with ADMIN role: json={}", JsonUtils.sanitize(jsonObject));
+			throw new OpenemsException("Role [admin] is not allowed for self-registration");
+		}
+		}
+
 		var emailOpt = getAsOptionalString(jsonObject, "email");
 		if (!emailOpt.isPresent()) {
 			throw new OpenemsException("No email specified");
@@ -1035,7 +1077,7 @@ public class OdooHandler {
 			userFields.put("password", password);
 		}
 
-		getAsOptionalInt(jsonObject, "oauthProviderId").ifPresent(id -> {
+		getAsOptionalInt(jsonObject, "oauthProviderId").ifPresent(_ -> {
 			try {
 				final var oauthIds = OdooUtils.search(this.credentials, Field.AuthOAuthProvider.ODOO_MODEL,
 						new Domain(Field.AuthOAuthProvider.NAME, Operator.EQ, this.parent.getAuthOAuthProviderName()));
@@ -1068,14 +1110,18 @@ public class OdooHandler {
 
 		try {
 			this.addTagsToPartner(createdUserId, tagNames);
-		} catch (Exception e) {
+		} catch (OdooException | OpenemsNamedException | OpenemsRuntimeException e) {
 			this.log.warn("Unable to add tag for Odoo user id [" + createdUserId + "]", e);
 		}
 
-		if (password != null && includePasswordInRegistrationEmail) {
-			this.sendRegistrationMail(createdUserId, password, oem);
-		} else {
-			this.sendRegistrationMail(createdUserId, oem);
+		try {
+			if (password != null && includePasswordInRegistrationEmail) {
+				this.sendRegistrationMail(createdUserId, password, oem);
+			} else {
+				this.sendRegistrationMail(createdUserId, oem);
+			}
+		} catch (OdooException | OpenemsNamedException | OpenemsRuntimeException ex) {
+			this.log.warn("Unable to send registration mail for Odoo user id [" + createdUserId + "]", ex);
 		}
 	}
 
@@ -1085,7 +1131,7 @@ public class OdooHandler {
 	 * @param odooUserId Odoo user id to send the mail
 	 * @param oem        OEM name
 	 */
-	private void sendRegistrationMail(int odooUserId, String oem) {
+	private void sendRegistrationMail(int odooUserId, String oem) throws OpenemsNamedException {
 		this.sendRegistrationMail(odooUserId, null, oem);
 	}
 
@@ -1096,19 +1142,14 @@ public class OdooHandler {
 	 * @param password   password for the user
 	 * @param oem        OEM name
 	 */
-	private void sendRegistrationMail(int odooUserId, String password, String oem) {
-		try {
-			OdooUtils.sendAdminJsonrpcRequest(this.credentials, "/openems_backend/sendRegistrationEmail",
-					buildJsonObject() //
-							.add("params", buildJsonObject() //
-									.addProperty("userId", odooUserId) //
-									.addProperty("password", password) //
-									.addProperty("oem", oem) //
-									.build()) //
-							.build());
-		} catch (OpenemsNamedException e) {
-			this.log.warn("Unable to send registration mail for Odoo user id [" + odooUserId + "]", e);
-		}
+	private void sendRegistrationMail(int odooUserId, String password, String oem) throws OpenemsNamedException {
+		OdooUtils.sendAdminJsonrpcRequest(this.credentials, "/openems_backend/sendRegistrationEmail", buildJsonObject() //
+				.add("params", buildJsonObject() //
+						.addProperty("userId", odooUserId) //
+						.addProperty("password", password) //
+						.addProperty("oem", oem) //
+						.build()) //
+				.build());
 	}
 
 	/**
@@ -1218,8 +1259,12 @@ public class OdooHandler {
 				return getAsOptional(sns[1], String.class);
 			}
 			return Optional.empty();
-		} catch (OpenemsException ex) {
-			this.parent.logInfo(this.log, "Unable to find serial number for Edge [" + edge.getId() + "]");
+		} catch (OpenemsNamedException e) {
+			if (e.getError() == OpenemsError.COMMON_ENTITY_NOT_FOUND) {
+				this.logDebug("Unable to find serial number for Edge [" + edge.getId() + "]");
+			} else {
+				throw new RuntimeException(e);
+			}
 		}
 
 		return Optional.empty();
@@ -1246,7 +1291,7 @@ public class OdooHandler {
 				return Optional.of(emsTypeString);
 			}
 		} catch (OpenemsException ex) {
-			this.parent.logInfo(this.log, "Unable to find serial number for Edge [" + edgeId + "]");
+			this.log.info("Unable to find serial number for Edge [" + edgeId + "]");
 		}
 
 		return Optional.empty();
@@ -1741,13 +1786,13 @@ public class OdooHandler {
 	}
 
 	private <T> CompletableFuture<T> executeAdminRequest(Function<String, CompletableFuture<T>> request) {
-		return this.adminLoginFuture.exceptionallyCompose(t -> this.authenticateAsAdmin()) //
+		return this.adminLoginFuture.exceptionallyCompose(_ -> this.authenticateAsAdmin()) //
 				.thenCompose(token -> {
 					return request.apply(token).exceptionallyCompose(throwable -> {
 
 						// retry once if authentication failed
-						if (throwable instanceof SessionExpiredException
-								|| throwable.getCause() instanceof SessionExpiredException) {
+						if (throwable instanceof OdooException.OdooSessionExpiredException
+								|| throwable.getCause() instanceof OdooException.OdooSessionExpiredException) {
 							this.log.info("Session expired, re-authenticating as admin and retrying request",
 									throwable);
 							return this.authenticateAsAdmin().thenCompose(request);
@@ -1758,4 +1803,9 @@ public class OdooHandler {
 				});
 	}
 
+	private void logDebug(String message) {
+		if (this.parent.getDebugMode().isAtLeast(DebugMode.DETAILED)) {
+			this.log.info(message);
+		}
+	}
 }

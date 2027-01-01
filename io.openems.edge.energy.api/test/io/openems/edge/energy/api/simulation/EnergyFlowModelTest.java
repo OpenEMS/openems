@@ -725,4 +725,57 @@ class EnergyFlowModelTest {
 			assertEquals(1000, ef.getExcessProduction());
 		}
 	}
+
+	@Nested
+	class ReserveEssSurplusChargeTest {
+
+		@Test
+		void shouldFallbackToEssMaxCharge_whenNoReservationWasSet() {
+			final var model = new EnergyFlow.Model(//
+					4000, // production
+					250, // unmanagedConsumption
+					2500, // essMaxCharge
+					10_000, // essMaxDischarge
+					10_000, // gridMaxBuy
+					10_000 // gridMaxSell
+			);
+			assertEquals(2500, model.getEssMaxCharge());
+			assertEquals(1250, model.getSurplusAfterEss());
+		}
+
+		@Test
+		void shouldRespectExplicitZeroAndPartialReservation() {
+			final var model = new EnergyFlow.Model(//
+					4000, // production
+					250, // unmanagedConsumption
+					2500, // essMaxCharge
+					10_000, // essMaxDischarge
+					10_000, // gridMaxBuy
+					10_000 // gridMaxSell
+			);
+			assertEquals(0, model.reserveEssSurplusCharge(0));
+			assertEquals(3750, model.getSurplusAfterEss());
+
+			assertEquals(1000, model.reserveEssSurplusCharge(1000));
+			assertEquals(2750, model.getSurplusAfterEss());
+
+			assertEquals(2500, model.reserveEssSurplusCharge(5000));
+			assertEquals(1250, model.getSurplusAfterEss());
+		}
+
+		@Test
+		void shouldPreserveReservationInCopyAndClampToZeroSurplus() {
+			final var model = new EnergyFlow.Model(//
+					1000, // production
+					250, // unmanagedConsumption
+					2500, // essMaxCharge
+					10_000, // essMaxDischarge
+					10_000, // gridMaxBuy
+					10_000 // gridMaxSell
+			);
+			model.reserveEssSurplusCharge(1500);
+			final var copy = EnergyFlow.Model.copyOf(model);
+			assertEquals(0, copy.getSurplusAfterEss());
+		}
+	}
 }

@@ -1,5 +1,6 @@
 package io.openems.edge.controller.ess.timeofusetariff;
 
+import static io.openems.edge.common.test.TestUtils.withValue;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.BALANCING;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.CHARGE_GRID;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_CHARGE;
@@ -7,6 +8,7 @@ import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DELAY_
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHARGE_CONSUMPTION;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.DISCHARGE_GRID;
 import static io.openems.edge.controller.ess.timeofusetariff.StateMachine.LIMIT_CHARGE;
+import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateApplyMode;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateChargeGrid;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateChargePowerInChargeGrid;
 import static io.openems.edge.controller.ess.timeofusetariff.Utils.calculateDelayDischarge;
@@ -33,7 +35,12 @@ import com.google.common.collect.ImmutableList;
 
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.test.TimeLeapClock;
+import io.openems.edge.common.meta.GridFeedInLimitationType;
+import io.openems.edge.common.meta.types.GridLimit;
+import io.openems.edge.common.sum.DummySum;
+import io.openems.edge.common.sum.Sum;
 import io.openems.edge.energy.api.Environment;
+import io.openems.edge.energy.api.handler.DifferentModes;
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext;
 import io.openems.edge.energy.api.simulation.periods.Periods;
 import io.openems.edge.ess.test.DummyHybridEss;
@@ -254,6 +261,65 @@ class UtilsTest {
 
 			assertEquals(new Utils.ApplyMode(DISCHARGE_CONSUMPTION, expectedSetpoint), result);
 		}
+
+		@Test
+		void shouldDoBalancing_whenProductionActivePowerIsNull() {
+			final var result = calculateDischargeConsumption(3000, null);
+
+			assertEquals(new Utils.ApplyMode(BALANCING, 3000), result);
+		}
+	}
+
+	@Nested
+	@DisplayName("calculateApplyMode()")
+	class CalculateApplyModeTest {
+
+		@Test
+		void shouldChargeFromGrid_whenProductionActivePowerIsNull() {
+			final var sum = new DummySum() //
+					.withGridActivePower(1000); // no withProductionActivePower -> null
+			final var ess = new DummyManagedSymmetricEss("ess0") //
+					.withActivePower(500) //
+					.withSoc(50);
+			final var coc = mock(EnergyScheduler.OptimizationContext.class);
+			when(coc.essChargePowerInChargeGrid()).thenReturn(5000);
+			when(coc.maxSocInChargeGrid()).thenReturn(100);
+			final var period = periodWithMode(CHARGE_GRID, coc);
+
+			final var result = calculateApplyMode(sum, ess, gridLimit(), period, null, CLOCK);
+
+			assertEquals(new Utils.ApplyMode(CHARGE_GRID, -5000), result);
+		}
+
+		@Test
+		void shouldDoBalancing_whenDischargeConsumptionAndProductionActivePowerIsNull() {
+			final var sum = new DummySum() //
+					.withGridActivePower(1000); // no withProductionActivePower -> null
+			final var ess = new DummyManagedSymmetricEss("ess0") //
+					.withActivePower(500) //
+					.withSoc(50);
+			final var period = periodWithMode(DISCHARGE_CONSUMPTION, mock(EnergyScheduler.OptimizationContext.class));
+
+			final var result = calculateApplyMode(sum, ess, gridLimit(), period, null, CLOCK);
+
+			assertEquals(new Utils.ApplyMode(BALANCING, 1500), result);
+		}
+
+		@SuppressWarnings("unchecked")
+		private static DifferentModes.Period<StateMachine, EnergyScheduler.OptimizationContext> periodWithMode(
+				StateMachine mode, EnergyScheduler.OptimizationContext coc) {
+			final var period = mock(DifferentModes.Period.class);
+			when(period.mode()).thenReturn(mode);
+			when(period.coc()).thenReturn(coc);
+			return period;
+		}
+
+		private static GridLimit.Immutable gridLimit() {
+			return new GridLimit.Immutable(//
+					63, // fuseCurrent [A]
+					43000, 40850, JSCalendar.Tasks.empty(), true, // Grid-Buy
+					43000, 40850, false, 0); // Grid-Sell
+		}
 	}
 
 	@Nested
@@ -264,7 +330,7 @@ class UtilsTest {
 		void shouldReturnPeakShaving_whenSetpointIsBelowMinSetpointAndBuySoftLimitIsConfigured() {
 			final var applyMode = new Utils.ApplyMode(CHARGE_GRID, -5000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(new Utils.ApplyMode(StateMachine.PEAK_SHAVING, -2000), result);
 		}
@@ -273,7 +339,7 @@ class UtilsTest {
 		void shouldReturnAvoidGridSellLimit_whenSetpointIsAboveMaxSetpoint() {
 			final var applyMode = new Utils.ApplyMode(DISCHARGE_GRID, 7000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(new Utils.ApplyMode(StateMachine.AVOID_GRID_SELL_LIMIT, 5000), result);
 		}
@@ -282,7 +348,7 @@ class UtilsTest {
 		void shouldReturnUnchangedApplyMode_whenWithinLimits() {
 			final var applyMode = new Utils.ApplyMode(DELAY_DISCHARGE, 2000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(applyMode, result);
 		}
@@ -291,7 +357,7 @@ class UtilsTest {
 		void shouldIgnoreBuySoftLimit_whenBuySoftLimitIsNull() {
 			final var applyMode = new Utils.ApplyMode(CHARGE_GRID, -5000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, null, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, null, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(applyMode, result);
 		}
@@ -300,7 +366,7 @@ class UtilsTest {
 		void shouldReturnUnchangedApplyMode_whenSetpointEqualsMinSetpoint() {
 			final var applyMode = new Utils.ApplyMode(CHARGE_GRID, -2000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(applyMode, result);
 		}
@@ -309,10 +375,99 @@ class UtilsTest {
 		void shouldReturnUnchangedApplyMode_whenSetpointEqualsMaxSetpoint() {
 			final var applyMode = new Utils.ApplyMode(DISCHARGE_GRID, 5000);
 
-			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000);
+			final var result = Utils.postProcessApplyMode(applyMode, 1000, 3000, 4000, StateMachine.PEAK_SHAVING);
 
 			assertEquals(applyMode, result);
 		}
+
+		@Test
+		void shouldPrioritizeGridSellLimitOverFuseProtection_whenBoundsConflict() {
+			// balancingSetpoint = 4000 W, fuseLimit = -830 W -> unconstrained minSetpoint =
+			// 4830 W
+			// gridSellHardLimit = 0 W -> maxSetpoint = 4000 W (< 4830 W)
+			// Grid-sell limit wins: minSetpoint is capped to 4000 W so net feed-in never
+			// exceeds gridSellHardLimit.
+			assertEquals(new Utils.ApplyMode(StateMachine.FUSE_PROTECTION, 4000), Utils.postProcessApplyMode(
+					new Utils.ApplyMode(CHARGE_GRID, -2000), 4000, -830, 0, StateMachine.FUSE_PROTECTION));
+			assertEquals(new Utils.ApplyMode(BALANCING, 4000), Utils.postProcessApplyMode(
+					new Utils.ApplyMode(BALANCING, 4000), 4000, -830, 0, StateMachine.FUSE_PROTECTION));
+			assertEquals(new Utils.ApplyMode(StateMachine.AVOID_GRID_SELL_LIMIT, 4000), Utils.postProcessApplyMode(
+					new Utils.ApplyMode(DISCHARGE_GRID, 6000), 4000, -830, 0, StateMachine.FUSE_PROTECTION));
+		}
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
+	void shouldRespectZeroFeedInOverFuseProtectionInCalculateApplyMode() {
+		// 32 A -> hardLimitWithBuffer = 19170 W (6390 W/phase); dynamic feed-in limit =
+		// 0 W
+		final var gridLimit = new GridLimit.Mutable()//
+				.setFuseCurrent(32)//
+				.setGridSellLimit(GridFeedInLimitationType.DYNAMIC_LIMITATION, 0)//
+				.toImmutable();
+		final var ess = new DummyManagedSymmetricEss("ess0").withActivePower(0);
+		final var coc = mock(EnergyScheduler.OptimizationContext.class);
+		when(coc.essChargePowerInChargeGrid()).thenReturn(10000);
+		final DifferentModes.Period<StateMachine, EnergyScheduler.OptimizationContext> period = mock(
+				DifferentModes.Period.class);
+
+		// L1 = +8000 W, L2/L3 = -2000 W (total 4000 W) -> fuseLimit = -830 W ->
+		// unconstrained minSetpoint = 4830 W, but gridSellHardLimit = 0 W caps
+		// discharge at maxSetpoint = 4000 W
+		final var sum = new DummySum().withGridActivePower(4000);
+		withValue(sum, Sum.ChannelId.GRID_ACTIVE_POWER_L1, 8000);
+		withValue(sum, Sum.ChannelId.GRID_ACTIVE_POWER_L2, -2000);
+		withValue(sum, Sum.ChannelId.GRID_ACTIVE_POWER_L3, -2000);
+
+		when(period.mode()).thenReturn(BALANCING);
+		assertEquals(new Utils.ApplyMode(BALANCING, 4000),
+				calculateApplyMode(sum, ess, gridLimit, period, null, CLOCK));
+
+		when(period.mode()).thenReturn(CHARGE_GRID);
+		when(period.coc()).thenReturn(coc);
+		assertEquals(new Utils.ApplyMode(StateMachine.AVOID_GRID_SELL_LIMIT, 4000),
+				calculateApplyMode(sum, ess, gridLimit, period, null, CLOCK));
+
+		when(period.mode()).thenReturn(DISCHARGE_GRID);
+		assertEquals(new Utils.ApplyMode(StateMachine.AVOID_GRID_SELL_LIMIT, 4000),
+				calculateApplyMode(sum, ess, gridLimit, period, null, CLOCK));
+	}
+
+	@SuppressWarnings("unchecked")
+	@Test
+	void shouldApplyPhaseAwareGridBuyLimitInCalculateApplyMode() {
+		// 32 A -> hardLimitWithBuffer = 19170 W (6390 W/phase)
+		final var gridLimit = new GridLimit.Mutable().setFuseCurrent(32).toImmutable();
+		final var ess = new DummyManagedSymmetricEss("ess0").withActivePower(0);
+		final var coc = mock(EnergyScheduler.OptimizationContext.class);
+		when(coc.essChargePowerInChargeGrid()).thenReturn(10000);
+		final DifferentModes.Period<StateMachine, EnergyScheduler.OptimizationContext> period = mock(
+				DifferentModes.Period.class);
+		when(period.mode()).thenReturn(CHARGE_GRID);
+		when(period.coc()).thenReturn(coc);
+
+		// 6000 W on L1, 0 W on L2/L3 -> charge limited to -1170 W (instead of -10000 W)
+		final var sumCharge = new DummySum().withGridActivePower(6000);
+		withValue(sumCharge, Sum.ChannelId.GRID_ACTIVE_POWER_L1, 6000);
+		withValue(sumCharge, Sum.ChannelId.GRID_ACTIVE_POWER_L2, 0);
+		withValue(sumCharge, Sum.ChannelId.GRID_ACTIVE_POWER_L3, 0);
+		assertEquals(new Utils.ApplyMode(CHARGE_GRID, -1170),
+				calculateApplyMode(sumCharge, ess, gridLimit, period, null, CLOCK));
+
+		// 7000 W on L1, 0 W on L2/L3 -> triggers FUSE_PROTECTION at +1830 W
+		final var sumPeak = new DummySum().withGridActivePower(7000);
+		withValue(sumPeak, Sum.ChannelId.GRID_ACTIVE_POWER_L1, 7000);
+		withValue(sumPeak, Sum.ChannelId.GRID_ACTIVE_POWER_L2, 0);
+		withValue(sumPeak, Sum.ChannelId.GRID_ACTIVE_POWER_L3, 0);
+		assertEquals(new Utils.ApplyMode(StateMachine.FUSE_PROTECTION, 1830),
+				calculateApplyMode(sumPeak, ess, gridLimit, period, null, CLOCK));
+
+		// With stricter soft limit (4200 W) and 6000 W on L1 -> triggers
+		// PEAK_SHAVING at +1800 W
+		final var softGridLimit = new GridLimit.Mutable().setFuseCurrent(32).setStaticGridBuySoftLimit(4200)
+				.toImmutable();
+		assertEquals(new Utils.ApplyMode(StateMachine.PEAK_SHAVING, 1800),
+				calculateApplyMode(sumCharge, ess, softGridLimit, period, null, CLOCK));
 	}
 
 	@Test

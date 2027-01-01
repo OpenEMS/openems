@@ -4,53 +4,56 @@ import static io.openems.common.utils.DateUtils.roundDownToQuarter;
 import static io.openems.edge.timeofusetariff.api.TimeOfUsePrices.EMPTY_PRICES;
 import static java.time.temporal.ChronoUnit.DAYS;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.TreeMap;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-public class TimeOfUsePricesTest {
+class TimeOfUsePricesTest {
 
 	private static final Instant TIME = ZonedDateTime.of(2024, 1, 2, 3, 4, 5, 6, ZoneId.of("UTC")).toInstant();
 
 	@Test
-	public void testEmpty() {
+	void testEmpty() {
 		assertEquals(EMPTY_PRICES, TimeOfUsePrices.from(TIME));
 		assertEquals(EMPTY_PRICES, TimeOfUsePrices.from(ImmutableSortedMap.of()));
 		assertTrue(EMPTY_PRICES.isEmpty());
 	}
 
 	@Test
-	public void testFromDoubles() {
+	void testFromDoubles() {
 		var sut = TimeOfUsePrices.from(TIME, 0.1, 0.2, 0.3, null, 0.5, null);
 
 		// Holds 4 values
 		assertArrayEquals(new Double[] { 0.1, 0.2, 0.3, 0.5 }, sut.asArray());
 	}
 
-	@Test(expected = NullPointerException.class)
-	public void testValidateQuarterKeys() {
-		var base = roundDownToQuarter(TIME);
-		TimeOfUsePrices.from(ImmutableSortedMap.of(//
-				base, 0.1, //
-				base.plus(1, MINUTES), null, //
-				base.plus(15, MINUTES), 0.2, //
-				base.plus(30, MINUTES), 0.3, //
-				base.plus(60, MINUTES), 0.5, //
-				base.plus(75, MINUTES), null));
+	@Test
+	void testValidateQuarterKeys() {
+		assertThrows(NullPointerException.class, () -> {
+			var base = roundDownToQuarter(TIME);
+			TimeOfUsePrices.from(ImmutableSortedMap.of(//
+					base, 0.1, //
+					base.plus(1, MINUTES), null, //
+					base.plus(15, MINUTES), 0.2, //
+					base.plus(30, MINUTES), 0.3, //
+					base.plus(60, MINUTES), 0.5, //
+					base.plus(75, MINUTES), null));
+		});
 	}
 
 	@Test
-	public void testFromMap() {
+	void testFromMap() {
 		var base = roundDownToQuarter(TIME);
 		var map = ImmutableSortedMap.of(//
 				base, 0.1, //
@@ -71,7 +74,7 @@ public class TimeOfUsePricesTest {
 	}
 
 	@Test
-	public void testFromOther() {
+	void testFromOther() {
 		var other = TimeOfUsePrices.from(TIME, 0.1, 0.2, 0.3, null, 0.5, null);
 
 		// identical
@@ -91,14 +94,14 @@ public class TimeOfUsePricesTest {
 	}
 
 	@Test
-	public void testGetFirst() {
+	void testGetFirst() {
 		assertEquals(0.1, TimeOfUsePrices.from(TIME, 0.1, 0.2, 0.3).getFirst(), 0.001);
 		assertEquals(0.2, TimeOfUsePrices.from(TIME, null, 0.2, 0.3).getFirst(), 0.001);
 		assertNull(TimeOfUsePrices.EMPTY_PRICES.getFirst());
 	}
 
 	@Test
-	public void testGet() {
+	void testGet() {
 		final var sut = TimeOfUsePrices.from(TIME, 0.1, 0.2, 0.3);
 		var base = roundDownToQuarter(TIME);
 		assertEquals(0.1, sut.getAt(base), 0.001);

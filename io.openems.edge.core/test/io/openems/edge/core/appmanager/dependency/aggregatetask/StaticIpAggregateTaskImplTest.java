@@ -11,7 +11,7 @@ import io.openems.edge.core.appmanager.ComponentUtilImpl;
 import io.openems.edge.core.appmanager.DummyPseudoComponentManager;
 import io.openems.edge.core.appmanager.TranslationUtil;
 
-public class StaticIpAggregateTaskImplTest {
+class StaticIpAggregateTaskImplTest {
 
 	private StaticIpAggregateTask task;
 	private DummyPseudoComponentManager componentManager;
@@ -19,7 +19,7 @@ public class StaticIpAggregateTaskImplTest {
 	private ComponentUtilImpl componentUtil;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		this.componentManager = new DummyPseudoComponentManager();
 		this.cm = new DummyConfigurationAdmin();
 		this.componentUtil = new ComponentUtilImpl(this.componentManager);
@@ -29,7 +29,7 @@ public class StaticIpAggregateTaskImplTest {
 	}
 
 	@Test
-	public void testGetGeneralFailMessage() {
+	void testGetGeneralFailMessage() {
 		final var dt = TranslationUtil.enableDebugMode();
 
 		for (var l : Language.values()) {

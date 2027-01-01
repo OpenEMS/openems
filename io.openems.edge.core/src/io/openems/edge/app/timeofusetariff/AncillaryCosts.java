@@ -79,7 +79,7 @@ public class AncillaryCosts extends
 				.setTranslatedLabelWithAppPrefix(".fixedTariff.label") //
 				.setTranslatedDescriptionWithAppPrefix(".fixedTariff.description") //
 				.setRequired(true) //
-				.setField(JsonFormlyUtil::buildInputFromNameable, (app, property, l, parameter, field) -> {
+				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> {
 					field.setInputType(NUMBER);
 					field.setMin(0);
 					field.setUnit(CurrencyConfig.EUR.getUnderPart() + "/kWh");
@@ -125,9 +125,9 @@ public class AncillaryCosts extends
 
 			final var alias = this.getString(p, l, Property.ALIAS);
 
-			final var germanDso = this.getEnum(p, GermanDSO.class, Property.GERMAN_DSO);
+			final var germanDso = this.getString(p, Property.GERMAN_DSO);
 			final var fixedTariff = this.getDouble(p, Property.FIXED_ELECTRICITY_TARIFF);
-			final var tariffTable = germanDso == GermanDSO.OTHER ? this.getJsonArray(p, Property.TARIFF_TABLE) : null;
+			final var tariffTable = GermanDSO.isOther(germanDso) ? this.getJsonArray(p, Property.TARIFF_TABLE) : null;
 
 			final var ancillaryCosts = createAncillaryCosts(germanDso, tariffTable, t);
 

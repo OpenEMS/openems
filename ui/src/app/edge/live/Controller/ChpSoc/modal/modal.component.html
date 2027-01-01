@@ -15,7 +15,7 @@
     <ion-card-content class="underline">
       <table class="full_width">
         <tr>
-          <td translate>GENERAL.MODE</td>
+          <td>{{ "GENERAL.MODE" | translate }}</td>
         </tr>
       </table>
       <!-- ngIf prevents ionChange to trigger on init -->
@@ -46,20 +46,20 @@
       <ion-card-content class="underline">
         <table class="full_width">
           <tr>
-            <td style="width: 65%" translate>GENERAL.SOC</td>
+            <td style="width: 65%">{{ "GENERAL.SOC" | translate }}</td>
             <td style="width: 35%" class="align_right">
               {{ currentData.channel[inputChannel] | unitvalue: "%" }}
             </td>
           </tr>
           <div style="padding-top: 5px"></div>
           <tr>
-            <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.CHP.HIGH_THRESHOLD</td>
+            <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.CHP.HIGH_THRESHOLD" | translate }}</td>
             <td style="width: 35%" class="align_right">
               {{ component.properties["highThreshold"] | unitvalue: "%" }}
             </td>
           </tr>
           <tr>
-            <td style="width: 65%" translate>EDGE.INDEX.WIDGETS.CHP.LOW_THRESHOLD</td>
+            <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.CHP.LOW_THRESHOLD" | translate }}</td>
             <td style="width: 35%" class="align_right">
               {{ component.properties["lowThreshold"] | unitvalue: "%" }}
             </td>
@@ -82,14 +82,14 @@
     <ion-card-content>
       <table class="full_width">
         <tr>
-          <td style="width: 65%" translate>GENERAL.STATE</td>
+          <td style="width: 65%">{{ "GENERAL.STATE" | translate }}</td>
           <td style="width: 35%" class="align_right">
             @switch (currentData.channel[outputChannel]) {
               @case (1) {
-                <span translate>GENERAL.ACTIVE</span>
+                {{ "GENERAL.ACTIVE" | translate }}
               }
               @case (0) {
-                <span translate>GENERAL.INACTIVE</span>
+                {{ "GENERAL.INACTIVE" | translate }}
               }
               @default {
                 <ion-icon name="help-outline"></ion-icon>

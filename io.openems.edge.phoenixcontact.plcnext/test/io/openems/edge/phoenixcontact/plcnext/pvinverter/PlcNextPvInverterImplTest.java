@@ -43,7 +43,7 @@ import io.openems.edge.phoenixcontact.plcnext.common.utils.PlcNextUrlStringHelpe
 import io.openems.edge.phoenixcontact.plcnext.meter.PlcNextMeter;
 import io.openems.edge.pvinverter.api.ManagedSymmetricPvInverter;
 
-public class PlcNextPvInverterImplTest {
+class PlcNextPvInverterImplTest {
 
 	private static final String COMPONENT_ID = "pvinverter0";
 	private static final String SESSION_ID = "1234567890";
@@ -78,7 +78,7 @@ public class PlcNextPvInverterImplTest {
 	private String accessToken;
 
 	@BeforeEach
-	public void setupBefore() throws Exception {
+	void setupBefore() throws Exception {
 		this.myConfig = MyConfig.create() //
 				.setId(COMPONENT_ID) //
 				.build();
@@ -143,7 +143,7 @@ public class PlcNextPvInverterImplTest {
 	}
 
 	@Test
-	public void testRunModuleSuccessfully() throws Exception {
+	void testRunModuleSuccessfully() throws Exception {
 		// prep
 
 		// -- Read

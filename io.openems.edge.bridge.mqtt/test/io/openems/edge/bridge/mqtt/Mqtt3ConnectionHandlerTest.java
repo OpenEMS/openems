@@ -1,13 +1,14 @@
 package io.openems.edge.bridge.mqtt;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static io.openems.common.utils.FunctionUtils.doNothing;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.ExecutionException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.bridge.mqtt.api.MqttVersion;
 import io.openems.edge.bridge.mqtt.api.QoS;
@@ -15,16 +16,14 @@ import io.openems.edge.bridge.mqtt.api.QoS;
 /**
  * Tests for {@link Mqtt3ConnectionHandler}.
  */
-public class Mqtt3ConnectionHandlerTest {
+class Mqtt3ConnectionHandlerTest {
 
 	@Test
-	public void testConstructor() {
+	void testConstructor() {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V3_1_1) //
-				.setHost("localhost") //
-				.setPort(1883) //
-				.setSecureConnect(false) //
+				.setUri("tcp://localhost:1883") //
 				.setClientId("test-client") //
 				.setUsername("") //
 				.setPassword("") //
@@ -32,41 +31,39 @@ public class Mqtt3ConnectionHandlerTest {
 				.setKeepAliveInterval(60) //
 				.build();
 
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "test-client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "test-client", MqttVersion.V3_1_1);
 
 		assertNotNull(handler);
 		assertFalse(handler.isConnected());
 	}
 
 	@Test
-	public void testConstructorWithSsl() {
+	void testConstructorWithSsl() {
 		var config = MyConfig.create() //
 				.setId("mqtt0") //
 				.setMqttVersion(MqttVersion.V3_1) //
-				.setHost("localhost") //
-				.setPort(8883) //
-				.setSecureConnect(true) //
+				.setUri("ssl://localhost:8883") //
 				.setClientId("test-client-ssl") //
 				.build();
 
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 8883, "test-client-ssl", true, MqttVersion.V3_1);
+		var handler = new Mqtt3ConnectionHandler(config, "ssl://localhost:8883", "test-client-ssl", MqttVersion.V3_1);
 
 		assertNotNull(handler);
 		assertFalse(handler.isConnected());
 	}
 
 	@Test
-	public void testIsConnectedWhenNotConnected() {
+	void testIsConnectedWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		assertFalse(handler.isConnected());
 	}
 
 	@Test
-	public void testPublishWhenNotConnected() throws Exception {
+	void testPublishWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		var future = handler.publish("test/topic", "payload".getBytes(), QoS.AT_LEAST_ONCE, false);
 
@@ -80,21 +77,20 @@ public class Mqtt3ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testSubscribeWhenNotConnected() {
+	void testSubscribeWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		// Should not throw, just return early
-		handler.subscribe("test/topic", QoS.AT_LEAST_ONCE, msg -> {
-		});
+		handler.subscribe("test/topic", QoS.AT_LEAST_ONCE, _ -> doNothing());
 
 		assertFalse(handler.isConnected());
 	}
 
 	@Test
-	public void testUnsubscribeWhenNotConnected() throws Exception {
+	void testUnsubscribeWhenNotConnected() throws Exception {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		var future = handler.unsubscribe("test/topic");
 
@@ -104,9 +100,9 @@ public class Mqtt3ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testDisconnectWhenNotConnected() {
+	void testDisconnectWhenNotConnected() {
 		var config = MyConfig.create().build();
-		var handler = new Mqtt3ConnectionHandler(config, "localhost", 1883, "client", false, MqttVersion.V3_1_1);
+		var handler = new Mqtt3ConnectionHandler(config, "tcp://localhost:1883", "client", MqttVersion.V3_1_1);
 
 		// Should not throw
 		handler.disconnect();
@@ -114,13 +110,13 @@ public class Mqtt3ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesExact() {
+	void testTopicMatchesExact() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature", "sensors/temperature"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("sensors/humidity", "sensors/temperature"));
 	}
 
 	@Test
-	public void testTopicMatchesSingleLevelWildcard() {
+	void testTopicMatchesSingleLevelWildcard() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temp/data", "sensors/+/data"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/humidity/data", "sensors/+/data"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("sensors/temp/value", "sensors/+/data"));
@@ -128,7 +124,7 @@ public class Mqtt3ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesMultiLevelWildcard() {
+	void testTopicMatchesMultiLevelWildcard() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature", "sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/temperature/value", "sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("sensors/a/b/c/d", "sensors/#"));
@@ -136,14 +132,14 @@ public class Mqtt3ConnectionHandlerTest {
 	}
 
 	@Test
-	public void testTopicMatchesCombinedWildcards() {
+	void testTopicMatchesCombinedWildcards() {
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("home/sensors/temp", "+/sensors/#"));
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("office/sensors/temp/value", "+/sensors/#"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("home/devices/temp", "+/sensors/#"));
 	}
 
 	@Test
-	public void testTopicMatchesEdgeCases() {
+	void testTopicMatchesEdgeCases() {
 		// Empty or single segment
 		assertTrue(MqttConnectionHandler.topicMatchesFilter("topic", "topic"));
 		assertFalse(MqttConnectionHandler.topicMatchesFilter("other", "topic"));

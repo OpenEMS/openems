@@ -7,7 +7,7 @@ import { RouterModule } from "@angular/router";
 import { IonicModule } from "@ionic/angular";
 import { FORMLY_CONFIG, FormlyFieldConfig, FormlyModule } from "@ngx-formly/core";
 import { FormlyIonicModule } from "@ngx-formly/ionic";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { TranslateDirective, TranslatePipe, TranslateService } from "@ngx-translate/core";
 import { BaseChartDirective } from "ng2-charts";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { FormlyCurrentUserAlertingComponent } from "../edge/settings/alerting/formly/formly-current-user-alerting";
@@ -32,7 +32,6 @@ import { FormlyRadioTypeComponent } from "./components/formly/formly-radio/forml
 import { FormlyReorderGroupComponent } from "./components/formly/formly-reorder-group/formly-reorder-group";
 import { FormlySelectComponent } from "./components/formly/formly-select/formly-select";
 import { FormlySelectOptionsWithImageModalComponent } from "./components/formly/formly-select/formly-select-with-image-modal/select-with-image-modal.component";
-
 import { FormlySelectFieldModalComponent } from "./components/formly/formly-select-field-modal.component";
 import { FormlySelectFieldExtendedWrapperComponent } from "./components/formly/formly-select-field.extended";
 import { FormlyFieldWithLoadingAnimationComponent } from "./components/formly/formly-skeleton-wrapper";
@@ -61,7 +60,7 @@ import { HelpPopoverButtonComponent } from "./components/shared/view-component/h
 import { StatsComponent } from "./components/stats/stats";
 import { SystemStatusComponent } from "./components/status/system/system-status.component";
 import { DirectiveModule } from "./directive/directive";
-import cz from "./i18n/cz.json";
+import cs from "./i18n/cs.json";
 import de from "./i18n/de.json";
 import en from "./i18n/en.json";
 import es from "./i18n/es.json";
@@ -77,6 +76,15 @@ import { RouteService } from "./service/route/route.service";
 import { Service } from "./service/service";
 import { Utils, Websocket } from "./shared";
 import { AppStateTracker } from "./states/app-state-tracker";
+import tourCs from "./tour/i18n/cs.json";
+import tourDe from "./tour/i18n/de.json";
+import tourEn from "./tour/i18n/en.json";
+import tourEs from "./tour/i18n/es.json";
+import tourFr from "./tour/i18n/fr.json";
+import tourJa from "./tour/i18n/ja.json";
+import tourLt from "./tour/i18n/lt.json";
+import tourNl from "./tour/i18n/nl.json";
+import tourSv from "./tour/i18n/sv.json";
 import { Language } from "./type/language";
 
 export function registerTranslateExtension(translate: TranslateService) {
@@ -138,6 +146,14 @@ export function SubnetmaskValidatorMessage(err, field: FormlyFieldConfig) {
  */
 export function checkboxRequiredValidator(control: FormControl): ValidationErrors {
     return control.value === true ? null : { "checkbox-required-checked": true };
+}
+
+/** Postal code formats of the countries in which systems are installed (e.g. DE, AT, CH, NL, SE, CZ). */
+export const COUNTRY_PARTNER_ZIP_CODE_REGEX: RegExp =
+    /^((\d{5}(-\d{4})?)|([1-9]\d{3}\s?[A-Z]{2})|(\d{3}\s?\d{2})|(\d{4}))$/;
+
+export function ZipCodeValidator(control: FormControl): ValidationErrors {
+    return COUNTRY_PARTNER_ZIP_CODE_REGEX.test(control.value) ? null : { zip: true };
 }
 
 export function PersonNameProhibitedCharactersValidator(control: FormControl): ValidationErrors {
@@ -310,6 +326,7 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
                     name: "checkbox-required-checked",
                     validation: checkboxRequiredValidator,
                 },
+                { name: "zip", validation: ZipCodeValidator },
             ],
             validationMessages: [
                 { name: "ip", message: IpValidatorMessage },
@@ -327,7 +344,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         HelpPopoverButtonComponent,
         FlatWidgetButtonComponent,
         HelpButtonComponent,
@@ -393,7 +411,8 @@ export function PersonNameProhibitedCharactersValidator(control: FormControl): V
         PipeModule,
         ReactiveFormsModule,
         RouterModule,
-        TranslateModule,
+        TranslatePipe,
+        TranslateDirective,
         PickDateTimeRangeComponent,
         TimeLineComponent,
     ],
@@ -423,15 +442,15 @@ export class SharedModule {
         SharedModule.injector = injector;
 
         Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
+            cs: { ...cs, ...tourCs },
+            de: { ...de, ...tourDe },
+            en: { ...en, ...tourEn },
+            es: { ...es, ...tourEs },
+            fr: { ...fr, ...tourFr },
+            ja: { ...ja, ...tourJa },
+            lt: { ...lt, ...tourLt },
+            nl: { ...nl, ...tourNl },
+            sv: { ...sv, ...tourSv },
         }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);

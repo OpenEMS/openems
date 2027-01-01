@@ -1,11 +1,11 @@
-@if (info() || html()) {
+@if (info() || html() || link()) {
   <ion-row size="12" [style]="rowStyle()" class="full_width ion-align-items-center" [class]="customClass() ?? ''">
     @if (icon()) {
       <ion-col [size]="1">
         <ion-icon [color]="icon()?.color ?? 'primary'" [name]="icon()?.name ?? 'information-outline'" [size]="icon()?.size ?? 'small'"> </ion-icon>
       </ion-col>
     }
-    <ion-col [size]="!icon() ? 12 : 11">
+    <ion-col [size]="!icon() ? 12 : 11" class="ion-no-padding">
       @if (html() !== null && html() !== undefined) {
         <div [style]="lineStyle()">
           <span [innerHtml]="html()"></span>
@@ -30,11 +30,7 @@
       @let linkValue = link();
       @if (linkValue && (typeof linkValue.href === "string" || typeof linkValue.callback === "function")) {
         <ion-row class="ion-margin-top">
-          @if (typeof linkValue.href === "string") {
-            <a class="info-line-link" [href]="linkValue.href" target="_blank" rel="noopener noreferrer">{{ linkValue.text }}</a>
-          } @else if (typeof linkValue.callback === "function") {
-            <button type="button" class="info-line-link" (click)="linkValue.callback()">{{ linkValue.text }}</button>
-          }
+          <oe-link [link]="linkValue"></oe-link>
         </ion-row>
       }
     </ion-col>

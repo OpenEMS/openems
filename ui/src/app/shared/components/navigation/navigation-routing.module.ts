@@ -13,6 +13,9 @@ import { CommonGridExternalLimitationOverviewComponent } from "src/app/edge/live
 import { CommonGridPhaseAccurateOverviewComponent } from "src/app/edge/live/common/grid/history/details/phase-accurate/new-navigation/new-navigation";
 import { CommonGridHistoryComponent } from "src/app/edge/live/common/grid/history/new-navigation/new-navigation";
 import { CommonGridHomeComponent } from "src/app/edge/live/common/grid/new-navigation/new-navigation";
+import { CommonGridBuyLimitHomeComponent } from "src/app/edge/live/common/grid/settings/buy-limit/page";
+import { CommonGridAddTaskComponent } from "src/app/edge/live/common/grid/settings/buy-limit/task/add/add";
+import { CommonGridEditTaskComponent } from "src/app/edge/live/common/grid/settings/buy-limit/task/edit/edit";
 import { CommonGridSettingsComponent } from "src/app/edge/live/common/grid/settings/settings";
 import { CommonProductionDetailsComponent } from "src/app/edge/live/common/production/details/details";
 import { CommonProductionHistoryComponent } from "src/app/edge/live/common/production/history/new-navigation/new-navigation";
@@ -23,6 +26,7 @@ import { CommonSelfConsumptionHomeComponent } from "src/app/edge/live/common/sel
 import { CommonStorageOwnerGuestInstallerDetailsComponent } from "src/app/edge/live/common/storage/details/details";
 import { CommonStorageDetailsComponent } from "src/app/edge/live/common/storage/history/details/new-navigation/new-navigation";
 import { CommonStorageHistoryComponent } from "src/app/edge/live/common/storage/history/new-navigation/new-navigation";
+import { CommonStorageManualControlComponent } from "src/app/edge/live/common/storage/manual-control/manual-control";
 import { CommonStorageHomeComponent } from "src/app/edge/live/common/storage/new-navigation/new-navigation";
 import { CommonStorageSettingsComponent } from "src/app/edge/live/common/storage/settings/settings";
 import { WeatherHomeComponent } from "src/app/edge/live/common/weather/new-navigation/new-navigation";
@@ -69,6 +73,8 @@ import { ControllerIoChannelSingleThresholdHomeComponent } from "src/app/edge/li
 import { ControllerIoChannelSingleThresholdSettingsComponent } from "src/app/edge/live/Controller/Io/ChannelSingleThreshold/settings/settings";
 import { FixDigitalDetailsComponent } from "src/app/edge/live/Controller/Io/FixDigitalOutput/history/details/new-navigation/details";
 import { ControllerFixDigitalOutputHomeComponent } from "src/app/edge/live/Controller/Io/FixDigitalOutput/new-navigation/new-navigation";
+import { ControllerIoHeatingElementBaseModeComponent } from "src/app/edge/live/Controller/Io/HeatingElement/basemode/basemode";
+import { canActivateHeatingElementBaseMode } from "src/app/edge/live/Controller/Io/HeatingElement/basemode/basemode-guard";
 import { ControllerHeatingElementHistoryComponent } from "src/app/edge/live/Controller/Io/HeatingElement/history/new-navigation/new-navigation";
 import { ControllerIoHeatingElementHomeComponent } from "src/app/edge/live/Controller/Io/HeatingElement/new-navigation/new-navigation";
 import { ControllerIoHeatingElementSettingsComponent } from "src/app/edge/live/Controller/Io/HeatingElement/settings/settings";
@@ -101,6 +107,7 @@ import { SchedulerJsCalendarComponent } from "src/app/edge/live/scheduler/js-cal
 import { ScheduleJsCalendarComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/schedule.component";
 import { SchedulerJsCalendarAddTaskComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/task/add/add";
 import { SchedulerJsCalendarEditTaskComponent } from "src/app/edge/live/scheduler/js-calendar/schedule/task/edit/edit";
+import { UpdateAppComponent } from "src/app/edge/settings/app/update.component";
 import { CurrentVoltageOverviewComponent } from "src/app/shared/components/edge/meter/currentVoltage/new-navigation/new-navigation";
 import { hasEdgeRole, redirectToParentOnReload } from "src/app/shared/guards/functional-guards";
 import { suffixMatcher } from "src/app/shared/guards/url-matcher";
@@ -272,6 +279,11 @@ const controllerRoutes: (suffix: string | null) => Routes = (prefix: string | nu
         {
             path: "controller/heatingelement/:componentId",
             component: ControllerIoHeatingElementHomeComponent,
+        },
+        {
+            path: "controller/heatingelement/:componentId/base-mode",
+            component: ControllerIoHeatingElementBaseModeComponent,
+            canActivate: [canActivateHeatingElementBaseMode],
         },
         {
             path: "controller/heatingelement/:componentId/settings",
@@ -450,6 +462,11 @@ const controllerRoutes: (suffix: string | null) => Routes = (prefix: string | nu
             component: ControllerIoHeatingElementHomeComponent,
         },
         {
+            path: "controller/heatingelement/:componentId/base-mode",
+            component: ControllerIoHeatingElementBaseModeComponent,
+            canActivate: [canActivateHeatingElementBaseMode],
+        },
+        {
             path: "controller/heatingelement/:componentId/settings",
             component: ControllerIoHeatingElementSettingsComponent,
         },
@@ -560,6 +577,24 @@ export const commonRoutes: Routes = [
     ...controllerRoutes("common/consumption"),
     { path: "common/grid", component: CommonGridHomeComponent },
     { path: "common/grid/settings", component: CommonGridSettingsComponent },
+    {
+        path: "common/grid/settings/:componentId/buy-limit",
+        component: CommonGridBuyLimitHomeComponent,
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/update-meta",
+        component: UpdateAppComponent,
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/add-task",
+        component: CommonGridAddTaskComponent,
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "common/grid/settings/:componentId/buy-limit/edit-task",
+        component: CommonGridEditTaskComponent,
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
     { path: "common/grid/history", component: CommonGridHistoryComponent },
     {
         path: "common/grid/history/external-limitation",
@@ -616,6 +651,10 @@ export const commonRoutes: Routes = [
         component: CommonStorageSettingsComponent,
     },
     {
+        path: "common/storage/manual-control",
+        component: CommonStorageManualControlComponent,
+    },
+    {
         path: "common/storage/history",
         component: CommonStorageHistoryComponent,
     },
@@ -667,6 +706,27 @@ export const newNavigationRoutes: Routes = [
     {
         matcher: suffixMatcher("navigation-info"),
         component: NavigationInfoComponent,
+    },
+    {
+        path: "appcenter",
+        loadComponent: () => import("src/app/edge/settings/app/index.component").then((m) => m.IndexComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/install",
+        loadComponent: () => import("src/app/edge/settings/app/install.component").then((m) => m.InstallAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single/update",
+        loadComponent: () => import("src/app/edge/settings/app/update.component").then((m) => m.UpdateAppComponent),
+        runGuardsAndResolvers: "always",
+        canActivate: [hasEdgeRole(Role.OWNER)],
+    },
+    {
+        path: "appcenter/single",
+        loadComponent: () => import("src/app/edge/settings/app/single.component").then((m) => m.SingleAppComponent),
+        canActivate: [hasEdgeRole(Role.OWNER)],
     },
 ];
 

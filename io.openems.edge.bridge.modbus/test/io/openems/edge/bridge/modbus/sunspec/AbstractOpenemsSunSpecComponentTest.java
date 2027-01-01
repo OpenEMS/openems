@@ -38,10 +38,10 @@ import io.openems.edge.common.channel.ChannelId;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class AbstractOpenemsSunSpecComponentTest {
+class AbstractOpenemsSunSpecComponentTest {
 
 	@Test
-	public void testPreprocessModbusElements() throws OpenemsException {
+	void testPreprocessModbusElements() throws OpenemsException {
 		var elements = new ArrayList<ModbusElement>();
 		var startAddress = 0;
 		for (var point : DefaultSunSpecModel.S_701.points()) {
@@ -56,18 +56,18 @@ public class AbstractOpenemsSunSpecComponentTest {
 		assertEquals(2, sut.size()); // two sublists
 		assertEquals(66, sut.get(0).size()); // first task
 		assertEquals(1, sut.get(1).size()); // second task
-		assertEquals(StringWordElement.class, sut.get(1).get(0).getClass()); // second task
+		assertEquals(StringWordElement.class, sut.get(1).getFirst().getClass()); // second task
 	}
 
 	private static final int UNIT_ID = 1;
 
 	@BeforeEach
-	public void changeLogLevel() {
+	void changeLogLevel() {
 		java.lang.System.setProperty("org.ops4j.pax.logging.DefaultServiceLog.level", "INFO");
 	}
 
 	@Test
-	public void testReadFromModbus() throws Exception {
+	void testReadFromModbus() throws Exception {
 		var sut = new DummySunSpecComponent();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -77,23 +77,23 @@ public class AbstractOpenemsSunSpecComponentTest {
 								new int[] { 0x4D79, 0x204D, 0x616E, 0x7566, 0x6163, 0x7475, 0x7265, 0x7200, 0, 0, 0, 0,
 										0, 0, 0, 0 }, // S1_MN
 								new int[] { 0x4D79, 0x204D, 0x6F64, 0x656C, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, // S1_MD
-								range(0, 43).map(i -> 0).toArray()) //
+								range(0, 43).map(_ -> 0).toArray()) //
 						.withRegisters(40070, 101, 50) // Block 101
 						.withRegisters(40072, //
 								new int[] { 123, 234, 345, 456, 1 }, //
-								range(0, 45).map(i -> 0).toArray()) //
+								range(0, 45).map(_ -> 0).toArray()) //
 						.withRegisters(40122, 103, 50) // Block 103
 						.withRegisters(40124, //
 								new int[] { 124, 235, 346, 457, 1 }, //
-								range(0, 45).map(i -> 0).toArray()) //
+								range(0, 45).map(_ -> 0).toArray()) //
 						.withRegisters(40174, 701, 121) // Block 701
 						.withRegisters(40176, //
 								new int[] { 1, }, //
-								range(0, 120).map(i -> 0).toArray()) //
+								range(0, 120).map(_ -> 0).toArray()) //
 						.withRegisters(40297, 702, 50) // Block 702
 						.withRegisters(40299, //
 								new int[] { 1, }, //
-								range(0, 49).map(i -> 0).toArray()) //
+								range(0, 49).map(_ -> 0).toArray()) //
 						.withRegisters(40375, 0xFFFF) // END_OF_MAP
 				) //
 				.activate(MyConfig.create() //
@@ -160,7 +160,7 @@ public class AbstractOpenemsSunSpecComponentTest {
 	// Disabled because of timing issues in CI
 	@Disabled
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var port = findRandomOpenPortOnAllLocalInterfaces();
 		ModbusSlave slave = null;
 		try {

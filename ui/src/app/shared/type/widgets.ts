@@ -100,7 +100,7 @@ export class Widgets {
             case "Weather.OpenMeteo":
                 return SharedWeather.getNavigationTree(translate, component);
             case "Controller.IO.HeatingElement":
-                return SharedControllerIoHeatingElement.getNavigationTree(translate, component);
+                return SharedControllerIoHeatingElement.getNavigationTree(translate, component, edge);
             case "Controller.Io.HeatPump.SgReady":
                 return SharedControllerIoHeatpump.getNavigationTree(translate, component, edge);
             case "Heat.Askoma":
@@ -128,9 +128,9 @@ export class Widgets {
                 case "Consumption":
                     if (config.hasMeter() == true || config.hasProducer() == true || config.hasStorage() == true) {
                         return true;
-                    } else {
-                        return false;
                     }
+                    return false;
+
                 case "Storage":
                     return config.hasStorage();
                 case "Common_Production":

@@ -11,20 +11,11 @@ import org.slf4j.LoggerFactory;
 
 import io.openems.common.jsonrpc.base.JsonrpcMessage;
 
-public abstract class AbstractWebsocket<T extends WsData> {
+public abstract class AbstractWebsocket {
 
 	private final Logger log = LoggerFactory.getLogger(AbstractWebsocket.class);
 
 	private final String name;
-
-	/**
-	 * Creates an empty WsData object that is attached to the given
-	 * {@link WebSocket} as early as possible.
-	 * 
-	 * @param ws the {@link WebSocket}
-	 * @return the typed {@link WsData}
-	 */
-	protected abstract T createWsData(WebSocket ws);
 
 	/**
 	 * Callback for internal error.

@@ -71,6 +71,21 @@ public record ComponentDef(String id, String alias, String factoryId, ComponentP
 	}
 
 	/**
+	 * Returns a copy of this {@link ComponentDef} with the properties of the same
+	 * name replaced and the new properties added to the current properties.
+	 *
+	 * @param properties the properties to add or replace
+	 * @return copied {@link ComponentDef}
+	 */
+	public ComponentDef withReplacedProperties(ComponentProperties properties) {
+		final var props = new ArrayList<>(this.properties.values());
+		props.removeIf(p1 -> properties.values().stream() //
+				.anyMatch(p2 -> p2.name().equals(p1.name())));
+		props.addAll(properties.values());
+		return new ComponentDef(this.id, this.alias, this.factoryId, new ComponentProperties(props), this.config);
+	}
+
+	/**
 	 * Creates a {@link EdgeConfig.Component} from this {@link ComponentDef}.
 	 * 
 	 * @return the {@link EdgeConfig.Component}

@@ -7,19 +7,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.zaxxer.hikari.HikariDataSource;
 
 import io.openems.backend.metadata.odoo.Field;
 import io.openems.backend.metadata.odoo.Field.EdgeDevice;
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.utils.ThreadPoolUtils;
 
 public class InitializeEdgesWorker {
 
 	protected final PostgresHandler parent;
 
-	private final Logger log = LoggerFactory.getLogger(InitializeEdgesWorker.class);
+	private final Logger log;
 	private final HikariDataSource dataSource;
 	private final Runnable onFinished;
 
@@ -30,6 +30,7 @@ public class InitializeEdgesWorker {
 
 	public InitializeEdgesWorker(PostgresHandler parent, HikariDataSource dataSource, Runnable onFinished) {
 		this.parent = parent;
+		this.log = new ContextLogger(InitializeEdgesWorker.class, "Metadata.Odoo");
 		this.dataSource = dataSource;
 		this.onFinished = onFinished;
 	}
@@ -40,12 +41,12 @@ public class InitializeEdgesWorker {
 	public synchronized void start() {
 		this.executor.execute(() -> {
 			try (var con = this.dataSource.getConnection()) {
-				this.parent.logInfo(this.log, "Caching Edges from Postgres [started]");
+				this.log.info("Caching Edges from Postgres [started]");
 				this.markAllEdgesAsOffline(con);
 				this.readAllEdgesFromPostgres(con);
-				this.parent.logInfo(this.log, "Caching Edges from Postgres [finished]");
+				this.log.info("Caching Edges from Postgres [finished]");
 			} catch (SQLException e) {
-				this.parent.logWarn(this.log, "Caching Edges from Postgres [canceled]");
+				this.log.warn("Caching Edges from Postgres [canceled]");
 				this.logError("Unable to connect do dataSource. ", e);
 			}
 			this.onFinished.run();
@@ -89,12 +90,12 @@ public class InitializeEdgesWorker {
 
 	private void logCachingProgress(int count, int interval) {
 		if (count % interval == 0 && count > 0) {
-			this.parent.logInfo(this.log, String.format("Caching Edges from Postgres [%1$6s]", count));
+			this.log.info(String.format("Caching Edges from Postgres [%1$6s]", count));
 		}
 	}
 
 	private void logError(String msg, Throwable error) {
-		this.parent.logError(this.log, new StringBuilder(msg) //
+		this.log.error(new StringBuilder(msg) //
 				.append(error.getClass().getSimpleName()) //
 				.append(": ").append(error.getMessage()) //
 				.toString());
@@ -116,7 +117,8 @@ public class InitializeEdgesWorker {
 	}
 
 	/**
-	 * UPDATE {} SET openems_is_connected = FALSE;.
+	 * UPDATE {} SET openems_is_connected = FALSE WHERE openems_is_connected =
+	 * TRUE;.
 	 *
 	 * @param connection the {@link Connection}
 	 * @return the {@link PreparedStatement}
@@ -126,7 +128,7 @@ public class InitializeEdgesWorker {
 		return connection.prepareStatement(//
 				"UPDATE " + EdgeDevice.ODOO_TABLE //
 						+ " SET " + Field.EdgeDevice.OPENEMS_IS_CONNECTED.id() + " = FALSE" //
-						+ ";");
+						+ " WHERE " + EdgeDevice.OPENEMS_IS_CONNECTED.id() + " = TRUE;");
 	}
 
 }

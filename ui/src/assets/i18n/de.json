@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Die Anmeldung bei {{ oauthName }} erfolgt über den Web-Browser, nicht über die {{ edgeLongName }} App.",
                     "CONNECT": "Verbindung mit {{ oauthName }}",
+                    "CONNECT_FAILED": "Anmeldung fehlgeschlagen oder abgebrochen: {{ error }}",
+                    "DISCONNECT_FAILED": "Trennen fehlgeschlagen: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Verbindung konnte nicht initiiert werden: {{ error }}",
                     "LOG_IN": "{{ oauthName }} Anmeldung",
                     "LOG_OUT": "Verbindung trennen",
+                    "PROVIDER_FETCH_FAILED": "OAuth-Anbieter konnten nicht abgerufen werden: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-Redirect-Status fehlt oder ist ungültig. Bitte versuche die Anmeldung erneut.",
                     "STATES_MISMATCH": "Es gab ein Problem bei der Anmeldung. Bitte versuche die Anmeldung erneut durchzuführen.",
                     "SWITCH_TO_BROWSER": "Zum Browser wechseln",
                     "UNABLE_TO_CONNECT_CODE": "Verbindung zu konnte nicht hergestellt werden. Bitte versuche die Anmeldung erneut durchzuführen. {{ error }}"
@@ -250,6 +255,7 @@
                 "SETTINGS_LINK": "Zu den Netzeinstellungen"
             },
             "RETROFITTING": {
+                "EXPANSION_AVAILABLE": "Eingeschränkter Speicherbetrieb - Speicher kann jetzt erweitert werden",
                 "EXPANSION_RUNNING": "Eingeschränkter Speicherbetrieb - Kapazitätserweiterung wird vorbereitet",
                 "INFORMATION_FOR_INSTANT_START": "Die Batterie wird mit maximaler Leistung beladen, beziehungsweise entladen um schnellstmöglichst {{targetSoc}} % Ladezustand für eine Erweiterung zu erreichen. Dabei kann es zu Netzbezug oder Netzeinspeisung kommen. Dieser Ladezustand wird für {{targetTimeBuffer}} Minuten gehalten, danach oder nach erfolgter Kapazitätserweiterung kehrt das Speichersystem in den regulären Betriebszustand zurück.",
                 "INFORMATION_FOR_PLANNED_EXPANSION": "Die Batterie wird voraussichtlich ab {{targetTime}} Uhr am {{targetDate}} beladen/entladen um zur geplanten Erweiterung {{targetSoc}} % Ladezustand zu erreichen. Dabei kann es zu Netzbezug oder Netzeinspeisung kommen. Dieser Ladezustand wird für {{targetTimeBuffer}} Minuten gehalten, danach oder nach erfolgter Kapazitätserweiterung kehrt das Speichersystem in den regulären Betriebszustand zurück.",
@@ -342,6 +348,7 @@
                         "INFO": "In diesem Modus wird die Beladung des Autos erzwungen, d.h. es wird immer garantiert, dass das Auto geladen wird, auch wenn die Ladesäule auf Netzstrom zugreifen muss.",
                         "MAX_CHARGING": "Maximale Ladeleistung",
                         "MAX_CHARGING_DETAILS": "Falls das Auto den eingegebenen Maximalwert nicht laden kann, wird die Leistung automatisch begrenzt.",
+                        "MAX_CHARGING_PER_PHASE": "Maximale Ladeleistung pro Phase",
                         "NAME": "Erzwungene Beladung",
                         "SHORT_NAME": "Manuell"
                     },
@@ -349,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3-phasig",
                     "HYSTERESIS": "Mindestumschaltzeit der Ladestation aktiv",
                     "HYSTERESIS_INFO": "Um Ladeabbrüche aufgrund zu häufigen Startens/Pausierens des Ladevorgangs zu verhindern, wird der aktuell eingestellte Lademodus für die nächsten Minuten fortgesetzt.",
-                    "KEBA_WARNING": "Hinweis: Bei der Nutzung dieses Modus kann es aktuell in Verbindung mit der KEBA P40 zu einem Fehler kommen. Wir empfehlen daher, diesen Modus vorübergehend nicht zu verwenden und stattdessen den Modus „Automatisch“ mit „Minimale Beladung garantieren“ aktiviert zu wählen. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mehr Informationen</a>",
+                    "KEBA_WARNING": "Bei Verbindungsproblemen zwischen Ihrer KEBA P40 Wallbox und {{ edgeShortName }} empfehlen KEBA und {{ edgeLongName }}, die Firmware Ihrer Wallbox auf Version 1.5.4 zu aktualisieren. Die entsprechende Firmware erhalten Sie über Ihren KEBA-Zugang.",
                     "MAX_ENERGY_RESTRICTION": "Maximale Energie pro Ladevorgang begrenzen",
                     "MINIMUM": "PV-Überschuss mit garantierter Beladung",
                     "NOT_AUTHORIZED": "Nicht authorisiert",
@@ -391,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Grundmodus",
-                    "KEBA_WARNING": "Hinweis: Bei der Nutzung dieses Modus kann es in Verbindung mit der KEBA P40 zu einem Fehler kommen. Wir empfehlen daher, diesen Modus derzeit nicht zu verwenden und stattdessen vorübergehend den Modus „PV-Überschuss mit garantierter Beladung“ oder „Schnellladen“ zu nutzen. <a class=\"ion-link\" href={{link}} target=\"_blank\">Mehr Informationen</a>",
+                    "KEBA_WARNING": "Bei Verbindungsproblemen zwischen Ihrer KEBA P40 Wallbox und {{ edgeShortName }} empfehlen KEBA und {{ edgeLongName }}, die Firmware Ihrer Wallbox auf Version 1.5.4 zu aktualisieren. Die entsprechende Firmware erhalten Sie über Ihren KEBA-Zugang.",
                     "SCHEDULE": {
                         "ADD_TASK": "Aufgabe hinzufügen",
                         "SCHEDULE": "Zeitplan"
@@ -482,13 +489,18 @@
                     "ENDTIME": "Endzeit",
                     "ENERGY": "Energie",
                     "ENERGY_SINCE_BEGINNING": "Energie seit Beginn",
+                    "FAST_HEAT": "Schnell heizen",
+                    "FAST_HEAT_DESCRIPTION": "Der Heizstab heizt mit der maximal verfügbaren Heizstufe.",
                     "GUARANTEE_HEATING": "Minimale Heizenergie garantieren",
                     "GUARANTEE_MINIMUM_HEATING": "Minimale Heizdauer garantieren",
                     "GUARANTEE_MODE": "Modus garantieren",
                     "GUARANTEE_NONE": "Kein Modus",
                     "HEATINGELEMENT": "Heizelement",
                     "HEATING_POWER": "Heizleistung",
+                    "LEVEL_FIVE": "Level 5",
+                    "LEVEL_FOUR": "Level 4",
                     "LEVEL_ONE": "Level 1",
+                    "LEVEL_SIX": "Level 6",
                     "LEVEL_THREE": "Level 3",
                     "LEVEL_TWO": "Level 2",
                     "MESSAGE_UNREACHABLE": "Das Energielimit kann nicht in der Zeit erreicht werden",
@@ -497,7 +509,9 @@
                     "MINIMUM_DURATION": "Minimale Heizdauer",
                     "MINIMUM_ENERGY": "Minimale Heizenergie",
                     "MINIMUM_RUN_TIME": "Mindestlaufzeit",
+                    "NO_HEATING_DESCRIPTION": "Der Heizstab bleibt ausgeschaltet.",
                     "PRIORITY": "Priorität",
+                    "PV_SURPLUS_DESCRIPTION": "Der Heizstab passt seine Heizleistung automatisch an den verfügbaren PV-Überschuss an.",
                     "SET_ENDTIME": "Endzeit setzen",
                     "TIME": "Zeit",
                     "TIME_COUNTDOWN": "Spätester Start",
@@ -600,6 +614,7 @@
                         "DELAY_DISCHARGE": "Entladung verzögern",
                         "DISCHARGE_CONSUMPTION": "Entladung in den Verbrauch",
                         "DISCHARGE_GRID": "Entladung ins Netz",
+                        "FUSE_PROTECTION": "Sicherungsschutz",
                         "LIMIT_CHARGE": "Beladung limitieren",
                         "PEAK_SHAVING": "Lastspitzenkappung"
                     }
@@ -654,11 +669,24 @@
                 "STANDARD": "Standardtarifstufe"
             },
             "TITLE": "{{ year }} Netzentgelte"
+        },
+        "VALIDATION": {
+            "EMAIL": "{{ email }} ist keine gültige E-Mail-Adresse.",
+            "INVALID_ZIPCODE": "Ungültiges Postleitzahlenformat",
+            "MANDATORY_FIELD": "Dies ist ein Pflichtfeld.",
+            "MAX": "Bitte gib einen Wert kleiner als {{ max }} ein.",
+            "MIN": "Bitte gib einen Wert größer als {{ min }} ein."
         }
     },
     "GENERAL": {
         "ACTIVE": "Aktiv",
         "ACTUAL_POWER": "E-Auto-Beladung",
+        "ADDRESS": {
+            "CITY": "Ort",
+            "COUNTRY": "Land",
+            "STREET_ADDRESS": "Straße / Hausnummer",
+            "ZIP": "PLZ"
+        },
         "ALL": "Alle",
         "APPLY": "Übernehmen",
         "AUTARCHY": "Autarkie",
@@ -713,6 +741,7 @@
         "GRID": "Netz",
         "GRID_BUY": "Netzbezug",
         "GRID_BUY_ADVANCED": "Bezug",
+        "GRID_BUY_LIMIT": "Netzbezugslimit",
         "GRID_BUY_PRICE": "Strompreis",
         "GRID_SELL": "Netzeinspeisung",
         "GRID_SELL_ADVANCED": "Einspeisung",
@@ -776,6 +805,7 @@
         "SEARCH": "Suchen",
         "SELF_CONSUMPTION": "Eigenverbrauch",
         "SOC": "Ladezustand",
+        "SO_FAR": "Bisher",
         "STATE": "Zustand",
         "STATE_MACHINE": {
             "ERROR": "Fehler",
@@ -786,13 +816,13 @@
             "UNDEFINED": "Unbekannt"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "noch erwartet",
         "STORAGE_SYSTEM": "Speichersystem",
         "SUFFIX": {
             "HOUR": "Uhr"
         },
         "SUM_STATE": "Systemzustand",
         "SURVEY": "Hier kannst du uns dein Feedback zum Beta-Test mitteilen:",
-        "SURVEY_LINK": "An der Beta-Test-Umfrage teilnehmen",
         "SYSTEM": "System",
         "SYSTEM_OUTAGE": "Aufgrund von Wartungsarbeiten steht das Online-Monitoring vorübergehend nur eingeschränkt zur Verfügung. Bitte versuche es später noch einmal. Mehr Informationen findest du unter",
         "SYSTEM_STATE": "Systemstatus",
@@ -812,6 +842,8 @@
         },
         "TIME_SCHEDULE": "Zeitplan",
         "TO": "Bis",
+        "TODAY": "Heute",
+        "TOMORROW": "Morgen",
         "TOTAL": "Gesamt",
         "TOTAL_CHARGE": "Gesamte Beladung",
         "TOTAL_DISCHARGE": "Gesamte Entladung",
@@ -848,11 +880,13 @@
         "CONNECTION_SUCCESSFUL": "Verbindung zu {{ value }} hergestellt.",
         "DEVICE_OFFLINE": "Das Gerät ist nicht verbunden!",
         "FIRST_SETUP_PROTOCOL": "Erstinbetriebnahme",
+        "INSTALLATION_RECOMMENDATION": "Bitte klicke unten auf den \"Hinzufügen\"-Button wenn du ein {{ edgeShortName }} in Betrieb nehmen möchtest.",
         "IS_OFFLINE": "OpenEMS ist offline!",
         "LOGGED_IN_AS": "Angemeldet als",
         "NO_EDGE_AVAILABLE": "Es wurde noch kein {{edgeShortName}} hinzugefügt.",
         "NO_EDGE_FOR_USER": "Leider wurde noch kein {{edgeShortName}} mit deinem Account verknüpft.",
         "OFFLINE_SINCE": "Offline seit",
+        "REMOVE_ALL": "Alle entfernen",
         "TO_ENERGYMONITOR": "Zum Energiemonitor...",
         "TYPE": "Typ",
         "VISIBLE_HERE_AFTER_INSTALLATION": "Nachdem das {{edgeShortName}} durch einen Installateur in Betrieb genommen wurde, kannst du es an dieser Stelle sehen."
@@ -891,6 +925,7 @@
         "ACCESS_LEVEL": "Zugriffslevel",
         "CHANGELOG": "Changelog",
         "COCKPIT": "Cockpit",
+        "DASHBOARD": "Dashboard",
         "EDGE_SETTINGS": "Einstellungen",
         "EDGE_SYSTEM_SETTINGS": "Systemeinstellungen",
         "FAVORITES": "Favoriten",
@@ -1060,6 +1095,30 @@
             "UPDATE_SEARCH": "Suche nach Updates...",
             "UPDATE_TIME": "(Dies kann bis zu {{minutes}} min dauern)",
             "WARNING": "Im Rahmen des Systemupdates wird {{system}} neu gestartet und dabei die Kommunikation unterbrochen. In dieser Zeit werden keine Daten aufgezeichnet oder Komponenten angesteuert. Bitte stelle sicher, dass sich das Gesamtsystem in einem sicheren Zustand befindet."
+        }
+    },
+    "STORAGE": {
+        "ESS_SINGLE": {
+            "MODES": {
+                "BALANCING": "Eigenverbrauchsoptimierung",
+                "CHARGE_FROM_GRID": "Beladung aus dem Netz",
+                "DELAY_CHARGE": "Verzögerte Beladung",
+                "DELAY_DISCHARGE": "Verzögerte Entladung",
+                "DISCHARGE_CONSUMPTION": "Entladung für den Eigenverbrauch",
+                "DISCHARGE_TO_GRID": "Entladung ins Netz",
+                "EMERGENCY_CAPACITY_RESERVE": "Notstromvorhaltung",
+                "FORCE_CHARGE": "Manuelle Beladung",
+                "FORCE_DISCHARGE": "Manuelle Entladung",
+                "FUSE_PROTECTION": "Sicherungsschutz",
+                "GRID_BUY_LIMIT": "Lastspitzenkappung",
+                "GRID_SELL_LIMIT": "Einspeisebegrenzung vermeiden",
+                "LIMIT_CHARGE": "Netzdienliche Beladung",
+                "UNDEFINED": "Unbekannter Modus",
+                "ZERO": "Keine Beladung oder Entladung"
+            }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Einmalige Be-/Entladung"
         }
     }
 }

@@ -1,10 +1,15 @@
 import { EnvironmentProviders } from "@angular/core";
 import { TranslateService } from "@ngx-translate/core";
+import type { UpdateableState } from "src/app/edge/settings/system/jsonrpc/getUpdateables";
+import { EdgeConfig } from "src/app/shared/shared";
 import { Filter } from "../app/index/filter/filter.component";
 import { DefaultTypes } from "../app/shared/type/defaulttypes";
 export { environment } from "./dummy";
 
 export type Theme = "OpenEMS" | "FENECON" | "FENECONBeta" | "Heckert";
+
+/** Edge login form variant. Only evaluated for backend "OpenEMS Edge"; Backend always uses username+password. */
+export type EdgeLogin = "PasswordOnly" | "UsernameAndPassword";
 export type BaseMeta = Pick<Environment, "icons" | "api" | "links" | "images">;
 
 export interface Environment {
@@ -17,6 +22,7 @@ export interface Environment {
 
     readonly url: string;
     readonly backend: DefaultTypes.Backend;
+    readonly edgeLogin: EdgeLogin;
 
     readonly production: boolean;
     debugMode: boolean;
@@ -32,8 +38,10 @@ export interface Environment {
     readonly icons: {
         readonly COMMON: {
             readonly USER: string;
+            readonly USER_FILLED: string;
             readonly SETTINGS: string;
             readonly COCKPIT: string;
+            readonly COCKPIT_FILLED: string;
             readonly FAVORITES: string;
             readonly FAVORITES_FILLED: string;
             readonly CONSUMPTION: string;
@@ -47,6 +55,7 @@ export interface Environment {
             readonly PRODUCTION: string;
             readonly STORAGE: string;
             readonly SCHEDULE: string;
+            readonly SCHEDULE_FILLED: string;
 
             readonly WEATHER: {
                 readonly CLEAR_DAY: string;
@@ -84,6 +93,7 @@ export interface Environment {
             readonly INFO: string;
         };
         readonly ENERGY_JOURNEY: string | null;
+        readonly ENERGY_JOURNEY_FILLED: string | null;
         readonly BATTERY_EXTENSION: string | null;
         readonly WRAP_UP: string | null;
     };
@@ -92,6 +102,7 @@ export interface Environment {
             readonly KEBA_P30: string | null;
             readonly KEBA_P40: string | null;
             readonly HARDY_BARTH: string | null;
+            readonly HARDY_BARTH_CPH1: string | null;
             readonly ALPITRONIC: string | null;
             readonly MENNEKES: string | null;
             readonly VOLTIE: string | null;
@@ -143,8 +154,6 @@ export interface Environment {
             };
         };
         readonly REDIRECT: {
-            readonly BETA_CHANGE_LOG: string | null;
-            readonly BETA_SURVEY: string | null;
             readonly COMMON_STORAGE: string | null;
             readonly COMMON_AUTARCHY: string | null;
             readonly COMMON_CONSUMPTION: string | null;
@@ -172,7 +181,6 @@ export interface Environment {
             readonly CONTROLLER_TIMESLOT_PEAKSHAVING: string | null;
 
             readonly EVCS_KEBA: string | null;
-            readonly EVCS_KEBA_HELP: string | null;
             readonly EVCS_HARDY_BARTH: string | null;
             readonly EVCS_MENNEKES: string | null;
             readonly EVSE_ALFEN: string | null;
@@ -258,7 +266,7 @@ export interface Environment {
              * The current order of the displayed image of an app is: Image from edge -> Image from Url -> No image just
              * the app name
              *
-             * @param language The currently used language; can be obtained with {@link TranslateService#currentLang}
+             * @param language The currently used language; can be obtained with {@link TranslateService#getCurrentLang}
              * @param appId The appId of the image
              * @returns The url of the image or null if not provided
              */
@@ -289,6 +297,8 @@ export interface Environment {
     };
     readonly PRODUCT_TYPES: (translate: TranslateService) => Filter | null;
     readonly ENVIRONMENT_PROVIDERS: EnvironmentProviders[];
+    readonly CLEANED_FACTORIES: (config: EdgeConfig) => EdgeConfig["factories"];
+    readonly CLEANED_UPDATEABLES: (updateables: UpdateableState[]) => UpdateableState[];
 }
 
 /*

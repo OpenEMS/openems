@@ -14,6 +14,7 @@ import static java.time.LocalTime.MIN;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
+import io.openems.common.utils.DateUtils;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee;
 import io.openems.edge.timeofusetariff.api.AncillaryCosts.GridFee.Tariff;
 
@@ -22,7 +23,7 @@ public enum GermanDSO {
 	// CHECKSTYLE:ON
 
 	BAYERNWERK(GridFee.create()//
-			.addDateRange(dr -> dr// 
+			.addDateRange(dr -> dr//
 					.setQuarters(2025, Q4)//
 					.setLowTariff(0.88)//
 					.setStandardTariff(8.75)//
@@ -44,13 +45,13 @@ public enum GermanDSO {
 							.setEnd(0, 0)//
 							.setTariff(STANDARD)))
 
-			.addDateRange(dr -> dr// 
+			.addDateRange(dr -> dr//
 					.setQuarters(2026, Q1, Q4)//
 					.setStandardTariff(5.62)//
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
-			.addDateRange(dr -> dr// 
+			.addDateRange(dr -> dr//
 					.setQuarters(2026, Q2, Q3)//
 					.setLowTariff(0.56)//
 					.setStandardTariff(5.62)//
@@ -74,6 +75,38 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setStart(22, 0)//
 							.setEnd(0, 0)//
+							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setLowTariff(0.65)//
+					.setStandardTariff(6.56)//
+					.setHighTariff(10.40)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(10, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(10, 0)//
+							.setEnd(15, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(15, 0)//
+							.setEnd(18, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(18, 0)//
+							.setEnd(21, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(21, 0)//
+							.setEnd(0, 0)//
+							.setTariff(STANDARD)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setStandardTariff(6.56)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
 							.setTariff(STANDARD)))//
 	),
 
@@ -130,6 +163,32 @@ public enum GermanDSO {
 							.setStart(22, 0)//
 							.setEnd(0, 0)//
 							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, FULL_YEAR)//
+					.setLowTariff(3.42)//
+					.setStandardTariff(8.53)//
+					.setHighTariff(12.46)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(10, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(10, 0)//
+							.setEnd(14, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(14, 0)//
+							.setEnd(17, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(17, 0)//
+							.setEnd(22, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(22, 0)//
+							.setEnd(0, 0)//
+							.setTariff(STANDARD)))//
 	),
 
 	EWE_NETZ(GridFee.create()//
@@ -157,15 +216,15 @@ public enum GermanDSO {
 
 			.addDateRange(dr -> dr//
 					.setQuarters(2026, FULL_YEAR)//
-					.setLowTariff(0.32)//
-					.setStandardTariff(3.20)//
-					.setHighTariff(5.62)//
+					.setLowTariff(0.38)//
+					.setStandardTariff(3.81)//
+					.setHighTariff(6.69)//
 					.addTimeRange(tr -> tr//
 							.setStart(5, 0)//
-							.setEnd(17, 30)//
+							.setEnd(16, 30)//
 							.setTariff(STANDARD))
 					.addTimeRange(tr -> tr//
-							.setStart(17, 30)//
+							.setStart(16, 30)//
 							.setEnd(20, 30)//
 							.setTariff(HIGH))
 					.addTimeRange(tr -> tr//
@@ -175,6 +234,32 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setStart(23, 0)//
 							.setEnd(5, 0)//
+							.setTariff(LOW)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, FULL_YEAR)//
+					.setLowTariff(0.42)//
+					.setStandardTariff(4.14)//
+					.setHighTariff(6.57)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(5, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(5, 0)//
+							.setEnd(16, 30)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(16, 30)//
+							.setEnd(20, 30)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(20, 30)//
+							.setEnd(23, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(23, 0)//
+							.setEnd(0, 0)//
 							.setTariff(LOW)))//
 	),
 
@@ -241,6 +326,42 @@ public enum GermanDSO {
 			.addDateRange(dr -> dr//
 					.setQuarters(2026, Q2, Q3)//
 					.setStandardTariff(7.51)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setLowTariff(0.74)//
+					.setStandardTariff(6.75)//
+					.setHighTariff(13.49)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(3, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(3, 0)//
+							.setEnd(8, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(8, 0)//
+							.setEnd(12, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(12, 0)//
+							.setEnd(17, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(17, 0)//
+							.setEnd(19, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(19, 0)//
+							.setEnd(0, 0)//
+							.setTariff(LOW)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setStandardTariff(6.75)//
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
@@ -316,6 +437,38 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setLowTariff(0.79)//
+					.setStandardTariff(7.82)//
+					.setHighTariff(10.71)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(5, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(5, 0)//
+							.setEnd(18, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(18, 0)//
+							.setEnd(21, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(21, 0)//
+							.setEnd(22, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(22, 0)//
+							.setEnd(0, 0)//
+							.setTariff(LOW)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setStandardTariff(7.82)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
 	),
 
 	WEST_NETZ(GridFee.create()//
@@ -358,6 +511,28 @@ public enum GermanDSO {
 							.setStart(15, 0)//
 							.setEnd(20, 0)//
 							.setTariff(HIGH))
+					.addTimeRange(tr -> tr//
+							.setStart(20, 0)//
+							.setEnd(0, 0)//
+							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, FULL_YEAR)//
+					.setLowTariff(1.00)//
+					.setStandardTariff(9.98)//
+					.setHighTariff(16.40)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(7, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(7, 0)//
+							.setEnd(15, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(15, 0)//
+							.setEnd(20, 0)//
+							.setTariff(HIGH))//
 					.addTimeRange(tr -> tr//
 							.setStart(20, 0)//
 							.setEnd(0, 0)//
@@ -438,6 +613,46 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setLowTariff(0.65)//
+					.setStandardTariff(6.52)//
+					.setHighTariff(10.12)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(4, 45)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(4, 45)//
+							.setEnd(9, 45)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(9, 45)//
+							.setEnd(11, 45)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(11, 45)//
+							.setEnd(16, 45)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(16, 45)//
+							.setEnd(20, 15)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(20, 15)//
+							.setEnd(23, 45)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(23, 45)//
+							.setEnd(0, 0)//
+							.setTariff(LOW)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setStandardTariff(6.52)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
 	),
 
 	AVACON(GridFee.create()//
@@ -498,6 +713,38 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setLowTariff(0.80)//
+					.setStandardTariff(8.01)//
+					.setHighTariff(11.51)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(5, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(5, 0)//
+							.setEnd(16, 30)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(16, 30)//
+							.setEnd(21, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(21, 0)//
+							.setEnd(23, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(23, 0)//
+							.setEnd(0, 0)//
+							.setTariff(LOW)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setStandardTariff(8.01)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
 	),
 
 	LEW(GridFee.create()//
@@ -548,6 +795,32 @@ public enum GermanDSO {
 							.setStart(17, 0)//
 							.setEnd(21, 0)//
 							.setTariff(HIGH))
+					.addTimeRange(tr -> tr//
+							.setStart(21, 0)//
+							.setEnd(0, 0)//
+							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, FULL_YEAR)//
+					.setLowTariff(0.52)//
+					.setStandardTariff(5.19)//
+					.setHighTariff(8.01)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(10, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(10, 0)//
+							.setEnd(15, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(15, 0)//
+							.setEnd(17, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(17, 0)//
+							.setEnd(21, 0)//
+							.setTariff(HIGH))//
 					.addTimeRange(tr -> tr//
 							.setStart(21, 0)//
 							.setEnd(0, 0)//
@@ -640,6 +913,54 @@ public enum GermanDSO {
 					.addTimeRange(tr -> tr//
 							.setFullDay()//
 							.setTariff(STANDARD)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setLowTariff(1.93)//
+					.setStandardTariff(6.44)//
+					.setHighTariff(9.98)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(6, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(6, 0)//
+							.setEnd(8, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(8, 0)//
+							.setEnd(9, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(9, 0)//
+							.setEnd(10, 30)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(10, 30)//
+							.setEnd(12, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(12, 0)//
+							.setEnd(17, 30)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(17, 30)//
+							.setEnd(19, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(19, 0)//
+							.setEnd(22, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(22, 0)//
+							.setEnd(0, 0)//
+							.setTariff(LOW)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setStandardTariff(6.44)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
 	),
 
 	NETZE_ODR(GridFee.create()//
@@ -681,6 +1002,38 @@ public enum GermanDSO {
 							.setStart(22, 0)//
 							.setEnd(0, 0)//
 							.setTariff(HIGH)))//
+			// 2027
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q2, Q3)//
+					.setLowTariff(2.80)//
+					.setStandardTariff(6.99)//
+					.setHighTariff(12.23)//
+					.addTimeRange(tr -> tr//
+							.setStart(0, 0)//
+							.setEnd(6, 0)//
+							.setTariff(HIGH))//
+					.addTimeRange(tr -> tr//
+							.setStart(6, 0)//
+							.setEnd(10, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(10, 0)//
+							.setEnd(17, 0)//
+							.setTariff(LOW))//
+					.addTimeRange(tr -> tr//
+							.setStart(17, 0)//
+							.setEnd(22, 0)//
+							.setTariff(STANDARD))//
+					.addTimeRange(tr -> tr//
+							.setStart(22, 0)//
+							.setEnd(0, 0)//
+							.setTariff(HIGH)))//
+			.addDateRange(dr -> dr//
+					.setQuarters(2027, Q1, Q4)//
+					.setStandardTariff(6.99)//
+					.addTimeRange(tr -> tr//
+							.setFullDay()//
+							.setTariff(STANDARD)))//
 	);
 
 	public static final ZoneId GERMAN_ZONE_ID = ZoneId.of("Europe/Berlin");
@@ -730,7 +1083,7 @@ public enum GermanDSO {
 			if (start.isAfter(end)) {
 				return !time.isBefore(start) || time.isBefore(end);
 			} else { // Handle same-day ranges (e.g., 08:00 - 17:00)
-				return !time.isBefore(start) && time.isBefore(end);
+				return DateUtils.isBetween(time, start, end);
 			}
 		}).findFirst();
 

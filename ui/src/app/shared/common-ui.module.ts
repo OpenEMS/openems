@@ -1,18 +1,10 @@
 import { CommonModule } from "@angular/common";
 import { NgModule } from "@angular/core";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { TranslatePipe } from "@ngx-translate/core";
 
 @NgModule({
-    imports: [
-        CommonModule,
-        IonicModule,
-        TranslateModule,
-    ],
-    exports: [
-        CommonModule,
-        IonicModule,
-        TranslateModule,
-    ],
+    imports: [CommonModule, IonicModule, TranslatePipe],
+    exports: [CommonModule, IonicModule, TranslatePipe],
 })
-export class CommonUiModule { }
+export class CommonUiModule {}

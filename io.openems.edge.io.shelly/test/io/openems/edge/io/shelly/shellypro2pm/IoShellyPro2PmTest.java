@@ -20,9 +20,9 @@ import io.openems.edge.io.shelly.common.gen2.IoGen2ShellyBase;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class IoShellyPro2PmTest {
+class IoShellyPro2PmTest {
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var device = new IoShellyPro2PmDeviceImpl();
 		final var terminal1 = new IoShellyPro2PmTerminalImpl();
 		final var terminal2 = new IoShellyPro2PmTerminalImpl();
@@ -184,8 +184,6 @@ public class IoShellyPro2PmTest {
 									}
 									"""));
 							dummyCycleSubscriber.triggerNextCycle();
-						}) //
-						.onAfterProcessImage(() -> {
 						}) //
 						.output(ElectricityMeter.ChannelId.ACTIVE_POWER, 44) //
 						.output(ElectricityMeter.ChannelId.ACTIVE_POWER_L1, null) //

@@ -1,13 +1,14 @@
-import { Component, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject, Injector } from "@angular/core";
 import { FormControl, FormGroup } from "@angular/forms";
 import { filter, take } from "rxjs";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
 import { OeImageComponent } from "src/app/shared/components/oe-img/oe-img";
+import { UserService } from "src/app/shared/service/user.service";
 import { EdgeConfig } from "src/app/shared/shared";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { EvseChargepoint } from "../shared/evse-chargepoint";
 import { ControllerEvseSingleShared } from "../shared/shared";
-import { EvseManualPayload } from "./schedule/js-calender-utils";
+import { EvsePayloadFactory } from "./schedule/task/payloads/evse-payloads";
 
 @Component({
     selector: "oe-controller-evse-single-home",
@@ -26,7 +27,7 @@ import { EvseManualPayload } from "./schedule/js-calender-utils";
     ],
 })
 export class ModalComponent extends AbstractModal {
-    public payload = model(new EvseManualPayload());
+    protected payloadFactory: EvsePayloadFactory | null = null;
     protected showNewFooter: boolean = true;
     protected label: string | null = null;
     protected chargePointComponent: EdgeConfig.Component | null = null;
@@ -45,6 +46,7 @@ export class ModalComponent extends AbstractModal {
     );
     protected readonly CONVERT_TO_ENERGY_LIMIT_LABEL = ControllerEvseSingleShared.CONVERT_TO_ENERGY_LIMIT_LABEL();
     protected oneTasks: OneTaskVM[] = [];
+    private readonly injector = inject(Injector);
 
     public override async updateComponent(config: EdgeConfig) {
         return new Promise<void>((res) => {
@@ -62,8 +64,11 @@ export class ModalComponent extends AbstractModal {
 
     protected override onIsInitialized(): void {
         AssertionUtils.assertIsDefined(this.component);
-        this.chargePointComponent =
-            this.config.getComponentFromOtherComponentsProperty(this.component.id, "chargePoint.id") ?? null;
+
+        this.chargePointComponent = this.config.getComponentFromOtherComponentsProperty(
+            this.component.id,
+            "chargePoint.id",
+        );
 
         const evseChargepoint: EvseChargepoint | null = EvseChargepoint.getEvseChargepoint(this.chargePointComponent);
         if (evseChargepoint == null || this.chargePointComponent == null) {
@@ -71,6 +76,9 @@ export class ModalComponent extends AbstractModal {
         }
 
         this.img = evseChargepoint.img;
+        const userService = this.injector.get(UserService);
+
+        this.payloadFactory = new EvsePayloadFactory(this.edge, userService);
     }
 
     protected override getFormGroup(): FormGroup {

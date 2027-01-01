@@ -2,10 +2,10 @@ package io.openems.edge.controller.api.websocket;
 
 import java.util.concurrent.RejectedExecutionException;
 
-import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
 
 import io.openems.common.websocket.AbstractWebsocketServer;
+import io.openems.common.websocket.OnHandshake;
 import io.openems.common.websocket.OnOpen;
 import io.openems.common.websocket.OnRequest;
 
@@ -25,8 +25,8 @@ public class WebsocketServer extends AbstractWebsocketServer<WsData> {
 	}
 
 	@Override
-	protected WsData createWsData(WebSocket ws) {
-		return new WsData(ws, this.parent);
+	protected OnHandshake<WsData> getOnHandshake() {
+		return (ws, _, _) -> new WsData(ws, this.parent);
 	}
 
 	@Override

@@ -4,6 +4,7 @@ import static io.openems.common.utils.JsonUtils.getAsJsonObject;
 import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toUnmodifiableMap;
+import static org.osgi.service.component.annotations.ReferenceCardinality.OPTIONAL;
 
 import java.util.Map;
 import java.util.Objects;
@@ -22,34 +23,30 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
-import org.osgi.service.component.annotations.ReferenceCardinality;
-import org.osgi.service.component.annotations.ReferencePolicy;
-import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.event.Event;
 import org.osgi.service.event.EventAdmin;
 import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 
+import io.openems.backend.common.authentication.SecretTokenVerifier;
 import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.edge.EdgeCache;
 import io.openems.backend.common.edge.EdgeManager;
 import io.openems.backend.common.edge.subscription.SubscriptionManager;
 import io.openems.backend.common.jsonrpc.syncable.SyncableRepository;
-import io.openems.backend.common.metadata.AppCenterMetadata;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.backend.common.timedata.TimedataManager;
 import io.openems.backend.common.uiwebsocket.UiWebsocket;
+import io.openems.backend.edge.manager.requesthandler.OnRequestHandler;
 import io.openems.backend.metrics.prometheus.DebugExecutor;
-import io.openems.backend.oauthregistry.OAuthRegistry;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.base.GenericJsonrpcResponseSuccess;
@@ -64,6 +61,7 @@ import io.openems.common.jsonrpc.request.EdgeRpcRequest;
 import io.openems.common.jsonrpc.request.SubscribeScheduleRequest;
 import io.openems.common.jsonrpc.request.SubscribeSystemLogRequest;
 import io.openems.common.jsonrpc.syncable.SyncableEntry;
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.logger.DebugLoggable;
 import io.openems.common.session.Role;
 import io.openems.common.types.ChannelAddress;
@@ -84,22 +82,17 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 	private static final String COMPONENT_ID = "edgewebsocket0";
 	private static final String SYNCABLE_REPOSITORY_EXECUTOR_ID = "Edge.Manager.SyncableRepository";
 
+	private final Logger log = new ContextLogger(EdgeManagerImpl.class, COMPONENT_ID);
+
 	protected final SystemLogHandler systemLogHandler;
 
 	protected final ScheduleHandler scheduleHandler;
 
-	private final Logger log = LoggerFactory.getLogger(EdgeManagerImpl.class);
 	private final DebugExecutor syncableRepositoryExecutor = new DebugExecutor(SYNCABLE_REPOSITORY_EXECUTOR_ID,
 			Executors.newSingleThreadExecutor(new NamedThreadFactory(SYNCABLE_REPOSITORY_EXECUTOR_ID, true)));
 
 	@Reference
 	protected volatile Metadata metadata;
-
-	@Reference(cardinality = ReferenceCardinality.OPTIONAL, policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
-	protected volatile AppCenterMetadata.EdgeData appCenterMetadata;
-
-	@Reference
-	protected OAuthRegistry oAuthRegistry;
 
 	@Reference
 	protected volatile TimedataManager timedataManager;
@@ -107,7 +100,7 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 	@Reference
 	protected volatile EventAdmin eventAdmin;
 
-	@Reference(cardinality = ReferenceCardinality.OPTIONAL)
+	@Reference(cardinality = OPTIONAL)
 	protected volatile UiWebsocket uiWebsocket;
 
 	@Reference
@@ -115,6 +108,11 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 
 	@Reference
 	protected SubscriptionManager subscriptionManager;
+
+	@Reference
+	protected OnRequestHandler onRequestHandler;
+
+	protected volatile SecretTokenVerifier tokenVerifier;
 
 	private final Consumer<SyncableRepository.ChangeEvent> syncableRepositoryChangeHandler = this::handleSyncableRepositoryChange;
 
@@ -135,6 +133,7 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 	@Activate
 	private void activate(Config config) {
 		this.config = config;
+		this.tokenVerifier = new SecretTokenVerifier(config.secret());
 
 		if (this.metadata.isInitialized()) {
 			this.startServer();
@@ -208,7 +207,7 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 							"result");
 					result.complete(new GenericJsonrpcResponseSuccess(request.id, authenticatedRpcResponse));
 				} catch (OpenemsNamedException e) {
-					this.logError(this.log, e.getMessage());
+					this.log.error(e.getMessage());
 					result.completeExceptionally(e);
 				}
 			} else {
@@ -265,49 +264,6 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 				.map(wsData -> wsData.getEdgeClient(edgeId)) //
 				.filter(Objects::nonNull) //
 				.findFirst().orElse(null);
-	}
-
-	@Override
-	protected void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
-	}
-
-	/**
-	 * Logs a info message with Edge-ID.
-	 * 
-	 * @param log     the {@link Logger}
-	 * @param edgeId  the Edge-ID
-	 * @param message the message
-	 */
-	protected void logInfo(Logger log, String edgeId, String message) {
-		if (edgeId == null) {
-			edgeId = "UNKNOWN";
-		}
-		super.logInfo(log, "[" + edgeId + "] " + message);
-	}
-
-	@Override
-	protected void logWarn(Logger log, String message) {
-		super.logWarn(log, message);
-	}
-
-	/**
-	 * Logs a warning message with Edge-ID.
-	 * 
-	 * @param log     the {@link Logger}
-	 * @param edgeId  the Edge-ID
-	 * @param message the message
-	 */
-	protected void logWarn(Logger log, String edgeId, String message) {
-		if (edgeId == null) {
-			edgeId = "UNKNOWN";
-		}
-		super.logWarn(log, "[" + edgeId + "] " + message);
-	}
-
-	@Override
-	protected void logError(Logger log, String message) {
-		super.logError(log, message);
 	}
 
 	@Override
@@ -381,9 +337,7 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 	@Override
 	public void handleEvent(Event event) {
 		switch (event.getTopic()) {
-		case Metadata.Events.AFTER_IS_INITIALIZED:
-			this.startServer();
-			break;
+		case Metadata.Events.AFTER_IS_INITIALIZED -> this.startServer();
 		}
 	}
 
@@ -393,8 +347,9 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 		var result = channelAddresses.stream() //
 				.collect(toMap(//
 						Function.identity(), //
-						c -> JsonNull.INSTANCE, //
-						(t, u) -> u, TreeMap<ChannelAddress, JsonElement>::new));
+						_ -> JsonNull.INSTANCE, //
+						(_, u) -> u, //
+						TreeMap<ChannelAddress, JsonElement>::new));
 		var edgeCache = this.getEdgeCacheForEdgeId(edgeId);
 		if (edgeCache == null) {
 			return result;

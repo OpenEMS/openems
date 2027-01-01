@@ -1,0 +1,36 @@
+{
+    "STORAGE_MANUAL_CONTROL": {
+        "ACTIVE_MANUAL_CHARGE_SUMMARY": "Carga manual única activa: objetivo {{targetSoc}} % a {{power}}",
+        "ACTIVE_MANUAL_DISCHARGE_SUMMARY": "Descarga manual única activa: objetivo {{targetSoc}} % a {{power}}",
+        "ACTIVE_SMART_SUMMARY": "Carga inteligente única activa: objetivo {{targetSoc}} % para {{endTime}}",
+        "CONTROL_MODE": "Tipo de control",
+        "CONTROL_TYPE": "Control",
+        "CURRENT_POWER": "Potencia actual",
+        "END_TIME": "Hora objetivo",
+        "MANUAL_INFO": "Carga o descarga inmediatamente el almacenamiento a potencia fija hasta alcanzar el estado de carga objetivo.",
+        "POWER_LIMIT_INFO": "La potencia real de carga o descarga puede ser menor que la configurada, p. ej. debido a límites del inversor, la batería, la configuración de red o funciones de protección como la reserva de capacidad de emergencia.",
+        "SMART_CHARGE": "Carga inteligente",
+        "SMART_INFO": "La programación carga el almacenamiento al estado de carga objetivo antes de la hora objetivo seleccionada de la forma más rentable posible.",
+        "SMART_TARIFF_REQUIRED": "La carga inteligente requiere que la carga activa desde la red esté habilitada en la configuración del almacenamiento.",
+        "START": "Inicio",
+        "STOP": "Detener",
+        "STORAGE_SETTINGS_LINK": "Ir a la configuración del almacenamiento",
+        "TARGET_POWER": "Potencia objetivo",
+        "TYPE_MANUAL": "Manual",
+        "TYPE_SMART": "Inteligente"
+    },
+    "STORAGE_SETTINGS": {
+        "CHARGE_FROM_GRID": "Carga desde la red",
+        "CHARGE_FROM_GRID_DESCRIPTION": "Cuando los precios de la electricidad son bajos, la batería se carga desde la red. La energía está disponible más tarde cuando la electricidad es más cara.",
+        "DYNAMIC_TARIFF": "Tarifa eléctrica dinámica",
+        "FEED_IN_AND_GRID": "Inyección y red",
+        "FEED_IN_OPTIMIZATION": "Mantener la capacidad de la batería disponible para más tarde",
+        "FEED_IN_OPTIMIZATION_DESCRIPTION": "La batería se carga más tarde o libera energía antes. Esto deja espacio para el exceso de electricidad cuando inyectar a la red no vale la pena o la generación de otro modo se reduciría.",
+        "GRID_BUY_OPTIMIZATION": "Descarga retrasada",
+        "GRID_BUY_OPTIMIZATION_DESCRIPTION": "La energía almacenada se conserva para momentos con precios de electricidad más altos. Esto significa que necesitas comprar menos electricidad de la red en esos momentos.",
+        "GRID_BUY_OPTIMIZATION_REQUIRED": "Primero habilita la descarga retrasada. Esto permite que la batería guarde electricidad cargada a precios bajos para momentos más caros.",
+        "GRID_OPTIMIZED_CHARGE": "Carga optimizada de red",
+        "GRID_OPTIMIZED_CHARGE_DESCRIPTION": "Una carga uniforme y suave reduce los picos de inyección y el tiempo pasado completamente cargado.",
+        "GRID_PERMISSION_REQUIRED": "Antes de que la batería pueda cargar desde la red, necesitas permitirlo en la configuración de red."
+    }
+}

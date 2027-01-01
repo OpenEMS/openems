@@ -29,6 +29,13 @@ public interface BatteryData {
 	boolean isBatteryRunning();
 
 	/**
+	 * Returns whether the battery hardware type has an unknown type.
+	 * 
+	 * @return true if the hardware type is unknown
+	 */
+	boolean isBatteryTypeUnknown();
+
+	/**
 	 * Creates BatteryData object by battery reference.
 	 * 
 	 * @param battery battery to get data from
@@ -47,9 +54,9 @@ public interface BatteryData {
 
 		@Override
 		public TwoPartVersion getVersion() {
-			var version = this.battery
-					.<StringReadChannel>channel(BatteryFeneconHome.ChannelId.TOWER_0_BMS_SOFTWARE_VERSION).value()
-					.get();
+			var version = this.battery //
+					.<StringReadChannel>channel(BatteryFeneconHome.ChannelId.TOWER_0_BMS_SOFTWARE_VERSION) //
+					.value().get();
 			return TwoPartVersion.fromString(version);
 		}
 
@@ -61,6 +68,11 @@ public interface BatteryData {
 		@Override
 		public boolean isBatteryRunning() {
 			return this.battery.getStartStop() == StartStop.START;
+		}
+
+		@Override
+		public boolean isBatteryTypeUnknown() {
+			return this.battery.isHardwareTypeUnknown();
 		}
 	}
 }

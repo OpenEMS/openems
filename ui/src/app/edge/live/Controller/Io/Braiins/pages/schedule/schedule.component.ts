@@ -1,11 +1,11 @@
-import { Component, model, ChangeDetectionStrategy } from "@angular/core";
+import { ChangeDetectionStrategy, Component, model } from "@angular/core";
 import { filter, take } from "rxjs";
 import { LiveDataService } from "src/app/edge/live/livedataservice";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { ComponentsBaseModule } from "src/app/shared/components/components.module";
 import { AbstractModal } from "src/app/shared/components/modal/abstractModal";
-import { JsCalendar } from "src/app/shared/components/schedule/js-calendar-task";
-import { ScheduleComponent } from "src/app/shared/components/schedule/schedule.component";
+import { SinglePayloadFactory } from "src/app/shared/components/schedule/payload-factory";
+import { ScheduleComponent, ScheduleVM } from "src/app/shared/components/schedule/schedule.component";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { ChannelAddress, EdgeConfig } from "src/app/shared/shared";
 import { ControllerBraiinsShared } from "../../shared/shared";
@@ -21,8 +21,8 @@ import { ControllerBraiinsManualPayload } from "./js-calender-utils";
 export class ControllerBraiinsScheduleComponent extends AbstractModal {
     protected readonly CONVERT_TO_MODE_LABEL = ControllerBraiinsShared.CONVERT_TO_MODE_LABEL(this.translate);
     protected channel: ChannelAddress | null = null;
-    protected schedule = model<JsCalendar.ScheduleVM[]>([]);
-    protected payload = model(new ControllerBraiinsManualPayload());
+    protected schedule = model<ScheduleVM[]>([]);
+    protected payloadFactory = new SinglePayloadFactory(() => new ControllerBraiinsManualPayload(), "Manual");
 
     public override async updateComponent(config: EdgeConfig) {
         return new Promise<void>((res) => {

@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Säkringsgräns",
+        "FUSE_LIMIT_INFO": "Så länge inga ytterligare inställningar för nätförbrukningsgränsen görs, kommer denna säkringsgräns att användas. Här kan du göra ändringar: ",
+        "IS_THERE_A_LIMIT": "Aktivera individuell förbrukningsgräns?",
+        "MIN_LIMIT_ERROR": "Köpgränsen från nätet måste vara minst 1 W.",
+        "TIME_DEPENDENT_LIMIT": "Tidsberoende förbrukningsgräns",
+        "TITLE": "Köpgräns från nätet",
+        "TO_SYSTEM_SETTINGS": "Till systeminställningarna"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Individuell effektgräns",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Aktivering av en individuell förbrukningsgräns innebär att den ursprungligen inställda säkringsgränsen inte längre prioriteras. Systemet optimerar lagringsdriften för att i möjligaste mån följa den inställda förbrukningsgränsen. Den individuella förbrukningsgränsen är dock inte en fast, garanterad gräns och kan överskridas i vissa situationer."
+    }
+}

@@ -21,8 +21,8 @@ import io.openems.common.types.ChannelAddress;
  * impossible to hold a {@link QueryChannels} that contains an unsafe channel.
  * Query builders therefore only need to require this type: the compiler forces
  * callers through {@link #of(Set)}, which drops every channel that fails
- * validation. This makes injection defense a property of the data rather than
- * a step each builder has to remember.
+ * validation. This makes injection defense a property of the data rather than a
+ * step each builder has to remember.
  */
 public final class QueryChannels implements Iterable<ChannelAddress> {
 
@@ -57,8 +57,8 @@ public final class QueryChannels implements Iterable<ChannelAddress> {
 			if (isQuerySafe(channel)) {
 				safe.add(channel);
 			} else {
-				LOG.warn("Dropping channel [{}] from query: does not match InfluxQL identifier allowlist [{}]",
-						channel, SAFE_SEGMENT.pattern());
+				LOG.warn("Dropping channel [{}] from query: does not match InfluxQL identifier allowlist [{}]", channel,
+						SAFE_SEGMENT.pattern());
 			}
 		}
 		return new QueryChannels(Collections.unmodifiableSet(safe));

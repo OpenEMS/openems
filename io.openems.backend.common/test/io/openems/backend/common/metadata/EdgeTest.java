@@ -1,24 +1,26 @@
 package io.openems.backend.common.metadata;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
+import java.util.Objects;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.backend.common.test.DummyMetadata;
 import io.openems.common.types.SemanticVersion;
 
-public class EdgeTest {
+class EdgeTest {
 
 	@Test
-	public void testSetLastmessage() {
+	void testSetLastmessage() {
 		AtomicBoolean event = new AtomicBoolean(false);
-		var metadata = new DummyMetadata(e -> e.getTopic() == Edge.Events.ON_SET_LASTMESSAGE, e -> event.set(true));
+		var metadata = new DummyMetadata(e -> Objects.equals(e.getTopic(), Edge.Events.ON_SET_LASTMESSAGE),
+				_ -> event.set(true));
 
 		var time = ZonedDateTime.of(2023, 1, 2, 3, 4, 5, 6, ZoneId.of("UTC"));
 
@@ -44,9 +46,10 @@ public class EdgeTest {
 	}
 
 	@Test
-	public void testSetVersion() {
+	void testSetVersion() {
 		AtomicBoolean event = new AtomicBoolean(false);
-		var metadata = new DummyMetadata(e -> e.getTopic() == Edge.Events.ON_SET_VERSION, e -> event.set(true));
+		var metadata = new DummyMetadata(e -> Objects.equals(e.getTopic(), Edge.Events.ON_SET_VERSION),
+				_ -> event.set(true));
 
 		var sut = new Edge(metadata, null, null, null, null, null);
 
@@ -65,9 +68,10 @@ public class EdgeTest {
 	}
 
 	@Test
-	public void testSetProducttype() {
+	void testSetProducttype() {
 		AtomicBoolean event = new AtomicBoolean(false);
-		var metadata = new DummyMetadata(e -> e.getTopic() == Edge.Events.ON_SET_PRODUCTTYPE, e -> event.set(true));
+		var metadata = new DummyMetadata(e -> Objects.equals(e.getTopic(), Edge.Events.ON_SET_PRODUCTTYPE),
+				_ -> event.set(true));
 
 		var sut = new Edge(metadata, null, null, null, null, null);
 

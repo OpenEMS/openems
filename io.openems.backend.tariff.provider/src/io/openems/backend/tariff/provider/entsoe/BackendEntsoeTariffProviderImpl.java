@@ -11,14 +11,16 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
+import io.openems.backend.metrics.prometheus.httpbridge.HttpBridgePrometheusMetricServiceDefinition;
 import io.openems.backend.tariff.manager.BackendSpotTariffProvider;
 import io.openems.backend.tariff.provider.AbstractMirroredSpotTariffProviderComponent;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.logger.DebugLoggable;
 import io.openems.common.tariff.api.TariffProvider;
 import io.openems.common.tariff.api.spottariff.SpotTariffProvider;
+import io.openems.common.tariff.entsoe.EntsoeApi;
 import io.openems.common.tariff.entsoe.EntsoeTariffConfig;
 import io.openems.common.tariff.entsoe.EntsoeTariffProvider;
 import io.openems.common.types.BiddingZone;
@@ -34,7 +36,7 @@ public class BackendEntsoeTariffProviderImpl extends AbstractMirroredSpotTariffP
 	@Reference
 	private BridgeHttpFactory bridgeHttpFactory;
 
-	private final Logger log = LoggerFactory.getLogger(BackendEntsoeTariffProviderImpl.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 
 	protected Clock clock;
 
@@ -49,7 +51,7 @@ public class BackendEntsoeTariffProviderImpl extends AbstractMirroredSpotTariffP
 	@Activate
 	private void activate(Config config) {
 		this.config = config;
-		this.logInfo(this.log, "Activate [" + "biddingZones=" //
+		this.log.info("Activate [" + "biddingZones=" //
 				+ (config.biddingZones().length == 0 //
 						? "ALL"
 						: Arrays.stream(config.biddingZones()) //
@@ -58,7 +60,8 @@ public class BackendEntsoeTariffProviderImpl extends AbstractMirroredSpotTariffP
 				+ "]");
 
 		final var providerConfig = new EntsoeTariffConfig(config.securityToken(), config.service_ranking());
-		this.provider = new EntsoeTariffProvider(providerConfig, this.bridgeHttpFactory, this.clock, config.id());
+		this.provider = new EntsoeTariffProvider(providerConfig, this.bridgeHttpFactory, this.clock, config.id(),
+				new HttpBridgePrometheusMetricServiceDefinition(config.id(), EntsoeApi.INSTANCE::getMetricsIdentifier));
 		this.provider.activate();
 	}
 

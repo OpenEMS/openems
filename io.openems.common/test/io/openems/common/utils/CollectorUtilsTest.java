@@ -2,21 +2,21 @@ package io.openems.common.utils;
 
 import static io.openems.common.utils.CollectorUtils.toNavigableMap;
 import static io.openems.common.utils.CollectorUtils.toSortedMap;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.NavigableMap;
 import java.util.SortedMap;
 import java.util.stream.Stream;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Table.Cell;
 
-public class CollectorUtilsTest {
+class CollectorUtilsTest {
 
 	@Test
-	public void testToDoubleMap() {
+	void testToDoubleMap() {
 		final var map = ImmutableTable.<String, Integer, Double>builder() //
 				.put("row", 1, 0.5) //
 				.build();
@@ -32,10 +32,10 @@ public class CollectorUtilsTest {
 	}
 
 	@Test
-	public void testToSortedMap() {
+	void testToSortedMap() {
 		final SortedMap<String, String> sortedMap = Stream.of("abc-def", "hij-klm") //
 				.map(t -> t.split("-")) //
-				.collect(toSortedMap(t -> t[0], t -> t[1], (t, u) -> t));
+				.collect(toSortedMap(t -> t[0], t -> t[1], (t, _) -> t));
 
 		assertEquals("abc", sortedMap.firstKey());
 		assertEquals("def", sortedMap.firstEntry().getValue());
@@ -44,10 +44,10 @@ public class CollectorUtilsTest {
 	}
 
 	@Test
-	public void testToNavigableMap() {
+	void testToNavigableMap() {
 		final NavigableMap<String, String> navigableMap = Stream.of("abc-def", "hij-klm") //
 				.map(t -> t.split("-")) //
-				.collect(toNavigableMap(t -> t[0], t -> t[1], (t, u) -> t));
+				.collect(toNavigableMap(t -> t[0], t -> t[1], (t, _) -> t));
 
 		assertEquals("abc", navigableMap.firstKey());
 		assertEquals("def", navigableMap.firstEntry().getValue());

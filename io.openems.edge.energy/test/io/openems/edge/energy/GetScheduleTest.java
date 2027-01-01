@@ -29,8 +29,7 @@ import io.openems.edge.common.jsonapi.JsonApiBuilder;
 
 class GetScheduleTest {
 
-	private static final ChannelAddress TIME_OF_USE_MODE = new ChannelAddress("ctrlEssTimeOfUseTariff0",
-			"StateMachine");
+	private static final ChannelAddress ESS_SINGLE_MODE = new ChannelAddress("ctrlEssSingle0", "ActualMode");
 	private static final ChannelAddress EVSE_0_MODE = new ChannelAddress("ctrlEvseSingle0", "ActualMode");
 	private static final ChannelAddress EVSE_0_POWER = new ChannelAddress("evseChargePoint0", "ActivePower");
 	private static final ChannelAddress EVSE_1_MODE = new ChannelAddress("ctrlEvseSingle1", "ActualMode");
@@ -54,7 +53,7 @@ class GetScheduleTest {
 			timedata.add(t, SUM_PRODUCTION, value++);
 			timedata.add(t, SUM_CONSUMPTION, value++);
 			timedata.add(t, SUM_UNMANAGED_CONSUMPTION, value++);
-			timedata.add(t, TIME_OF_USE_MODE, value++ % 4);
+			timedata.add(t, ESS_SINGLE_MODE, value++ % 4);
 			timedata.add(t, EVSE_0_MODE, value++ % 4);
 			timedata.add(t, EVSE_1_MODE, value++ % 4);
 			timedata.add(t, EVSE_0_POWER, value++);
@@ -94,7 +93,7 @@ class GetScheduleTest {
 				  },
 				  "eshs": [
 				    {
-				      "id": "ctrlEssTimeOfUseTariff0",
+				      "id": "ctrlEssSingle0",
 				      "mode": 0
 				    },
 				    {
@@ -127,7 +126,7 @@ class GetScheduleTest {
 				  },
 				  "eshs": [
 				    {
-				      "id": "ctrlEssTimeOfUseTariff0",
+				      "id": "ctrlEssSingle0",
 				      "mode": 1
 				    },
 				    {
@@ -160,7 +159,7 @@ class GetScheduleTest {
 				  },
 				  "eshs": [
 				    {
-				      "id": "ctrlEssTimeOfUseTariff0",
+				      "id": "ctrlEssSingle0",
 				      "mode": 3
 				    },
 				    {
@@ -192,8 +191,8 @@ class GetScheduleTest {
 				  },
 				  "eshs": [
 				    {
-				      "id": "ctrlEssTimeOfUseTariff0",
-				      "mode": 0
+				      "id": "ctrlEssSingle0",
+				      "mode": 20
 				    },
 				    {
 				      "id": "ctrlEvseSingle0",
@@ -226,8 +225,8 @@ class GetScheduleTest {
 				  },
 				  "eshs": [
 				    {
-				      "id": "ctrlEssTimeOfUseTariff0",
-				      "mode": 1
+				      "id": "ctrlEssSingle0",
+				      "mode": 10
 				    },
 				    {
 				      "id": "ctrlEvseSingle0",

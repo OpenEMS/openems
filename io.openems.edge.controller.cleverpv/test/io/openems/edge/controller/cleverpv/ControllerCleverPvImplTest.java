@@ -35,10 +35,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 
-public class ControllerCleverPvImplTest {
+class ControllerCleverPvImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var httpTestBundle = DummyBridgeHttpBundle.of();
 		final var sut = new ControllerCleverPvImpl();
 		final var sum = new DummySum();
@@ -97,7 +97,7 @@ public class ControllerCleverPvImplTest {
 	}
 
 	@Test
-	public void testNoDischarge() throws Exception {
+	void testNoDischarge() throws Exception {
 		final var clock = createDummyClock();
 		final var executor = dummyBridgeHttpExecutor(clock);
 		final var fetcher = dummyEndpointFetcher();
@@ -173,7 +173,7 @@ public class ControllerCleverPvImplTest {
 						.input("_sum", ESS_DISCHARGE_POWER, -300) //
 						.onAfterWriteCallbacks(executor::update)) //
 				.next(new TestCase() //
-						.also(testCase -> {
+						.also(_ -> {
 							executor.update();
 						}).onAfterWriteCallbacks(executor::update) //
 						.output("ctrlCleverPv0", REMOTE_CONTROL_MODE, NO_DISCHARGE)) //
@@ -181,7 +181,7 @@ public class ControllerCleverPvImplTest {
 	}
 
 	@Test
-	public void testReadOnly() throws Exception {
+	void testReadOnly() throws Exception {
 		final var clock = createDummyClock();
 		final var executor = dummyBridgeHttpExecutor(clock);
 		final var fetcher = dummyEndpointFetcher();
@@ -246,7 +246,7 @@ public class ControllerCleverPvImplTest {
 						.input("_sum", ESS_DISCHARGE_POWER, -300) //
 						.onAfterWriteCallbacks(executor::update)) //
 				.next(new TestCase() //
-						.also(testCase -> {
+						.also(_ -> {
 							executor.update();
 							assertEquals("HTTP:200 OK|watt=1000, producingWatt=500, soc=25, powerStorageState=1, "
 									+ "chargingPower=-300", sut.debugLog());

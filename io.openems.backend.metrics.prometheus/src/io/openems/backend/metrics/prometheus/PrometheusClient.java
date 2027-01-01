@@ -12,7 +12,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.ServiceScope;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.sun.net.httpserver.Authenticator;
@@ -22,6 +21,8 @@ import com.sun.net.httpserver.HttpPrincipal;
 import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.debugcycle.MetricsConsumer;
 import io.openems.common.OpenemsConstants;
+import io.openems.common.bridge.http.api.HttpAuthorization;
+import io.openems.common.bridge.http.api.HttpHeader;
 import io.openems.common.types.ChannelAddress;
 import io.prometheus.metrics.exporter.httpserver.HTTPServer;
 import io.prometheus.metrics.instrumentation.jvm.JvmMetrics;
@@ -36,7 +37,7 @@ import io.prometheus.metrics.model.registry.PrometheusRegistry;
 )
 public class PrometheusClient extends AbstractOpenemsBackendComponent implements MetricsConsumer {
 
-	private final Logger log = LoggerFactory.getLogger(PrometheusClient.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 
 	private final PrometheusRegistry prometheusRegistry = new PrometheusRegistry();
 	private HTTPServer server;
@@ -47,7 +48,7 @@ public class PrometheusClient extends AbstractOpenemsBackendComponent implements
 
 	@Activate
 	private void activate(ComponentContext context, Config config) {
-		this.logInfo(this.log, "Activate");
+		this.log.info("Activate");
 
 		JvmMetrics.builder().register(this.prometheusRegistry);
 		this.prometheusRegistry.register(PrometheusMetrics.OPENEMS_VERSION);
@@ -69,7 +70,7 @@ public class PrometheusClient extends AbstractOpenemsBackendComponent implements
 
 	@Deactivate
 	protected void deactivate() {
-		this.logInfo(this.log, "Deactivate");
+		this.log.info("Deactivate");
 
 		this.stopServer();
 		this.prometheusRegistry.clear();
@@ -84,8 +85,9 @@ public class PrometheusClient extends AbstractOpenemsBackendComponent implements
 				httpServerBuilder.authenticator(new Authenticator() {
 					@Override
 					public Result authenticate(HttpExchange exchange) {
-						String authHeader = exchange.getRequestHeaders().getFirst("Authorization");
-						if (authHeader == null || !authHeader.equals("Bearer " + bearerToken)) {
+						final var authHeader = exchange.getRequestHeaders().getFirst(HttpHeader.HEADER_AUTHORIZATION);
+						final var token = HttpAuthorization.extractBearerToken(authHeader);
+						if (token == null || !token.equals(bearerToken)) {
 							return new Failure(401);
 						}
 						return new Success(new HttpPrincipal("prometheus", "metrics"));

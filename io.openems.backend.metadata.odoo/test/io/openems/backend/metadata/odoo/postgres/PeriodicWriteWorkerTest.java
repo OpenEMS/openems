@@ -1,15 +1,15 @@
 package io.openems.backend.metadata.odoo.postgres;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.concurrent.LinkedBlockingQueue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class PeriodicWriteWorkerTest {
+class PeriodicWriteWorkerTest {
 
 	@Test
-	public void testDrainToSet() {
+	void testDrainToSet() {
 		final LinkedBlockingQueue<Integer> queue = new LinkedBlockingQueue<>();
 		queue.add(1);
 		queue.add(2);

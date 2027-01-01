@@ -1,22 +1,31 @@
 package io.openems.edge.controller.ess.balancing;
 
 import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.SET_ACTIVE_POWER_EQUALS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.AssertionsKt.assertNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.api.SymmetricEss;
+import io.openems.edge.ess.controller.api.EssMode;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class BalancingImplTest {
+class BalancingImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerEssBalancingImpl()) //
 				.addReference("ess", new DummyManagedSymmetricEss("ess0") //
 						.setPower(new DummyPower(0.3, 0.3, 0.1))) //
@@ -87,7 +96,7 @@ public class BalancingImplTest {
 	}
 
 	@Test
-	public void testSetGridPower() throws Exception {
+	void testSetGridPower() throws Exception {
 		new ControllerTest(new ControllerEssBalancingImpl()) //
 				.addReference("ess", new DummyManagedSymmetricEss("ess0") //
 						.setPower(new DummyPower(0.3, 0.3, 0.1))) //
@@ -125,7 +134,7 @@ public class BalancingImplTest {
 	 * Regression test for potential stale command risk when filter early-returns.
 	 */
 	@Test
-	public void testTightConstraints_nearEqualityBehavior() throws Exception {
+	void testTightConstraints_nearEqualityBehavior() throws Exception {
 		// Arrange: ESS with very tight discharge limit (simulates nearly full battery
 		// or
 		// hardware constraint)
@@ -165,7 +174,7 @@ public class BalancingImplTest {
 	 * temporarily disabled or in standby mode).
 	 */
 	@Test
-	public void testNullSetpoint_noWriteOccurs() throws Exception {
+	void testNullSetpoint_noWriteOccurs() throws Exception {
 		var ess = new DummyManagedSymmetricEss("ess2") //
 				.setPower(new DummyPower(0.3, 0.3, 0.1));
 
@@ -188,4 +197,77 @@ public class BalancingImplTest {
 				.deactivate();
 	}
 
+	@Test
+	void testRun_shouldNotApplySetpoint_whenRunDisabled() throws Exception {
+		final var ess = spy(new DummyManagedSymmetricEss("ess0")//
+				.setPower(new DummyPower(0.3, 0.3, 0.1)));
+		final var sut = new ControllerEssBalancingImpl();
+		sut.disableRun();
+		new ControllerTest(sut)//
+				.addReference("ess", ess)//
+				.addReference("meter", new DummyElectricityMeter("meter0"))//
+				.activate(MyConfig.create()//
+						.setId("ctrlBalancing0")//
+						.setEssId("ess0")//
+						.setMeterId("meter0")//
+						.setTargetGridSetpoint(0)//
+						.build())
+				.next(new TestCase()//
+						.input("ess0", SymmetricEss.ChannelId.ACTIVE_POWER, 0)//
+						.input("meter0", ElectricityMeter.ChannelId.ACTIVE_POWER, 20000))//
+				.deactivate();
+		verify(ess, never()).setActivePowerEqualsWithFilter(any());
+		verify(ess, never()).setReactivePowerEqualsWithoutFilter(any());
+	}
+
+	@ParameterizedTest
+	@CsvSource({
+			// essActivePower, meterActivePower, expected
+			"1000,   200,  1200", //
+			"1000,  -200,   800", //
+			"   0,     0,     0", //
+			"-500,  2000,  1500", //
+			"-500, -2000, -2500", //
+	})
+	void testGetSetPoint_shouldReturnBalancingSetPoint_whenBalancing(//
+			int essActivePower, int meterActivePower, int expected) throws Exception {
+		final var sut = new ControllerEssBalancingImpl();
+		sut.disableRun();
+		new ControllerTest(sut)//
+				.addReference("ess", new DummyManagedSymmetricEss("ess0"))//
+				.addReference("meter", new DummyElectricityMeter("meter0"))//
+				.activate(MyConfig.create()//
+						.setId("ctrlBalancing0")//
+						.setEssId("ess0")//
+						.setMeterId("meter0")//
+						.setTargetGridSetpoint(0)//
+						.build())//
+				.next(new TestCase()//
+						.input("ess0", SymmetricEss.ChannelId.ACTIVE_POWER, essActivePower)//
+						.input("meter0", ElectricityMeter.ChannelId.ACTIVE_POWER, meterActivePower));
+		final var result = sut.getSetPoint(EssMode.BALANCING, null);
+		assertEquals(expected, result);
+		sut.deactivate();
+	}
+
+	@Test
+	void testGetSetPoint_shouldReturnNull_whenModeIsNotBalancing() throws Exception {
+		final var sut = new ControllerEssBalancingImpl();
+		sut.disableRun();
+		new ControllerTest(sut)//
+				.addReference("ess", new DummyManagedSymmetricEss("ess0"))//
+				.addReference("meter", new DummyElectricityMeter("meter0"))//
+				.activate(MyConfig.create()//
+						.setId("ctrlBalancing0")//
+						.setEssId("ess0")//
+						.setMeterId("meter0")//
+						.setTargetGridSetpoint(0)//
+						.build())//
+				.next(new TestCase()//
+						.input("ess0", SymmetricEss.ChannelId.ACTIVE_POWER, 1000)//
+						.input("meter0", ElectricityMeter.ChannelId.ACTIVE_POWER, 200));
+
+		assertNull(sut.getSetPoint(EssMode.DELAY_DISCHARGE, null));
+		sut.deactivate();
+	}
 }

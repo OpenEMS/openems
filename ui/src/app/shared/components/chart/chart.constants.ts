@@ -2,7 +2,7 @@
 
 import { formatNumber } from "@angular/common";
 import { TranslateService } from "@ngx-translate/core";
-import { Chart, ChartComponentLike, ChartDataset, ChartOptions, LegendItem, PointStyle } from "chart.js";
+import { Chart, ChartComponentLike, ChartDataset, ChartOptions, ChartType, LegendItem, Plugin, PointStyle, } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import { RGBColor } from "../../type/defaulttypes";
 import { Language } from "../../type/language";
@@ -11,6 +11,19 @@ import { ArrayUtils } from "../../utils/array/array.utils";
 import { ChartAxis, HistoryUtils, Utils, YAxisType } from "../../utils/utils";
 import { Formatter } from "../shared/formatter";
 import { ChartTypes } from "./chart.types";
+
+type ScheduleModeBandPluginOptions = {
+    enabled?: boolean;
+    bandHeight?: number;
+    onHeightChange?: (height: number) => void;
+};
+
+declare module "chart.js" {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    interface PluginOptionsByType<TType extends ChartType> {
+        scheduleModeBand?: ScheduleModeBandPluginOptions;
+    }
+}
 
 function getYAxisTitle(
     title: YAxisType,
@@ -58,6 +71,37 @@ export namespace ChartConstants {
     export const REQUEST_TIMEOUT = 500;
 
     export class Plugins {
+        public static readonly SCHEDULE_MODE_BAND: Plugin<ChartType, ScheduleModeBandPluginOptions> = {
+            id: "scheduleModeBand",
+            defaults: {
+                enabled: false,
+            },
+            afterLayout: (chart, _args, options) => {
+                if (options.enabled !== true || options.bandHeight == null || options.onHeightChange == null) {
+                    return;
+                }
+                const layoutHeight = chart.height - chart.chartArea.height;
+                const height = Math.ceil(options.bandHeight + layoutHeight);
+                options.onHeightChange(height);
+            },
+            beforeDatasetsDraw: ({ ctx, chartArea }, _args, options) => {
+                if (options.enabled !== true) {
+                    return;
+                }
+                const radius = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(chartArea.left, chartArea.top, chartArea.width, chartArea.height, radius);
+                ctx.clip();
+            },
+            afterDatasetsDraw: ({ ctx }, _args, options) => {
+                if (options.enabled !== true) {
+                    return;
+                }
+                ctx.restore();
+            },
+        };
+
         public static Legend = class {
             public static POINT_STYLE = (
                 dataset: ChartDataset,
@@ -150,6 +194,7 @@ export namespace ChartConstants {
         public static readonly SYNC_CHARTS = () => ({
             id: "syncChart",
             groups: {},
+            cleanups: new WeakMap<Chart, () => void>(),
             enabled: true,
             syncing: false,
 
@@ -179,7 +224,7 @@ export namespace ChartConstants {
                 if (group == null || !this.groups[group]) {
                     return [];
                 }
-                return this.groups[group].filter((groupedChart) => groupedChart !== chart);
+                return this.groups[group].filter((sibling: Chart) => sibling !== chart && sibling.canvas?.isConnected);
             },
 
             afterInit(chart) {
@@ -195,9 +240,6 @@ export namespace ChartConstants {
 
                 const syncPosition = (clientX: number, otherCharts: Chart[]) => {
                     otherCharts.forEach((sibling) => {
-                        if (sibling.canvas === null) {
-                            return;
-                        }
                         const rect = sibling.canvas.getBoundingClientRect();
                         const sourceRect = chart.canvas.getBoundingClientRect();
                         const xPercent = (clientX - sourceRect.left) / sourceRect.width;
@@ -211,6 +253,9 @@ export namespace ChartConstants {
                 };
 
                 const clearTooltips = () => {
+                    if (!chart.canvas?.isConnected) {
+                        return;
+                    }
                     const siblings = getOthers();
                     siblings.forEach((sibling) => {
                         sibling.tooltip.setActiveElements([], { x: 0, y: 0 });
@@ -243,30 +288,31 @@ export namespace ChartConstants {
 
                 const onTouchEnd = () => clearTooltips();
 
-                chart.canvas.addEventListener("mousemove", onMouseOver);
-                chart.canvas.addEventListener("mouseenter", onMouseOver);
-                chart.canvas.addEventListener("mouseleave", onMouseOut);
-                chart.canvas.addEventListener("mouseout", onMouseOut);
-                chart.canvas.addEventListener("touchmove", onTouchMove);
-                chart.canvas.addEventListener("touchstart", onTouchMove);
-                chart.canvas.addEventListener("touchend", onTouchEnd);
-                chart.canvas.addEventListener("touchcancel", onTouchEnd);
-
-                // Keep listener references for proper cleanup on destroy.
-                (chart as any)._syncChartListeners = {
-                    onMouseOver,
-                    onMouseOut,
-                    onTouchMove,
-                    onTouchEnd,
-                };
+                const controller = new AbortController();
+                const options = { signal: controller.signal };
+                chart.canvas.addEventListener("mousemove", onMouseOver, options);
+                chart.canvas.addEventListener("mouseenter", onMouseOver, options);
+                chart.canvas.addEventListener("mouseleave", onMouseOut, options);
+                chart.canvas.addEventListener("mouseout", onMouseOut, options);
+                chart.canvas.addEventListener("touchmove", onTouchMove, options);
+                chart.canvas.addEventListener("touchstart", onTouchMove, options);
+                chart.canvas.addEventListener("touchend", onTouchEnd, options);
+                chart.canvas.addEventListener("touchcancel", onTouchEnd, options);
 
                 // Defer syncDrawingAreas until all charts in group are registered
-                setTimeout(() => {
-                    const all = [...getOthers(), chart];
-                    if (all.length > 1) {
-                        this.syncDrawingAreas(all);
+                const timer = setTimeout(() => {
+                    if (!chart.canvas?.isConnected) {
+                        return;
+                    }
+                    const others = getOthers();
+                    if (others.length > 0) {
+                        this.syncDrawingAreas([...others, chart]);
                     }
                 }, 100);
+                this.cleanups.set(chart, () => {
+                    clearTimeout(timer);
+                    controller.abort();
+                });
             },
             syncDrawingAreas(charts) {
                 if (this._syncing) {
@@ -304,19 +350,8 @@ export namespace ChartConstants {
                 this._syncing = false;
             },
             beforeDestroy(chart) {
-                const listeners = (chart as any)._syncChartListeners;
-                if (listeners != null && chart.canvas != null) {
-                    chart.canvas.removeEventListener("mousemove", listeners.onMouseOver);
-                    chart.canvas.removeEventListener("mouseenter", listeners.onMouseOver);
-                    chart.canvas.removeEventListener("mouseleave", listeners.onMouseOut);
-                    chart.canvas.removeEventListener("mouseout", listeners.onMouseOut);
-                    chart.canvas.removeEventListener("touchmove", listeners.onTouchMove);
-                    chart.canvas.removeEventListener("touchstart", listeners.onTouchMove);
-                    chart.canvas.removeEventListener("touchend", listeners.onTouchEnd);
-                    chart.canvas.removeEventListener("touchcancel", listeners.onTouchEnd);
-                    delete (chart as any)._syncChartListeners;
-                }
-
+                this.cleanups.get(chart)?.();
+                this.cleanups.delete(chart);
                 this.unregisterChart(chart);
             },
         });
@@ -531,15 +566,17 @@ export namespace ChartConstants {
 
         export const DEFAULT_PHASES_COLORS: string[] = ["rgb(255,127,80)", "rgb(91, 92, 214)", "rgb(128,128,0)"];
 
-        export const ESS_MODE_DELAY_DISCHARGE: string = "rgb(168, 50, 71)";
+        export const ESS_MODE_DELAY_DISCHARGE: string = "rgb(192, 100, 106)";
         export const ESS_MODE_BALANCING: string = LIGHT_SKY_BLUE;
-        export const ESS_MODE_CHARGE_GRID: string = "rgb(0, 107, 82)";
-        export const ESS_MODE_PEAK_SHAVING: string = "rgb(233, 120, 47)";
-        export const ESS_MODE_DELAY_CHARGE: string = "rgb(73, 194, 168)";
-        export const ESS_MODE_LIMIT_CHARGE: string = "rgb(0, 153, 120)";
-        export const ESS_MODE_AVOID_FEED_IN_LIMIT: string = "rgb(107, 77, 255)";
-        export const ESS_MODE_DISCHARGE_CONSUMPTION: string = "rgb(230, 69, 107)";
-        export const ESS_MODE_DISCHARGE_GRID: string = RED;
+        export const ESS_MODE_EMERGENCY_CAPACITY_RESERVE: string = "rgb(95, 123, 208)";
+        export const ESS_MODE_CHARGE_FROM_GRID: string = "rgb(11, 174, 77)";
+        export const ESS_MODE_GRID_BUY_LIMIT: string = "rgb(234, 126, 38)";
+        export const ESS_MODE_FUSE_PROTECTION: string = ESS_MODE_GRID_BUY_LIMIT;
+        export const ESS_MODE_DELAY_CHARGE: string = "rgb(125, 176, 149)";
+        export const ESS_MODE_LIMIT_CHARGE: string = "rgb(46, 158, 94)";
+        export const ESS_MODE_GRID_SELL_LIMIT: string = "rgb(183, 102, 224)";
+        export const ESS_MODE_DISCHARGE_CONSUMPTION: string = "rgb(217, 88, 92)";
+        export const ESS_MODE_DISCHARGE_TO_GRID: string = "rgb(240, 58, 54)";
     }
 
     export class NumberFormat {

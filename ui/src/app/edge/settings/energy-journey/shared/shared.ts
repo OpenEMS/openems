@@ -3,6 +3,7 @@ import { SharedAutarchy } from "src/app/edge/live/common/autarchy/shared/shared"
 import { SharedSelfConsumption } from "src/app/edge/live/common/selfconsumption/shared/shared";
 import { NavigationId, NavigationTree } from "src/app/shared/components/navigation/shared";
 import { Edge, EdgeConfig } from "src/app/shared/shared";
+import { TutorialTargetId } from "src/app/shared/tour/tutorial-target-id";
 import { Role } from "src/app/shared/type/role";
 
 export namespace EnergyJourneyShared {
@@ -22,6 +23,7 @@ export namespace EnergyJourneyShared {
                     "label",
                     [],
                     null,
+                    { tourId: TutorialTargetId.HISTORY_EXPORT },
                 ),
             ],
             null,
@@ -88,7 +90,7 @@ export namespace EnergyJourneyShared {
         const tree = new NavigationTree(
             "energy-journey",
             { baseString: "energy-journey" },
-            { name: "oe-energy-journey" },
+            { name: "oe-energy-journey", filledName: "oe-energy-journey-filled" },
             { desktop: translate.instant("SETTINGS.ENERGY_JOURNEY.YOUR_ENERYJOURNEY"), mobile: "Journey" },
             "label",
             children,

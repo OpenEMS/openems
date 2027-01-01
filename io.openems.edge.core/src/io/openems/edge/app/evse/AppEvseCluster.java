@@ -43,6 +43,7 @@ import io.openems.edge.core.appmanager.Type.Parameter.BundleParameter;
 import io.openems.edge.core.appmanager.dependency.DependencyDeclaration;
 import io.openems.edge.core.appmanager.dependency.DependencyDeclaration.AppDependencyConfig;
 import io.openems.edge.core.appmanager.dependency.Tasks;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration.SchedulerComponent;
 import io.openems.edge.core.appmanager.formly.JsonFormlyUtil;
 
 @Component(name = "App.Evse.Controller.Cluster")
@@ -57,12 +58,12 @@ public class AppEvseCluster extends
 		EVSE_IDS(AppDef.copyOfGeneric(CommonProps.defaultDef(), def -> def //
 				.setTranslatedLabelWithAppPrefix(".evseIds.label") //
 				.setRequired(true) //
-				.setField(JsonFormlyUtil::buildSelect, (app, prop, l, param, f) -> {
+				.setField(JsonFormlyUtil::buildSelect, (app, _, _, _, f) -> {
 					f.setOptions(app.getComponentUtil().getEnabledComponentsOfStartingId("ctrlEvseSingle"),
 							DEFAULT_COMPONENT_2_LABEL, DEFAULT_COMPONENT_2_VALUE) //
 							.isMulti(true);
 				}) //
-				.setDefaultValue((app, property, l, parameter) -> new JsonArray())//
+				.setDefaultValue((_, _, _, _) -> new JsonArray())//
 				.bidirectional(EVSE_CLUSTER_ID, "ctrl.ids", ComponentManagerSupplier::getComponentManager))), //
 		;
 
@@ -131,6 +132,9 @@ public class AppEvseCluster extends
 
 			return AppConfiguration.create()//
 					.addTask(Tasks.component(components)) //
+					.addTask(Tasks.schedulerByCentralOrder(//
+							new SchedulerComponent(evseClusterId, "Evse.Controller.Cluster", this.getAppId()) //
+									.withForceAddIfMissing(true))) //
 					.build();
 		};
 	}

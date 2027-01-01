@@ -36,6 +36,7 @@ import io.openems.common.OpenemsConstants;
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.channel.AccessMode;
+import io.openems.common.jscalendar.GetOneTasks;
 import io.openems.common.jscalendar.JSCalendar;
 import io.openems.common.oem.OpenemsEdgeOem;
 import io.openems.common.session.Role;
@@ -46,7 +47,6 @@ import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.common.currency.Currency;
 import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
-import io.openems.edge.common.jsonapi.JSCalendarApi.UpdateJsCalendarRecord;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
 import io.openems.edge.common.meta.Meta;
 import io.openems.edge.common.meta.ThirdPartyUsageAcceptance;
@@ -100,13 +100,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 					+ "(objectClass=io.openems.edge.evse.api.chargepoint.EvseChargePoint)" //
 					+ "(objectClass=io.openems.edge.heat.askoma.HeatAskoma)" //
 					+ "(objectClass=io.openems.edge.heat.mypv.HeatMyPv)))")
-	@SuppressWarnings("unused")
 	void bindBetaComponent(OpenemsComponent component) {
 		this.betaComponents.add(component);
 		this.updateEnvironmentStatus();
 	}
 
-	@SuppressWarnings("unused")
 	void unbindBetaComponent(OpenemsComponent component) {
 		this.betaComponents.remove(component);
 		this.updateEnvironmentStatus();
@@ -179,6 +177,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 
 		this.gridLimit //
 				.setFuseCurrent(config.gridConnectionPointFuseLimit()) //
+				.setStaticGridBuySoftLimit(//
+						// -1 for no fixed soft-limit //
+						config.staticGridBuySoftLimit() < 0 //
+								? null //
+								: config.staticGridBuySoftLimit()) //
 				.setGridBuySoftLimit(this.configuredGridBuySoftLimit) //
 				.setGridSellLimit(//
 						config.gridFeedInLimitationType().getGridFeedInLimitationType(), //
@@ -195,6 +198,11 @@ public class MetaImpl extends AbstractOpenemsComponent
 	@Override
 	public ModbusSlaveTable getModbusSlaveTable(AccessMode accessMode) {
 		return Meta.getModbusSlaveTable(accessMode, this.oem);
+	}
+
+	@Override
+	public Integer getInstalledPvPeakPower() {
+		return this.config.installedPvPeakPower() > 0 ? this.config.installedPvPeakPower() : null;
 	}
 
 	@Override
@@ -234,8 +242,15 @@ public class MetaImpl extends AbstractOpenemsComponent
 	public void buildJsonApiRoutes(JsonApiBuilder builder) {
 		JSCalendarApi.buildJsonApiRoutes(builder, GridLimit.Power.serializer(), //
 				() -> this.configuredGridBuySoftLimit, //
-				() -> new UpdateJsCalendarRecord(this.cm, this.componentManager, this.servicePid(),
-						"gridBuySoftLimit"));
+				new JSCalendarApi.OsgiEventStoreHandler<GridLimit.Power>(this.componentManager, this.id(),
+						"gridBuySoftLimit"), //
+				false);
+
+		builder.handleRequest(new GetOneTasks<>(GridLimit.Power.serializer()), endpoint -> {
+			endpoint.setGuards(roleIsAtleast(Role.GUEST));
+		}, call -> {
+			return GetOneTasks.Response.create(call.getRequest(), this.getGridLimit().gridBuySoftLimit());
+		});
 
 		builder.handleRequest(new GeocodeJsonRpcEndpoint(), endpoint -> {
 			endpoint.setGuards(roleIsAtleast(Role.OWNER));

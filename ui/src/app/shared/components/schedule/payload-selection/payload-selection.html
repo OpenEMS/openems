@@ -1,0 +1,16 @@
+@if (payloadInfos && payloadInfos.length > 1) {
+  <ion-item>
+    <ion-segment class="event-type-segment" [value]="selectedKey()" (ionChange)="onPayloadTypeChange($event)">
+      @for (payloadInfo of payloadInfos; track payloadInfo.key) {
+        <ion-segment-button [value]="payloadInfo.key" class="event-type-button">
+          <ion-label>
+            <span class="event-type-text ion-padding-top-half">
+              <strong>{{ payloadInfo.displayText }}</strong>
+              <p>{{ payloadInfo.description }}</p>
+            </span>
+          </ion-label>
+        </ion-segment-button>
+      }
+    </ion-segment>
+  </ion-item>
+}

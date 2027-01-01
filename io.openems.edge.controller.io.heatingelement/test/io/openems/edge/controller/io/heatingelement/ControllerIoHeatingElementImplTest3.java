@@ -7,7 +7,7 @@ import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT2;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.test.TimeLeapClock;
@@ -20,7 +20,7 @@ import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoHeatingElementImplTest3 {
+class ControllerIoHeatingElementImplTest3 {
 
 	private static ControllerTest prepareTest(Mode mode, Level level) throws OpenemsNamedException, Exception {
 		return new ControllerTest(new ControllerIoHeatingElementImpl()) //
@@ -45,12 +45,12 @@ public class ControllerIoHeatingElementImplTest3 {
 						.setMinEnergylimit(5000) //
 						.setEndTimeWithMeter("00:00") //
 						.setMeterid("dummyMeter") //
-						.setScheduler("") // 
+						.setScheduler("") //
 						.build()); //
 	}
 
 	@Test
-	public void testOff() throws Exception {
+	void testOff() throws Exception {
 		prepareTest(Mode.MANUAL_OFF, Level.LEVEL_3) //
 				.next(new TestCase() //
 						.output("io0", INPUT_OUTPUT0, false) //
@@ -60,7 +60,7 @@ public class ControllerIoHeatingElementImplTest3 {
 	}
 
 	@Test
-	public void testOnLevel0() throws Exception {
+	void testOnLevel0() throws Exception {
 		prepareTest(Mode.MANUAL_ON, Level.LEVEL_0) //
 				.next(new TestCase() //
 						.output("io0", INPUT_OUTPUT0, false) //
@@ -70,7 +70,7 @@ public class ControllerIoHeatingElementImplTest3 {
 	}
 
 	@Test
-	public void testOnLevel1() throws Exception {
+	void testOnLevel1() throws Exception {
 		prepareTest(Mode.MANUAL_ON, Level.LEVEL_1) //
 				.next(new TestCase() //
 						.output("io0", INPUT_OUTPUT0, true) //
@@ -80,7 +80,7 @@ public class ControllerIoHeatingElementImplTest3 {
 	}
 
 	@Test
-	public void testOnLevel2() throws Exception {
+	void testOnLevel2() throws Exception {
 		prepareTest(Mode.MANUAL_ON, Level.LEVEL_2) //
 				.next(new TestCase() //
 						.output("io0", INPUT_OUTPUT0, true) //
@@ -90,7 +90,7 @@ public class ControllerIoHeatingElementImplTest3 {
 	}
 
 	@Test
-	public void testOnLevel3() throws Exception {
+	void testOnLevel3() throws Exception {
 		prepareTest(Mode.MANUAL_ON, Level.LEVEL_3) //
 				.next(new TestCase() //
 						.output("io0", INPUT_OUTPUT0, true) //

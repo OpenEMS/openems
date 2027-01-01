@@ -1,9 +1,11 @@
 package io.openems.backend.oauthregistry;
 
 import static java.util.stream.Collectors.joining;
+import static java.util.stream.Collectors.toSet;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -26,6 +28,7 @@ import io.openems.common.bridge.http.oauth.HttpBridgeOAuthService;
 import io.openems.common.bridge.http.oauth.HttpBridgeOAuthServiceDefinition;
 import io.openems.common.bridge.http.oauth.model.GetTokens;
 import io.openems.common.logger.DebugLoggable;
+import io.openems.common.utils.StringUtils;
 
 @Component
 public class OAuthRegistryImpl implements OAuthRegistry, DebugLoggable {
@@ -77,6 +80,15 @@ public class OAuthRegistryImpl implements OAuthRegistry, DebugLoggable {
 	}
 
 	@Override
+	public Set<String> getRedirectUris() {
+		return this.oAuthClients.values().stream() //
+				.map(OAuthClient::redirectUri) //
+				// a client without a configured redirect uri must not widen the allow-list
+				.filter(uri -> !StringUtils.isNullOrBlank(uri)) //
+				.collect(toSet());
+	}
+
+	@Override
 	public CompletableFuture<OAuthTokens> fetchTokensFromRefreshToken(String identifier, String refreshToken,
 			List<String> scopes) {
 		this.incrementMetric("fetchTokensFromRefreshToken");
@@ -104,7 +116,7 @@ public class OAuthRegistryImpl implements OAuthRegistry, DebugLoggable {
 	}
 
 	private void incrementMetric(String name) {
-		this.metrics.computeIfAbsent(name, k -> new AtomicInteger(0)).incrementAndGet();
+		this.metrics.computeIfAbsent(name, _ -> new AtomicInteger(0)).incrementAndGet();
 	}
 
 	private CompletableFuture<OAuthTokens> fetchTokensHttpBridge(String identifier, List<String> scopes,

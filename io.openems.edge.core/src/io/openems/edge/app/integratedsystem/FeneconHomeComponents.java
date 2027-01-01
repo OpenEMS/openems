@@ -29,6 +29,8 @@ import io.openems.edge.core.appmanager.OpenemsAppCategory;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
 import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.dependency.DependencyDeclaration;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentDef;
+import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.SchedulerByCentralOrderConfiguration;
 
 public final class FeneconHomeComponents {
@@ -473,6 +475,21 @@ public final class FeneconHomeComponents {
 		return new EdgeConfig.Component("_power", "", "Ess.Power", JsonUtils.buildJsonObject() //
 				.addProperty("enablePid", false) //
 				.build());
+	}
+
+	/**
+	 * Creates a default power component for a FENECON Home.
+	 *
+	 * @param enablePidPriority the priority of the PID controller for not being
+	 *                          enabled
+	 * @return the {@link ComponentDef}
+	 */
+	public static ComponentDef power(int enablePidPriority) {
+		return new ComponentDef("_power", "", "Ess.Power", new ComponentProperties(List.of(//
+				ComponentProperties.Property.of("enablePid") //
+						.withValue(false) //
+						.withPriority(enablePidPriority))),
+				ComponentDef.Configuration.defaultConfig());
 	}
 
 	/**

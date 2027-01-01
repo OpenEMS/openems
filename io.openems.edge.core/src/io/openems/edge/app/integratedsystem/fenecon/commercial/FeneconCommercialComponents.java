@@ -33,6 +33,7 @@ import io.openems.edge.core.appmanager.TranslationUtil;
 import io.openems.edge.core.appmanager.dependency.DependencyDeclaration;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentDef;
 import io.openems.edge.core.appmanager.dependency.aggregatetask.ComponentProperties;
+import io.openems.edge.goodwe.common.enums.ControlMode;
 import io.openems.edge.goodwe.common.enums.MultiplexingMode;
 
 public final class FeneconCommercialComponents {
@@ -224,6 +225,24 @@ public final class FeneconCommercialComponents {
 						ComponentProperties.Property.of("dcMinVoltage") //
 								.withValue(dcMinVoltage) //
 								.withForceUpdate(true))));
+	}
+
+	/**
+	 * Creates a battery inverter component with the controlMode being SMART to be
+	 * lower prioritized than default.
+	 * 
+	 * @param batteryInverter the {@link EdgeConfig.Component} battery inverter
+	 * @return the {@link ComponentDef} of the battery inverter with lower
+	 *         prioritized controlMode
+	 */
+	public static ComponentDef batteryInverterWithLowPrioritySmartControlMode(EdgeConfig.Component batteryInverter) {
+		final var batteryInverterDef = ComponentDef.from(batteryInverter);
+
+		return batteryInverterDef.withReplacedProperties(new ComponentProperties(List.of(//
+				ComponentProperties.Property.of("controlMode") //
+						.withValue(ControlMode.SMART.toString()) //
+						.withPriority(5) //
+		)));
 	}
 
 	/**

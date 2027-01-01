@@ -146,12 +146,11 @@ public class WsData extends io.openems.common.websocket.WsData {
 
 	@Override
 	public String toLogString() {
-		return new StringBuilder("WebsocketApi.WsData [sessionToken=") //
-				.append(this.sessionToken != null //
-						? this.sessionToken.toString() //
-						: "UNKNOWN") //
-				.append(", user=") //
-				.append(this.user) //
+		final var remoteIp = this.getWebsocket() != null ? this.getWebsocket().getRemoteSocketAddress() : null;
+
+		return new StringBuilder("WebsocketApi.WsData [") //
+				.append("user=").append(this.user) //
+				.append(", ip=").append(remoteIp != null ? remoteIp.getHostString() : "UNKNOWN") //
 				.append("]") //
 				.toString();
 	}

@@ -1,0 +1,15 @@
+{
+    "GRID_BUY_LIMIT": {
+        "FUSE_LIMIT": "Saugiklio limitas",
+        "FUSE_LIMIT_INFO": "Kol nebus atlikti papildomi tinklo suvartojimo limito nustatymai, bus naudojamas šis saugiklio limitas. Čia galite atlikti pakeitimus: ",
+        "IS_THERE_A_LIMIT": "Įjungti individualų suvartojimo limitą?",
+        "MIN_LIMIT_ERROR": "Pirkimo iš tinklo limitas turi būti bent 1 W.",
+        "TIME_DEPENDENT_LIMIT": "Laikui priklausomas suvartojimo limitas",
+        "TITLE": "Pirkimo iš tinklo limitas",
+        "TO_SYSTEM_SETTINGS": "Į sistemos nustatymus"
+    },
+    "META": {
+        "INDIVIDUAL_PERFORMANCE_LIMIT": "Individualus galios limitas",
+        "INDIVIDUAL_PERFORMANCE_LIMIT_INFO": "Įjungus individualų suvartojimo limitą, pirminis nustatytas saugiklio limitas nebėra prioritetinis. Sistema optimizuoja kaupiklio veikimą, kad kuo labiau laikytųsi nustatyto suvartojimo limito. Tačiau individualus suvartojimo limitas nėra fiksuotas, garantuotas limitas ir gali būti viršytas tam tikrose situacijose."
+    }
+}

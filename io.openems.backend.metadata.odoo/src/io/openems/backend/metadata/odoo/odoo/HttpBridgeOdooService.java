@@ -1,5 +1,7 @@
 package io.openems.backend.metadata.odoo.odoo;
 
+import static io.openems.common.utils.FunctionUtils.doNothing;
+
 import java.util.concurrent.CompletableFuture;
 
 import com.google.gson.JsonElement;
@@ -12,12 +14,10 @@ import io.openems.backend.metadata.odoo.odoo.http.OdooGetEdgesRequest;
 import io.openems.backend.metadata.odoo.odoo.http.OdooGetEdgesResponse;
 import io.openems.backend.metadata.odoo.odoo.http.OdooGetUserInfoRequest;
 import io.openems.backend.metadata.odoo.odoo.http.OdooGetUserInfoResponse;
-import io.openems.backend.metadata.odoo.odoo.http.OdooResponseError;
 import io.openems.backend.metadata.odoo.odoo.http.OdooSetEdgeSettingsRequest;
 import io.openems.common.bridge.http.api.BridgeHttp;
 import io.openems.common.bridge.http.api.HttpBridgeService;
 import io.openems.common.bridge.http.api.HttpResponse;
-import io.openems.common.exceptions.OpenemsRuntimeException;
 import io.openems.common.jsonrpc.request.GetEdgesRequest;
 import io.openems.common.jsonrpc.serialization.EmptyObject;
 import io.openems.common.jsonrpc.serialization.JsonSerializer;
@@ -100,38 +100,13 @@ public class HttpBridgeOdooService implements HttpBridgeService {
 				.build()).thenApply(response -> {
 
 					final var json = response.data().getAsJsonObject();
+					final var requestDataForLogging = new OdooException.RequestData(path,
+							JsonUtils.sanitize(body).toString());
 
-					// Handle Success or Error
-					if (json.has("error")) {
-						final var error = OdooResponseError.serializer().deserialize(json.get("error"));
+					OdooUtils.throwIfErrorResponse(json, requestDataForLogging, response.status().code());
 
-						switch (error.dataName()) {
-						case "odoo.exceptions.AccessDenied":
-							throw new AccessDeniedException();
-
-						case "odoo.http.SessionExpiredException":
-							throw new SessionExpiredException();
-
-						default:
-							// for OpenemsExceptions from Odoo only throw OpenemsException with message for
-							// more readability
-							if (error.dataName().endsWith("OpenemsException")) {
-								throw new OpenemsRuntimeException(error.dataMessage());
-							}
-
-							var exception = "Exception for Request [" + body + "] to URL [" + path + "]: " //
-									+ error.dataMessage() + ";" //
-									+ " Code [" + error.code() + "]" //
-									+ " Message [" + error.message() + "]" //
-									+ " Name [" + error.dataName() + "]" //
-									+ " ExceptionType [" + error.dataExceptionType() + "]" //
-									+ " Arguments [" + error.dataArguments() + "]" //
-									+ " Debug [" + error.dataDebug() + "]";
-							throw new OpenemsRuntimeException(exception);
-						}
-					} else if (json.has("result")) {
+					if (json.has("result")) {
 						return response.withData(json.get("result"));
-
 					} else {
 						// JSON-RPC response by Odoo on /logout is {jsonrpc:2.0, id:null} - without
 						// 'result' attribute
@@ -153,9 +128,7 @@ public class HttpBridgeOdooService implements HttpBridgeService {
 	private <REQUEST> CompletableFuture<Void> sendRequest(String path, JsonSerializer<REQUEST> requestJsonSerializer,
 			REQUEST request) {
 		return this.sendRequest(path, requestJsonSerializer, EmptyObject.serializer(), request) //
-				.thenAccept(e -> {
-					// empty
-				});
+				.thenAccept(_ -> doNothing());
 	}
 
 	@Override
