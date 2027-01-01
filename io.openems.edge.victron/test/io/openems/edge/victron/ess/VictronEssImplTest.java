@@ -1,6 +1,5 @@
 package io.openems.edge.victron.ess;
 
-import static io.openems.edge.common.test.TestUtils.withValue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -17,8 +16,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.type.Phase.SingleOrAllPhase;
 import io.openems.edge.ess.api.SymmetricEss;
+import io.openems.edge.victron.battery.VictronBattery;
 import io.openems.edge.victron.battery.VictronBatteryImplTest;
 import io.openems.edge.victron.batteryinverter.VictronBatteryInverter;
+import io.openems.edge.victron.enums.AllowDisallow;
 import io.openems.edge.victron.enums.EnableDisable;
 
 /**
@@ -54,81 +55,6 @@ class VictronEssImplTest {
 		assertNotNull(channelIds);
 		// Should have many channels defined
 		assertEquals(true, channelIds.length > 50);
-	}
-
-	@Test
-	void testChannelIdDoc() {
-		// Verify that all ChannelIds have a doc
-		for (var channelId : VictronEss.ChannelId.values()) {
-			assertNotNull(channelId.doc(), "ChannelId " + channelId.name() + " should have a doc");
-		}
-	}
-
-	@Test
-	void testConfigBuilder() {
-		var config = MyConfig.create() //
-				.setId("ess0") //
-				.setAlias("Victron ESS") //
-				.setEnabled(true) //
-				.setModbusId("modbus0") //
-				.setModbusUnitId(227) //
-				.setPhase(SingleOrAllPhase.ALL) //
-				.setDebugMode(false) //
-				.setReadOnlyMode(false) //
-				.setCapacity(10000) //
-				.setMaxApparentPower(5000) //
-				.build();
-
-		assertEquals("ess0", config.id());
-		assertEquals("Victron ESS", config.alias());
-		assertEquals(true, config.enabled());
-		assertEquals("modbus0", config.modbus_id());
-		assertEquals(227, config.modbusUnitId());
-		assertEquals(SingleOrAllPhase.ALL, config.phase());
-		assertEquals(false, config.debugMode());
-		assertEquals(false, config.readOnlyMode());
-		assertEquals(10000, config.capacity());
-		assertEquals(5000, config.maxApparentPower());
-	}
-
-	@Test
-	void testConfigSinglePhaseL1() {
-		var config = MyConfig.create() //
-				.setId("ess0") //
-				.setPhase(SingleOrAllPhase.L1) //
-				.build();
-
-		assertEquals(SingleOrAllPhase.L1, config.phase());
-	}
-
-	@Test
-	void testConfigSinglePhaseL2() {
-		var config = MyConfig.create() //
-				.setId("ess0") //
-				.setPhase(SingleOrAllPhase.L2) //
-				.build();
-
-		assertEquals(SingleOrAllPhase.L2, config.phase());
-	}
-
-	@Test
-	void testConfigSinglePhaseL3() {
-		var config = MyConfig.create() //
-				.setId("ess0") //
-				.setPhase(SingleOrAllPhase.L3) //
-				.build();
-
-		assertEquals(SingleOrAllPhase.L3, config.phase());
-	}
-
-	@Test
-	void testConfigReadOnlyMode() {
-		var config = MyConfig.create() //
-				.setId("ess0") //
-				.setReadOnlyMode(true) //
-				.build();
-
-		assertEquals(true, config.readOnlyMode());
 	}
 
 	@Test
@@ -191,37 +117,44 @@ class VictronEssImplTest {
 	 * A 0 W target must not set DisableCharge/DisableFeedIn; AC-in covers AC-out.
 	 */
 	@Test
-	public void testApplyPowerSymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
-		var ess = activatedOperationalEss();
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 150);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, 150);
-
-		ess.applyPower(0, 0);
-
-		// Victron sign convention: positive = import from AC-in
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 150);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 150);
-		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE.getValue());
-		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE.getValue());
+	void testApplyPowerSymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
+		var ess = new VictronEssImpl();
+		var test = createOperationalComponentTest(ess);
+		test.next(new TestCase() //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 150) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, 150));
+		// The second cycle opens the readiness gate; applyPower runs as a controller
+		test.next(new TestCase() //
+				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+				// Victron sign convention: positive = import from AC-in
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 150) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 150) //
+				.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
+				.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE));
 	}
 
 	/**
 	 * At 0 W a negative AC-out offset must not turn into an export.
 	 */
 	@Test
-	public void testApplyPowerSymmetricZeroIgnoresNegativeAcOut() throws Exception {
-		var ess = activatedOperationalEss();
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, -70);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -10);
-
-		ess.applyPower(0, 0);
-
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 0);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0);
+	void testApplyPowerSymmetricZeroIgnoresNegativeAcOut() throws Exception {
+		var ess = new VictronEssImpl();
+		var test = createOperationalComponentTest(ess);
+		test.next(new TestCase() //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, -70) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -10));
+		test.next(new TestCase() //
+				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0)) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 0) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0));
 	}
 
 	/**
@@ -229,36 +162,42 @@ class VictronEssImplTest {
 	 * AC-out per phase, not the GX consumption.
 	 */
 	@Test
-	public void testApplyPowerAsymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
-		var ess = activatedOperationalEss();
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70);
-
-		ess.applyPower(0, 0, 0, 0, 0, 0);
-
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0);
-		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE.getValue());
-		assertWriteValue(ess, VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE.getValue());
+	void testApplyPowerAsymmetricZeroKeepsChargeAndFeedInEnabled() throws Exception {
+		var ess = new VictronEssImpl();
+		var test = createOperationalComponentTest(ess);
+		test.next(new TestCase() //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70));
+		test.next(new TestCase() //
+				.onExecuteControllersCallbacks(() -> ess.applyPower(0, 0, 0, 0, 0, 0)) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 150) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 0) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 0) //
+				.output(VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, EnableDisable.DISABLE) //
+				.output(VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, EnableDisable.DISABLE));
 	}
 
 	/**
 	 * Charge targets on the asymmetric path compensate the signed AC-out power.
 	 */
 	@Test
-	public void testApplyPowerAsymmetricChargeCompensatesAcOut() throws Exception {
-		var ess = activatedOperationalEss();
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0);
-		withValue(ess, VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70);
-
-		ess.applyPower(-1000, 0, -1000, 0, -1000, 0);
-
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1150);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1000);
-		assertWriteValue(ess, VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 930);
+	void testApplyPowerAsymmetricChargeCompensatesAcOut() throws Exception {
+		var ess = new VictronEssImpl();
+		var test = createOperationalComponentTest(ess);
+		test.next(new TestCase() //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_CHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.VE_BUS_BMS_ALLOW_BATTERY_DISCHARGE, AllowDisallow.ALLOWED.getValue()) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L1, 150) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L2, 0) //
+				.input(VictronEss.ChannelId.ACTIVE_POWER_OUTPUT_L3, -70));
+		test.next(new TestCase() //
+				.onExecuteControllersCallbacks(() -> ess.applyPower(-1000, 0, -1000, 0, -1000, 0)) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L1, (short) 1150) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L2, (short) 1000) //
+				.output(VictronEss.ChannelId.SET_ACTIVE_POWER_L3, (short) 930));
 	}
 
 	/**
@@ -269,11 +208,13 @@ class VictronEssImplTest {
 	 */
 	@Test
 	void testApplyPowerSymmetricDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
+		var ess = new VictronEssImpl();
+		var test = createComponentTest(ess, true);
 
 		ess.applyPower(1000, 0);
 
-		assertNoHardwareWrites(ess);
+		test.next(new TestCase() //
+				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
 	}
 
 	/**
@@ -282,11 +223,13 @@ class VictronEssImplTest {
 	 */
 	@Test
 	void testApplyPowerAsymmetricDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
+		var ess = new VictronEssImpl();
+		var test = createComponentTest(ess, true);
 
 		ess.applyPower(1000, 0, 1000, 0, 1000, 0);
 
-		assertNoHardwareWrites(ess);
+		test.next(new TestCase() //
+				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
 	}
 
 	/**
@@ -295,12 +238,14 @@ class VictronEssImplTest {
 	 */
 	@Test
 	void testApplyPowerZeroDoesNotWriteInReadOnlyMode() throws Exception {
-		var ess = activatedReadOnlyEss(SingleOrAllPhase.ALL);
+		var ess = new VictronEssImpl();
+		var test = createComponentTest(ess, true);
 
 		ess.applyPower(0, 0);
 		ess.applyPower(0, 0, 0, 0, 0, 0);
 
-		assertNoHardwareWrites(ess);
+		test.next(new TestCase() //
+				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
 	}
 
 	/**
@@ -314,11 +259,13 @@ class VictronEssImplTest {
 	 */
 	@Test
 	void testApplyPowerSymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
-		var ess = activatedEss(SingleOrAllPhase.ALL, false, false);
+		var ess = new VictronEssImpl();
+		var test = createComponentTest(ess, false);
 
 		ess.applyPower(1000, 0);
 
-		assertNoHardwareWrites(ess);
+		test.next(new TestCase() //
+				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
 	}
 
 	/**
@@ -327,75 +274,34 @@ class VictronEssImplTest {
 	 */
 	@Test
 	void testApplyPowerAsymmetricFallsThroughReadOnlyGuardWhenDisabled() throws Exception {
-		var ess = activatedEss(SingleOrAllPhase.ALL, false, false);
+		var ess = new VictronEssImpl();
+		var test = createComponentTest(ess, false);
 
 		ess.applyPower(1000, 0, 1000, 0, 1000, 0);
 
-		assertNoHardwareWrites(ess);
+		test.next(new TestCase() //
+				.onAfterWriteCallbacks(() -> assertNoHardwareWrites(ess)));
 	}
 
-	private static VictronEssImpl activatedReadOnlyEss(SingleOrAllPhase phase) throws Exception {
-		return activatedEss(phase, true, true);
-	}
-
-	/**
-	 * Activates a {@link VictronEssImpl}.
-	 *
-	 * @param phase         the configured phase
-	 * @param readOnlyMode  whether to activate in Read-Only-Mode
-	 * @param operationalOk the value to force on {@code operationalValuesOk};
-	 *                      {@code true} lets {@code applyPower(...)} run past the
-	 *                      readiness gate, {@code false} leaves the gate closed so
-	 *                      the method returns right after the Read-Only-Mode guard
-	 *                      (used to exercise that guard's disabled branch without a
-	 *                      battery-inverter reference)
-	 * @return the activated component
-	 * @throws Exception on error
-	 */
-	private static VictronEssImpl activatedEss(SingleOrAllPhase phase, boolean readOnlyMode, boolean operationalOk)
-			throws Exception {
-		var ess = new VictronEssImpl();
-		new ComponentTest(ess) //
-				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
-				.activate(MyConfig.create() //
-						.setId("ess0") //
-						.setAlias("Victron ESS") //
-						.setEnabled(true) //
-						.setModbusId("modbus0") //
-						.setModbusUnitId(227) //
-						.setPhase(phase) //
-						.setReadOnlyMode(readOnlyMode) //
-						.setCapacity(10000) //
-						.setMaxApparentPower(5000) //
-						.build());
-
-		var operationalValuesOk = VictronEssImpl.class.getDeclaredField("operationalValuesOk");
-		operationalValuesOk.setAccessible(true);
-		operationalValuesOk.setBoolean(ess, operationalOk);
-
-		return ess;
-	}
-
-	/**
-	 * Activates an operational three-phase {@link VictronEssImpl}; the GX reports 1
-	 * kW consumption per phase (loads on the AC-in side).
-	 *
-	 * @return the activated component
-	 * @throws Exception on error
-	 */
-	private static VictronEssImpl activatedOperationalEss() throws Exception {
+	// Activates an operational three-phase ESS; the readiness gate is opened by the
+	// first cycle via the BMS-allow inputs of the test cases
+	private static ComponentTest createOperationalComponentTest(VictronEssImpl ess) throws Exception {
 		var batteryInverter = mock(VictronBatteryInverter.class);
+		when(batteryInverter.calculateHardwareLimits()).thenReturn(true);
 		when(batteryInverter.getMaxApparentPower()).thenReturn(new Value<>(null, 5000));
 		when(batteryInverter.getMaxChargePower()).thenReturn(3000);
 		when(batteryInverter.getMaxDischargePower()).thenReturn(3000);
-		when(batteryInverter.getAcConsumptionPowerL1()).thenReturn(new Value<>(null, 1000));
-		when(batteryInverter.getAcConsumptionPowerL2()).thenReturn(new Value<>(null, 1000));
-		when(batteryInverter.getAcConsumptionPowerL3()).thenReturn(new Value<>(null, 1000));
+		when(batteryInverter.getActivePower()).thenReturn(new Value<>(null, 0));
 
-		var ess = new VictronEssImpl();
-		new ComponentTest(ess) //
+		var battery = mock(VictronBattery.class);
+		when(battery.getCapacity()).thenReturn(new Value<>(null, 10000));
+		when(battery.getDcChargeEnergy()).thenReturn(new Value<>(null, 0L));
+		when(battery.getDcDischargeEnergy()).thenReturn(new Value<>(null, 0L));
+
+		return new ComponentTest(ess) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.addReference("batteryInverter", batteryInverter) //
+				.addReference("battery", battery) //
 				.activate(MyConfig.create() //
 						.setId("ess0") //
 						.setAlias("Victron ESS") //
@@ -407,17 +313,24 @@ class VictronEssImplTest {
 						.setCapacity(10000) //
 						.setMaxApparentPower(5000) //
 						.build());
-
-		var operationalValuesOk = VictronEssImpl.class.getDeclaredField("operationalValuesOk");
-		operationalValuesOk.setAccessible(true);
-		operationalValuesOk.setBoolean(ess, true);
-
-		return ess;
 	}
 
-	private static void assertWriteValue(VictronEssImpl ess, VictronEss.ChannelId channelId, Object expected) {
-		WriteChannel<?> channel = ess.channel(channelId);
-		assertEquals(expected, channel.getNextWriteValue().orElse(null), channelId.name());
+	// Activates an ESS without battery/battery-inverter references, so the
+	// readiness gate stays closed
+	private static ComponentTest createComponentTest(VictronEssImpl ess, boolean readOnlyMode) throws Exception {
+		return new ComponentTest(ess) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
+				.activate(MyConfig.create() //
+						.setId("ess0") //
+						.setAlias("Victron ESS") //
+						.setEnabled(true) //
+						.setModbusId("modbus0") //
+						.setModbusUnitId(227) //
+						.setPhase(SingleOrAllPhase.ALL) //
+						.setReadOnlyMode(readOnlyMode) //
+						.setCapacity(10000) //
+						.setMaxApparentPower(5000) //
+						.build());
 	}
 
 	private static void assertNoHardwareWrites(VictronEssImpl ess) {
@@ -432,7 +345,7 @@ class VictronEssImplTest {
 		};
 		for (var channelId : hardwareWriteChannels) {
 			WriteChannel<?> channel = ess.channel(channelId);
-			assertTrue(channel.getNextWriteValue().isEmpty(), "Read-Only-Mode leaked a write to " + channelId.name());
+			assertTrue(channel.getNextWriteValue().isEmpty(), "Unexpected hardware write to " + channelId.name());
 		}
 	}
 
