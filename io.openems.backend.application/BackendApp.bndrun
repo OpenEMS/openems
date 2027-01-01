@@ -80,7 +80,7 @@
 	com.google.guava.failureaccess;version='[1.0.3,1.0.4)',\
 	com.squareup.okhttp3;version='[5.5.1,5.5.2)',\
 	com.squareup.okhttp3.logging;version='[5.5.1,5.5.2)',\
-	com.squareup.okio;version='[3.18.2,3.18.3)',\
+	com.squareup.okio;version='[3.19.0,3.19.1)',\
 	com.zaxxer.HikariCP;version='[7.1.0,7.1.1)',\
 	io.openems.backend.alerting;version=snapshot,\
 	io.openems.backend.application;version=snapshot;startlevel=17,\
