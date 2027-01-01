@@ -227,6 +227,7 @@
 	bnd.identity;id='io.openems.edge.system.fenecon',\
 	bnd.identity;id='io.openems.edge.temperature.jumo',\
 	bnd.identity;id='io.openems.edge.tesla.powerwall2',\
+	bnd.identity;id='io.openems.edge.thermometer.core',\
 	bnd.identity;id='io.openems.edge.timedata.influxdb',\
 	bnd.identity;id='io.openems.edge.timedata.rrd4j',\
 	bnd.identity;id='io.openems.edge.timeofusetariff.ancillarycosts',\
@@ -462,6 +463,7 @@
 	io.openems.edge.temperature.jumo;version=snapshot,\
 	io.openems.edge.tesla.powerwall2;version=snapshot,\
 	io.openems.edge.thermometer.api;version=snapshot,\
+	io.openems.edge.thermometer.core;version=snapshot,\
 	io.openems.edge.timedata.api;version=snapshot,\
 	io.openems.edge.timedata.influxdb;version=snapshot,\
 	io.openems.edge.timedata.rrd4j;version=snapshot,\
