@@ -91,6 +91,16 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
             });
         }
 
+        if (consumptionMeter) {
+            lines.push({
+                type: "channel-line",
+                name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.HEATING_POWER"),
+                channel: consumptionMeter.id + "/ActivePower",
+
+                converter: Converter.POWER_IN_KILO_WATT,
+            });
+        }
+
         if (component.properties["hasWaterThermometer"] === true) {
             lines.push(
                 {
@@ -106,16 +116,6 @@ export class ControllerIoHeatingElementHomeComponent extends AbstractFormlyCompo
                     converter: Converter.TEMPERATURE_IN_DEGREES,
                 },
             );
-        }
-
-        if (consumptionMeter) {
-            lines.push({
-                type: "channel-line",
-                name: translate.instant("EDGE.INDEX.WIDGETS.HEATINGELEMENT.HEATING_POWER"),
-                channel: consumptionMeter.id + "/ActivePower",
-
-                converter: Converter.POWER_IN_KILO_WATT,
-            });
         }
 
         return lines;
