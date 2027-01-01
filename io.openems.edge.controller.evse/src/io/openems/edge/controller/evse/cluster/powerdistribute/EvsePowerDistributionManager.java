@@ -191,7 +191,9 @@ public class EvsePowerDistributionManager {
 	protected PowerDistributionEntry mapDistributionEntryForSetPoint(RunParams params) {
 		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.params().ctrlSingleId()),
 				mapDistributionStatus(params), this.applyOnOffDelayToMode(params), params.params().activePower(),
-				this.applyMaxPower(params.params().combinedAbilities().applySetPoint(), params));
+				this.applyMaxPower(params.params().applyExternalSetPoint(params.mode(),
+						params.params().combinedAbilities().applySetPoint()), params),
+				params.params().hasExternalStaticChargePower());
 	}
 
 	protected PowerDistributionEntries createEntriesForIdealSetPoint() {
@@ -205,7 +207,9 @@ public class EvsePowerDistributionManager {
 	protected PowerDistributionEntry mapDistributionEntryForIdealSetPoint(RunParams params) {
 		return new PowerDistributionEntry(new PowerDistributionKey.Evse(params.params().ctrlSingleId()),
 				mapDistributionStatus(params), params.mode(), params.params().activePower(),
-				this.applyMaxPower(params.params().createApplySetPointForAllPhases(), params));
+				this.applyMaxPower(params.params().applyExternalSetPoint(params.mode(),
+						params.params().createApplySetPointForAllPhases()), params),
+				params.params().hasExternalStaticChargePower());
 	}
 
 	protected static PowerDistributionEntry.Status mapDistributionStatus(RunParams params) {
