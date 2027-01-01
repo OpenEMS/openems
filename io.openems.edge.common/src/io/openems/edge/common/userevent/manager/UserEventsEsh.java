@@ -1,26 +1,50 @@
 package io.openems.edge.common.userevent.manager;
 
+import java.util.List;
+
+import io.openems.edge.common.userevent.ScheduledUserEvent;
 import io.openems.edge.common.userevent.schedule.EshSchedule;
 import io.openems.edge.common.userevent.schedule.EshScheduleTemplate;
 
-public class UserEventsEsh<RUN_CONTEXT, ESH_CONTEXT> {
+public class UserEventsEsh<EVENT extends ScheduledUserEvent> {
 
-	private final ESH_CONTEXT eshContext;
-	private final EshScheduleTemplate<RUN_CONTEXT, ESH_CONTEXT> scheduleTemplate;
+	private static final UserEventsEsh<?> EMPTY = new UserEventsEsh<>(new EshScheduleTemplate<>() {
+		@Override
+		public List<ScheduledUserEvent> getBaseEventInstances() {
+			return List.of();
+		}
 
-	public UserEventsEsh(ESH_CONTEXT eshContext, EshScheduleTemplate<RUN_CONTEXT, ESH_CONTEXT> eshScheduleTemplate) {
+		@Override
+		public EshSchedule<ScheduledUserEvent> createSchedule() {
+			return EshSchedule.empty();
+		}
+	});
+
+	/**
+	 * Returns an empty {@link UserEventsEsh}.
+	 *
+	 * @param <EVENT> the type of the scheduled events
+	 * @return an empty {@link UserEventsEsh}
+	 */
+	@SuppressWarnings("unchecked")
+	public static <EVENT extends ScheduledUserEvent> UserEventsEsh<EVENT> empty() {
+		return (UserEventsEsh<EVENT>) EMPTY;
+	}
+
+	private final EshScheduleTemplate<EVENT> scheduleTemplate;
+
+	public UserEventsEsh(EshScheduleTemplate<EVENT> eshScheduleTemplate) {
 		this.scheduleTemplate = eshScheduleTemplate;
-		this.eshContext = this.fillEshContext(eshContext);
 	}
 
 	/**
-	 * Gets the context populated with energy schedule handler details from the
-	 * template's base events.
+	 * Gets the base event instances of the template. These can be used to build
+	 * component specific energy schedule handler details.
 	 *
-	 * @return the energy schedule handler context
+	 * @return the base event instances
 	 */
-	public ESH_CONTEXT getEshContext() {
-		return this.eshContext;
+	public List<EVENT> getBaseEventInstances() {
+		return this.scheduleTemplate.getBaseEventInstances();
 	}
 
 	/**
@@ -28,15 +52,11 @@ public class UserEventsEsh<RUN_CONTEXT, ESH_CONTEXT> {
 	 *
 	 * @return a new schedule
 	 */
-	public EshSchedule<RUN_CONTEXT, ESH_CONTEXT> createRun() {
-		return this.scheduleTemplate.createSchedule();
-	}
-
-	private ESH_CONTEXT fillEshContext(ESH_CONTEXT eshContext) {
-		for (var event : this.scheduleTemplate.getBaseEventInstances()) {
-			event.buildEshDetails(eshContext);
+	public EshSchedule<EVENT> createRun() {
+		if (this.scheduleTemplate.getBaseEventInstances().isEmpty()) {
+			return EshSchedule.empty();
 		}
-		return eshContext;
+		return this.scheduleTemplate.createSchedule();
 	}
 
 }

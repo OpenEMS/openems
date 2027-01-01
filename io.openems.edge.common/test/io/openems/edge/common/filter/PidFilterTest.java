@@ -1,6 +1,6 @@
 package io.openems.edge.common.filter;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
  * contents of the Excel sheet "Unit-Test" into the testhis.t() method in this
  * file.
  */
-public class PidFilterTest {
+class PidFilterTest {
 
 	@BeforeEach
 	void prepare() {
@@ -19,7 +19,7 @@ public class PidFilterTest {
 	}
 
 	@Test
-	public void test() {
+	void test() {
 		var p = new PidFilter(0.3, 0.3, 0);
 		p.setLimits(-100000, 100000);
 		this.t(p, 0, 0, 0);
@@ -64,7 +64,7 @@ public class PidFilterTest {
 	}
 
 	@Test
-	public void testLimits() {
+	void testLimits() {
 		var p = new PidFilter(0.3, 0.3, 0);
 		p.setLimits(-10000, 10000);
 		this.t(p, 0, 0, 0);
@@ -114,7 +114,7 @@ public class PidFilterTest {
 	 * Peak-Shaving is expected to require 5000 W discharge.
 	 */
 	@Test
-	public void testPriority() {
+	void testPriority() {
 		var p = new PidFilter(0.3, 0.3, 0.1);
 
 		// Cycle 1

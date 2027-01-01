@@ -40,7 +40,7 @@ import io.openems.common.types.DataTable;
 import io.openems.common.types.SemanticVersion;
 import io.openems.common.utils.FunctionUtils;
 
-public class OnNotificationTest {
+class OnNotificationTest {
 
 	private static final Logger LOG = LoggerFactory.getLogger(OnNotificationTest.class);
 	private static final Metadata METADATA = new DummyMetadata(e -> LOG.info(e.toString()));
@@ -75,7 +75,7 @@ public class OnNotificationTest {
 	private OnNotification onNotification;
 
 	@BeforeEach
-	public void setUp() {
+	void setUp() {
 		this.edges = new ConcurrentHashMap<>();
 		this.edgeMetrics = new ConcurrentHashMap<>();
 		this.timedataManager = new DummyTimedataManager();
@@ -91,7 +91,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleAggregatedDataNotification() throws OpenemsNamedException {
+	void testHandleAggregatedDataNotification() throws OpenemsNamedException {
 		final var edgeId = "edge1";
 		final var edge = new Edge(METADATA, edgeId, "", "", "", null);
 		this.edges.put(edgeId, edge);
@@ -120,7 +120,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleAggregatedDataNotification_withoutVersionOrState() throws OpenemsNamedException {
+	void testHandleAggregatedDataNotification_withoutVersionOrState() throws OpenemsNamedException {
 		final var edgeId = "edge2";
 		final var edge = new Edge(METADATA, edgeId, "", "", "", null);
 		this.edges.put(edgeId, edge);
@@ -141,7 +141,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleAggregatedDataNotification_nullLatestStateKeepsEarlierState() throws OpenemsNamedException {
+	void testHandleAggregatedDataNotification_nullLatestStateKeepsEarlierState() throws OpenemsNamedException {
 		final var edgeId = "edge4";
 		final var edge = new Edge(METADATA, edgeId, "", "", "", null);
 		this.edges.put(edgeId, edge);
@@ -158,7 +158,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleAggregatedDataNotification_unknownStateOrdinalMapsToFault() throws OpenemsNamedException {
+	void testHandleAggregatedDataNotification_unknownStateOrdinalMapsToFault() throws OpenemsNamedException {
 		final var edgeId = "edge5";
 		final var edge = new Edge(METADATA, edgeId, "", "", "", null);
 		this.edges.put(edgeId, edge);
@@ -175,7 +175,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleTimestampedDataNotification_withoutEdgeOrEdgeCache() throws OpenemsNamedException {
+	void testHandleTimestampedDataNotification_withoutEdgeOrEdgeCache() throws OpenemsNamedException {
 		final var edgeId = "edge3";
 		final var channel = "component1/Channel0";
 
@@ -199,7 +199,7 @@ public class OnNotificationTest {
 	}
 
 	@Test
-	public void testHandleConnectedEdgesNotification() throws OpenemsNamedException {
+	void testHandleConnectedEdgesNotification() throws OpenemsNamedException {
 		final var edgeIds = Set.of("new1", "new2");
 		final var metrics = Map.<String, Number>of(//
 				"Pending", 5, //

@@ -1,11 +1,11 @@
 package io.openems.common.websocket;
 
-import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
 
 public class DummyWebsocketServer extends AbstractWebsocketServer<WsData> implements AutoCloseable {
 
 	public static class Builder {
+		private OnHandshake<WsData> onHandshake = (ws, _, _) -> new WsData(ws);
 		private OnOpen onOpen = OnOpen.NO_OP;
 		private OnRequest onRequest = OnRequest.NO_OP;
 		private OnNotification onNotification = OnNotification.NO_OP;
@@ -13,6 +13,17 @@ public class DummyWebsocketServer extends AbstractWebsocketServer<WsData> implem
 		private OnClose onClose = OnClose.NO_OP;
 
 		private Builder() {
+		}
+
+		/**
+		 * Sets the {@link OnHandshake} callback.
+		 *
+		 * @param onHandshake the callback
+		 * @return the {@link Builder}
+		 */
+		public DummyWebsocketServer.Builder onHandshake(OnHandshake<WsData> onHandshake) {
+			this.onHandshake = onHandshake;
+			return this;
 		}
 
 		/**
@@ -92,8 +103,8 @@ public class DummyWebsocketServer extends AbstractWebsocketServer<WsData> implem
 	}
 
 	@Override
-	protected WsData createWsData(WebSocket ws) {
-		return new WsData(ws);
+	protected OnHandshake<WsData> getOnHandshake() {
+		return this.builder.onHandshake;
 	}
 
 	@Override

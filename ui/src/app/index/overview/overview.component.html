@@ -13,7 +13,7 @@
                     <ion-label class="ion-text-wrap ion-text-center">{{ "INDEX.NO_EDGE_AVAILABLE" | translate: { edgeShortName: environment.edgeShortName } }}</ion-label>
                   </ion-item>
                   <ion-card-content class="ion-text-center">
-                    <p translate [translateParams]="{ edgeShortName: environment.edgeShortName }">INDEX.INSTALLATION_RECOMMENDATION</p>
+                    <p>{{ "INDEX.INSTALLATION_RECOMMENDATION" | translate: { edgeShortName: environment.edgeShortName } }}</p>
                   </ion-card-content>
                 } @else {
                   <ion-item color="warning" lines="full">
@@ -21,7 +21,7 @@
                     <ion-label class="ion-text-wrap ion-text-center">{{ "INDEX.NO_EDGE_FOR_USER" | translate: { edgeShortName: environment.edgeShortName } }}</ion-label>
                   </ion-item>
                   <ion-card-content class="ion-text-center">
-                    <p translate [translateParams]="{ edgeShortName: environment.edgeShortName }">INDEX.VISIBLE_HERE_AFTER_INSTALLATION</p>
+                    <p>{{ "INDEX.VISIBLE_HERE_AFTER_INSTALLATION" | translate: { edgeShortName: environment.edgeShortName } }}</p>
                   </ion-card-content>
                 }
               }
@@ -51,10 +51,10 @@
                         <h2 class="ion-text-wrap">{{ edge.comment }}</h2>
                         @if (!edge.isOnline) {
                           <p class="ion-text-wrap">
-                            <ion-text translate>INDEX.DEVICE_OFFLINE</ion-text>
+                            <ion-text>{{ "INDEX.DEVICE_OFFLINE" | translate }}</ion-text>
                             @if (edge.lastmessage) {
                               <ion-label>
-                                <ion-text translate>INDEX.OFFLINE_SINCE</ion-text>
+                                <ion-text>{{ "INDEX.OFFLINE_SINCE" | translate }}</ion-text>
                                 {{ edge.lastmessage | date: "dd.MM.yyyy HH:mm" }}
                               </ion-label>
                             }
@@ -64,9 +64,9 @@
                       <ion-label>
                         @if (environment.backend === "OpenEMS Backend") {
                           <p class="custom-theme-text">ID: {{ edge.id }}</p>
-                          <p class="ion-text-wrap" class="custom-theme-text"><ion-text translate>INDEX.TYPE</ion-text>: {{ edge.producttype }}</p>
+                          <p class="ion-text-wrap" class="custom-theme-text">{{ "INDEX.TYPE" | translate }}: {{ edge.producttype }}</p>
                         }
-                        <p class="ion-text-wrap" class="custom-theme-text"><ion-text translate>INDEX.LOGGED_IN_AS</ion-text>: {{ edge.getRoleString() }}</p>
+                        <p class="ion-text-wrap" class="custom-theme-text">{{ "INDEX.LOGGED_IN_AS" | translate }}: {{ edge.getRoleString() }}</p>
                       </ion-label>
                       <oe-sum-state [sumState]="edge.sumState" [isEdgeOnline]="edge.isOnline"></oe-sum-state>
                     </ion-item>
@@ -101,7 +101,7 @@
               <ion-icon name="add-outline"></ion-icon>
             </ion-fab-button>
             <ion-fab-list side="top" style="right: 0; align-items: flex-end">
-              <ion-button color="primary" [routerLink]="['./installation']" routerLinkActive="active" translate [translateParams]="{ edgeShortName: environment.edgeShortName }">INDEX.ADD_EDGE</ion-button>
+              <ion-button color="primary" [routerLink]="['./installation']" routerLinkActive="active">{{ "INDEX.ADD_EDGE" | translate: { edgeShortName: environment.edgeShortName } }}</ion-button>
             </ion-fab-list>
           </ion-fab>
         }

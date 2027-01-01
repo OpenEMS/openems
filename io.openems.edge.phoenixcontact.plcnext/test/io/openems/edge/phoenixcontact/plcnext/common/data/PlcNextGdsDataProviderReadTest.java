@@ -33,7 +33,7 @@ import io.openems.common.types.HttpStatus;
 import io.openems.edge.phoenixcontact.plcnext.common.auth.PlcNextTokenManager;
 import io.openems.edge.phoenixcontact.plcnext.common.auth.PlcNextTokenManagerImpl;
 
-public class PlcNextGdsDataProviderReadTest {
+class PlcNextGdsDataProviderReadTest {
 
 	private PlcNextGdsDataAccessConfig dataProviderConfig;
 	private final String sessionId = "1234567890";
@@ -45,7 +45,7 @@ public class PlcNextGdsDataProviderReadTest {
 	private String accessToken;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		this.dataProviderConfig = new PlcNextGdsDataAccessConfig("https://junit/_pxc_api/api/variables",
 				"MeasurementDevice", "meter0");
 		this.accessToken = "dummy_access_token";
@@ -60,7 +60,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testBuildGdsDataEndpointToReadVariables_Successfully() {
+	void testBuildGdsDataEndpointToReadVariables_Successfully() {
 		// prep
 		var variableIdentifiers = List.of("phaseVoltages", "neutralCurrent", "energyImport");
 
@@ -96,7 +96,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testBuildGdsDataEndpointToReadVariables_SuccessfullyWhileTokenIsNotPresent() {
+	void testBuildGdsDataEndpointToReadVariables_SuccessfullyWhileTokenIsNotPresent() {
 		// prep
 		var variableIdentifiers = List.of("phaseVoltages", "neutralCurrent", "energyImport");
 
@@ -132,7 +132,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testBuildGdsDataEndpointToReadVariables_SuccessfullyWhileVariableDefinitionsIsEmpty() {
+	void testBuildGdsDataEndpointToReadVariables_SuccessfullyWhileVariableDefinitionsIsEmpty() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn("dummy_access_token");
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -160,7 +160,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testFetchVariablesFromGds_Successfully() {
+	void testFetchVariablesFromGds_Successfully() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn(this.accessToken);
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -235,7 +235,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testFetchVariablesFromGds_FailureDueToException() {
+	void testFetchVariablesFromGds_FailureDueToException() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn(this.accessToken);
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -275,7 +275,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testFetchVariablesFromGds_FailureDueToMissingAccessToken() {
+	void testFetchVariablesFromGds_FailureDueToMissingAccessToken() {
 		// prep
 		var variableIdentifiers = List.of("phaseVoltages", "neutralCurrent", "energyImport");
 
@@ -295,7 +295,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testCreateSession_Successfully() {
+	void testCreateSession_Successfully() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn(this.accessToken);
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -318,7 +318,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testCreateSession_FailDueToUnexpectedResponse() {
+	void testCreateSession_FailDueToUnexpectedResponse() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn(this.accessToken);
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -335,7 +335,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testMaintainSession_Successfully() {
+	void testMaintainSession_Successfully() {
 		// prep
 		when(this.mockTokenManager.getToken()).thenReturn(this.accessToken);
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
@@ -356,7 +356,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testMaintainSession_FailDueToExpiredToken() {
+	void testMaintainSession_FailDueToExpiredToken() {
 		// prep
 		when(this.mockTokenManager.hasValidToken()).thenReturn(false);
 
@@ -376,7 +376,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testMaintainSession_FailDueToCommunicationError() {
+	void testMaintainSession_FailDueToCommunicationError() {
 		// prep
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
 
@@ -396,7 +396,7 @@ public class PlcNextGdsDataProviderReadTest {
 	}
 
 	@Test
-	public void testMaintainSession_FailDueToHttpStatusNeqOK() {
+	void testMaintainSession_FailDueToHttpStatusNeqOK() {
 		// prep
 		when(this.mockTokenManager.hasValidToken()).thenReturn(true);
 

@@ -153,10 +153,10 @@ public class PvInverterKostalPikoImpl extends AbstractOpenemsComponent
 		// This is more robust than relying on bgcolor="#FFFFFF" styling
 		var allRows = doc.select("table tr");
 		var valueCells = new Elements();
-		
+
 		final Pattern numericValue = Pattern.compile("\\s*+[\\d\\.\\,]++\\s*+"); // " 123 "
 		final Pattern noData = Pattern.compile("x(\\s*+x){0,2}"); // "x", "x x", "x x x"
-		final Pattern unitLabel = Pattern.compile("[a-zA-ZäöüÄÖÜß]+"); // Any text with letters (including German characters)
+		final Pattern unitLabel = Pattern.compile("[a-zA-ZäöüÄÖÜß]+"); // Text with letters (including German chars)
 		final Pattern unitPattern = Pattern.compile("[kMGmµ]?[WhVA]+"); // Units like W, kWh, V, A, etc.
 
 		for (Element row : allRows) {
@@ -166,21 +166,22 @@ public class PvInverterKostalPikoImpl extends AbstractOpenemsComponent
 			for (int i = 1; i < cells.size() - 1; i++) {
 				// Check if this matches the pattern: previous cell is a label (text),
 				// current cell has numeric value or "x x x", next cell is a unit (text)
-				
+
 				final Element valueCell = cells.get(i);
 				final String valueText = valueCell.text().trim();
-				final boolean hasNumericOrNoData = numericValue.matcher(valueText).matches() || noData.matcher(valueText).matches();
+				final boolean hasNumericOrNoData = numericValue.matcher(valueText).matches()
+						|| noData.matcher(valueText).matches();
 				if (!hasNumericOrNoData) {
 					continue;
 				}
-				
+
 				final String prevText = cells.get(i - 1).text().trim();
 				final boolean prevIsLabel = unitLabel.matcher(prevText).find() //
 						&& !unitPattern.matcher(prevText).find(); // Exclude pure unit labels
 				if (!prevIsLabel) {
 					continue;
 				}
-				
+
 				final String nextText = cells.get(i + 1).text().trim();
 				boolean nextIsUnit = unitPattern.matcher(nextText).find(); // Match units like W, kWh, V, A, etc.
 				if (!nextIsUnit) {

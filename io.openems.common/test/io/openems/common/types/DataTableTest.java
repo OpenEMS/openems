@@ -15,10 +15,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonPrimitive;
 
-public class DataTableTest {
+class DataTableTest {
 
 	@Test
-	public void testValueSurvivesReserveRow() {
+	void testValueSurvivesReserveRow() {
 		final var table = new DataTable();
 		table.reserveRow(10L, 2);
 		table.put(10L, "component0/Channel", new JsonPrimitive(1));
@@ -32,7 +32,7 @@ public class DataTableTest {
 	}
 
 	@Test
-	public void testGetLatestColumnValue() {
+	void testGetLatestColumnValue() {
 		final var table = new DataTable();
 		table.put(10L, "component2/Channel", new JsonPrimitive(1));
 		table.put(10L, "component1/Channel", new JsonPrimitive(1));
@@ -47,7 +47,7 @@ public class DataTableTest {
 	}
 
 	@Test
-	public void testPutRow() {
+	void testPutRow() {
 		final var table = new DataTable();
 		table.put(10L, "component0/OldChannel", new JsonPrimitive(1));
 
@@ -64,7 +64,7 @@ public class DataTableTest {
 	}
 
 	@Test
-	public void testRowsAreOrderedByTimestamp() {
+	void testRowsAreOrderedByTimestamp() {
 		final var table = new DataTable();
 		table.reserveRow(30L, 1);
 		table.reserveRow(10L, 1);

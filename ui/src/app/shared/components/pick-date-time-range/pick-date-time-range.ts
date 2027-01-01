@@ -103,19 +103,19 @@ export class PickDateTimeRangeComponent implements OnChanges, OnInit {
 
         if (this.mode === "date") {
             return date.toLocaleDateString("default");
-        } else if (this.mode === "datetime") {
+        }
+        if (this.mode === "datetime") {
             return `${date.toLocaleTimeString("default", {
                 hour: "2-digit",
                 minute: "2-digit",
                 hourCycle: "h23",
             })} ${date.toLocaleDateString("default")}`;
-        } else {
-            // This is the 'time' mode
-            return date.toLocaleTimeString("default", {
-                hour: "2-digit",
-                minute: "2-digit",
-                hourCycle: "h23",
-            });
         }
+        // This is the 'time' mode
+        return date.toLocaleTimeString("default", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+        });
     }
 }

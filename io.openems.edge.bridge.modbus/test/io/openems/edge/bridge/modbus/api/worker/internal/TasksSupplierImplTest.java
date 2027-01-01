@@ -18,7 +18,7 @@ import io.openems.edge.bridge.modbus.api.worker.DummyReadTask;
 import io.openems.edge.bridge.modbus.api.worker.DummyWriteTask;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class TasksSupplierImplTest {
+class TasksSupplierImplTest {
 
 	private static final DummyReadTask RT_H_1 = new DummyReadTask("RT_H_1", 49, Priority.HIGH);
 	private static final DummyReadTask RT_H_2 = new DummyReadTask("RT_H_2", 70, Priority.HIGH);
@@ -27,7 +27,7 @@ public class TasksSupplierImplTest {
 	private static final DummyWriteTask WT_1 = new DummyWriteTask("WT_1", 90);
 
 	@Test
-	public void testFull() throws OpenemsException {
+	void testFull() throws OpenemsException {
 		final var clock = createDummyClock();
 		var defectiveComponents = new DefectiveComponents(clock, LOG_HANDLER);
 		var sut = new TasksSupplierImpl(LOG_HANDLER);
@@ -79,7 +79,7 @@ public class TasksSupplierImplTest {
 	}
 
 	@Test
-	public void testHighOnly() throws OpenemsException {
+	void testHighOnly() throws OpenemsException {
 		var clock = new TimeLeapClock();
 		var defectiveComponents = new DefectiveComponents(clock, LOG_HANDLER);
 		var sut = new TasksSupplierImpl(LOG_HANDLER);

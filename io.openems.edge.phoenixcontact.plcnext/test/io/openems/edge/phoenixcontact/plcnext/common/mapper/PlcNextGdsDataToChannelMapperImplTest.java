@@ -11,19 +11,19 @@ import com.google.gson.JsonObject;
 
 import io.openems.edge.phoenixcontact.plcnext.meter.PlcNextMeterGdsDataReadMappingDefinition;
 
-public class PlcNextGdsDataToChannelMapperImplTest {
+class PlcNextGdsDataToChannelMapperImplTest {
 
 	private PlcNextGdsDataToChannelMapperImpl dataMapper;
 	private String instanceName;
 
 	@BeforeEach
-	public void setupBefore() {
+	void setupBefore() {
 		this.dataMapper = new PlcNextGdsDataToChannelMapperImpl();
 		this.instanceName = "MeasurementDevice.";
 	}
 
 	@Test
-	public void testVariableNameExtraction_Successfully() {
+	void testVariableNameExtraction_Successfully() {
 		String expectedVariableName = "activePower";
 
 		JsonObject primitiveVariable = new JsonObject();
@@ -36,7 +36,7 @@ public class PlcNextGdsDataToChannelMapperImplTest {
 	}
 
 	@Test
-	public void testVariableNameExtraction_FailureDueToMissingPathElement() {
+	void testVariableNameExtraction_FailureDueToMissingPathElement() {
 		JsonObject primitiveVariable = new JsonObject();
 
 		String variableName = this.dataMapper.getVariableName(primitiveVariable, this.instanceName) //
@@ -45,7 +45,7 @@ public class PlcNextGdsDataToChannelMapperImplTest {
 	}
 
 	@Test
-	public void testMapping_FailureDueToMissingJsonPrimitiveNamedValue() {
+	void testMapping_FailureDueToMissingJsonPrimitiveNamedValue() {
 		// prep
 		JsonObject errorObject = new JsonObject();
 		errorObject.addProperty("domain", "variables");

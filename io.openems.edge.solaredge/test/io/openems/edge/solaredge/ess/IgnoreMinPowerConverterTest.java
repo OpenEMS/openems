@@ -1,7 +1,7 @@
 package io.openems.edge.solaredge.ess;
 
 import static io.openems.edge.bridge.modbus.api.ElementToChannelConverters.DIRECT_1_TO_1;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,12 +20,12 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.solaredge.charger.SolarEdgeChargerImpl;
 import io.openems.edge.solaredge.enums.ControlMode;
 
-public class IgnoreMinPowerConverterTest {
+class IgnoreMinPowerConverterTest {
 
 	private static final int CYCLE_TIME = 1000;
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var charger = new SolarEdgeChargerImpl();
 		new ComponentTest(charger) //
 				.addReference("essInverter", new SolarEdgeEssImpl())

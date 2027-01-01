@@ -19,7 +19,7 @@ import io.openems.edge.evse.api.chargepoint.EvseChargePoint;
 import io.openems.edge.evse.api.common.ApplyPhaseSwitch.PhaseSwitchDirection;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class EvseAlfenImplTest {
+class EvseAlfenImplTest {
 
 	private static enum AccessMode {
 		READ_ONLY, READ_WRITE
@@ -128,7 +128,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testReadMeterValues() throws Exception {
+	void testReadMeterValues() throws Exception {
 		prepareAlfenTest(new EvseAlfenImpl(), AccessMode.READ_ONLY) //
 				.next(new TestCase("Run several cycles to let Modbus communication settle"), 20) //
 
@@ -161,7 +161,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testMode3StateAndReadyForCharging() throws Exception {
+	void testMode3StateAndReadyForCharging() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_ONLY);
 		final var bridge = (DummyModbusBridge) sut.getBridgeModbus();
@@ -205,7 +205,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testIsEvConnected() throws Exception {
+	void testIsEvConnected() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_ONLY) //
 				.next(new TestCase(), 20);
@@ -228,7 +228,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testWriteSetCurrent() throws Exception {
+	void testWriteSetCurrent() throws Exception {
 		prepareAlfenTest(new EvseAlfenImpl(), AccessMode.READ_ONLY) //
 				.next(new TestCase(), 20) //
 
@@ -244,7 +244,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testWriteSetPhases() throws Exception {
+	void testWriteSetPhases() throws Exception {
 		prepareAlfenTest(new EvseAlfenImpl(), AccessMode.READ_ONLY) //
 				.next(new TestCase(), 20)
 
@@ -260,7 +260,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testReadOnlyMode() throws Exception {
+	void testReadOnlyMode() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_WRITE) //
 				.next(new TestCase(), 20);
@@ -281,7 +281,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testPhaseSwitchAbility() throws Exception {
+	void testPhaseSwitchAbility() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_ONLY);
 		final var bridge = (DummyModbusBridge) sut.getBridgeModbus();
@@ -315,7 +315,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testSinglePhaseWiringHasNoPhaseSwitch() throws Exception {
+	void testSinglePhaseWiringHasNoPhaseSwitch() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_ONLY, SINGLE_PHASE) //
 				.next(new TestCase(), 20);
@@ -329,7 +329,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testEnergyValues() throws Exception {
+	void testEnergyValues() throws Exception {
 		prepareAlfenTest(new EvseAlfenImpl(), AccessMode.READ_ONLY) //
 				.next(new TestCase(), 20) //
 
@@ -344,7 +344,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws Exception {
+	void testDebugLog() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_ONLY) //
 				.next(new TestCase(), 20);
@@ -358,7 +358,7 @@ public class EvseAlfenImplTest {
 	}
 
 	@Test
-	public void testDebugLogReadOnly() throws Exception {
+	void testDebugLogReadOnly() throws Exception {
 		final var sut = new EvseAlfenImpl();
 		final var test = prepareAlfenTest(sut, AccessMode.READ_WRITE) //
 				.next(new TestCase(), 20);

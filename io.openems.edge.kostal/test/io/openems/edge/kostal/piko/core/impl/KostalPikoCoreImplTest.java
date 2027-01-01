@@ -1,13 +1,13 @@
 package io.openems.edge.kostal.piko.core.impl;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class KostalPikoCoreImplTest {
+class KostalPikoCoreImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new KostalPikoCoreImpl()) //
 				.activate(MyConfig.create() //
 						.setId("core0") //

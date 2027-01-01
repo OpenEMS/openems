@@ -1,23 +1,23 @@
 package io.openems.edge.common.jsonapi;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.jsonrpc.serialization.EmptyObject;
 
-public class EndpointRequestDefinitionBuilderTest {
+class EndpointRequestDefinitionBuilderTest {
 
 	@Test
-	public void testSetGetSerializer() {
+	void testSetGetSerializer() {
 		final var defBuilder = new EndpointRequestDefinitionBuilder<EmptyObject>();
 		defBuilder.setSerializer(EmptyObject.serializer());
 		assertNotNull(defBuilder.getSerializer());
 	}
 
 	@Test
-	public void testAddExampleStringRequest() {
+	void testAddExampleStringRequest() {
 		final var defBuilder = new EndpointRequestDefinitionBuilder<EmptyObject>();
 
 		final var exampleKey = "exampleKey";
@@ -29,7 +29,7 @@ public class EndpointRequestDefinitionBuilderTest {
 	}
 
 	@Test
-	public void testAddExampleRequest() {
+	void testAddExampleRequest() {
 		final var defBuilder = new EndpointRequestDefinitionBuilder<EmptyObject>();
 
 		final var exampleObject = EmptyObject.INSTANCE;
@@ -39,7 +39,7 @@ public class EndpointRequestDefinitionBuilderTest {
 	}
 
 	@Test
-	public void testCreateExampleArray() {
+	void testCreateExampleArray() {
 		final var defBuilder = new EndpointRequestDefinitionBuilder<EmptyObject>();
 		defBuilder.addExample(EmptyObject.INSTANCE);
 		defBuilder.setSerializer(EmptyObject.serializer());

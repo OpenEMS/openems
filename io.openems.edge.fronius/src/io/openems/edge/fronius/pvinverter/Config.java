@@ -3,6 +3,8 @@ package io.openems.edge.fronius.pvinverter;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
 import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
+import io.openems.edge.common.type.Phase.SingleOrAllPhase;
+
 @ObjectClassDefinition(name = "PV-Inverter Fronius", //
 		description = "Implements the Fronius PV inverter.")
 @interface Config {
@@ -24,6 +26,9 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
 	@AttributeDefinition(name = "Modbus Unit-ID", description = "The Unit-ID of the Modbus device.")
 	int modbusUnitId() default 1;
+
+	@AttributeDefinition(name = "Phase", description = "On which phase is the inverter connected?")
+	SingleOrAllPhase phase() default SingleOrAllPhase.ALL;
 
 	String webconsole_configurationFactory_nameHint() default "PV-Inverter Fronius [{id}]";
 }

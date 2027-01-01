@@ -14,10 +14,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class MeterVirtualAddImplTest {
+class MeterVirtualAddImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MeterVirtualAddImpl()) //
 				.addReference("addMeter", new DummyElectricityMeter("meter1"))
 				.addReference("addMeter", new DummyElectricityMeter("meter2")) //

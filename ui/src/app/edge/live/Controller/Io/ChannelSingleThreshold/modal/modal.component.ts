@@ -261,16 +261,20 @@ export class Controller_Io_ChannelSingleThresholdModalComponent implements OnIni
             this.component.properties.threshold < 0
         ) {
             return "GRIDSELL";
-        } else if (
+        }
+        if (
             this.component.properties.inputChannelAddress == "_sum/GridActivePower" &&
             this.component.properties.threshold > 0
         ) {
             return "GRIDBUY";
-        } else if (this.component.properties.inputChannelAddress == "_sum/ProductionActivePower") {
+        }
+        if (this.component.properties.inputChannelAddress == "_sum/ProductionActivePower") {
             return "PRODUCTION";
-        } else if (this.component.properties.inputChannelAddress == "_sum/EssSoc") {
+        }
+        if (this.component.properties.inputChannelAddress == "_sum/EssSoc") {
             return "SOC";
-        } else if (this.component.properties.inputChannelAddress != null) {
+        }
+        if (this.component.properties.inputChannelAddress != null) {
             return "OTHER";
         }
     }
@@ -299,7 +303,8 @@ export class Controller_Io_ChannelSingleThresholdModalComponent implements OnIni
             case "_sum/GridActivePower":
                 if (threshold > 0) {
                     return "GRIDBUY";
-                } else if (threshold < 0) {
+                }
+                if (threshold < 0) {
                     return "GRIDSELL";
                 }
         }

@@ -39,10 +39,10 @@ import io.openems.edge.common.test.DummyUser;
 import io.openems.edge.core.meta.geocoding.GeoResult;
 import io.openems.edge.core.meta.geocoding.OpenCageGeocodingService;
 
-public class GeocodingTest {
+class GeocodingTest {
 
 	@Test
-	public void testGeocodeRequest_ShouldReturnCorrectResults() throws Exception {
+	void testGeocodeRequest_ShouldReturnCorrectResults() throws Exception {
 		final var meta = new DummyMeta();
 		final var cm = new DummyConfigurationAdmin();
 		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
@@ -121,7 +121,7 @@ public class GeocodingTest {
 	}
 
 	@Test
-	public void testGeocode_ShouldFail_WhenLocationIsNullOrEmpty() {
+	void testGeocode_ShouldFail_WhenLocationIsNullOrEmpty() {
 		final var sut = new OpenCageGeocodingService(null, "TEST-API-KEY");
 		final var nullFuture = sut.geocode(null);
 		final var emptyFuture = sut.geocode("");
@@ -138,7 +138,7 @@ public class GeocodingTest {
 	}
 
 	@Test
-	public void testGeocode_ShouldFail_WhenApiKeyIsNullOrEmpty() {
+	void testGeocode_ShouldFail_WhenApiKeyIsNullOrEmpty() {
 		final var nullSut = new OpenCageGeocodingService(null, null);
 		var nullKeyFuture = nullSut.geocode("SomeLocation");
 		var exNull = assertThrows(ExecutionException.class, nullKeyFuture::get);
@@ -156,7 +156,7 @@ public class GeocodingTest {
 	}
 
 	@Test
-	public void testGeocode_ShouldBuildCorrectUrl() {
+	void testGeocode_ShouldBuildCorrectUrl() {
 		final var testApiKey = "TEST-API-KEY";
 		final var testLocationQuery = "Berlin Mitte, Invalidenstraße 117";
 
@@ -195,7 +195,7 @@ public class GeocodingTest {
 	}
 
 	@Test
-	public void testGeoResult_ShouldDeserializeFromOpenCageApiJson() throws Exception {
+	void testGeoResult_ShouldDeserializeFromOpenCageApiJson() throws Exception {
 		final var deserializer = GeoResult.fromOpenCageApiJsonDeserializer();
 		final var result = deserializer.deserialize(OPEN_CAGE_API_RESPONSE_SINGLE_RESULT);
 
@@ -217,7 +217,7 @@ public class GeocodingTest {
 	}
 
 	@Test
-	public void testGeoResult_ShouldSerializeAndDeserializeCorrectly() throws Exception {
+	void testGeoResult_ShouldSerializeAndDeserializeCorrectly() throws Exception {
 		final var original = new GeoResult(//
 				"Deutschland", //
 				CountryCode.DE, //

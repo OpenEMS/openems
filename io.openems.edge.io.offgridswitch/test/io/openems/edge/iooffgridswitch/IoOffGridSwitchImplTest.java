@@ -1,16 +1,16 @@
 package io.openems.edge.iooffgridswitch;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class IoOffGridSwitchImplTest {
+class IoOffGridSwitchImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new IoOffGridSwitchImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummyInputOutput("io0")) //

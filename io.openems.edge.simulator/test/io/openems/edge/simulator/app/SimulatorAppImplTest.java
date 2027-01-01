@@ -6,7 +6,7 @@ import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class SimulatorAppImplTest {
+class SimulatorAppImplTest {
 
 	@Test
 	void test() throws Exception {

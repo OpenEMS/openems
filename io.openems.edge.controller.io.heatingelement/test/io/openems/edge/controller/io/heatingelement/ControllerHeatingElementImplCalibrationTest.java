@@ -30,7 +30,7 @@ import io.openems.edge.meter.test.DummyElectricityMeter;
  * the calibrated average phase power, and the controller never enters
  * {@link Status#CALIBRATION}.
  */
-public class ControllerHeatingElementImplCalibrationTest {
+class ControllerHeatingElementImplCalibrationTest {
 
 	private static final TimeLeapClock CLOCK = createDummyClock();
 

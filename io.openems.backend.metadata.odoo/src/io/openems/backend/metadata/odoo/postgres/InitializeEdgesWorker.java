@@ -116,7 +116,8 @@ public class InitializeEdgesWorker {
 	}
 
 	/**
-	 * UPDATE {} SET openems_is_connected = FALSE;.
+	 * UPDATE {} SET openems_is_connected = FALSE WHERE openems_is_connected =
+	 * TRUE;.
 	 *
 	 * @param connection the {@link Connection}
 	 * @return the {@link PreparedStatement}
@@ -126,7 +127,7 @@ public class InitializeEdgesWorker {
 		return connection.prepareStatement(//
 				"UPDATE " + EdgeDevice.ODOO_TABLE //
 						+ " SET " + Field.EdgeDevice.OPENEMS_IS_CONNECTED.id() + " = FALSE" //
-						+ ";");
+						+ " WHERE " + EdgeDevice.OPENEMS_IS_CONNECTED.id() + " = TRUE;");
 	}
 
 }

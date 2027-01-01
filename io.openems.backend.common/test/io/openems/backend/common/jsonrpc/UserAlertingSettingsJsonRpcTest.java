@@ -3,13 +3,13 @@ package io.openems.backend.common.jsonrpc;
 import static io.openems.common.utils.JsonUtils.buildJsonArray;
 import static io.openems.common.utils.JsonUtils.buildJsonObject;
 import static java.util.UUID.randomUUID;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.List;
 import java.util.Optional;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonObject;
 
@@ -21,10 +21,10 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 
-public class UserAlertingSettingsJsonRpcTest {
+class UserAlertingSettingsJsonRpcTest {
 
 	@Test
-	public void testGetUserAlertingConfigsRequest() throws OpenemsNamedException {
+	void testGetUserAlertingConfigsRequest() throws OpenemsNamedException {
 		assertEquals("getUserAlertingConfigs", GetUserAlertingConfigsRequest.METHOD);
 
 		final var id = randomUUID();
@@ -46,7 +46,7 @@ public class UserAlertingSettingsJsonRpcTest {
 	}
 
 	@Test
-	public void testSetUserAlertingConfigsRequest() throws OpenemsNamedException {
+	void testSetUserAlertingConfigsRequest() throws OpenemsNamedException {
 		assertEquals("setUserAlertingConfigs", SetUserAlertingConfigsRequest.METHOD);
 
 		final var user1Setting = new UserAlertingSettings("user1", 15, 30, 60);
@@ -97,7 +97,7 @@ public class UserAlertingSettingsJsonRpcTest {
 	}
 
 	@Test
-	public void testInvalidSetUserAlertingConfigsRequest() throws OpenemsNamedException {
+	void testInvalidSetUserAlertingConfigsRequest() throws OpenemsNamedException {
 		assertEquals("setUserAlertingConfigs", SetUserAlertingConfigsRequest.METHOD);
 
 		final var illegalSettingJson = buildJsonObject() //
@@ -126,7 +126,7 @@ public class UserAlertingSettingsJsonRpcTest {
 	}
 
 	@Test
-	public void testGetUserAlertingConfigsResponse() {
+	void testGetUserAlertingConfigsResponse() {
 		final var sett1 = new UserAlertingSettings("edge1", "user1", 0, 15, 30, null, null);
 		final var sett2 = new UserAlertingSettings("edge2", "user2", 10, 10, 10, null, null);
 

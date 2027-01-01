@@ -7,7 +7,7 @@ import static io.openems.edge.controller.io.heatingelement.ControllerIoHeatingEl
 import static java.time.temporal.ChronoUnit.HOURS;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.test.TimeLeapClock;
@@ -25,31 +25,31 @@ import io.openems.edge.io.test.DummyInputOutput;
  * A test to simulate three days with the configuration of a task scheduler in
  * the workmode Time.
  */
-public class ControllerHeatingElementImplTest10 {
+class ControllerHeatingElementImplTest10 {
 
 	private static final TimeLeapClock CLOCK = createDummyClock();
 
-    private static ControllerTest prepareTest() throws OpenemsError.OpenemsNamedException, Exception {
-        return new ControllerTest(new ControllerIoHeatingElementImpl()) //
-                .addReference("componentManager", new DummyComponentManager(CLOCK)) //
-                .addReference("sum", new DummySum()) //
-                .addComponent(new DummyInputOutput("io0")) //
-                .activate(MyConfig.create() //
-                        .setId("ctrl0") //
-                        .setOutputChannelPhaseL1("io0/InputOutput0") //
-                        .setOutputChannelPhaseL2("io0/InputOutput1") //
-                        .setOutputChannelPhaseL3("io0/InputOutput2") //
-                        .setPowerOfPhase(2000) //
-                        .setMode(Mode.AUTOMATIC) //
-                        .setWorkMode(WorkMode.TIME) //
-                        .setDefaultLevel(Level.LEVEL_1) //
-                        .setMeterid("") //
-                        .setEndTime("00:00") //
-                        .setMinTime(2) //
-                        .setMinimumSwitchingTime(60) //
-                        .setMinEnergylimit(0) //
-                        .setEndTimeWithMeter("00:00") //
-                        .setScheduler("""
+	private static ControllerTest prepareTest() throws OpenemsError.OpenemsNamedException, Exception {
+		return new ControllerTest(new ControllerIoHeatingElementImpl()) //
+				.addReference("componentManager", new DummyComponentManager(CLOCK)) //
+				.addReference("sum", new DummySum()) //
+				.addComponent(new DummyInputOutput("io0")) //
+				.activate(MyConfig.create() //
+						.setId("ctrl0") //
+						.setOutputChannelPhaseL1("io0/InputOutput0") //
+						.setOutputChannelPhaseL2("io0/InputOutput1") //
+						.setOutputChannelPhaseL3("io0/InputOutput2") //
+						.setPowerOfPhase(2000) //
+						.setMode(Mode.AUTOMATIC) //
+						.setWorkMode(WorkMode.TIME) //
+						.setDefaultLevel(Level.LEVEL_1) //
+						.setMeterid("") //
+						.setEndTime("00:00") //
+						.setMinTime(2) //
+						.setMinimumSwitchingTime(60) //
+						.setMinEnergylimit(0) //
+						.setEndTimeWithMeter("00:00") //
+						.setScheduler("""
 								[
 									{
 										"@type":"Task",
@@ -67,7 +67,7 @@ public class ControllerHeatingElementImplTest10 {
 	}
 
 	@Test
-	public void testWithSchedule() throws Exception {
+	void testWithSchedule() throws Exception {
 		var test = prepareTest();
 		for (int i = 0; i < 3; i++) {
 			this.daySimulation(test);

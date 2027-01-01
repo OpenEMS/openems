@@ -12,6 +12,7 @@ import { NavigationTree } from "../shared";
 })
 export class NavigationLabelLineComponent {
     public readonly nodeLabel = input<NavigationTree["label"] | null>(null);
+    public readonly color = input<CSSStyleDeclaration["color"] | null>("--ion-color-text-primary");
     protected readonly isSmartphone = signal<boolean | null>(null);
     protected readonly labelLine = computed<string | null>(() =>
         NavigationLabelLineComponent.getDisplayLabel(this.nodeLabel(), this.platformService),

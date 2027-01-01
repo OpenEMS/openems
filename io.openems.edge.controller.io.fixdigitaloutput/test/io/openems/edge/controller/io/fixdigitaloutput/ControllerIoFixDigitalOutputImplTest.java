@@ -2,22 +2,22 @@ package io.openems.edge.controller.io.fixdigitaloutput;
 
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT0;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoFixDigitalOutputImplTest {
+class ControllerIoFixDigitalOutputImplTest {
 
 	@Test
-	public void testOn() throws Exception {
+	void testOn() throws Exception {
 		this.testSwitch(true);
 	}
 
 	@Test
-	public void testOff() throws Exception {
+	void testOff() throws Exception {
 		this.testSwitch(false);
 	}
 

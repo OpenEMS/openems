@@ -1,6 +1,6 @@
 package io.openems.edge.predictor.production.linearmodel.training;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -11,10 +11,10 @@ import java.time.Clock;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.types.ChannelAddress;
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
@@ -28,8 +28,8 @@ import io.openems.edge.predictor.production.linearmodel.services.TrainingDataSer
 import io.openems.edge.timedata.api.Timedata;
 import io.openems.edge.weather.api.Weather;
 
-@RunWith(MockitoJUnitRunner.class)
-public class TrainingOrchestratorTest {
+@ExtendWith(MockitoExtension.class)
+class TrainingOrchestratorTest {
 
 	@Mock
 	private TrainingDataService trainingDataService;
@@ -48,7 +48,7 @@ public class TrainingOrchestratorTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testRunTraining_ShouldCallServicesAndTriggerCallback() throws Exception {
+	void testRunTraining_ShouldCallServicesAndTriggerCallback() throws Exception {
 		var trainingCallback = mock(TrainingCallback.class);
 		var trainingContext = new TrainingContext(//
 				trainingCallback, //

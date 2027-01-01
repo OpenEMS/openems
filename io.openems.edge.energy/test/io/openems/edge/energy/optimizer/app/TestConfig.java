@@ -24,6 +24,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 
 import io.openems.common.utils.JsonUtils;
+import io.openems.edge.controller.ess.single.userevent.EssManualOneShotPayload;
+import io.openems.edge.controller.ess.single.userevent.EssOneShotDirection;
 import io.openems.edge.energy.EnergySchedulerTestUtils;
 import io.openems.edge.ess.controller.api.EssMode;
 import io.openems.edge.evse.api.common.ApplyPhaseSwitch;
@@ -85,6 +87,8 @@ public class TestConfig {
 				.addProperty("id", "ctrlEssSingle0") //
 				.add("source", buildJsonObject() //
 						.addProperty("surplusChargeObjectiveEnabled", true) //
+						.addProperty("isEssChargeFromGridAllowed", true) //
+						.addProperty("isEssDischargeToGridAllowed", true) //
 						.add("limitControllers", buildJsonArray() //
 								.add(buildJsonObject() //
 										.addProperty("factoryPid", "Controller.Ess.EmergencyCapacityReserve") //
@@ -125,6 +129,20 @@ public class TestConfig {
 								.map(EssMode::name)//
 								.map(JsonPrimitive::new)//
 								.collect(toJsonArray())) //
+						.add("jsCalendar", buildJsonArray() //
+								.add(buildJsonObject() //
+										.addProperty("@type", "Task") //
+										.addProperty("uid", "11111111-1111-1111-1111-111111111111") //
+										.addProperty("start", "2025-03-17T08:45:00") //
+										.addProperty("duration", "PT4H") //
+										.add("openems.io:payload", buildJsonObject() //
+												.addProperty("class", EssManualOneShotPayload.KEY) //
+												.addProperty("direction", EssOneShotDirection.CHARGE.name()) //
+												.addProperty("power", 4000) //
+												.addProperty("targetSoc", 85) //
+												.build()) //
+										.build()) //
+								.build()) //
 						.build()) //
 				.build();
 

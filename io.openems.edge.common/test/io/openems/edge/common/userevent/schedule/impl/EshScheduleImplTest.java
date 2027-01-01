@@ -25,7 +25,6 @@ import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.common.userevent.UserEventDefinition;
 import io.openems.edge.common.userevent.context.UserEventScheduleContext;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
-import io.openems.edge.common.userevent.schedule.ScheduleEditor;
 
 class EshScheduleImplTest {
 
@@ -39,14 +38,14 @@ class EshScheduleImplTest {
 		var shortKey = new TestKey(UUID.randomUUID());
 		var spanningKey = new TestKey(UUID.randomUUID());
 		final var periods = periods();
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusMinutes(15), factory(shortKey, 10));
 		builder.scheduleOneTimeEvent(START, START.plusMinutes(45), factory(spanningKey, 5));
 		var liveSchedule = builder.build(TimeSpan.between(START.toInstant(ZONE), START.plusMinutes(45).toInstant(ZONE)),
 				null);
-		((TestEvent) liveSchedule.getEventByKey(spanningKey)).state = 42;
+		liveSchedule.getEventByKey(spanningKey).state = 42;
 
-		var template = (EshScheduleTemplateImpl<Void, Void>) builder.buildEshTemplate(periods, liveSchedule);
+		var template = (EshScheduleTemplateImpl<TestEvent>) builder.buildEshTemplate(periods, liveSchedule);
 		var schedule = template.createSchedule();
 		var baseSpanningEvent = getEventByKey(template.getBaseEventInstances(), spanningKey);
 		var runSpanningEvent = getEventByKey(schedule.getEvents(), spanningKey);
@@ -64,7 +63,7 @@ class EshScheduleImplTest {
 	void testCompletionSkipsEventFromMarkedPeriodAndFallsBack() {
 		var shortKey = new TestKey(UUID.randomUUID());
 		var spanningKey = new TestKey(UUID.randomUUID());
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusMinutes(15), factory(shortKey, 10));
 		builder.scheduleOneTimeEvent(START, START.plusMinutes(45), factory(spanningKey, 5));
 		var schedule = builder.buildEshTemplate(periods(), null).createSchedule();
@@ -87,7 +86,7 @@ class EshScheduleImplTest {
 	@Test
 	void testEarliestCompletionWinsAndUnknownEventsAreIgnored() {
 		var key = new TestKey(UUID.randomUUID());
-		var builder = new ScheduleBuilder<Void, Void, TestContext>(CLOCK);
+		var builder = new ScheduleBuilder<TestEvent, TestContext>(CLOCK);
 		builder.scheduleOneTimeEvent(START, START.plusMinutes(45), factory(key, 0));
 		var schedule = builder.buildEshTemplate(periods(), null).createSchedule();
 		var event = getEventByKey(schedule.getEvents(), key);
@@ -117,12 +116,12 @@ class EshScheduleImplTest {
 		return new ScheduleBuilder.PeriodInfo(index, TimeSpan.startAt(start, Duration.ofMinutes(15)));
 	}
 
-	private static ScheduleBuilder.EventFactory<Void, Void, TestContext> factory(TestKey key, int priority) {
+	private static ScheduleBuilder.EventFactory<TestEvent, TestContext> factory(TestKey key, int priority) {
 		return ScheduleBuilder.EventFactory.of(DEFINITION, priority, _ -> new TestEvent(key));
 	}
 
-	private static TestEvent getEventByKey(List<ScheduledUserEvent<Void, Void>> events, TestKey key) {
-		return (TestEvent) events.stream() //
+	private static TestEvent getEventByKey(List<TestEvent> events, TestKey key) {
+		return events.stream() //
 				.filter(event -> event.getKey().equals(key)) //
 				.findFirst() //
 				.orElseThrow();
@@ -131,7 +130,7 @@ class EshScheduleImplTest {
 	private static record TestKey(UUID storedEventId) implements ScheduledUserEvent.Key {
 	}
 
-	private static class TestEvent implements ScheduledUserEvent<Void, Void> {
+	private static class TestEvent implements ScheduledUserEvent {
 		private final TestKey key;
 		private int state;
 
@@ -145,32 +144,19 @@ class EshScheduleImplTest {
 		}
 
 		@Override
-		public boolean isExecutionPossible(Void unused) {
-			return true;
-		}
-
-		@Override
-		public void run(Void context, ScheduleEditor scheduleEditor) {
-		}
-
-		@Override
-		public void buildEshDetails(Void context) {
-		}
-
-		@Override
-		public void applyStateFromExistingEvent(ScheduledUserEvent<Void, Void> existingEvent) {
+		public void applyStateFromExistingEvent(ScheduledUserEvent existingEvent) {
 			this.state = ((TestEvent) existingEvent).state;
 		}
 	}
 
-	private static class TestDefinition implements UserEventDefinition<Void, Void, TestContext> {
+	private static class TestDefinition implements UserEventDefinition<TestEvent, TestContext> {
 		@Override
 		public String getKey() {
 			return "test";
 		}
 
 		@Override
-		public void schedule(StoredUserEvent stored, ScheduleBuilder<Void, Void, TestContext> builder,
+		public void schedule(StoredUserEvent stored, ScheduleBuilder<TestEvent, TestContext> builder,
 				TestContext scheduleContext) {
 		}
 	}

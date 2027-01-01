@@ -14,10 +14,10 @@ import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 
-public class SignedQuadruplewordElementTest {
+class SignedQuadruplewordElementTest {
 
 	@Test
-	public void testReadBigEndianMswLsw() throws OpenemsException {
+	void testReadBigEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedQuadruplewordElement(0), //
 				LONG);
@@ -31,7 +31,7 @@ public class SignedQuadruplewordElementTest {
 	}
 
 	@Test
-	public void testReadBigEndianLswMsw() throws OpenemsException {
+	void testReadBigEndianLswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedQuadruplewordElement(0).wordOrder(LSWMSW), //
 				LONG);
@@ -45,7 +45,7 @@ public class SignedQuadruplewordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianMswLsw() throws OpenemsException {
+	void testReadLittleEndianMswLsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedQuadruplewordElement(0).byteOrder(LITTLE_ENDIAN), //
 				LONG);
@@ -59,7 +59,7 @@ public class SignedQuadruplewordElementTest {
 	}
 
 	@Test
-	public void testReadLittleEndianLswMsw() throws OpenemsException {
+	void testReadLittleEndianLswMsw() throws OpenemsException {
 		var sut = new ModbusTest.FC3ReadRegisters<>(//
 				new SignedQuadruplewordElement(0).wordOrder(LSWMSW).byteOrder(LITTLE_ENDIAN), //
 				LONG);
@@ -73,7 +73,7 @@ public class SignedQuadruplewordElementTest {
 	}
 
 	@Test
-	public void testWriteLittleEndianMswLsw() throws IllegalArgumentException, OpenemsNamedException {
+	void testWriteLittleEndianMswLsw() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC16WriteRegisters<>(//
 				new SignedQuadruplewordElement(0).byteOrder(LITTLE_ENDIAN), //
 				LONG);
@@ -86,7 +86,7 @@ public class SignedQuadruplewordElementTest {
 	}
 
 	@Test
-	public void testWriteLittleEndianLswMsw() throws IllegalArgumentException, OpenemsNamedException {
+	void testWriteLittleEndianLswMsw() throws IllegalArgumentException, OpenemsNamedException {
 		var sut = new ModbusTest.FC16WriteRegisters<>(//
 				new SignedQuadruplewordElement(0).wordOrder(LSWMSW).byteOrder(LITTLE_ENDIAN), //
 				LONG);

@@ -10,6 +10,7 @@ import { User } from "../../jsonrpc/shared";
 import { States } from "../../states/states";
 import { Language } from "../../type/language";
 import { TSignalValue } from "../../type/utility";
+import { ObjectUtils } from "../../utils/object/object-utils";
 import { StringUtils } from "../../utils/string/string.utils";
 import { RouteService } from "../route/route.service";
 import { Service } from "../service";
@@ -117,12 +118,9 @@ export class OAuthService {
      * @returns State and identifiere if available, else null
      */
     public getOAuthState(): { state: string; identifier: string } | null {
-        return this.cookieService.check("oauthredirectstate")
-            ? (JSON.parse(this.cookieService.get("oauthredirectstate")) as {
-                  state: string;
-                  identifier: string;
-              })
-            : null;
+        return ObjectUtils.parseFromString<{ state: string; identifier: string }>(
+            this.cookieService.get("oauthredirectstate"),
+        );
     }
 
     /**

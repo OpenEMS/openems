@@ -1,19 +1,19 @@
 package io.openems.edge.timeofusetariff.corrently;
 
 import static io.openems.edge.timeofusetariff.corrently.TimeOfUseTariffCorrentlyImpl.parsePrices;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.test.ComponentTest;
 
-public class TimeOfUseTariffCorrentlyImplTest {
+class TimeOfUseTariffCorrentlyImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var corrently = new TimeOfUseTariffCorrentlyImpl();
 		new ComponentTest(corrently) //
 				.activate(MyConfig.create() //
@@ -27,7 +27,7 @@ public class TimeOfUseTariffCorrentlyImplTest {
 	}
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = parsePrices("""
 								{
@@ -189,7 +189,7 @@ public class TimeOfUseTariffCorrentlyImplTest {
 	}
 
 	@Test
-	public void emptyStringTest() throws OpenemsNamedException {
+	void emptyStringTest() throws OpenemsNamedException {
 		try {
 			// Parsing with empty string
 			parsePrices("");

@@ -31,10 +31,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.api.ManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class AbstractModbusReadWriteApiTest {
+class AbstractModbusReadWriteApiTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		final var cm = new DummyConfigurationAdmin();
 		final var ess0 = new DummyManagedSymmetricEss("ess0");
@@ -103,13 +103,13 @@ public class AbstractModbusReadWriteApiTest {
 	}
 
 	@Test
-	public void testGetChannelNameUpper() {
+	void testGetChannelNameUpper() {
 		assertEquals("ESS0_SET_ACTIVE_POWER_EQUALS", getChannelNameUpper("ess0", SET_ACTIVE_POWER_EQUALS));
 		assertEquals("ESS0_SET_ACTIVE_POWER_EQUALS", getChannelNameUpper("Ess0", SET_ACTIVE_POWER_EQUALS));
 	}
 
 	@Test
-	public void testGetChannelNameCamel() {
+	void testGetChannelNameCamel() {
 		assertEquals("Ess0SetActivePowerEquals", getChannelNameCamel("ess0", SET_ACTIVE_POWER_EQUALS));
 		assertEquals("Ess0SetActivePowerEquals", getChannelNameCamel("Ess0", SET_ACTIVE_POWER_EQUALS));
 	}

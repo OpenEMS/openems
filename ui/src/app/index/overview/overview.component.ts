@@ -87,7 +87,7 @@ export class OverviewComponent implements OnDestroy, OnInit {
         return new NavigationTree(
             "overview",
             { baseString: "overview" },
-            { name: "apps-outline" },
+            { name: "apps-outline", filledName: "apps" },
             { desktop: translate.instant("MENU.OVERVIEW"), mobile: translate.instant("MENU.SYSTEMS") },
             "icon",
             [],

@@ -18,7 +18,7 @@ import io.openems.edge.core.appmanager.Apps;
 import io.openems.edge.core.appmanager.OpenemsApp;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 
-public class EvcsPropsArchitectureTypeTest {
+class EvcsPropsArchitectureTypeTest {
 
 	private AppManagerTestBundle testBundle;
 	private OpenemsApp hardyBarthEvcs;
@@ -26,7 +26,7 @@ public class EvcsPropsArchitectureTypeTest {
 	private OpenemsApp mennekesEvse;
 
 	@BeforeEach
-	public void before() throws Exception {
+	void before() throws Exception {
 		this.testBundle = new AppManagerTestBundle(null, null, t -> List.of(//
 				this.hardyBarthEvcs = Apps.hardyBarthEvcs(t), //
 				this.kebaEvcs = Apps.kebaEvcs(t), //
@@ -38,7 +38,7 @@ public class EvcsPropsArchitectureTypeTest {
 	}
 
 	@Test
-	public void architectureTypeShowsAllSupportedOptionsWithoutInstalledArchitecture() {
+	void architectureTypeShowsAllSupportedOptionsWithoutInstalledArchitecture() {
 		var architectureTypeField = this.getArchitectureTypeField(this.hardyBarthEvcs.getAppAssistant(DUMMY_ADMIN));
 
 		assertNotNull(architectureTypeField);
@@ -47,7 +47,7 @@ public class EvcsPropsArchitectureTypeTest {
 	}
 
 	@Test
-	public void architectureTypeUsesConfiguredArchitectureTypeOfInstalledApp() throws Exception {
+	void architectureTypeUsesConfiguredArchitectureTypeOfInstalledApp() throws Exception {
 		var vehicleInstance = this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic", null, "EV1", //
 						JsonUtils.buildJsonObject().build()));
@@ -67,7 +67,7 @@ public class EvcsPropsArchitectureTypeTest {
 	}
 
 	@Test
-	public void architectureTypeFallsBackToSingleSupportedTypeOfInstalledEmobilityApp() throws Exception {
+	void architectureTypeFallsBackToSingleSupportedTypeOfInstalledEmobilityApp() throws Exception {
 		var vehicleInstance = this.testBundle.sut.handleAddAppInstanceRequest(DUMMY_ADMIN,
 				new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic", null, "EV1", //
 						JsonUtils.buildJsonObject().build()));

@@ -9,10 +9,10 @@ import io.openems.edge.core.appmanager.AppManagerTestBundle;
 import io.openems.edge.core.appmanager.Apps;
 import io.openems.edge.core.appmanager.MyConfig;
 
-public class HardyBarthEvcsTest {
+class HardyBarthEvcsTest {
 
 	@Test
-	public void testPropertyToComponentMapping() throws Exception {
+	void testPropertyToComponentMapping() throws Exception {
 		final var testBundle = new AppManagerTestBundle(JsonUtils.parseToJsonObject("""
 				{
 				    "ctrlEvseCluster0": {
@@ -108,6 +108,7 @@ public class HardyBarthEvcsTest {
 				            "_lastChangeBy": "UNDEFINED",
 				            "alias": "",
 				            "controllers.ids": [
+				                "ctrlEvseCluster0"
 				            ],
 				            "enabled": true
 				        }
@@ -226,7 +227,8 @@ public class HardyBarthEvcsTest {
 			);
 		});
 
-		testBundle.addComponentAggregateTask();
+		final var componentTask = testBundle.addComponentAggregateTask();
+		testBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 		testBundle.addEvseAggregateTask();
 
 		testBundle.assertNoValidationErrors();

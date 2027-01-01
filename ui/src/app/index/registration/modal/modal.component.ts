@@ -8,6 +8,7 @@ import { RegisterUserRequest } from "src/app/shared/jsonrpc/request/registerUser
 import { Service, Websocket } from "src/app/shared/shared";
 import { PersonNameProhibitedCharactersValidator } from "src/app/shared/shared.module";
 import { COUNTRY_OPTIONS } from "src/app/shared/type/country";
+import { Language } from "src/app/shared/type/language";
 import { DocsUtils } from "src/app/shared/utils/docs/docs.utils";
 import { environment } from "src/environments";
 
@@ -36,7 +37,7 @@ export class RegistrationModalComponent implements OnInit {
     ngOnInit() {
         this.formGroup = this.getForm(this.activeSegment);
         this.docsLink = DocsUtils.createDataProtectionLink(this.service);
-        this.gtcLink = environment.links.GTC(this.translate.getCurrentLang());
+        this.gtcLink = environment.links.GTC(this.translate.getCurrentLang() ?? Language.DEFAULT.key);
     }
 
     /**
@@ -133,22 +134,21 @@ export class RegistrationModalComponent implements OnInit {
                 },
                 {},
             );
-        } else {
-            return this.formBuilder.group({
-                firstname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
-                lastname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
-                street: new FormControl("", Validators.required),
-                zip: new FormControl("", Validators.required),
-                city: new FormControl("", Validators.required),
-                country: new FormControl("", Validators.required),
-                phone: new FormControl("", Validators.required),
-                email: new FormControl("", [Validators.required, Validators.email]),
-                confirmEmail: new FormControl("", [Validators.required, Validators.email]),
-                password: new FormControl("", Validators.required),
-                confirmPassword: new FormControl("", Validators.required),
-                acceptPrivacyPolicy: new FormControl(false, Validators.requiredTrue),
-                acceptGtc: new FormControl(false, Validators.requiredTrue),
-            });
         }
+        return this.formBuilder.group({
+            firstname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
+            lastname: new FormControl("", [Validators.required, PersonNameProhibitedCharactersValidator]),
+            street: new FormControl("", Validators.required),
+            zip: new FormControl("", Validators.required),
+            city: new FormControl("", Validators.required),
+            country: new FormControl("", Validators.required),
+            phone: new FormControl("", Validators.required),
+            email: new FormControl("", [Validators.required, Validators.email]),
+            confirmEmail: new FormControl("", [Validators.required, Validators.email]),
+            password: new FormControl("", Validators.required),
+            confirmPassword: new FormControl("", Validators.required),
+            acceptPrivacyPolicy: new FormControl(false, Validators.requiredTrue),
+            acceptGtc: new FormControl(false, Validators.requiredTrue),
+        });
     }
 }

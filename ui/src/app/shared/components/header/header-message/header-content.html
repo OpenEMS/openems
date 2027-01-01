@@ -1,52 +1,97 @@
+@let isDesktop = navigationService.position() === "left";
 <ion-grid class="ion-no-padding">
-  @if (message() !== null) {
-    <ion-row class="ion-padding-half" style="width: 100vw">
-      <ion-col size-sm="12" size-md="6" class="ion-align-content-center">
-        @if (canUserSeeAllSystemsNavigation()) {
-          <ion-button size="small" fill="none" (click)="router.navigate(['/overview'])">
-            <ion-icon slot="start" name="chevron-back-outline"> </ion-icon>
-            <ion-label class="ion-text-transform-no">{{ "MENU.OVERVIEW" | translate }}</ion-label>
+  @if (!isDesktop && showHeader()) {
+    <ion-row class="ion-padding-half ion-align-items-center" style="width: 100vw; flex-wrap: nowrap">
+      @if (canUserSeeAllSystemsNavigation()) {
+        <ion-col class="ion-no-padding" style="width: auto; max-width: 50%; min-width: 0">
+          <ion-button size="small" fill="clear" class="ion-no-margin ion-text-wrap" style="max-width: 100%; height: auto" (click)="router.navigate(['/overview'])">
+            <ion-icon slot="start" name="chevron-back-outline" style="color: var(--ion-color-text-primary)"></ion-icon>
+            <ion-label class="ion-text-transform-no ion-text-wrap ion-text-start" style="color: var(--ion-color-text-primary); line-height: 1.2; min-width: 0">{{ "MENU.OVERVIEW" | translate }}</ion-label>
           </ion-button>
-        } @else {
-          <img [src]="image.url" [style]="'height: 2.5vh; justify-self: start'" />
-        }
-      </ion-col>
+        </ion-col>
+        <ion-col class="ion-text-end ion-font-size-smaller" style="min-width: 0">
+          <oe-footer-content [compact]="true" style="color: var(--ion-color-text-primary); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></oe-footer-content>
+        </ion-col>
+      } @else if (image; as logo) {
+        <ion-col class="ion-align-content-center">
+          <img [src]="logo.url" [style]="'height: 2.5vh; justify-self: start'" />
+        </ion-col>
+      }
     </ion-row>
   }
-  <ion-row [style]="navigationService.position() === 'left' ? 'width: 80vw; margin-left: 20vw;' : 'width: 100vw;'" class="ion-no-margin-left">
-    <ion-col size-md="12" class="ion-align-content-center">
-      <ion-grid class="ion-no-padding-left-right">
-        <ion-row class="ion-align-items-center" [class.ion-justify-content-end]="message() !== null">
+  <ion-row class="ion-align-items-center ion-no-margin-left" style="width: 100vw; flex-wrap: nowrap">
+    @if (isDesktop) {
+      <ion-col class="ion-padding-half ion-align-content-center" style="flex: 0 0 20vw; max-width: 20vw">
+        @if (showHeader()) {
+          @if (image; as logo) {
+            <img [src]="logo.url" [style]="'height: 2.5vh; justify-self: start; display: block'" />
+          }
+        }
+      </ion-col>
+    }
+    <ion-col [attr.size-md]="isDesktop ? null : '12'" class="ion-align-content-center" [style]="isDesktop ? 'flex: 0 0 80vw; max-width: 80vw; min-width: 0;' : null">
+      <ion-grid class="ion-no-padding-right">
+        <ion-row class="ion-align-items-center ion-text-align-right" [class.ion-justify-content-end]="message() !== null" style="flex-wrap: nowrap">
           @let showBackNavigation = navigationService.position() === "bottom" && parentNode() !== null;
+          @let showMiniWeather = service.getIsSmartphoneResolution() && message() !== null && !showBackNavigation && service.currentEdge()?.isOnline;
+          @if (showMiniWeather) {
+            <ion-col size="auto" class="ion-no-padding ion-padding-left">
+              <mini-weather componentId="weather0" [compact]="true"></mini-weather>
+            </ion-col>
+          }
+
           @if (showBackNavigation) {
             <ion-col size="1">
               <ion-button fill="none" (click)="navigationService.navigateAbsolute(parentNode())" class="custom-menu-button">
-                <ion-icon [ngStyle]="{ color: 'var(--ion-menu-color)' }" name="arrow-back-outline"></ion-icon>
+                <ion-icon [ngStyle]="{ color: 'var(--ion-color-text-primary)' }" name="arrow-back-outline"></ion-icon>
               </ion-button>
             </ion-col>
           }
-          @let alignLeft = isSmartphone;
-          @let alignRight = !alignLeft && message() !== null;
-          @let alignCenter = !alignLeft && !alignRight;
-          <ion-col [size]="showBackNavigation ? 9 : 10" class="ion-text-align-center ion-no-padding-top ion-padding-left" [class.ion-text-align-left]="alignLeft" [class.ion-text-align-center]="alignCenter" [class.ion-text-align-right]="alignRight">
-            <ion-label
-              style="line-height: 1.2"
-              [class.ion-font-size-x-large]="showBackNavigation == false && (message() !== null || navigationService.headerTitle()?.text)"
-              class="ion-text-wrap ion-no-padding-top"
-              [ngClass]="{
-                'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
-              }"
-            >
-              @if (message() !== null) {
-                <span [innerHTML]="message()"></span>
-              } @else if (navigationService.headerTitle()?.useCiFont) {
-                {{ navigationService.headerTitle()?.text }}
-              }
-            </ion-label>
-          </ion-col>
-          <ion-col size="2" class="ion-padding-left ion-no-padding-top ion-text-end" style="align-self: start">
-            <oe-system-status></oe-system-status>
-          </ion-col>
+
+          @if (message() !== null) {
+            <ion-col class="ion-text-end ion-no-padding-top" style="min-width: 0">
+              <ion-item class="ion-no-padding-right ion-item-no-padding-right" lines="none" button (click)="presentSingleStatusModal()" (keydown.enter)="presentSingleStatusModal()" style="--background: transparent" [style.--inner-padding-end]="isDesktop ? '0px' : null">
+                <ion-label
+                  style="line-height: 1.2; min-width: 0; color: var(--ion-color-text-primary)"
+                  [class.ion-font-size-x-large]="showBackNavigation == false && (message() !== null || navigationService.headerTitle()?.text)"
+                  class="ion-text-wrap ion-no-padding-top ion-padding-end ion-text-align-end ion-padding-right-half"
+                  [ngClass]="{
+                    'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
+                  }"
+                >
+                  <span class="ion-padding-end ion-no-padding-right" [innerHTML]="message()"></span>
+                </ion-label>
+                <oe-system-status slot="end" class="ion-no-margin-left" [fontSize]="'xxx-large'"></oe-system-status>
+              </ion-item>
+            </ion-col>
+          } @else if (navigationService.headerTitle()?.useCiFont) {
+            <ion-col class="ion-text-end ion-no-padding-top" style="min-width: 0">
+              <ion-item lines="none" style="--background: transparent; --inner-padding-end: 0">
+                <ion-label
+                  style="line-height: 1.2; min-width: 0"
+                  [class.ion-font-size-x-large]="showBackNavigation == false && (message() !== null || navigationService.headerTitle()?.text)"
+                  [class.ion-text-align-center]="isDesktop"
+                  [class.ion-text-wrap]="!isDesktop"
+                  [class.ion-text-nowrap]="isDesktop"
+                  class="ion-no-padding-top ion-padding-end ion-text-align-start ion-no-padding-right"
+                  [ngClass]="{
+                    'oe-ci-font-family-bold': navigationService.headerTitle()?.useCiFont || message() !== null,
+                  }"
+                >
+                  <span #titleText style="display: block; white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: manual">
+                    @if (navigationService.headerTitle()?.icon; as icon) {
+                      <ion-icon [name]="icon.name" style="vertical-align: middle; padding-right: 0.2rem"></ion-icon>
+                    }
+                    <span class="ion-padding-end ion-no-padding-right" [innerHTML]="navigationService.headerTitle()?.text"></span>
+                  </span>
+                </ion-label>
+
+                <ion-item class="ion-padding-right" id="status-icon-standalone" lines="none" style="--background: transparent" button (click)="presentSingleStatusModal()" (keydown.enter)="presentSingleStatusModal()">
+                  <oe-system-status slot="end" class="ion-no-margin-left" [fontSize]="'xx-large'"></oe-system-status>
+                </ion-item>
+              </ion-item>
+            </ion-col>
+          }
         </ion-row>
       </ion-grid>
     </ion-col>

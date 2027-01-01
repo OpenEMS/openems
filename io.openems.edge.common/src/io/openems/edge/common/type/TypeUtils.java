@@ -135,7 +135,12 @@ public class TypeUtils {
 				try {
 					yield Short.valueOf(Short.parseShort(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Short.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -180,7 +185,12 @@ public class TypeUtils {
 				try {
 					yield Integer.valueOf(Integer.parseInt(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Integer.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);
@@ -217,7 +227,12 @@ public class TypeUtils {
 				try {
 					yield Long.valueOf(Long.parseLong(s));
 				} catch (NumberFormatException e) {
-					throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					try {
+						// recurse via Double, e.g. "231.100" -> 231
+						yield getAsType(type, Double.valueOf(s));
+					} catch (NumberFormatException e2) {
+						throw new IllegalArgumentException("Cannot convert String [" + s + "] to Long.");
+					}
 				}
 			}
 			default -> throw converterIsNotImplemented(type, value);

@@ -88,15 +88,17 @@ export class ChartComponent extends AbstractHistoryChart {
             .map((val) => {
                 if (val === null) {
                     return null;
-                } else if (val < 0.5) {
-                    return 0; // ZERO
-                } else if (val < 1.5) {
-                    return 1; // MINIMUM
-                } else if (val > 2.5) {
-                    return 3; // FORCE
-                } else {
-                    return 2; // SURPLUS
                 }
+                if (val < 0.5) {
+                    return 0; // ZERO
+                }
+                if (val < 1.5) {
+                    return 1; // MINIMUM
+                }
+                if (val > 2.5) {
+                    return 3; // FORCE
+                }
+                return 2; // SURPLUS
             });
         const length = prices.length;
         const dataset = Array(length).fill(null);

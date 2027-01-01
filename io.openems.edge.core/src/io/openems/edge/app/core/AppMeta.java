@@ -160,6 +160,18 @@ public class AppMeta extends AbstractOpenemsAppWithProps<AppMeta, Property, Para
 				.appendIsAllowedToSee(AppDef.ofLeastRole(Role.INSTALLER))//
 				.bidirectional(COMPONENT_ID, "maximumGridFeedInLimit", ComponentManagerSupplier::getComponentManager))), //
 
+		INSTALLED_PV_PEAK_POWER(AppDef.copyOfGeneric(defaultDef(), def -> def//
+				.setTranslatedLabelWithAppPrefix(".installedPvPeakPower.label")
+				.setTranslatedDescriptionWithAppPrefix(".installedPvPeakPower.description").setDefaultValue(0)
+				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, l, _, field) -> {
+					field.setInputType(InputType.NUMBER);
+					field.onlyPositiveNumbers();
+					field.setUnit(Unit.WATT, l);
+				})//
+				.appendIsAllowedToEdit(AppDef.ofLeastRole(Role.INSTALLER))//
+				.appendIsAllowedToSee(AppDef.ofLeastRole(Role.INSTALLER))//
+				.bidirectional(COMPONENT_ID, "installedPvPeakPower", ComponentManagerSupplier::getComponentManager))), //
+
 		POSTCODE(AppDef.copyOfGeneric(defaultDef(), def -> def//
 				.setTranslatedLabelWithAppPrefix(".postcode.label")
 				.setField(JsonFormlyUtil::buildInputFromNameable, (_, _, _, _, field) -> {
@@ -257,6 +269,7 @@ public class AppMeta extends AbstractOpenemsAppWithProps<AppMeta, Property, Para
 			final var gridFeedInLimitationType = this.getEnum(p, GridFeedInLimitationType.class,
 					Property.GRID_FEED_IN_LIMITATION_TYPE);
 			final var maximumGridFeedInLimit = this.getInt(p, Property.MAXIMUM_GRID_FEED_IN_LIMIT);
+			final var installedPvPeakPower = this.getInt(p, Property.INSTALLED_PV_PEAK_POWER);
 			final var latitude = this.getDouble(p, Property.LATITUDE);
 			final var longitude = this.getDouble(p, Property.LONGITUDE);
 			final var timezone = this.getString(p, Property.TIMEZONE);
@@ -280,6 +293,7 @@ public class AppMeta extends AbstractOpenemsAppWithProps<AppMeta, Property, Para
 							.addProperty("postcode", postcode)//
 							.addProperty("gridFeedInLimitationType", gridFeedInLimitationType) //
 							.addProperty("maximumGridFeedInLimit", maximumGridFeedInLimit) //
+							.addProperty("installedPvPeakPower", installedPvPeakPower) //
 							.addProperty("latitude", latitude)//
 							.addProperty("longitude", longitude)//
 							.addProperty("timezone", timezone)//

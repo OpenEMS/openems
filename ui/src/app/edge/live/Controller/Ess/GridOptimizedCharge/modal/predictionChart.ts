@@ -78,11 +78,11 @@ export class PredictionChartComponent extends AbstractHistoryChart implements On
                     const socData = result.data["_sum/EssSoc"].map((value) => {
                         if (value == null) {
                             return null;
-                        } else if (value > 100 || value < 0) {
-                            return null;
-                        } else {
-                            return value;
                         }
+                        if (value > 100 || value < 0) {
+                            return null;
+                        }
+                        return value;
                     });
 
                     // Calculate start soc

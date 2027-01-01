@@ -12,18 +12,16 @@ export abstract class JsonrpcMessage {
         if ("method" in message && "params" in message) {
             if ("id" in message) {
                 return new JsonrpcRequest(message.id, message.method, message.params);
-            } else {
-                return new JsonrpcNotification(message.method, message.params);
             }
-        } else if ("result" in message) {
-            return new JsonrpcResponseSuccess(message.id, message.result);
-        } else if ("error" in message) {
-            return new JsonrpcResponseError(message.id, message.error);
-        } else {
-            throw new Error(
-                "JsonrpcMessage is not a valid Request, Result or Notification: " + JSON.stringify(message),
-            );
+            return new JsonrpcNotification(message.method, message.params);
         }
+        if ("result" in message) {
+            return new JsonrpcResponseSuccess(message.id, message.result);
+        }
+        if ("error" in message) {
+            return new JsonrpcResponseError(message.id, message.error);
+        }
+        throw new Error("JsonrpcMessage is not a valid Request, Result or Notification: " + JSON.stringify(message));
     }
 }
 

@@ -1,10 +1,9 @@
 <ion-header>
-  <ion-toolbar class="ion-justify-content-center"
-    style="--background: var(--ion-color-toolbar-primary); color: var(--ion-title-color);">
+  <ion-toolbar class="ion-justify-content-center" style="--background: var(--ion-color-toolbar-primary); color: var(--ion-title-color)">
     <ion-title>{{ component.alias }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="modalCtrl.dismiss()">
-        <ion-icon name="close-outline" style="color: var(--ion-title-color);"></ion-icon>
+        <ion-icon name="close-outline" style="color: var(--ion-title-color)"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>
@@ -16,14 +15,10 @@
       <ion-card-content class="underline">
         <table class="full_width">
           <tr>
-            <td style="width: 65%" translate>
-              EDGE.INDEX.WIDGETS.DELAYED_SELL_TO_GRID.SELL_TO_GRID_POWER_LIMIT
-            </td>
+            <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.DELAYED_SELL_TO_GRID.SELL_TO_GRID_POWER_LIMIT" | translate }}</td>
             <td style="width: 35%" class="align_right">
               <ion-item lines="inset" class="noPadding">
-                <ion-input class="regularFont" type="number" formControlName="sellToGridPowerLimit"
-                  style="text-align: end;" label="&nbsp;W">
-                </ion-input>
+                <ion-input class="regularFont" type="number" formControlName="sellToGridPowerLimit" style="text-align: end" label="&nbsp;W"></ion-input>
               </ion-item>
             </td>
           </tr>
@@ -32,14 +27,10 @@
       <ion-card-content class="underline">
         <table class="full_width">
           <tr>
-            <td style="width: 65%" translate>
-              EDGE.INDEX.WIDGETS.DELAYED_SELL_TO_GRID.CONTINUOUS_SELL_TO_GRID_POWER
-            </td>
+            <td style="width: 65%">{{ "EDGE.INDEX.WIDGETS.DELAYED_SELL_TO_GRID.CONTINUOUS_SELL_TO_GRID_POWER" | translate }}</td>
             <td style="width: 35%" class="align_right">
               <ion-item lines="inset" class="noPadding">
-                <ion-input class="regularFont" type="number" formControlName="continuousSellToGridPower"
-                  style="text-align: end;" label="&nbsp;W">
-                </ion-input>
+                <ion-input class="regularFont" type="number" formControlName="continuousSellToGridPower" style="text-align: end" label="&nbsp;W"></ion-input>
               </ion-item>
             </td>
           </tr>
@@ -48,8 +39,7 @@
       @if (formGroup.dirty) {
         <ion-fab class="ion-padding-bottom" vertical="bottom" horizontal="end" slot="fixed">
           <ion-fab-button (click)="applyChanges()">
-            <ion-icon size="large" name="oe-checkmark">
-            </ion-icon>
+            <ion-icon size="large" name="oe-checkmark"></ion-icon>
           </ion-fab-button>
         </ion-fab>
       }

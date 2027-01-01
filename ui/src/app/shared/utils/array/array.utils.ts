@@ -65,7 +65,8 @@ export namespace ArrayUtils {
             const bVal = fn(b);
             if (!aVal) {
                 return !bVal ? 0 : 1;
-            } else if (!bVal) {
+            }
+            if (!bVal) {
                 return -1;
             }
             return aVal.localeCompare(bVal, undefined, {

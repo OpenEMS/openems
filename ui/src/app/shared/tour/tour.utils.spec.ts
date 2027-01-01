@@ -1,4 +1,4 @@
-import { getActiveTourTarget, getBoundingRect, getOverlapArea, getPaddedHighlightRects, getTourVersion, selectTooltipPlacement, } from "./tour.utils";
+import { getActiveTourTarget, getBoundingRect, getOverlapArea, getPaddedHighlightRects, getTourVersion, isFullyInViewport, selectTooltipPlacement, } from "./tour.utils";
 
 describe("getOverlapArea", () => {
     it("returns the shared area of overlapping rectangles", () => {
@@ -131,6 +131,26 @@ describe("getActiveTourTarget", () => {
 
         expect(getActiveTourTarget("target")).toBeNull();
         expect(getActiveTourTarget("target", { allowClosedAccordion: true })).toBe(target);
+    });
+});
+
+describe("isFullyInViewport", () => {
+    const createElementAt = (top: number, height: number): HTMLElement => {
+        const element = document.createElement("div");
+        spyOn(element, "getBoundingClientRect").and.returnValue(new DOMRect(0, top, 10, height));
+        return element;
+    };
+
+    it("accepts an element completely inside the viewport", () => {
+        expect(isFullyInViewport(createElementAt(0, window.innerHeight))).toBe(true);
+    });
+
+    it("rejects an element reaching below the viewport, e.g. a card further down the page", () => {
+        expect(isFullyInViewport(createElementAt(window.innerHeight - 5, 10))).toBe(false);
+    });
+
+    it("rejects an element reaching above the viewport", () => {
+        expect(isFullyInViewport(createElementAt(-5, 10))).toBe(false);
     });
 });
 

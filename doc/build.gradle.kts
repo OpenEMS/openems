@@ -11,8 +11,9 @@ node {
 /*
  * Build Antora docs
  */
-val buildAntoraDocs by tasks.registering(NodeTask::class) {
+val buildAntoraDocs = tasks.register<NodeTask>("buildAntoraDocs") {
 	dependsOn(tasks.named("npmInstall"))
+	dependsOn(rootProject.tasks.named("copyBundleDocs"))
 	script.set(layout.projectDirectory.file("build/node_modules/@antora/cli/bin/antora"))
 	args.set(listOf("--log-format=pretty", "site.yml"))
 

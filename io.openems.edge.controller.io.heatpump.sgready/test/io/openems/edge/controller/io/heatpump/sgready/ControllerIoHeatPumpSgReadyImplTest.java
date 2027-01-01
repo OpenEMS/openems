@@ -26,7 +26,7 @@ import io.openems.edge.io.test.DummyInputOutput;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerIoHeatPumpSgReadyImplTest {
+class ControllerIoHeatPumpSgReadyImplTest {
 
 	@Test
 	void manual_undefined_test() throws Exception {

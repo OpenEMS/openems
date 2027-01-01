@@ -16,7 +16,7 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 
 	@AttributeDefinition(name = "Is enabled?", description = "Is this Component enabled?")
 	boolean enabled() default true;
-	
+
 	@AttributeDefinition(name = "Fixed Electricty tariff", description = "Gross price per kWh without ancillary costs [Cent/kWh]")
 	double fixedTariff();
 
