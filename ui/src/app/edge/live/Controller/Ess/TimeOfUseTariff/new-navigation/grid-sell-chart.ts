@@ -290,10 +290,8 @@ export class ScheduleGridSellChartComponent extends AbstractHistoryChart impleme
                 }
 
                 return {
-                    borderColor:
-                        ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1) ?? backgroundColor.toString(),
-                    backgroundColor:
-                        ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1) ?? backgroundColor.toString(),
+                    borderColor: ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1),
+                    backgroundColor: ColorUtils.changeOpacityFromRGBA(backgroundColor.toString(), 1),
                 };
             };
         }
