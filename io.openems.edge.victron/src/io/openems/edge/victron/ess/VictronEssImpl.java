@@ -394,8 +394,8 @@ public class VictronEssImpl extends AbstractOpenemsModbusComponent
 
 		this.logDebug(this.log,
 				"OpenEMS Apply Power L1: " + activePowerTargetL1 + "|L2: " + activePowerTargetL2 + "|L3: "
-						+ activePowerTargetL3 + " \n Substract AC Out Power " + acOutL1 + "|L2: " + acOutL2
-						+ "|L3: " + acOutL3);
+						+ activePowerTargetL3 + " \n Substract AC Out Power " + acOutL1 + "|L2: " + acOutL2 + "|L3: "
+						+ acOutL3);
 		// at this point we add AC Out power values
 		// i.e. -300W (charge battery)
 		// 100W AC Out we have to draw 300W from grid

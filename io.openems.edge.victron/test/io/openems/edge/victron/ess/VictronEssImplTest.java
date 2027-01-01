@@ -26,30 +26,15 @@ import io.openems.edge.victron.enums.EnableDisable;
  */
 class VictronEssImplTest {
 
-	private static final String ESS_ID = "ess0";
-	private static final String MODBUS_ID = "modbus0";
-
-	/**
-	 * Write-channels that are mapped to the Victron hardware; none may ever get a
-	 * next-write-value while the ESS is in Read-Only-Mode.
-	 */
-	private static final VictronEss.ChannelId[] HARDWARE_WRITE_CHANNELS = { //
-			VictronEss.ChannelId.SET_ACTIVE_POWER_L1, //
-			VictronEss.ChannelId.SET_ACTIVE_POWER_L2, //
-			VictronEss.ChannelId.SET_ACTIVE_POWER_L3, //
-			VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, //
-			VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, //
-	};
-
 	@Test
 	void test() throws OpenemsException, Exception {
 		new ComponentTest(new VictronEssImpl()) //
 				.addReference("battery", VictronBatteryImplTest.createVictronBattery().sut) //
 				.activate(MyConfig.create() //
-						.setId(ESS_ID) //
+						.setId("ess0") //
 						.setAlias("Victron ESS") //
 						.setEnabled(true) //
-						.setModbusId(MODBUS_ID) //
+						.setModbusId("modbus0") //
 						.setModbusUnitId(227) //
 						.setPhase(SingleOrAllPhase.ALL) //
 						.setDebugMode(false) //
@@ -82,10 +67,10 @@ class VictronEssImplTest {
 	@Test
 	void testConfigBuilder() {
 		var config = MyConfig.create() //
-				.setId(ESS_ID) //
+				.setId("ess0") //
 				.setAlias("Victron ESS") //
 				.setEnabled(true) //
-				.setModbusId(MODBUS_ID) //
+				.setModbusId("modbus0") //
 				.setModbusUnitId(227) //
 				.setPhase(SingleOrAllPhase.ALL) //
 				.setDebugMode(false) //
@@ -94,10 +79,10 @@ class VictronEssImplTest {
 				.setMaxApparentPower(5000) //
 				.build();
 
-		assertEquals(ESS_ID, config.id());
+		assertEquals("ess0", config.id());
 		assertEquals("Victron ESS", config.alias());
 		assertEquals(true, config.enabled());
-		assertEquals(MODBUS_ID, config.modbus_id());
+		assertEquals("modbus0", config.modbus_id());
 		assertEquals(227, config.modbusUnitId());
 		assertEquals(SingleOrAllPhase.ALL, config.phase());
 		assertEquals(false, config.debugMode());
@@ -109,7 +94,7 @@ class VictronEssImplTest {
 	@Test
 	void testConfigSinglePhaseL1() {
 		var config = MyConfig.create() //
-				.setId(ESS_ID) //
+				.setId("ess0") //
 				.setPhase(SingleOrAllPhase.L1) //
 				.build();
 
@@ -119,7 +104,7 @@ class VictronEssImplTest {
 	@Test
 	void testConfigSinglePhaseL2() {
 		var config = MyConfig.create() //
-				.setId(ESS_ID) //
+				.setId("ess0") //
 				.setPhase(SingleOrAllPhase.L2) //
 				.build();
 
@@ -129,7 +114,7 @@ class VictronEssImplTest {
 	@Test
 	void testConfigSinglePhaseL3() {
 		var config = MyConfig.create() //
-				.setId(ESS_ID) //
+				.setId("ess0") //
 				.setPhase(SingleOrAllPhase.L3) //
 				.build();
 
@@ -139,7 +124,7 @@ class VictronEssImplTest {
 	@Test
 	void testConfigReadOnlyMode() {
 		var config = MyConfig.create() //
-				.setId(ESS_ID) //
+				.setId("ess0") //
 				.setReadOnlyMode(true) //
 				.build();
 
@@ -371,12 +356,12 @@ class VictronEssImplTest {
 			throws Exception {
 		var ess = new VictronEssImpl();
 		new ComponentTest(ess) //
-				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID)) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.activate(MyConfig.create() //
-						.setId(ESS_ID) //
+						.setId("ess0") //
 						.setAlias("Victron ESS") //
 						.setEnabled(true) //
-						.setModbusId(MODBUS_ID) //
+						.setModbusId("modbus0") //
 						.setModbusUnitId(227) //
 						.setPhase(phase) //
 						.setReadOnlyMode(readOnlyMode) //
@@ -392,8 +377,8 @@ class VictronEssImplTest {
 	}
 
 	/**
-	 * Activates an operational three-phase {@link VictronEssImpl}; the GX reports
-	 * 1 kW consumption per phase (loads on the AC-in side).
+	 * Activates an operational three-phase {@link VictronEssImpl}; the GX reports 1
+	 * kW consumption per phase (loads on the AC-in side).
 	 *
 	 * @return the activated component
 	 * @throws Exception on error
@@ -409,13 +394,13 @@ class VictronEssImplTest {
 
 		var ess = new VictronEssImpl();
 		new ComponentTest(ess) //
-				.addReference("setModbus", new DummyModbusBridge(MODBUS_ID)) //
+				.addReference("setModbus", new DummyModbusBridge("modbus0")) //
 				.addReference("batteryInverter", batteryInverter) //
 				.activate(MyConfig.create() //
-						.setId(ESS_ID) //
+						.setId("ess0") //
 						.setAlias("Victron ESS") //
 						.setEnabled(true) //
-						.setModbusId(MODBUS_ID) //
+						.setModbusId("modbus0") //
 						.setModbusUnitId(227) //
 						.setPhase(SingleOrAllPhase.ALL) //
 						.setReadOnlyMode(false) //
@@ -436,7 +421,16 @@ class VictronEssImplTest {
 	}
 
 	private static void assertNoHardwareWrites(VictronEssImpl ess) {
-		for (var channelId : HARDWARE_WRITE_CHANNELS) {
+		// Write-channels that are mapped to the Victron hardware; none may ever get
+		// a next-write-value while the ESS is in Read-Only-Mode
+		var hardwareWriteChannels = new VictronEss.ChannelId[] { //
+				VictronEss.ChannelId.SET_ACTIVE_POWER_L1, //
+				VictronEss.ChannelId.SET_ACTIVE_POWER_L2, //
+				VictronEss.ChannelId.SET_ACTIVE_POWER_L3, //
+				VictronEss.ChannelId.ESS_DISABLE_CHARGE_FLAG, //
+				VictronEss.ChannelId.ESS_DISABLE_FEEDBACK_FLAG, //
+		};
+		for (var channelId : hardwareWriteChannels) {
 			WriteChannel<?> channel = ess.channel(channelId);
 			assertTrue(channel.getNextWriteValue().isEmpty(), "Read-Only-Mode leaked a write to " + channelId.name());
 		}
