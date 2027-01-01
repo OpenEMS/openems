@@ -237,7 +237,7 @@ class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInNormalState() throws Exception {
+	void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInNormalState() throws Exception {
 		when(this.weather.getQuarterlyWeatherForecast(anyInt())).thenReturn(List.of());
 
 		this.sut.setCurrentState(State.NORMAL);
@@ -249,7 +249,7 @@ class SnowStateMachineTest {
 	}
 
 	@Test
-	public void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInSnowState() throws Exception {
+	void testRun_ShouldThrowException_WhenWeatherForecastIsEmptyInSnowState() throws Exception {
 		when(this.weather.getQuarterlyWeatherForecast(anyInt())).thenReturn(List.of());
 
 		this.sut.setCurrentState(State.SNOW);
