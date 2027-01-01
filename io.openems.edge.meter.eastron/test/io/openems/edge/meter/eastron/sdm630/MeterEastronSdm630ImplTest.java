@@ -6,8 +6,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.test.TimeLeapClock;
@@ -20,14 +20,14 @@ import io.openems.edge.meter.api.PhaseRotation;
 import io.openems.edge.meter.test.InvertTest;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class MeterEastronSdm630ImplTest {
+class MeterEastronSdm630ImplTest {
 
 	private ComponentTest testBasis;
 	private ComponentManager cma;
 	private TimeLeapClock clock;
 
-	@Before
-	public void setup() throws OpenemsException, Exception {
+	@BeforeEach
+	void setup() throws OpenemsException, Exception {
 		final var offset = 30001;
 		this.clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
@@ -98,7 +98,7 @@ public class MeterEastronSdm630ImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //
@@ -115,7 +115,7 @@ public class MeterEastronSdm630ImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //

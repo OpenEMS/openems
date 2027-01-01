@@ -2,6 +2,8 @@ package io.openems.edge.app.evse;
 
 import static io.openems.edge.common.test.DummyUser.DUMMY_ADMIN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 
@@ -16,6 +18,7 @@ import io.openems.edge.core.appmanager.AppManagerTestBundle;
 import io.openems.edge.core.appmanager.Apps;
 import io.openems.edge.core.appmanager.OpenemsAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
+import io.openems.edge.core.appmanager.jsonrpc.DeleteAppInstance;
 
 class AppAlfenEvseTest {
 
@@ -29,7 +32,8 @@ class AppAlfenEvseTest {
 				Apps.genericVehicle(t), //
 				Apps.clusterEvse(t) //
 		), null, new AppManagerTestBundle.PseudoComponentManagerFactory());
-		this.appManagerTestBundle.addComponentAggregateTask();
+		final var componentTask = this.appManagerTestBundle.addComponentAggregateTask();
+		this.appManagerTestBundle.addSchedulerByCentralOrderAggregateTask(componentTask);
 	}
 
 	@Test
@@ -81,18 +85,51 @@ class AppAlfenEvseTest {
 						.addProperty("electricVehicle.id", "evseElectricVehicle0") //
 						.addProperty("chargePoint.id", "evseChargePoint0") //
 						.build()));
+
+		final var schedulerIds = this.appManagerTestBundle.componentUtil.getSchedulerIds();
+		assertTrue(schedulerIds.contains("ctrlEvseCluster0"));
+		assertFalse(schedulerIds.contains("ctrlEvseSingle0"));
+	}
+
+	@Test
+	void testSchedulerLifecycleWithMultipleEvseApps() throws Exception {
+		var vehicle1 = this.appManagerTestBundle.sut
+				.handleAddAppInstanceRequest(DUMMY_ADMIN, new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
+						"key", "Vehicle 1", JsonUtils.buildJsonObject().build()))
+				.instance();
+		var vehicle2 = this.appManagerTestBundle.sut
+				.handleAddAppInstanceRequest(DUMMY_ADMIN, new AddAppInstance.Request("App.Evse.ElectricVehicle.Generic",
+						"key", "Vehicle 2", JsonUtils.buildJsonObject().build()))
+				.instance();
+
+		var instance1 = this.createApp(vehicle1.instanceId.toString());
+		assertEquals(List.of("ctrlEvseCluster0"), this.appManagerTestBundle.componentUtil.getSchedulerIds());
+
+		final var instance2 = this.appManagerTestBundle.sut
+				.handleAddAppInstanceRequest(DUMMY_ADMIN, new AddAppInstance.Request(this.alfenEvse.getAppId(), "key",
+						"Alfen 2", properties(vehicle2.instanceId.toString(), "192.168.25.12")))
+				.instance();
+		assertEquals(List.of("ctrlEvseCluster0"), this.appManagerTestBundle.componentUtil.getSchedulerIds());
+
+		this.appManagerTestBundle.sut.handleDeleteAppInstanceRequest(DUMMY_ADMIN,
+				new DeleteAppInstance.Request(instance1.instanceId));
+		assertEquals(List.of("ctrlEvseCluster0"), this.appManagerTestBundle.componentUtil.getSchedulerIds());
+
+		this.appManagerTestBundle.sut.handleDeleteAppInstanceRequest(DUMMY_ADMIN,
+				new DeleteAppInstance.Request(instance2.instanceId));
+		assertTrue(this.appManagerTestBundle.componentUtil.getSchedulerIds().isEmpty());
 	}
 
 	private OpenemsAppInstance createApp(String vehicleId) throws Exception {
 		return this.appManagerTestBundle.sut
-				.handleAddAppInstanceRequest(DUMMY_ADMIN,
-						new AddAppInstance.Request(this.alfenEvse.getAppId(), "key", "Alfen", properties(vehicleId)))
+				.handleAddAppInstanceRequest(DUMMY_ADMIN, new AddAppInstance.Request(this.alfenEvse.getAppId(), "key",
+						"Alfen", properties(vehicleId, "192.168.25.11")))
 				.instance();
 	}
 
-	private static JsonObject properties(String vehicleId) {
+	private static JsonObject properties(String vehicleId, String ip) {
 		return JsonUtils.buildJsonObject() //
-				.addProperty("IP", "192.168.25.11") //
+				.addProperty("IP", ip) //
 				.addProperty("ELECTRIC_VEHICLE_ID", vehicleId) //
 				.addProperty("WIRING", "THREE_PHASE") //
 				.addProperty("PHASE_ROTATION", "L1_L2_L3") //

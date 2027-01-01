@@ -1,7 +1,6 @@
 import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
 import { NgxSpinnerModule } from "ngx-spinner";
 import { AbstractHistoryChartOverview } from "src/app/shared/components/chart/abstractHistoryChartOverview";
 import { ChartComponentsModule } from "src/app/shared/components/chart/chart.module";
@@ -16,7 +15,6 @@ import { SingleChartComponent } from "../chart/singlechart.component";
     imports: [
         ReactiveFormsModule,
         IonicModule,
-        TranslateModule,
         ChartComponentsModule,
         HistoryDataErrorModule,
         NgxSpinnerModule,

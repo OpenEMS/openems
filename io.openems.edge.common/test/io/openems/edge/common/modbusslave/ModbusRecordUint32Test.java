@@ -2,18 +2,18 @@ package io.openems.edge.common.modbusslave;
 
 import static io.openems.common.test.DummyOptionsEnum.UNDEFINED;
 import static io.openems.common.test.DummyOptionsEnum.VALUE_1;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.Test;
 
-public class ModbusRecordUint32Test {
+class ModbusRecordUint32Test {
 
 	@Test
-	public void testUndefined() {
+	void testUndefined() {
 		assertEquals(//
 				ModbusRecordUint32.UNDEFINED_VALUE, //
 				ByteBuffer.wrap(ModbusRecordUint32.UNDEFINED_BYTE_ARRAY).getInt(0) & 0xffffffffL);
@@ -27,7 +27,7 @@ public class ModbusRecordUint32Test {
 	}
 
 	@Test
-	public void testValue() {
+	void testValue() {
 		{
 			// Some value
 			var sut = new ModbusRecordUint32(0, "foo", 123456789L);
@@ -43,20 +43,20 @@ public class ModbusRecordUint32Test {
 	}
 
 	@Test
-	public void testNull() {
+	void testNull() {
 		var sut = new ModbusRecordUint32(0, "bar", null);
 		assertEquals("ModbusRecordUInt32 [value=UNDEFINED, type=uint32]", sut.toString());
 		assertEquals("", sut.getValueDescription());
 	}
 
 	@Test
-	public void testOptionsEnum() {
+	void testOptionsEnum() {
 		assertEquals("[-1, -1, -1, -1]", Arrays.toString(ModbusRecordUint32.toByteArray(UNDEFINED)));
 		assertEquals("[0, 0, 0, 1]", Arrays.toString(ModbusRecordUint32.toByteArray(VALUE_1)));
 	}
 
 	@Test
-	public void testReserved() {
+	void testReserved() {
 		var sut = new ModbusRecordUint32Reserved(0);
 		assertEquals("ModbusRecordUint32Reserved [type=uint32]", sut.toString());
 		assertEquals("", sut.getValueDescription());

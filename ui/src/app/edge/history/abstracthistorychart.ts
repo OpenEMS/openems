@@ -90,16 +90,16 @@ export abstract class AbstractHistoryChart {
         const unit = calculateResolution(service, fromDate, toDate).resolution.unit;
         if (unit == ChronoUnit.Type.MONTHS) {
             return date.toLocaleDateString("default", { month: "long" });
-        } else if (unit == ChronoUnit.Type.DAYS) {
-            return date.toLocaleDateString("default", { day: "2-digit", month: "long" });
-        } else {
-            // Default
-            return (
-                date.toLocaleString("default", { day: "2-digit", month: "2-digit", year: "2-digit" }) +
-                " " +
-                date.toLocaleTimeString("default", { hour12: false, hour: "2-digit", minute: "2-digit" })
-            );
         }
+        if (unit == ChronoUnit.Type.DAYS) {
+            return date.toLocaleDateString("default", { day: "2-digit", month: "long" });
+        }
+        // Default
+        return (
+            date.toLocaleString("default", { day: "2-digit", month: "2-digit", year: "2-digit" }) +
+            " " +
+            date.toLocaleTimeString("default", { hour12: false, hour: "2-digit", minute: "2-digit" })
+        );
     }
 
     /**

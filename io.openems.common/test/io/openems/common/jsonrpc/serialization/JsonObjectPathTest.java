@@ -2,11 +2,11 @@ package io.openems.common.jsonrpc.serialization;
 
 import static io.openems.common.jsonrpc.serialization.JsonSerializerUtil.stringSerializer;
 import static java.util.stream.Collectors.toMap;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,8 +17,8 @@ import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonNull;
 
@@ -28,7 +28,7 @@ import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.SemanticVersion;
 import io.openems.common.utils.JsonUtils;
 
-public class JsonObjectPathTest {
+class JsonObjectPathTest {
 
 	private JsonObjectPath path;
 
@@ -38,8 +38,8 @@ public class JsonObjectPathTest {
 	private final ZonedDateTime zonedDateTime = ZonedDateTime.of(LocalDateTime.of(2025, 1, 1, 1, 1), ZoneId.of("UTC"));
 	private final UUID uuid = UUID.randomUUID();
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		this.path = new JsonObjectPathActual.JsonObjectPathActualNonNull(JsonUtils.buildJsonObject() //
 				// string values
 				.addProperty("string", "string") //
@@ -71,7 +71,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonElementPath() {
+	void testGetJsonElementPath() {
 		assertNotNull(this.path.getJsonElementPath("string"));
 		assertNotNull(this.path.getJsonElementPath("number"));
 		assertNotNull(this.path.getJsonElementPath("boolean"));
@@ -85,7 +85,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonElement() {
+	void testGetJsonElement() {
 		assertNotNull(this.path.getJsonElement("string"));
 		assertNotNull(this.path.getJsonElement("number"));
 		assertNotNull(this.path.getJsonElement("boolean"));
@@ -99,7 +99,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonPrimitivePath() {
+	void testGetJsonPrimitivePath() {
 		assertNotNull(this.path.getJsonPrimitivePath("string"));
 		assertNotNull(this.path.getJsonPrimitivePath("number"));
 		assertNotNull(this.path.getJsonPrimitivePath("boolean"));
@@ -118,7 +118,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonPrimitive() {
+	void testGetJsonPrimitive() {
 		assertNotNull(this.path.getJsonPrimitive("string"));
 		assertNotNull(this.path.getJsonPrimitive("number"));
 		assertNotNull(this.path.getJsonPrimitive("boolean"));
@@ -137,7 +137,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableJsonElementPath() {
+	void testGetNullableJsonElementPath() {
 		assertNotNull(this.path.getNullableJsonElementPath("string"));
 		assertNotNull(this.path.getNullableJsonElementPath("number"));
 		assertNotNull(this.path.getNullableJsonElementPath("boolean"));
@@ -148,7 +148,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableJsonPrimitivePath() {
+	void testGetNullableJsonPrimitivePath() {
 		assertNotNull(this.path.getNullableJsonPrimitivePath("string"));
 		assertNotNull(this.path.getNullableJsonPrimitivePath("number"));
 		assertNotNull(this.path.getNullableJsonPrimitivePath("boolean"));
@@ -163,7 +163,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testCollect() {
+	void testCollect() {
 		final var result = this.path.collect(new StringPathParser.StringParserString(),
 				toMap(t -> t.getKey().get(), t -> t.getValue().get()));
 
@@ -171,14 +171,14 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testCollectStringKeys() {
+	void testCollectStringKeys() {
 		final var result = this.path.collectStringKeys(toMap(Entry::getKey, t -> t.getValue().get()));
 
 		assertEquals(this.path.get().size(), result.size());
 	}
 
 	@Test
-	public void testGetStringPathString() {
+	void testGetStringPathString() {
 		assertNotNull(this.path.getStringPath("string"));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getStringPath("number");
@@ -201,7 +201,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathStringStringParserOfT() {
+	void testGetStringPathStringStringParserOfT() {
 		assertNotNull(this.path.getStringPath("string", new StringPathParser.StringParserString()));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getStringPath("number", new StringPathParser.StringParserString());
@@ -224,7 +224,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringParsed() {
+	void testGetStringParsed() {
 		assertEquals("string", this.path.getStringParsed("string", new StringPathParser.StringParserString()));
 		assertEquals(Level.WARNING,
 				this.path.getStringParsed("enum", new StringPathParser.StringParserEnum<>(Level.class)));
@@ -253,7 +253,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringParsedOrNull() {
+	void testGetStringParsedOrNull() {
 		assertEquals("string", this.path.getStringParsedOrNull("string", new StringPathParser.StringParserString()));
 		assertEquals(Level.WARNING,
 				this.path.getStringParsedOrNull("enum", new StringPathParser.StringParserEnum<>(Level.class)));
@@ -287,7 +287,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalStringParsed() {
+	void testGetOptionalStringParsed() {
 		assertEquals(Optional.of("string"),
 				this.path.getOptionalStringParsed("string", new StringPathParser.StringParserString()));
 		assertEquals(Optional.of(Level.WARNING),
@@ -329,7 +329,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathString() {
+	void testGetNullableStringPathString() {
 		assertNotNull(this.path.getNullableStringPathString("string"));
 		assertNotNull(this.path.getNullableStringPathString("null"));
 		assertNotNull(this.path.getNullableStringPathString("notExisting"));
@@ -349,7 +349,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathChannelAddress() {
+	void testGetNullableStringPathChannelAddress() {
 		assertNotNull(this.path.getNullableStringPathChannelAddress("string"));
 		assertNotNull(this.path.getNullableStringPathChannelAddress("channelAddress"));
 		assertNotNull(this.path.getNullableStringPathChannelAddress("null"));
@@ -370,7 +370,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathEnum() {
+	void testGetNullableStringPathEnum() {
 		assertNotNull(this.path.getNullableStringPathEnum("string", Level.class));
 		assertNotNull(this.path.getNullableStringPathEnum("enum", Level.class));
 		assertNotNull(this.path.getNullableStringPathEnum("null", Level.class));
@@ -391,7 +391,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathLocalDateString() {
+	void testGetNullableStringPathLocalDateString() {
 		assertNotNull(this.path.getNullableStringPathLocalDate("string"));
 		assertNotNull(this.path.getNullableStringPathLocalDate("localDate"));
 		assertNotNull(this.path.getNullableStringPathLocalDate("null"));
@@ -412,7 +412,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathLocalDateStringDateTimeFormatter() {
+	void testGetNullableStringPathLocalDateStringDateTimeFormatter() {
 		assertNotNull(this.path.getNullableStringPathLocalDate("string", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertNotNull(this.path.getNullableStringPathLocalDate("localDate", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertNotNull(this.path.getNullableStringPathLocalDate("null", DateTimeFormatter.ISO_LOCAL_DATE));
@@ -433,7 +433,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathSemanticVersion() {
+	void testGetNullableStringPathSemanticVersion() {
 		assertNotNull(this.path.getNullableStringPathSemanticVersion("string"));
 		assertNotNull(this.path.getNullableStringPathSemanticVersion("localDate"));
 		assertNotNull(this.path.getNullableStringPathSemanticVersion("null"));
@@ -454,7 +454,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPath() {
+	void testGetNullableStringPath() {
 		assertNotNull(this.path.getNullableStringPath("string", new StringParserString()));
 		assertNotNull(this.path.getNullableStringPath("null", new StringParserString()));
 		assertNotNull(this.path.getNullableStringPath("notExisting", new StringParserString()));
@@ -474,7 +474,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathUuid() {
+	void testGetNullableStringPathUuid() {
 		assertNotNull(this.path.getNullableStringPathUuid("string"));
 		assertNotNull(this.path.getNullableStringPathUuid("uuid"));
 		assertNotNull(this.path.getNullableStringPathUuid("null"));
@@ -495,7 +495,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathZonedDateTimeString() {
+	void testGetNullableStringPathZonedDateTimeString() {
 		assertNotNull(this.path.getNullableStringPathZonedDateTime("string"));
 		assertNotNull(this.path.getNullableStringPathZonedDateTime("zonedDateTime"));
 		assertNotNull(this.path.getNullableStringPathZonedDateTime("null"));
@@ -516,7 +516,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableStringPathZonedDateTimeStringDateTimeFormatter() {
+	void testGetNullableStringPathZonedDateTimeStringDateTimeFormatter() {
 		assertNotNull(this.path.getNullableStringPathZonedDateTime("string", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 		assertNotNull(
 				this.path.getNullableStringPathZonedDateTime("zonedDateTime", DateTimeFormatter.ISO_ZONED_DATE_TIME));
@@ -539,7 +539,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathUuid() {
+	void testGetStringPathUuid() {
 		assertNotNull(this.path.getStringPathUuid("string"));
 		assertNotNull(this.path.getStringPathUuid("uuid"));
 
@@ -564,7 +564,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathSemanticVersion() {
+	void testGetStringPathSemanticVersion() {
 		assertNotNull(this.path.getStringPathSemanticVersion("string"));
 		assertNotNull(this.path.getStringPathSemanticVersion("semanticVersion"));
 
@@ -589,7 +589,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathEnum() {
+	void testGetStringPathEnum() {
 		assertNotNull(this.path.getStringPathEnum("string", Level.class));
 		assertNotNull(this.path.getStringPathEnum("semanticVersion", Level.class));
 
@@ -614,7 +614,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathZonedDateTimeStringDateTimeFormatter() {
+	void testGetStringPathZonedDateTimeStringDateTimeFormatter() {
 		assertNotNull(this.path.getStringPathZonedDateTime("string", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 		assertNotNull(this.path.getStringPathZonedDateTime("zonedDateTime", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 
@@ -639,7 +639,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathZonedDateTimeString() {
+	void testGetStringPathZonedDateTimeString() {
 		assertNotNull(this.path.getStringPathZonedDateTime("string"));
 		assertNotNull(this.path.getStringPathZonedDateTime("zonedDateTime"));
 
@@ -664,7 +664,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathLocalDateStringDateTimeFormatter() {
+	void testGetStringPathLocalDateStringDateTimeFormatter() {
 		assertNotNull(this.path.getStringPathLocalDate("string", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertNotNull(this.path.getStringPathLocalDate("localDate", DateTimeFormatter.ISO_LOCAL_DATE));
 
@@ -689,7 +689,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringPathLocalDateString() {
+	void testGetStringPathLocalDateString() {
 		assertNotNull(this.path.getStringPathLocalDate("string"));
 		assertNotNull(this.path.getStringPathLocalDate("localDate"));
 
@@ -714,7 +714,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNumberPath() {
+	void testGetNumberPath() {
 		assertNotNull(this.path.getNumberPath("number"));
 		assertNotNull(this.path.getNumberPath("long"));
 		assertNotNull(this.path.getNumberPath("int"));
@@ -742,7 +742,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetNullableNumberPath() {
+	void testGetNullableNumberPath() {
 		assertNotNull(this.path.getNullableNumberPath("number"));
 		assertNotNull(this.path.getNullableNumberPath("long"));
 		assertNotNull(this.path.getNullableNumberPath("int"));
@@ -766,7 +766,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetString() {
+	void testGetString() {
 		assertEquals("string", this.path.getString("string"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -790,7 +790,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetStringOrNull() {
+	void testGetStringOrNull() {
 		assertEquals("string", this.path.getStringOrNull("string"));
 		assertNull(this.path.getStringOrNull("null"));
 		assertNull(this.path.getStringOrNull("notExisting"));
@@ -810,7 +810,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalString() {
+	void testGetOptionalString() {
 		assertEquals(Optional.of("string"), this.path.getOptionalString("string"));
 		assertEquals(Optional.empty(), this.path.getOptionalString("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalString("notExisting"));
@@ -830,7 +830,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetUuid() {
+	void testGetUuid() {
 		assertEquals(this.uuid, this.path.getUuid("uuid"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -857,7 +857,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetUuidOrNull() {
+	void testGetUuidOrNull() {
 		assertEquals(this.uuid, this.path.getUuidOrNull("uuid"));
 		assertNull(this.path.getUuidOrNull("null"));
 		assertNull(this.path.getUuidOrNull("notExisting"));
@@ -880,7 +880,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalUuid() {
+	void testGetOptionalUuid() {
 		assertEquals(Optional.of(this.uuid), this.path.getOptionalUuid("uuid"));
 		assertEquals(Optional.empty(), this.path.getOptionalUuid("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalUuid("notExisting"));
@@ -903,7 +903,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetSemanticVersion() {
+	void testGetSemanticVersion() {
 		assertEquals(this.semanticVersion, this.path.getSemanticVersion("semanticVersion"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -930,7 +930,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetSemanticVersionOrNull() {
+	void testGetSemanticVersionOrNull() {
 		assertEquals(this.semanticVersion, this.path.getSemanticVersionOrNull("semanticVersion"));
 		assertNull(this.path.getSemanticVersionOrNull("null"));
 		assertNull(this.path.getSemanticVersionOrNull("notExisting"));
@@ -953,7 +953,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalSemanticVersion() {
+	void testGetOptionalSemanticVersion() {
 		assertEquals(Optional.of(this.semanticVersion), this.path.getOptionalSemanticVersion("semanticVersion"));
 		assertEquals(Optional.empty(), this.path.getOptionalSemanticVersion("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalSemanticVersion("notExisting"));
@@ -976,7 +976,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetEnum() {
+	void testGetEnum() {
 		assertEquals(Level.WARNING, this.path.getEnum("enum", Level.class));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1003,7 +1003,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetEnumOrNull() {
+	void testGetEnumOrNull() {
 		assertEquals(Level.WARNING, this.path.getEnumOrNull("enum", Level.class));
 		assertNull(this.path.getEnumOrNull("null", Level.class));
 		assertNull(this.path.getEnumOrNull("notExisting", Level.class));
@@ -1026,7 +1026,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalEnum() {
+	void testGetOptionalEnum() {
 		assertEquals(Optional.of(Level.WARNING), this.path.getOptionalEnum("enum", Level.class));
 		assertEquals(Optional.empty(), this.path.getOptionalEnum("null", Level.class));
 		assertEquals(Optional.empty(), this.path.getOptionalEnum("notExisting", Level.class));
@@ -1049,7 +1049,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetZonedDateTimeString() {
+	void testGetZonedDateTimeString() {
 		assertEquals(this.zonedDateTime, this.path.getZonedDateTime("zonedDateTime"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1076,7 +1076,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetZonedDateTimeStringDateTimeFormatter() {
+	void testGetZonedDateTimeStringDateTimeFormatter() {
 		assertEquals(this.zonedDateTime,
 				this.path.getZonedDateTime("zonedDateTime", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 
@@ -1104,7 +1104,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetZonedDateTimeOrNullString() {
+	void testGetZonedDateTimeOrNullString() {
 		assertEquals(this.zonedDateTime, this.path.getZonedDateTimeOrNull("zonedDateTime"));
 		assertNull(this.path.getZonedDateTimeOrNull("null"));
 		assertNull(this.path.getZonedDateTimeOrNull("notExisting"));
@@ -1127,7 +1127,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetZonedDateTimeOrNullStringDateTimeFormatter() {
+	void testGetZonedDateTimeOrNullStringDateTimeFormatter() {
 		assertEquals(this.zonedDateTime,
 				this.path.getZonedDateTimeOrNull("zonedDateTime", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 		assertNull(this.path.getZonedDateTimeOrNull("null", DateTimeFormatter.ISO_ZONED_DATE_TIME));
@@ -1151,7 +1151,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalZonedDateTimeString() {
+	void testGetOptionalZonedDateTimeString() {
 		assertEquals(Optional.of(this.zonedDateTime), this.path.getOptionalZonedDateTime("zonedDateTime"));
 		assertEquals(Optional.empty(), this.path.getOptionalZonedDateTime("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalZonedDateTime("notExisting"));
@@ -1174,7 +1174,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalZonedDateTimeStringDateTimeFormatter() {
+	void testGetOptionalZonedDateTimeStringDateTimeFormatter() {
 		assertEquals(Optional.of(this.zonedDateTime),
 				this.path.getOptionalZonedDateTime("zonedDateTime", DateTimeFormatter.ISO_ZONED_DATE_TIME));
 		assertEquals(Optional.empty(),
@@ -1200,7 +1200,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLocalDateString() {
+	void testGetLocalDateString() {
 		assertEquals(this.localDate, this.path.getLocalDate("localDate"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1227,7 +1227,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLocalDateStringDateTimeFormatter() {
+	void testGetLocalDateStringDateTimeFormatter() {
 		assertEquals(this.localDate, this.path.getLocalDate("localDate", DateTimeFormatter.ISO_LOCAL_DATE));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1254,7 +1254,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLocalDateOrNullString() {
+	void testGetLocalDateOrNullString() {
 		assertEquals(this.localDate, this.path.getLocalDateOrNull("localDate"));
 		assertNull(this.path.getLocalDateOrNull("null"));
 		assertNull(this.path.getLocalDateOrNull("notExisting"));
@@ -1277,7 +1277,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLocalDateOrNullStringDateTimeFormatter() {
+	void testGetLocalDateOrNullStringDateTimeFormatter() {
 		assertEquals(this.localDate, this.path.getLocalDateOrNull("localDate", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertNull(this.path.getLocalDateOrNull("null", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertNull(this.path.getLocalDateOrNull("notExisting", DateTimeFormatter.ISO_LOCAL_DATE));
@@ -1300,7 +1300,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalLocalDateString() {
+	void testGetOptionalLocalDateString() {
 		assertEquals(Optional.of(this.localDate), this.path.getOptionalLocalDate("localDate"));
 		assertEquals(Optional.empty(), this.path.getOptionalLocalDate("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalLocalDate("notExisting"));
@@ -1323,7 +1323,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalLocalDateStringDateTimeFormatter() {
+	void testGetOptionalLocalDateStringDateTimeFormatter() {
 		assertEquals(Optional.of(this.localDate),
 				this.path.getOptionalLocalDate("localDate", DateTimeFormatter.ISO_LOCAL_DATE));
 		assertEquals(Optional.empty(), this.path.getOptionalLocalDate("null", DateTimeFormatter.ISO_LOCAL_DATE));
@@ -1347,7 +1347,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetDouble() {
+	void testGetDouble() {
 		assertEquals(10.5D, this.path.getDouble("double"), 0);
 		assertEquals(10.5D, this.path.getDouble("float"), 0);
 		assertEquals(10D, this.path.getDouble("long"), 0);
@@ -1374,7 +1374,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetDoubleOrDefault() {
+	void testGetDoubleOrDefault() {
 		assertEquals(10.5D, this.path.getDoubleOrDefault("double", 0), 0);
 		assertEquals(10.5D, this.path.getDoubleOrDefault("float", 0), 0);
 		assertEquals(10D, this.path.getDoubleOrDefault("long", 0), 0);
@@ -1397,7 +1397,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalDouble() {
+	void testGetOptionalDouble() {
 		assertEquals(Optional.of(10.5D), this.path.getOptionalDouble("double"));
 		assertEquals(Optional.of(10.5D), this.path.getOptionalDouble("float"));
 		assertEquals(Optional.of(10D), this.path.getOptionalDouble("long"));
@@ -1420,7 +1420,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetFloat() {
+	void testGetFloat() {
 		assertEquals(10.5F, this.path.getFloat("double"), 0);
 		assertEquals(10.5F, this.path.getFloat("float"), 0);
 		assertEquals(10F, this.path.getFloat("long"), 0);
@@ -1447,7 +1447,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetFloatOrDefault() {
+	void testGetFloatOrDefault() {
 		assertEquals(10.5F, this.path.getFloatOrDefault("double", 0), 0);
 		assertEquals(10.5F, this.path.getFloatOrDefault("float", 0), 0);
 		assertEquals(10F, this.path.getFloatOrDefault("long", 0), 0);
@@ -1470,7 +1470,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalFloat() {
+	void testGetOptionalFloat() {
 		assertEquals(Optional.of(10.5F), this.path.getOptionalFloat("double"));
 		assertEquals(Optional.of(10.5F), this.path.getOptionalFloat("float"));
 		assertEquals(Optional.of(10F), this.path.getOptionalFloat("long"));
@@ -1493,7 +1493,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLong() {
+	void testGetLong() {
 		assertEquals(10L, this.path.getLong("double"));
 		assertEquals(10L, this.path.getLong("float"));
 		assertEquals(10L, this.path.getLong("long"));
@@ -1520,7 +1520,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetLongOrDefault() {
+	void testGetLongOrDefault() {
 		assertEquals(10L, this.path.getLongOrDefault("double", 0));
 		assertEquals(10L, this.path.getLongOrDefault("float", 0));
 		assertEquals(10L, this.path.getLongOrDefault("long", 0));
@@ -1543,7 +1543,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalLong() {
+	void testGetOptionalLong() {
 		assertEquals(Optional.of(10L), this.path.getOptionalLong("double"));
 		assertEquals(Optional.of(10L), this.path.getOptionalLong("float"));
 		assertEquals(Optional.of(10L), this.path.getOptionalLong("long"));
@@ -1566,7 +1566,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetInt() {
+	void testGetInt() {
 		assertEquals(10, this.path.getInt("double"));
 		assertEquals(10, this.path.getInt("float"));
 		assertEquals(10, this.path.getInt("long"));
@@ -1593,7 +1593,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetIntOrDefault() {
+	void testGetIntOrDefault() {
 		assertEquals(10, this.path.getIntOrDefault("double", 0));
 		assertEquals(10, this.path.getIntOrDefault("float", 0));
 		assertEquals(10, this.path.getIntOrDefault("long", 0));
@@ -1616,7 +1616,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalInt() {
+	void testGetOptionalInt() {
 		assertEquals(Optional.of(10), this.path.getOptionalInt("double"));
 		assertEquals(Optional.of(10), this.path.getOptionalInt("float"));
 		assertEquals(Optional.of(10), this.path.getOptionalInt("long"));
@@ -1639,7 +1639,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetShort() {
+	void testGetShort() {
 		assertEquals(10, this.path.getShort("double"));
 		assertEquals(10, this.path.getShort("float"));
 		assertEquals(10, this.path.getShort("long"));
@@ -1666,7 +1666,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetShortOrDefault() {
+	void testGetShortOrDefault() {
 		assertEquals(10, this.path.getShortOrDefault("double", (short) 0));
 		assertEquals(10, this.path.getShortOrDefault("float", (short) 0));
 		assertEquals(10, this.path.getShortOrDefault("long", (short) 0));
@@ -1689,7 +1689,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalShort() {
+	void testGetOptionalShort() {
 		assertEquals(Optional.of((short) 10), this.path.getOptionalShort("double"));
 		assertEquals(Optional.of((short) 10), this.path.getOptionalShort("float"));
 		assertEquals(Optional.of((short) 10), this.path.getOptionalShort("long"));
@@ -1712,7 +1712,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetByte() {
+	void testGetByte() {
 		assertEquals(10, this.path.getByte("double"));
 		assertEquals(10, this.path.getByte("float"));
 		assertEquals(10, this.path.getByte("long"));
@@ -1739,7 +1739,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetByteOrDefault() {
+	void testGetByteOrDefault() {
 		assertEquals(10, this.path.getByteOrDefault("double", (byte) 0));
 		assertEquals(10, this.path.getByteOrDefault("float", (byte) 0));
 		assertEquals(10, this.path.getByteOrDefault("long", (byte) 0));
@@ -1762,7 +1762,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalByte() {
+	void testGetOptionalByte() {
 		assertEquals(Optional.of((byte) 10), this.path.getOptionalByte("double"));
 		assertEquals(Optional.of((byte) 10), this.path.getOptionalByte("float"));
 		assertEquals(Optional.of((byte) 10), this.path.getOptionalByte("long"));
@@ -1785,7 +1785,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetBooleanPath() {
+	void testGetBooleanPath() {
 		assertNotNull(this.path.getBooleanPath("boolean"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1809,7 +1809,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetBoolean() {
+	void testGetBoolean() {
 		assertTrue(this.path.getBoolean("boolean"));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -1833,7 +1833,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetBooleanPathNullable() {
+	void testGetBooleanPathNullable() {
 		assertNotNull(this.path.getBooleanPathNullable("boolean"));
 		assertNotNull(this.path.getBooleanPathNullable("null"));
 		assertNotNull(this.path.getBooleanPathNullable("notExisting"));
@@ -1853,7 +1853,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetBooleanNullable() {
+	void testGetBooleanNullable() {
 		assertTrue(this.path.getBooleanNullable("boolean"));
 		assertNull(this.path.getBooleanNullable("null"));
 		assertNull(this.path.getBooleanNullable("notExisting"));
@@ -1873,7 +1873,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalBoolean() {
+	void testGetOptionalBoolean() {
 		assertEquals(Optional.of(true), this.path.getOptionalBoolean("boolean"));
 		assertEquals(Optional.empty(), this.path.getOptionalBoolean("null"));
 		assertEquals(Optional.empty(), this.path.getOptionalBoolean("notExisting"));
@@ -1893,7 +1893,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonObjectPath() {
+	void testGetJsonObjectPath() {
 		assertNotNull(this.path.getJsonObjectPath("object"));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getJsonObjectPath("string");
@@ -1916,7 +1916,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonObject() {
+	void testGetJsonObject() {
 		assertNotNull(this.path.getJsonObject("object"));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getJsonObject("string");
@@ -1939,7 +1939,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonArrayPath() {
+	void testGetJsonArrayPath() {
 		assertNotNull(this.path.getJsonArrayPath("array"));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getJsonArrayPath("string");
@@ -1962,7 +1962,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonArray() {
+	void testGetJsonArray() {
 		assertNotNull(this.path.getJsonArray("array"));
 		assertThrows(RuntimeException.class, () -> {
 			this.path.getJsonArray("string");
@@ -1985,7 +1985,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetJsonArrayOrNull() {
+	void testGetJsonArrayOrNull() {
 		assertNotNull(this.path.getJsonArrayOrNull("array"));
 		assertNull(this.path.getJsonArrayOrNull("null"));
 		assertNull(this.path.getJsonArrayOrNull("notExisting"));
@@ -2005,7 +2005,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetListStringFunctionOfJsonElementPathT() {
+	void testGetListStringFunctionOfJsonElementPathT() {
 		final var list = this.path.getList("array", JsonElementPath::getAsString);
 		assertEquals(1, list.size());
 		assertEquals("string", list.get(0));
@@ -2031,7 +2031,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetListStringJsonSerializerOfT() {
+	void testGetListStringJsonSerializerOfT() {
 		final var list = this.path.getList("array", stringSerializer());
 		assertEquals(1, list.size());
 		assertEquals("string", list.get(0));
@@ -2057,7 +2057,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalListStringFunctionOfJsonElementPathT() {
+	void testGetOptionalListStringFunctionOfJsonElementPathT() {
 		final var list = this.path.getOptionalList("array", JsonElementPath::getAsString).orElse(null);
 		assertEquals(1, list.size());
 		assertEquals("string", list.get(0));
@@ -2080,7 +2080,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalListStringJsonSerializerOfT() {
+	void testGetOptionalListStringJsonSerializerOfT() {
 		final var list = this.path.getOptionalList("array", stringSerializer()).orElse(null);
 		assertEquals(1, list.size());
 		assertEquals("string", list.get(0));
@@ -2103,7 +2103,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetArrayStringIntFunctionOfTFunctionOfJsonElementPathT() {
+	void testGetArrayStringIntFunctionOfTFunctionOfJsonElementPathT() {
 		final var array = this.path.getArray("array", String[]::new, JsonElementPath::getAsString);
 		assertEquals(1, array.length);
 		assertEquals("string", array[0]);
@@ -2129,7 +2129,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetArrayStringIntFunctionOfTJsonSerializerOfT() {
+	void testGetArrayStringIntFunctionOfTJsonSerializerOfT() {
 		final var array = this.path.getArray("array", String[]::new, stringSerializer());
 		assertEquals(1, array.length);
 		assertEquals("string", array[0]);
@@ -2155,7 +2155,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalArrayStringFunctionOfJsonElementPathT() {
+	void testGetOptionalArrayStringFunctionOfJsonElementPathT() {
 		final var list = this.path.getOptionalArray("array", String[]::new, JsonElementPath::getAsString).orElse(null);
 		assertEquals(1, list.length);
 		assertEquals("string", list[0]);
@@ -2179,7 +2179,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalArrayStringJsonSerializerOfT() {
+	void testGetOptionalArrayStringJsonSerializerOfT() {
 		final var list = this.path.getOptionalArray("array", String[]::new, stringSerializer()).orElse(null);
 		assertEquals(1, list.length);
 		assertEquals("string", list[0]);
@@ -2202,7 +2202,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetSetStringFunctionOfJsonElementPathT() {
+	void testGetSetStringFunctionOfJsonElementPathT() {
 		final var set = this.path.getSet("array", JsonElementPath::getAsString);
 		assertEquals(1, set.size());
 		assertTrue(set.contains("string"));
@@ -2228,7 +2228,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetSetStringJsonSerializerOfT() {
+	void testGetSetStringJsonSerializerOfT() {
 		final var set = this.path.getSet("array", stringSerializer());
 		assertEquals(1, set.size());
 		assertTrue(set.contains("string"));
@@ -2254,7 +2254,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalSetStringFunctionOfJsonElementPathT() {
+	void testGetOptionalSetStringFunctionOfJsonElementPathT() {
 		final var set = this.path.getOptionalSet("array", JsonElementPath::getAsString).orElse(null);
 		assertEquals(1, set.size());
 		assertTrue(set.contains("string"));
@@ -2277,7 +2277,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetOptionalSetStringJsonSerializerOfT() {
+	void testGetOptionalSetStringJsonSerializerOfT() {
 		final var set = this.path.getOptionalSet("array", stringSerializer()).orElse(null);
 		assertEquals(1, set.size());
 		assertTrue(set.contains("string"));
@@ -2300,7 +2300,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetObject() {
+	void testGetObject() {
 		assertEquals("string", this.path.getObject("string", stringSerializer()));
 
 		assertThrows(RuntimeException.class, () -> {
@@ -2324,7 +2324,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGetObjectOrNull() {
+	void testGetObjectOrNull() {
 		assertEquals("string", this.path.getObjectOrNull("string", stringSerializer()));
 		assertNull(this.path.getObjectOrNull("null", stringSerializer()));
 		assertNull(this.path.getObjectOrNull("notExisting", stringSerializer()));
@@ -2344,7 +2344,7 @@ public class JsonObjectPathTest {
 	}
 
 	@Test
-	public void testGet() {
+	void testGet() {
 		assertNotNull(this.path.get());
 	}
 

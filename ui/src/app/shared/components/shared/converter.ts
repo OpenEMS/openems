@@ -278,10 +278,10 @@ export namespace Converter {
     /**
      * Formats a monetary value (e.g. price or cost in currency per MWh) as currency per kWh.
      *
-     * @param value The power value
+     * @param currency The currency code
      * @returns Formatted value; '-' for null
      */
-    export const CURRENCY_PER_MWH_TO_KWH = (currency: Currency.Label): Converter => {
+    export const CURRENCY_PER_MWH_TO_KWH = (currency: Currency.Code | null): Converter => {
         return (raw): string => {
             return IF_NUMBER(raw, (value) => {
                 if (value == null) {
@@ -296,17 +296,17 @@ export namespace Converter {
     /**
      * Formats a monetary value (e.g. price or cost in currency per kWh) as currency per kWh.
      *
-     * @param value The power value
+     * @param currency The currency label
      * @returns Formatted value; '-' for null
      */
-    export const CURRENCY_PER_KWH_TO_KWH = (currency: Currency.Label): Converter => {
+    export const CURRENCY_PER_KWH_TO_KWH = (currencyLabel: Currency.Label): Converter => {
         return (raw): string => {
             return IF_NUMBER(raw, (value) => {
                 if (value == null) {
                     return "-";
                 }
                 const locale: string = Language.getCurrentLanguage().i18nLocaleKey;
-                return formatNumber(value, locale, "1.0-2") + " " + Currency.getCurrencyLabelByCurrency(currency);
+                return formatNumber(value, locale, "1.0-2") + " " + currencyLabel;
             });
         };
     };

@@ -1,19 +1,19 @@
 package io.openems.edge.evse.chargepoint.keba.udp;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.evse.chargepoint.keba.udp.core.Report;
 
-public class ReadWorkerTest {
+class ReadWorkerTest {
 
 	private static final LocalDateTime reference = LocalDateTime.of(2025, 8, 14, 15, 30, 0);
 
 	@Test
-	public void testAllReportsDue() {
+	void testAllReportsDue() {
 		LocalDateTime lastReport1 = LocalDateTime.MIN;
 		LocalDateTime lastReport2 = LocalDateTime.MIN;
 		LocalDateTime lastReport3 = LocalDateTime.MIN;
@@ -23,7 +23,7 @@ public class ReadWorkerTest {
 	}
 
 	@Test
-	public void testNoReportsDue() {
+	void testNoReportsDue() {
 		LocalDateTime lastReport1 = reference.minusSeconds(5);
 		LocalDateTime lastReport2 = reference.minusSeconds(5);
 		LocalDateTime lastReport3 = reference.minusSeconds(5);
@@ -33,7 +33,7 @@ public class ReadWorkerTest {
 	}
 
 	@Test
-	public void testOneReportDue() {
+	void testOneReportDue() {
 		LocalDateTime lastReport1 = reference.minusHours(1);
 		LocalDateTime lastReport2 = reference.minusSeconds(1);
 		LocalDateTime lastReport3 = reference.minusSeconds(1);
@@ -43,7 +43,7 @@ public class ReadWorkerTest {
 	}
 
 	@Test
-	public void testReportsInFuture() {
+	void testReportsInFuture() {
 		LocalDateTime lastReport1 = reference.plusSeconds(5);
 		LocalDateTime lastReport2 = reference.plusSeconds(5);
 		LocalDateTime lastReport3 = reference.plusSeconds(5);
@@ -53,7 +53,7 @@ public class ReadWorkerTest {
 	}
 
 	@Test
-	public void testReportsFarInFuture() {
+	void testReportsFarInFuture() {
 		LocalDateTime lastReport1 = LocalDateTime.MAX;
 		LocalDateTime lastReport2 = LocalDateTime.MAX;
 		LocalDateTime lastReport3 = LocalDateTime.MAX;
@@ -63,7 +63,7 @@ public class ReadWorkerTest {
 	}
 
 	@Test
-	public void testEdgeCaseReportNearreference() {
+	void testEdgeCaseReportNearreference() {
 		LocalDateTime lastReport1 = reference.minusSeconds(Report.REPORT1.getRequestSeconds() - 1);
 		LocalDateTime lastReport2 = reference.minusSeconds(Report.REPORT2.getRequestSeconds() - 1);
 		LocalDateTime lastReport3 = reference.minusSeconds(Report.REPORT3.getRequestSeconds() - 1);

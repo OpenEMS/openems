@@ -1,20 +1,20 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class DropNaTransformerTest {
+class DropNaTransformerTest {
 
 	@Test
-	public void testTransformSeries_ShouldDropNaValues() {
+	void testTransformSeries_ShouldDropNaValues() {
 		var index = List.of(1, 2, 3);
 		var values = Arrays.asList(1.0, null, 3.0);
 		var series = new Series<>(index, values);
@@ -28,7 +28,7 @@ public class DropNaTransformerTest {
 	}
 
 	@Test
-	public void testTransformDataFrame_ShouldDropNaRows() {
+	void testTransformDataFrame_ShouldDropNaRows() {
 		var index = Arrays.asList(1, 2, 3);
 		var columnNames = Arrays.asList("column1", "column2");
 

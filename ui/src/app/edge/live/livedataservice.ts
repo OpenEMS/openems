@@ -1,4 +1,5 @@
 import { Directive, effect, EffectRef, Inject, inject, Injector, OnDestroy } from "@angular/core";
+import { Subscription } from "rxjs";
 import { takeUntil } from "rxjs/operators";
 import { v4 as uuidv4 } from "uuid";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
@@ -9,6 +10,7 @@ import { ChannelAddress, CurrentData, Edge, Service, Websocket } from "../../sha
 export class LiveDataService extends DataService implements OnDestroy {
     private subscribeId: string = uuidv4();
     private subscribedChannels: ChannelAddress[] = [];
+    private currentDataSubscription: Subscription | null = null;
     private subscription: EffectRef | null = null;
     private injector: Injector = inject(Injector);
 
@@ -17,11 +19,6 @@ export class LiveDataService extends DataService implements OnDestroy {
         @Inject(Service) protected service: Service,
     ) {
         super(service);
-
-        this.service.getCurrentEdge().then((edge) => {
-            this.edge = edge;
-            edge.currentData.pipe(takeUntil(this.stopOnDestroy)).subscribe(() => this.lastUpdated.set(new Date()));
-        });
     }
 
     ngOnDestroy() {
@@ -29,20 +26,36 @@ export class LiveDataService extends DataService implements OnDestroy {
             return;
         }
 
+        this.currentDataSubscription?.unsubscribe();
+        this.currentDataSubscription = null;
+        this.lastUpdatedSubscription?.unsubscribe();
+        this.lastUpdatedSubscription = null;
         this.edge?.unsubscribeFromChannels(this.subscribeId, this.websocket, this.subscribedChannels);
         this.stopOnDestroy?.next();
         this.stopOnDestroy?.complete();
         this.subscription?.destroy();
     }
 
-    public subscribeChannels(channels: ChannelAddress[], edge: Edge | null, componentId: string) {
+    public subscribeChannels(channels: ChannelAddress[], edge: Edge | null, _componentId?: string) {
         AssertionUtils.assertIsDefined(edge);
+
+        if (this.edge != null && this.edge.id !== edge.id) {
+            if (this.subscribedChannels.length > 0) {
+                this.edge.unsubscribeFromChannels(this.subscribeId, this.websocket, this.subscribedChannels);
+            }
+            this.currentDataSubscription?.unsubscribe();
+            this.currentDataSubscription = null;
+            this.lastUpdatedSubscription?.unsubscribe();
+            this.lastUpdatedSubscription = null;
+            this.subscribedChannels = [];
+            this.currentValue.set({ allComponents: {} });
+        }
 
         const subscribedChannelIds = new Set(this.subscribedChannels.map((channel) => channel.toString()));
         // Requested channels that are not yet subscribed
         const unsubscribedChannels = channels.filter((channel) => !subscribedChannelIds.has(channel.toString()));
 
-        if (unsubscribedChannels.length === 0) {
+        if (unsubscribedChannels.length === 0 && this.currentDataSubscription != null) {
             return;
         }
 
@@ -53,17 +66,17 @@ export class LiveDataService extends DataService implements OnDestroy {
             edge.subscribeChannels(this.websocket, this.subscribeId, this.subscribedChannels);
         }
 
-        // call onCurrentData() with latest data
-        edge.currentData.pipe(takeUntil(this.stopOnDestroy)).subscribe((currentData) => {
-            const allComponents: { [id: string]: any } = this.currentValue().allComponents;
-            for (const channelAddress of unsubscribedChannels) {
-                const ca = channelAddress.toString();
-                allComponents[ca] = currentData.channel[ca];
-            }
-
-            this.currentValue.set({ allComponents: allComponents });
-            this.lastUpdated.set(new Date());
-        });
+        if (this.currentDataSubscription == null) {
+            // Subscribe once to the active edge's currentData stream
+            this.currentDataSubscription = edge.currentData
+                .pipe(takeUntil(this.stopOnDestroy))
+                .subscribe((currentData) => {
+                    this.applyCurrentData(currentData.channel);
+                });
+        } else {
+            // Apply latest cached values immediately for newly added channels
+            this.applyCurrentData(edge.currentData.value.channel);
+        }
     }
 
     public unsubscribeFromChannels(channels: ChannelAddress[]) {
@@ -71,6 +84,16 @@ export class LiveDataService extends DataService implements OnDestroy {
         this.edge?.unsubscribeFromChannels(this.subscribeId, this.websocket, channels);
         const channelIds = new Set(channels.map((channel) => channel.toString()));
         this.subscribedChannels = this.subscribedChannels.filter((channel) => !channelIds.has(channel.toString()));
+
+        const remainingComponents = Object.fromEntries(
+            Object.entries(this.currentValue().allComponents).filter(([id]) => !channelIds.has(id)),
+        );
+        this.currentValue.set({ allComponents: remainingComponents });
+
+        if (this.subscribedChannels.length === 0) {
+            this.currentDataSubscription?.unsubscribe();
+            this.currentDataSubscription = null;
+        }
     }
 
     public override refresh(ev: CustomEvent) {
@@ -144,5 +167,16 @@ export class LiveDataService extends DataService implements OnDestroy {
                 { injector: this.injector },
             );
         });
+    }
+
+    private applyCurrentData(channel: { [id: string]: unknown }): void {
+        const allComponents: { [id: string]: unknown } = { ...this.currentValue().allComponents };
+        for (const channelAddress of this.subscribedChannels) {
+            const ca = channelAddress.toString();
+            allComponents[ca] = channel[ca];
+        }
+
+        this.currentValue.set({ allComponents });
+        this.lastUpdated.set(new Date());
     }
 }

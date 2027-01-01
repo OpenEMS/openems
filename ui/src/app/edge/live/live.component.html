@@ -9,9 +9,11 @@
       <ion-grid *ngIf="edge.isOnline" class="ion-no-padding">
         @if (navigationService.position() !== null && navigationService.position() !== "disabled") {
           <ion-row class="ion-padding-top-half">
-            <ion-col size-xl="2" size-lg="1">
-              <mini-weather componentId="weather0"></mini-weather>
-            </ion-col>
+            @if (!isSmartPhoneResolution()) {
+              <ion-col size-xl="2" size-lg="1">
+                <mini-weather componentId="weather0"></mini-weather>
+              </ion-col>
+            }
             <!--
             On extra-large (xl): 2 - [5] - 1 - [4]
             On large (lg): 1 - [6] - [5]

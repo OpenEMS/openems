@@ -87,8 +87,13 @@
                 "OAUTH": {
                     "BROWSER_ONLY": "Aanmelden bij {{ oauthName }} gebeurt via de webbrowser, niet via de {{ edgeLongName }}-app.",
                     "CONNECT": "Verbinden met {{ oauthName }}",
+                    "CONNECT_FAILED": "Inloggen mislukt of geannuleerd: {{ error }}",
+                    "DISCONNECT_FAILED": "Verbinding verbreken mislukt: {{ error }}",
+                    "INITIATE_CONNECT_FAILED": "Kan de verbinding niet initiëren: {{ error }}",
                     "LOG_IN": "{{ oauthName }} aanmelden",
                     "LOG_OUT": "Afmelden",
+                    "PROVIDER_FETCH_FAILED": "Kan de OAuth-provider niet ophalen: {{ error }}",
+                    "REDIRECT_STATE_INVALID": "OAuth-omleidingsstatus ontbreekt of is ongeldig. Probeer het opnieuw.",
                     "STATES_MISMATCH": "Er is een probleem opgetreden bij het aanmelden. Probeer het opnieuw.",
                     "SWITCH_TO_BROWSER": "Overschakelen naar browser",
                     "UNABLE_TO_CONNECT_CODE": "Kan de code niet verbinden. Probeer het opnieuw. {{ error }}"
@@ -351,7 +356,7 @@
                     "FORCE_THREE_PHASE": "3-fase",
                     "HYSTERESIS": "Minimale omschakeltijd van het laadstation actief",
                     "HYSTERESIS_INFO": "Om laadonderbrekingen als gevolg van te vaak starten/pauzeren van het laadproces te voorkomen, wordt de huidige laadmodus nog enkele minuten voortgezet.",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus tijdelijk niet te gebruiken en in plaats daarvan de modus „{{ automaticMode }}“ met „{{ minChargingOption }}“ te activeren. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Bij verbindingsproblemen tussen uw KEBA P40 wallbox en {{ edgeShortName }} adviseren KEBA en {{ edgeLongName }} de firmware van uw wallbox bij te werken naar firmwareversie 1.5.4. De betreffende firmware ontvangt u via uw KEBA-account.",
                     "MAX_ENERGY_RESTRICTION": "Beperk de maximale energie per lading",
                     "MINIMUM": "PV-overschot met gegarandeerde lading",
                     "NOT_AUTHORIZED": "Geen bevoegdheid",
@@ -369,7 +374,7 @@
                             "STORAGE": "Opslagruimte"
                         },
                         "INFO": "In deze modus wordt de belasting van de auto aangepast aan de huidige productie en het huidige verbruik.",
-                        "MIN_CHARGE_POWER": "Loading rate",
+                        "MIN_CHARGE_POWER": "Laadsnelheid",
                         "MIN_CHARGING": "Minimale vergoeding betalen",
                         "MIN_INFO": "Als u wilt voorkomen dat de auto s nachts niet oplaadt, kunt u een minimale lading instellen.",
                         "NAME": "Geoptimaliseerd laden",
@@ -393,7 +398,7 @@
                 },
                 "EVSE": {
                     "CHARGE_MODE": "Basismodus",
-                    "KEBA_WARNING": "Let op: Bij het gebruik van deze modus kunnen er momenteel problemen optreden in combinatie met de KEBA P40. Wij adviseren daarom deze modus voorlopig niet te gebruiken en in plaats daarvan tijdelijk de modus „{{ minimumMode }}“ of „{{ forceChargeMode }}“ te gebruiken. KEBA heeft firmwareversie 1.5.4 uitgebracht, die het probleem mogelijk oplost. Deze versie wordt momenteel nauwlettend gevolgd. <a class=\"ion-link\" href={{link}} target=\"_blank\">Meer informatie</a>",
+                    "KEBA_WARNING": "Bij verbindingsproblemen tussen uw KEBA P40 wallbox en {{ edgeShortName }} adviseren KEBA en {{ edgeLongName }} de firmware van uw wallbox bij te werken naar firmwareversie 1.5.4. De betreffende firmware ontvangt u via uw KEBA-account.",
                     "SCHEDULE": {
                         "ADD_TASK": "Taak toevoegen",
                         "SCHEDULE": "Tijdschema"
@@ -427,7 +432,7 @@
                     "MAXIMUM_CHARGE": "Maximale lading",
                     "MAXIMUM_GRIDSELL_WITH_CHARGE": "Maximale netvoeding door middel van acculading",
                     "MAXIMUM_GRID_FEED_IN": "Maximaal toegestane teruglevering",
-                    "MEDIUM": "Medium",
+                    "MEDIUM": "Gemiddeld",
                     "MINIMUM_CHARGE": "Minimale lading",
                     "RISK_DESCRIPTION": {
                         "HIGH": {
@@ -609,6 +614,7 @@
                         "DELAY_DISCHARGE": "Lossen vertragen",
                         "DISCHARGE_CONSUMPTION": "Lossen naar verbruik",
                         "DISCHARGE_GRID": "Lossen naar het net",
+                        "FUSE_PROTECTION": "Zekeringbeveiliging",
                         "LIMIT_CHARGE": "Laden beperken",
                         "PEAK_SHAVING": "Piekbelasting afsnijden"
                     }
@@ -674,7 +680,7 @@
     },
     "GENERAL": {
         "ACTIVE": "Actief",
-        "ACTUAL_POWER": "e-car Laad vermogen",
+        "ACTUAL_POWER": "Laadvermogen elektrisch voertuig",
         "ADDRESS": {
             "CITY": "Plaats",
             "COUNTRY": "Land",
@@ -799,6 +805,7 @@
         "SEARCH": "Zoeken",
         "SELF_CONSUMPTION": "Eigen consumptie",
         "SOC": "Laadstatus",
+        "SO_FAR": "Tot nu toe",
         "STATE": "Staat",
         "STATE_MACHINE": {
             "ERROR": "Fout",
@@ -809,6 +816,7 @@
             "UNDEFINED": "Onbekend"
         },
         "STATUS": "Status",
+        "STILL_EXPECTED": "nog verwacht",
         "STORAGE_SYSTEM": "Batterij",
         "SUFFIX": {
             "HOUR": "uur"
@@ -834,6 +842,8 @@
         },
         "TIME_SCHEDULE": "Tijdschema",
         "TO": "Tot",
+        "TODAY": "Vandaag",
+        "TOMORROW": "Morgen",
         "TOTAL": "totale verbruik",
         "TOTAL_CHARGE": "Totale lading",
         "TOTAL_DISCHARGE": "Totaal gelost",
@@ -1083,25 +1093,31 @@
             "UPDATE_PROGRESS": "Update wordt uitgevoerd.",
             "UPDATE_SEARCH": "Zoeken naar updates...",
             "UPDATE_TIME": "(Dit kan tot {{minutes}} minuten duren)",
-            "WARNING": "Na de systeemupdate wordt de software opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
+            "WARNING": "Na de systeemupdate wordt {{system}} opnieuw opgestart. Gedurende deze tijd worden geen gegevens vastgelegd en geen componenten bestuurd. Zorg ervoor dat het volledige systeem zich in een veilige staat bevindt."
         }
     },
     "STORAGE": {
         "ESS_SINGLE": {
             "MODES": {
-                "BALANCING": "Self-consumption optimization",
-                "CHARGE_FROM_GRID": "Charging from the grid",
-                "DELAY_CHARGE": "Delayed charging",
-                "DELAY_DISCHARGE": "Delayed discharging",
-                "DISCHARGE_CONSUMPTION": "Discharging for self-consumption",
-                "DISCHARGE_TO_GRID": "Discharging to the grid",
-                "EMERGENCY_CAPACITY_RESERVE": "Emergency capacity reserve",
-                "GRID_BUY_LIMIT": "Peak shaving",
-                "GRID_SELL_LIMIT": "Avoid feed-in limit",
-                "LIMIT_CHARGE": "Grid-optimized charging",
-                "UNDEFINED": "Unknown mode",
-                "ZERO": "No charging or discharging"
+                "BALANCING": "Optimalisatie van eigen verbruik",
+                "CHARGE_FROM_GRID": "Laden vanuit het net",
+                "DELAY_CHARGE": "Vertraagd laden",
+                "DELAY_DISCHARGE": "Vertraagd ontladen",
+                "DISCHARGE_CONSUMPTION": "Ontladen voor eigen verbruik",
+                "DISCHARGE_TO_GRID": "Ontladen naar het net",
+                "EMERGENCY_CAPACITY_RESERVE": "Noodcapaciteitsreserve",
+                "FORCE_CHARGE": "Handmatig laden",
+                "FORCE_DISCHARGE": "Handmatig ontladen",
+                "FUSE_PROTECTION": "Zekeringbeveiliging",
+                "GRID_BUY_LIMIT": "Piekbelasting afsnijden",
+                "GRID_SELL_LIMIT": "Terugleverlimiet vermijden",
+                "LIMIT_CHARGE": "Netgeoptimaliseerde lading",
+                "UNDEFINED": "Onbekende modus",
+                "ZERO": "Geen lading of ontlading"
             }
+        },
+        "FIX_ACTIVE_POWER": {
+            "TITLE": "Eenmalige lading/ontlading"
         }
     }
 }

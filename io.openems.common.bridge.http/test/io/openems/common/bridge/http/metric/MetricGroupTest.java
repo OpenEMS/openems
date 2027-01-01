@@ -7,7 +7,7 @@ import java.time.Duration;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-public class MetricGroupTest {
+class MetricGroupTest {
 
 	private static final long DEFAULT_REQUEST_COUNT = 25;
 	private static final long DEFAULT_REQUEST_FINISHED_COUNT = 20;

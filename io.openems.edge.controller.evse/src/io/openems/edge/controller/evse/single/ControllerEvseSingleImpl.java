@@ -40,7 +40,6 @@ import io.openems.edge.common.jsonapi.ComponentJsonApi;
 import io.openems.edge.common.jsonapi.EdgeGuards;
 import io.openems.edge.common.jsonapi.JSCalendarApi;
 import io.openems.edge.common.jsonapi.JsonApiBuilder;
-import io.openems.edge.common.userevent.ScheduledUserEvent;
 import io.openems.edge.common.userevent.StoredUserEvent;
 import io.openems.edge.controller.api.Controller;
 import io.openems.edge.controller.evse.single.Types.History;
@@ -284,11 +283,11 @@ public class ControllerEvseSingleImpl extends AbstractOpenemsComponent
 		final var eventsByTimeRange = schedule.getEventsByTimeRange();
 
 		var oneTasks = new ArrayList<JSCalendar.Tasks.OneTask<OneTasksEvseApiPayload>>(eventsByTimeRange.size());
-		final var taskMapping = new HashMap<ScheduledUserEvent<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext>, JSCalendar.Task<OneTasksEvseApiPayload>>();
+		final var taskMapping = new HashMap<EvseUserEvent, JSCalendar.Task<OneTasksEvseApiPayload>>();
 
 		for (var eventTimeRange : eventsByTimeRange) {
 			final var mockedTask = taskMapping.computeIfAbsent(eventTimeRange.event(), event -> {
-				final var payload = ((EvseUserEvent) event).createOneTasksEvseApiPayload();
+				final var payload = event.createOneTasksEvseApiPayload();
 
 				return new JSCalendar.Task<>(//
 						event.getKey().storedEventId(), //

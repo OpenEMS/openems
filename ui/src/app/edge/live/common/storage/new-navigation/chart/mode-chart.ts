@@ -74,8 +74,20 @@ export class ModeChartComponent extends ScheduleModeChartComponent {
                           matches: (value) => value === EssMode.GridBuyLimit,
                       },
                       {
+                          ...singleModeDefinitions[EssMode.FuseProtection],
+                          matches: (value) => value === EssMode.FuseProtection,
+                      },
+                      {
                           ...singleModeDefinitions[EssMode.EmergencyCapacityReserve],
                           matches: (value) => value === EssMode.EmergencyCapacityReserve,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.ForceCharge],
+                          matches: (value) => value === EssMode.ForceCharge,
+                      },
+                      {
+                          ...singleModeDefinitions[EssMode.ForceDischarge],
+                          matches: (value) => value === EssMode.ForceDischarge,
                       },
                   ]
                 : [
@@ -103,6 +115,11 @@ export class ModeChartComponent extends ScheduleModeChartComponent {
                           color: ChartConstants.Colors.ESS_MODE_GRID_BUY_LIMIT,
                           label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.PEAK_SHAVING"),
                           matches: (value) => value === TimeOfUseTariffUtils.State.PeakShaving,
+                      },
+                      {
+                          color: ChartConstants.Colors.ESS_MODE_FUSE_PROTECTION,
+                          label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.FUSE_PROTECTION"),
+                          matches: (value) => value === TimeOfUseTariffUtils.State.FuseProtection,
                       },
                       {
                           color: ChartConstants.Colors.ESS_MODE_DELAY_CHARGE,

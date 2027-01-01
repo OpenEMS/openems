@@ -12,10 +12,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.system.fenecon.masterbox2v0.enums.GridState;
 import io.openems.edge.system.fenecon.masterbox2v0.enums.StateEnergyMeter;
 
-public class MasterBox2v0ImplTest {
+class MasterBox2v0ImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MasterBox2v0Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -37,9 +37,9 @@ public class MasterBox2v0ImplTest {
 						.withRegisters(304, 0x0c80) //
 						.withRegisters(305, 0x0c80) //
 						.withRegisters(306, 0x0c80) //
-						.withRegisters(307, 0x0280) //
-						.withRegisters(308, 0x0280) //
-						.withRegisters(309, 0x0280) //
+						.withRegisters(307, 0xEDC8) // implausible field value: 60872 W
+						.withRegisters(308, 0x0E60) // upper limit: 3680 W
+						.withRegisters(309, 0x0E61) // above upper limit: 3681 W
 						.withRegisters(313, 0x0001, 0x86A0) //
 						.withRegisters(315, 0x0000)) //
 				.activate(MyConfig.create() //
@@ -81,9 +81,9 @@ public class MasterBox2v0ImplTest {
 						.output(MasterBox2v0.ChannelId.CURRENT_L1_ENERGYMETER, 32000) //
 						.output(MasterBox2v0.ChannelId.CURRENT_L2_ENERGYMETER, 32000) //
 						.output(MasterBox2v0.ChannelId.CURRENT_L3_ENERGYMETER, 32000) //
-						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L1_ENERGYMETER, 640) //
-						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L2_ENERGYMETER, 640) //
-						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L3_ENERGYMETER, 640) //
+						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L1_ENERGYMETER, null) //
+						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L2_ENERGYMETER, 3680) //
+						.output(MasterBox2v0.ChannelId.ACTIVE_POWER_L3_ENERGYMETER, null) //
 						.output(MasterBox2v0.ChannelId.TIME_STAMP_ENERGYMETER, null) //
 						.output(MasterBox2v0.ChannelId.STATUS_ENERGYMETER, StateEnergyMeter.UNDEFINED) //
 						.output(MasterBox2v0.ChannelId.DEBUG_ANALOG_OUT_VOLTAGE, 500) //

@@ -37,7 +37,7 @@ import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChan
 import io.openems.edge.phoenixcontact.plcnext.common.mapper.PlcNextGdsDataToChannelMapperImpl;
 import io.openems.edge.phoenixcontact.plcnext.common.utils.PlcNextUrlStringHelper;
 
-public class PlcNextLoadCircuitImplTest {
+class PlcNextLoadCircuitImplTest {
 
 	private static final String COMPONENT_ID = "loadCircuit0";
 	private static final String SESSION_ID = "1234567890";
@@ -65,7 +65,7 @@ public class PlcNextLoadCircuitImplTest {
 	private String accessToken;
 
 	@BeforeEach
-	public void setupBefore() throws Exception {
+	void setupBefore() throws Exception {
 		this.myConfig = MyConfig.create() //
 				.setId(COMPONENT_ID) //
 				.build();
@@ -129,7 +129,7 @@ public class PlcNextLoadCircuitImplTest {
 	}
 
 	@Test
-	public void testRunModuleSuccessfully() throws Exception {
+	void testRunModuleSuccessfully() throws Exception {
 		// prep
 		var variables = new JsonArray();
 

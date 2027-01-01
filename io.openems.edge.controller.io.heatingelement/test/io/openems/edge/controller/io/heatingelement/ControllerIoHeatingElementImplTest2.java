@@ -12,7 +12,7 @@ import static java.time.temporal.ChronoUnit.MINUTES;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.edge.common.sum.DummySum;
@@ -25,10 +25,10 @@ import io.openems.edge.controller.io.heatingelement.enums.WorkMode;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoHeatingElementImplTest2 {
+class ControllerIoHeatingElementImplTest2 {
 
 	@Test
-	public void minimumTime_lowerLevel_test() throws Exception {
+	void minimumTime_lowerLevel_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 		new ControllerTest(new ControllerIoHeatingElementImpl()) //
@@ -71,7 +71,7 @@ public class ControllerIoHeatingElementImplTest2 {
 	}
 
 	@Test
-	public void minimumTime_sameLevel_test() throws Exception {
+	void minimumTime_sameLevel_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 		new ControllerTest(new ControllerIoHeatingElementImpl()) //
@@ -120,7 +120,7 @@ public class ControllerIoHeatingElementImplTest2 {
 	}
 
 	@Test
-	public void minimumTime_inForceMode_test() throws Exception {
+	void minimumTime_inForceMode_test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577890260) /* starts at 1. January 2020 14:51:00 */,
 				ZoneOffset.UTC);
 		new ControllerTest(new ControllerIoHeatingElementImpl()) //

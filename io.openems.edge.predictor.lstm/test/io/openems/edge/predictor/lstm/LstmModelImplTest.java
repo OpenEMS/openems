@@ -5,7 +5,7 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.common.types.ChannelAddress;
@@ -14,7 +14,7 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.predictor.api.prediction.LogVerbosity;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class LstmModelImplTest {
+class LstmModelImplTest {
 
 	private static final String TIMEDATA_ID = "timedata0";
 	private static final String PREDICTOR_ID = "predictor0";
@@ -22,7 +22,7 @@ public class LstmModelImplTest {
 	private static final ChannelAddress METER1_ACTIVE_POWER = new ChannelAddress("meter1", "ActivePower");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 

@@ -72,7 +72,7 @@ where the corresponding folder `nature.d` is basically empty. (It only contains 
 
 1. Build-Time Generation (in `build.gradle` lines 393-503)
 +
-The `copyBundleReadmes` Gradle task runs during the documentation build process and:
+The `copyBundleDocs` Gradle task runs during the documentation build process and:
 +
 --
 1. Scans all bundles in the project looking for `readme.adoc` files
@@ -118,7 +118,7 @@ This includes all the xref links to the individual bundle documentation files, c
 You can see this in action by running:
 [source,bash]
 ----
-./gradlew copyBundleReadmes
+./gradlew copyBundleDocs
 ----
 
 This will populate all dynamic documentation folders with individual bundle documentation files and generate `_nav.adoc` files with xref links for all categories (nature, controller, scheduler, bridge, deviceService, timedata, backendService).

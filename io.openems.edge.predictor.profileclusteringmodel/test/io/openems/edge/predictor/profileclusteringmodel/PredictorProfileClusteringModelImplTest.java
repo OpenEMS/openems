@@ -1,7 +1,7 @@
 package io.openems.edge.predictor.profileclusteringmodel;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -13,9 +13,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.osgi.service.component.annotations.Component;
 
 import io.openems.common.exceptions.OpenemsException;
@@ -36,15 +36,15 @@ import io.openems.edge.predictor.profileclusteringmodel.prediction.PredictionOrc
 import io.openems.edge.timedata.test.DummyTimedata;
 
 @Component
-@RunWith(MockitoJUnitRunner.class)
-public class PredictorProfileClusteringModelImplTest {
+@ExtendWith(MockitoExtension.class)
+class PredictorProfileClusteringModelImplTest {
 
 	private static final ChannelAddress DUMMY_CHANNEL_ADDRESS = new ChannelAddress(//
 			"_sum", "DummyChannel");
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testCreateNewPrediction_ShouldReturnValidPrediction() throws OpenemsException, Exception {
+	void testCreateNewPrediction_ShouldReturnValidPrediction() throws OpenemsException, Exception {
 		var clock = Clock.fixed(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
 				ZoneOffset.UTC);
@@ -89,7 +89,7 @@ public class PredictorProfileClusteringModelImplTest {
 	}
 
 	@Test
-	public void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenNoModelAvailable() throws Exception {
+	void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenNoModelAvailable() throws Exception {
 		var clock = Clock.fixed(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
 				ZoneOffset.UTC);
@@ -107,7 +107,7 @@ public class PredictorProfileClusteringModelImplTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenModelTooOld() throws Exception {
+	void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenModelTooOld() throws Exception {
 		var clock = new TimeLeapClock(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
 				ZoneOffset.UTC);
@@ -133,7 +133,7 @@ public class PredictorProfileClusteringModelImplTest {
 
 	@SuppressWarnings("unchecked")
 	@Test
-	public void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenPredictionFails() throws Exception {
+	void testCreateNewPrediction_ShouldReturnEmptyPrediction_WhenPredictionFails() throws Exception {
 		var clock = Clock.fixed(//
 				Instant.parse("2025-07-17T15:45:00Z"), //
 				ZoneOffset.UTC);

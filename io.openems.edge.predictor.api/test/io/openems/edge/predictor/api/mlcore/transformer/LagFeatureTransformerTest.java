@@ -1,19 +1,19 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 
-public class LagFeatureTransformerTest {
+class LagFeatureTransformerTest {
 
 	@Test
-	public void testTransformDataFrame_ShouldAddLaggedFeatureColumn() {
+	void testTransformDataFrame_ShouldAddLaggedFeatureColumn() {
 		var dataframe = new DataFrame<>(//
 				List.of(0, 1, 2, 3), //
 				List.of("column1"), //

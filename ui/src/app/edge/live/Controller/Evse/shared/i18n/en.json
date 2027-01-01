@@ -75,7 +75,10 @@
             "VALIDATION_ERROR_6": "End time must be after start time"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energy limit"
+            "ENERGY_LIMIT": "Energy limit",
+            "STORAGE_PRIORITY": "Prioritize storage",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV surplus is preferentially used to charge the storage system rather than the vehicle. This applies to surplus charging in the base modes PV Surplus and PV Surplus with guaranteed charge. The guaranteed charge is maintained.",
+            "STORAGE_PRIORITY_SHARED": "This setting applies to all installed charging points."
         }
     }
 }

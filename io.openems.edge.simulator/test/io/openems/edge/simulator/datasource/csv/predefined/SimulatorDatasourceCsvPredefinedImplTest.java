@@ -7,7 +7,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.simulator.CsvFormat;
 
-public class SimulatorDatasourceCsvPredefinedImplTest {
+class SimulatorDatasourceCsvPredefinedImplTest {
 
 	@Test
 	void test() throws Exception {

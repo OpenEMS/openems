@@ -37,14 +37,14 @@ import io.openems.edge.core.host.Routes;
 import io.openems.edge.core.host.jsonrpc.SetNetworkConfig;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ComponentUtilImplTest {
+class ComponentUtilImplTest {
 
 	private DummyConfigurationAdmin cm;
 	private DummyPseudoComponentManager componentManager;
 	private ComponentUtil componentUtil;
 
 	@BeforeEach
-	public void before() throws Exception {
+	void before() throws Exception {
 		this.componentManager = new DummyPseudoComponentManager();
 		this.cm = new DummyConfigurationAdmin();
 		this.componentUtil = new ComponentUtilImpl(this.componentManager);
@@ -182,20 +182,20 @@ public class ComponentUtilImplTest {
 	}
 
 	@Test
-	public void testGetAllRelayInfos() {
+	void testGetAllRelayInfos() {
 		assertEquals(1, this.componentUtil.getAllRelayInfos().size());
 		assertEquals(10, this.componentUtil.getAllRelayInfos().getFirst().channels().size());
 	}
 
 	@Test
-	public void testGetAllRelayInfosWithExistingComponent() {
+	void testGetAllRelayInfosWithExistingComponent() {
 		this.createTestComponent("io0/InputOutput1");
 		assertEquals(1, this.componentUtil.getAllRelayInfos().size());
 		assertEquals(10, this.componentUtil.getAllRelayInfos().getFirst().channels().size());
 	}
 
 	@Test
-	public void testGetPreferredRelays() {
+	void testGetPreferredRelays() {
 		final var result = this.componentUtil.getPreferredRelays(this.componentUtil.getAllRelayInfos(), 2,
 				List.of(PreferredRelay.of(10, new int[] { 2, 3 })));
 		assertNotNull(result);
@@ -205,7 +205,7 @@ public class ComponentUtilImplTest {
 	}
 
 	@Test
-	public void testGetPreferredRelaysWithExistingComponent() {
+	void testGetPreferredRelaysWithExistingComponent() {
 		this.createTestRelay("io1");
 		this.createTestComponent("io0/InputOutput2", "io0/InputOutput3");
 		final var result = this.componentUtil.getPreferredRelays(this.componentUtil.getAllRelayInfos(), 2,
@@ -217,7 +217,7 @@ public class ComponentUtilImplTest {
 	}
 
 	@Test
-	public void testGetPreferredRelaysWithSpecialConstraints() {
+	void testGetPreferredRelaysWithSpecialConstraints() {
 		final var constraints = new PreferredRelay(t -> t.id().equals("io0"), new int[] { 1, 2 });
 		final var result = this.componentUtil.getPreferredRelays(this.componentUtil.getAllRelayInfos(), 2,
 				List.of(constraints, PreferredRelay.of(10, new int[] { 2, 3 })));
@@ -228,7 +228,7 @@ public class ComponentUtilImplTest {
 	}
 
 	@Test
-	public void testGetPreferredRelaysWithMissingRelayContacts() {
+	void testGetPreferredRelaysWithMissingRelayContacts() {
 		final var relayInfo = new RelayInfo("io0", "alias", 10, List.of(//
 				new RelayContactInfo("io0/InputOutput0", null, 0, emptyList(), emptyList()), //
 				new RelayContactInfo("io0/InputOutput1", null, 1, emptyList(), emptyList()), //
@@ -266,7 +266,7 @@ public class ComponentUtilImplTest {
 	}
 
 	@Test
-	public void updateHosts() throws Exception {
+	void updateHosts() throws Exception {
 		this.componentUtil.updateHosts(DUMMY_ADMIN, List.of(//
 				new InterfaceConfiguration("eth0") //
 		), List.of(//

@@ -28,7 +28,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -36,6 +35,7 @@ import com.google.gson.JsonObject;
 import io.openems.backend.common.alerting.OfflineEdgeAlertingSetting;
 import io.openems.backend.common.alerting.SumStateAlertingSetting;
 import io.openems.backend.common.alerting.UserAlertingSettings;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.metadata.AbstractMetadata;
 import io.openems.backend.common.metadata.Edge;
 import io.openems.backend.common.metadata.EdgeHandler;
@@ -92,7 +92,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 
 	private static Language LANGUAGE = Language.DE;
 
-	private final Logger log = LoggerFactory.getLogger(MetadataFile.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 	private final Map<String, MyEdge> edges = new HashMap<>();
 	private final SimpleEdgeHandler edgeHandler = new SimpleEdgeHandler();
 
@@ -119,7 +119,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 
 	@Deactivate
 	private void deactivate() {
-		this.logInfo(this.log, "Deactivate");
+		this.log.info("Deactivate");
 	}
 
 	@Override
@@ -178,8 +178,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 					sb.append(line);
 				}
 			} catch (IOException e) {
-				this.logWarn(this.log, "Unable to read file [" + this.path + "]: " + e.getMessage());
-				this.log.warn(e.getMessage(), e);
+				this.log.warn("Unable to read file [" + this.path + "]: " + e.getMessage(), e);
 				return;
 			}
 
@@ -203,7 +202,7 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 					));
 				}
 			} catch (OpenemsNamedException e) {
-				this.logWarn(this.log, "Unable to JSON-parse file [" + this.path + "]: " + e.getMessage());
+				this.log.warn("Unable to JSON-parse file [" + this.path + "]: " + e.getMessage());
 				this.log.warn(e.getMessage(), e);
 				return;
 			}
@@ -386,11 +385,10 @@ public class MetadataFile extends AbstractMetadata implements Metadata, EventHan
 
 	@Override
 	public void logGenericSystemLog(GenericSystemLog systemLog) {
-		this.logInfo(this.log,
-				"%s on %s executed %s [%s]".formatted(systemLog.user().getId(), systemLog.edgeId(), systemLog.teaser(),
-						systemLog.getValues().entrySet().stream() //
-								.map(t -> t.getKey() + "=" + t.getValue()) //
-								.collect(joining(", "))));
+		this.log.info("%s on %s executed %s [%s]".formatted(systemLog.user().getId(), systemLog.edgeId(),
+				systemLog.teaser(), systemLog.getValues().entrySet().stream() //
+						.map(t -> t.getKey() + "=" + t.getValue()) //
+						.collect(joining(", "))));
 	}
 
 	@Override

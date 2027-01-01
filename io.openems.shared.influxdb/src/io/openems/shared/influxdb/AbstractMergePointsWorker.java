@@ -9,12 +9,12 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.influxdb.client.write.Point;
 import com.influxdb.client.write.WriteParameters;
 import com.influxdb.exceptions.BadRequestException;
 
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.worker.AbstractImmediateWorker;
 
 public abstract class AbstractMergePointsWorker<T> extends AbstractImmediateWorker implements MergePointsWorker {
@@ -23,7 +23,7 @@ public abstract class AbstractMergePointsWorker<T> extends AbstractImmediateWork
 	private static final int MAX_AGGREGATE_WAIT = 10; // [s]
 	private static final int POINTS_QUEUE_SIZE = 1_000_000;
 
-	private final Logger log = LoggerFactory.getLogger(MergePointsWorker.class);
+	private final Logger log;
 
 	private final String name;
 	protected final InfluxConnector parent;
@@ -35,6 +35,7 @@ public abstract class AbstractMergePointsWorker<T> extends AbstractImmediateWork
 	public AbstractMergePointsWorker(InfluxConnector parent, String name, WriteParameters writeParameters,
 			Consumer<BadRequestException> onWriteError) {
 		this.parent = parent;
+		this.log = new ContextLogger(MergePointsWorker.class, parent.componentId);
 		this.name = name;
 		this.writeParameters = writeParameters;
 		this.onWriteError = onWriteError;

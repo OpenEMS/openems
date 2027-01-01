@@ -4,7 +4,7 @@ import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.common.currency.Currency.EUR;
 import static io.openems.edge.timeofusetariff.ews.Data.JSON_DATA;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.api.HttpResponse;
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
@@ -15,10 +15,10 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.common.test.DummyMeta;
 
-public class TimeOfUseTariffEwsImplTest {
+class TimeOfUseTariffEwsImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		final var dummyMeta = new DummyMeta() //
 				.withCurrency(EUR);

@@ -51,6 +51,7 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
         const barLimitCharge = Array(size).fill(null);
         const barAvoidGridSellLimit = Array(size).fill(null);
         const barDischargeConsumption = Array(size).fill(null);
+        const barFuseProtection = Array(size).fill(null);
 
         for (let index = 0; index < size; index++) {
             const quarterlyPrice = TimeOfUseTariffUtils.formatPrice(prices[index]);
@@ -82,6 +83,10 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
                         break;
                     case TimeOfUseTariffUtils.State.DischargeConsumption:
                         barDischargeConsumption[index] = quarterlyPrice;
+                        break;
+                    case TimeOfUseTariffUtils.State.FuseProtection:
+                        barFuseProtection[index] = quarterlyPrice;
+                        break;
                 }
             }
         }
@@ -186,6 +191,19 @@ export namespace Controller_Ess_TimeOfUseTariffUtils {
                 order: 1,
                 backgroundColor: ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
                 borderColor: ChartConstants.Colors.ESS_MODE_DISCHARGE_CONSUMPTION,
+            });
+        }
+
+        // Set dataset for FuseProtection.
+        if (barFuseProtection.some((v) => v !== null)) {
+            datasets.push({
+                type: "bar",
+                label: translate.instant("EDGE.INDEX.WIDGETS.TIME_OF_USE_TARIFF.STATE.FUSE_PROTECTION"),
+                data: barFuseProtection,
+                hidden: false,
+                order: 1,
+                backgroundColor: ChartConstants.Colors.ESS_MODE_FUSE_PROTECTION,
+                borderColor: ChartConstants.Colors.ESS_MODE_FUSE_PROTECTION,
             });
         }
 

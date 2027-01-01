@@ -10,10 +10,10 @@ import io.openems.edge.ess.api.SymmetricEss;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerEssDelayedSellToGridImplTest {
+class ControllerEssDelayedSellToGridImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerEssDelayedSellToGridImpl())//
 				.addReference("meter", new DummyElectricityMeter("meter0")) //
 				.addReference("ess", new DummyManagedSymmetricEss("ess0")) //

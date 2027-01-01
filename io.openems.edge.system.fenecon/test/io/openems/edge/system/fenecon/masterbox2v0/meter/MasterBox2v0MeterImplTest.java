@@ -10,10 +10,10 @@ import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.system.fenecon.masterbox2v0.DummyMasterBox2v0;
 import io.openems.edge.system.fenecon.masterbox2v0.enums.StateEnergyMeter;
 
-public class MasterBox2v0MeterImplTest {
+class MasterBox2v0MeterImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var ioc = new DummyMasterBox2v0("ioc0") //
 				.withVoltageL1EnergyMeter(2000) //
 				.withVoltageL2EnergyMeter(2000) //

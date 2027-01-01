@@ -142,7 +142,7 @@ export class GridSectionComponent extends AbstractSection implements OnInit, OnD
         // Grid-Buy Price with local Currency
         const config = await this.service.getConfig();
         const meta: EdgeConfig.Component = config?.getComponent("_meta");
-        const currency: string = config?.getPropertyFromComponent<string>(meta, "currency");
+        const currency: Currency.Code | null = config?.getPropertyFromComponent<Currency.Code>(meta, "currency");
         const currencyLabel: Currency.Label = Currency.getCurrencyLabelByCurrency(currency);
         const value =
             sum.grid.gridBuyPrice !== null

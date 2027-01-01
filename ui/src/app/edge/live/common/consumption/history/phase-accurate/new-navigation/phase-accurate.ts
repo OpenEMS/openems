@@ -16,6 +16,7 @@ import { Role } from "src/app/shared/type/role";
 export class CommonConsumptionSingleHistoryOverviewComponent extends AbstractHistoryChartOverview {
     protected navigationButtons: NavigationOption[] = [];
     protected componentType: "sum" | "consumptionMeter" | "evcs" | "heat" | null = null;
+    protected headerTitle: string | null = null;
 
     constructor(
         public override service: Service,
@@ -29,6 +30,7 @@ export class CommonConsumptionSingleHistoryOverviewComponent extends AbstractHis
 
     protected override afterIsInitialized() {
         this.componentType = this.getComponentType();
+        this.headerTitle = this.getHeaderTitle();
         this.service.getCurrentEdge().then((edge) => {
             if (!this.component) {
                 return;
@@ -58,6 +60,23 @@ export class CommonConsumptionSingleHistoryOverviewComponent extends AbstractHis
                 },
             ];
         });
+    }
+
+    /**
+     * The page is reused for the history of single components (e.g. controller/evcs/:componentId/history) and for the
+     * phase accurate details of the consumption sum; the details of other components are alias pages without a static
+     * title.
+     *
+     * @returns The translated header title, or null if the page has none
+     */
+    private getHeaderTitle(): string | null {
+        if (this.route.snapshot.routeConfig?.path?.endsWith("/history")) {
+            return this.translate.instant("GENERAL.HISTORY");
+        }
+        if (this.componentType === "sum") {
+            return this.translate.instant("EDGE.HISTORY.PHASE_ACCURATE");
+        }
+        return null;
     }
 
     private getComponentType(): typeof this.componentType {

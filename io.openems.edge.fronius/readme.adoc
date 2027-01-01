@@ -80,6 +80,7 @@ enabled (Boolean): Enable/disable this component; default: true
 readOnly (Boolean): Read-only mode (no power limitation commands sent); default: true
 modbus_id (String): ID of Modbus bridge; default: "modbus0"
 modbusUnitId (Integer): Modbus Unit-ID of the inverter; default: 1
+phase (SingleOrAllPhase): Phase the inverter is connected to (ALL for three-phase inverters, L1/L2/L3 for single-phase inverters); default: ALL
 
 [[_meter_fronius]]
 

@@ -1,19 +1,19 @@
 package io.openems.edge.predictor.lstm.performance;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class PerformanceMatrixTest {
+class PerformanceMatrixTest {
 
 	public static final double delta = 0.0001;
 
 	@Test
-	public void meanAbsoluteErrorTest() {
+	void meanAbsoluteErrorTest() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5, 2.8));
 
@@ -22,14 +22,14 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void meanAbsoluteErrorTestWithException() {
+	void meanAbsoluteErrorTestWithException() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5));
 		assertThrows(IllegalArgumentException.class, () -> PerformanceMatrix.meanAbsoluteError(target, predicted));
 	}
 
 	@Test
-	public void rmsErrorTest() {
+	void rmsErrorTest() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5, 2.8));
 
@@ -39,7 +39,7 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void rmsErrorWithException() {
+	void rmsErrorWithException() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5));
 
@@ -47,7 +47,7 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void meanSquaredErrorTest() {
+	void meanSquaredErrorTest() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5, 2.8));
 
@@ -57,7 +57,7 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void meanSquaredErrorException() {
+	void meanSquaredErrorException() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(2.0, 2.5));
 
@@ -65,7 +65,7 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void accuracyTest() {
+	void accuracyTest() {
 		ArrayList<Double> target = new ArrayList<>(List.of(1.0, 2.0, 3.0));
 		ArrayList<Double> predicted = new ArrayList<>(List.of(1.2, 2.3, 3.2));
 
@@ -75,7 +75,7 @@ public class PerformanceMatrixTest {
 	}
 
 	@Test
-	public void accuracyTestWithEmptyList() {
+	void accuracyTestWithEmptyList() {
 		ArrayList<Double> target = new ArrayList<>();
 		ArrayList<Double> predicted = new ArrayList<>();
 

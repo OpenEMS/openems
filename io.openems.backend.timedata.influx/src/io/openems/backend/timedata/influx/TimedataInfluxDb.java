@@ -18,7 +18,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
@@ -57,7 +56,7 @@ import io.openems.shared.influxdb.InfluxConnector;
 })
 public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements Timedata, EventHandler, DebugLoggable {
 
-	private final Logger log = LoggerFactory.getLogger(TimedataInfluxDb.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 	private final FieldTypeConflictHandler fieldTypeConflictHandler;
 
 	@Reference
@@ -85,7 +84,7 @@ public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements
 		this.timeFilter = TimeFilter.from(config.startDate(), config.endDate());
 		this.channelFilter = ChannelFilter.from(config.blacklistedChannels(), config.blacklistedChannelIds());
 
-		this.logInfo(this.log, "Activate [" //
+		this.log.info("Activate [" //
 				+ "url=" + config.url() + ";"//
 				+ "bucket=" + config.bucket() + ";"//
 				+ "apiKey=" + (config.apiKey() != null ? "ok" : "NOT_SET") + ";"//
@@ -103,7 +102,7 @@ public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements
 
 	@Deactivate
 	private void deactivate() {
-		this.logInfo(this.log, "Deactivate");
+		this.log.info("Deactivate");
 		if (this.influxConnector != null) {
 			this.influxConnector.deactivate();
 		}
@@ -190,7 +189,7 @@ public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements
 		try {
 			influxEdgeId = InfluxConnector.parseNumberFromName(edgeId);
 		} catch (OpenemsException e) {
-			this.logWarn(this.log, "Unable to parse numeric Influx Edge-ID [" + edgeId + "] :" + e.getMessage());
+			this.log.warn("Unable to parse numeric Influx Edge-ID [" + edgeId + "] :" + e.getMessage());
 			return;
 		}
 
@@ -293,7 +292,7 @@ public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements
 
 		if (!element.isJsonPrimitive()) {
 			// Non-Primitives are ignored
-			this.logWarn(this.log, "Ignoring non-primitive Field [" + field + "] Value [" + element + "]");
+			this.log.warn("Ignoring non-primitive Field [" + field + "] Value [" + element + "]");
 			return;
 		}
 
@@ -380,20 +379,10 @@ public class TimedataInfluxDb extends AbstractOpenemsBackendComponent implements
 			// call special handler
 			handler.accept(builder, value);
 		} catch (RuntimeException e) {
-			this.logError(this.log,
+			this.log.error(
 					"Unexpected error in special case field handler for Field [" + field + "] Value [" + value + "]");
 		}
 		return true;
-	}
-
-	@Override
-	protected void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
-	}
-
-	@Override
-	protected void logWarn(Logger log, String message) {
-		super.logWarn(log, message);
 	}
 
 	@Override

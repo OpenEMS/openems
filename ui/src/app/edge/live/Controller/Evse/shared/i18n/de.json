@@ -75,7 +75,10 @@
             "VALIDATION_ERROR_6": "Endzeit muss nach Startzeit liegen"
         },
         "SETTINGS": {
-            "ENERGY_LIMIT": "Energielimit"
+            "ENERGY_LIMIT": "Energielimit",
+            "STORAGE_PRIORITY": "Speicher priorisieren",
+            "STORAGE_PRIORITY_DESCRIPTION": "PV-Überschuss wird bevorzugt zum Laden des Speichers statt des Fahrzeugs verwendet. Dies gilt für die Überschussladung in den Grundmodi PV-Überschuss und PV-Überschuss mit garantierter Beladung. Die garantierte Beladung bleibt erhalten.",
+            "STORAGE_PRIORITY_SHARED": "Diese Einstellung gilt für alle installierten Ladepunkte."
         }
     }
 }

@@ -16,12 +16,12 @@ import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.jsonrpc.AddAppInstance;
 import io.openems.edge.core.appmanager.jsonrpc.DeleteAppInstance;
 
-public class AppPermissionTest {
+class AppPermissionTest {
 
 	private AppManagerTestBundle test;
 
 	@BeforeEach
-	public void beforeEach() throws Exception {
+	void beforeEach() throws Exception {
 		this.test = new AppManagerTestBundle(null, null, _ -> {
 			return List.of(//
 					DummyApp.create() //
@@ -35,7 +35,7 @@ public class AppPermissionTest {
 	}
 
 	@Test
-	public void testDeleteSuccess() throws Exception {
+	void testDeleteSuccess() throws Exception {
 		final var instance = this.createDummyApp();
 
 		this.test.assertInstalledApps(1);
@@ -44,7 +44,7 @@ public class AppPermissionTest {
 	}
 
 	@Test
-	public void testDeleteAccessDenied() throws Exception {
+	void testDeleteAccessDenied() throws Exception {
 		final var instance = this.createDummyApp();
 
 		this.test.assertInstalledApps(1);

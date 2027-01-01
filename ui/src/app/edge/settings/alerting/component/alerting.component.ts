@@ -21,7 +21,7 @@ import { ArrayUtils } from "src/app/shared/utils/array/array.utils";
 import { FormUtils } from "src/app/shared/utils/form/form.utils";
 import { CommonUiModule } from "../../../../shared/common-ui.module";
 import { currentUserRows, otherUserRows } from "../formly/formly-alerting-configs";
-import cz from "../i18n/cz.json";
+import cs from "../i18n/cs.json";
 import de from "../i18n/de.json";
 import en from "../i18n/en.json";
 import es from "../i18n/es.json";
@@ -108,17 +108,7 @@ export class AlertingComponent implements OnDestroy {
         private translate: TranslateService,
         public formBuilder: FormBuilder,
     ) {
-        Language.normalizeAdditionalTranslationFiles({
-            cs: cz,
-            de: de,
-            en: en,
-            es: es,
-            fr: fr,
-            ja: ja,
-            lt: lt,
-            nl: nl,
-            sv: sv,
-        }).then((translations) => {
+        Language.normalizeAdditionalTranslationFiles({ cs, de, en, es, fr, ja, lt, nl, sv }).then((translations) => {
             for (const { lang, translation, shouldMerge } of translations) {
                 translate.setTranslation(lang, translation, shouldMerge);
             }
@@ -211,7 +201,8 @@ export class AlertingComponent implements OnDestroy {
                 " " +
                 (delay == 1 ? this.translate.instant("GENERAL.TIME.DAY") : this.translate.instant("GENERAL.TIME.DAYS"))
             );
-        } else if (delay >= 60) {
+        }
+        if (delay >= 60) {
             delay = delay / 60;
             return (
                 delay +
@@ -220,15 +211,14 @@ export class AlertingComponent implements OnDestroy {
                     ? this.translate.instant("GENERAL.TIME.HOUR")
                     : this.translate.instant("GENERAL.TIME.HOURS"))
             );
-        } else {
-            return (
-                delay +
-                " " +
-                (delay == 1
-                    ? this.translate.instant("GENERAL.TIME.MINUTE")
-                    : this.translate.instant("GENERAL.TIME.MINUTES"))
-            );
         }
+        return (
+            delay +
+            " " +
+            (delay == 1
+                ? this.translate.instant("GENERAL.TIME.MINUTE")
+                : this.translate.instant("GENERAL.TIME.MINUTES"))
+        );
     }
 
     protected setUsersAlertingConfig() {

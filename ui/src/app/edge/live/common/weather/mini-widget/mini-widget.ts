@@ -1,4 +1,4 @@
-import { Component, ChangeDetectionStrategy, inject, computed } from "@angular/core";
+import { Component, ChangeDetectionStrategy, inject, computed, input } from "@angular/core";
 import { PlatFormService } from "src/app/platform.service";
 import { CommonUiModule } from "src/app/shared/common-ui.module";
 import { NavigationService } from "src/app/shared/components/navigation/service/navigation.service";
@@ -68,16 +68,18 @@ import { SharedWeather } from "../shared/shared";
 export class MiniWeatherComponent extends AbstractWeatherWidget {
     protected static readonly SELECTOR = "mini-weather";
 
-    protected readonly platFormService = inject(PlatFormService);
-    protected readonly routeService = inject(RouteService);
+    public readonly compact = input(false);
 
-    protected readonly isSmartPhone = computed(() => {
+    private readonly platFormService = inject(PlatFormService);
+    private readonly routeService = inject(RouteService);
+
+    private readonly isSmartPhone = computed(() => {
         const _currentUrl = this.routeService.currentUrl();
         return this.platFormService.getDevice().isSmartphone() ?? false;
     });
     private readonly navigationService = inject(NavigationService);
 
-    protected async navigateToWeather() {
+    private async navigateToWeather() {
         const edgeConfig = await this.service.getConfig();
         AssertionUtils.assertIsDefined(edgeConfig);
         const weatherComponent = edgeConfig.getFirstComponentByFactoryId("Weather.OpenMeteo");

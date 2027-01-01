@@ -1,15 +1,15 @@
 package io.openems.edge.timedata.api;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class TimerangesTest {
+class TimerangesTest {
 
 	@Test
-	public void testBuffer() {
+	void testBuffer() {
 		final var timeranges = new Timeranges();
 		timeranges.insert(100);
 		final var bufferedTimeranges = timeranges.withBuffer(50, 50);
@@ -26,7 +26,7 @@ public class TimerangesTest {
 	}
 
 	@Test
-	public void testTimerangesGetTimerangeAscending() {
+	void testTimerangesGetTimerangeAscending() {
 		final var timeranges = new Timeranges();
 		timeranges.insert(0L);
 		timeranges.insert(10L);
@@ -49,7 +49,7 @@ public class TimerangesTest {
 	}
 
 	@Test
-	public void testTimerangesMaxDataInTime() {
+	void testTimerangesMaxDataInTime() {
 		final var timeranges = new Timeranges();
 		timeranges.insert(0L);
 		timeranges.insert(100L);
@@ -83,28 +83,28 @@ public class TimerangesTest {
 	}
 
 	@Test
-	public void testTimerangeGetTimespan() {
+	void testTimerangeGetTimespan() {
 		final var timerange = new Timeranges.Timerange(0L);
 		timerange.insert(100L);
 		assertEquals(100L, timerange.getTimespan());
 	}
 
 	@Test
-	public void testTimerangeGetMinTimestamp() {
+	void testTimerangeGetMinTimestamp() {
 		final var timerange = new Timeranges.Timerange(0L);
 		timerange.insert(100L);
 		assertEquals(0L, timerange.getMinTimestamp());
 	}
 
 	@Test
-	public void testTimerangeGetMaxTimestamp() {
+	void testTimerangeGetMaxTimestamp() {
 		final var timerange = new Timeranges.Timerange(0L);
 		timerange.insert(100L);
 		assertEquals(100L, timerange.getMaxTimestamp());
 	}
 
 	@Test
-	public void testTimerangeMaxRange() {
+	void testTimerangeMaxRange() {
 		final var timerange = new Timeranges.Timerange(0L);
 		timerange.insert(100L);
 		timerange.insert(150L);
@@ -124,7 +124,7 @@ public class TimerangesTest {
 	}
 
 	@Test
-	public void testTimerangeCompareTo() {
+	void testTimerangeCompareTo() {
 		final var timerange1 = new Timeranges.Timerange(100L);
 		final var timerange2 = new Timeranges.Timerange(100L);
 		final var timerange3 = new Timeranges.Timerange(101L + Timeranges.MAX_CONCAT_TIME);

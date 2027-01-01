@@ -7,5 +7,4 @@ import io.openems.edge.meter.api.ElectricityMeter;
 
 public interface EvcsGoeModbus extends EvcsGoe, Evcs, ElectricityMeter, OpenemsComponent {
 
-
 }

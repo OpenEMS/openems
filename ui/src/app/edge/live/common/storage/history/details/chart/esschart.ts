@@ -13,6 +13,7 @@ import { ChannelAddress, ChartConstants, EdgeConfig } from "src/app/shared/share
 import { TRequiredBy } from "src/app/shared/type/utility";
 import { AssertionUtils } from "src/app/shared/utils/assertions/assertions.utils";
 import { ChartAxis, HistoryUtils, Utils, YAxisType } from "src/app/shared/utils/utils";
+import { SharedStorage } from "../../../shared/shared";
 
 @Component({
     selector: "oe-common-storage-details-ess-chart",
@@ -72,15 +73,12 @@ export class StorageEssChartComponent extends AbstractHistoryChart {
             },
         ];
 
-        const emergencyReserveComponent: EdgeConfig.Component | null =
-            config
-                .getComponentsByFactory("Controller.Ess.EmergencyCapacityReserve")
-                .filter(
-                    (component) =>
-                        component != null &&
-                        component.isEnabled &&
-                        essComponent.hasPropertyValue("ess.id", essComponent.id),
-                )[0] ?? null;
+        const emergencyReserveComponent: EdgeConfig.Component | null = SharedStorage.findControllerForEss(
+            config,
+            "Controller.Ess.EmergencyCapacityReserve",
+            essComponent.id,
+            true,
+        );
         const isReserveSocEnabled = config.getPropertyFromComponent<boolean>(
             emergencyReserveComponent,
             "isReserveSocEnabled",

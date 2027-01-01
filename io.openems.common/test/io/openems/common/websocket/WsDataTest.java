@@ -1,13 +1,13 @@
 package io.openems.common.websocket;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class WsDataTest {
+class WsDataTest {
 
 	@Test
-	public void test() {
+	void test() {
 		var sut = new WsData(null);
 		assertEquals("", sut.toLogString());
 

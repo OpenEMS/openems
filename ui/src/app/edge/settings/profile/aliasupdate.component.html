@@ -15,22 +15,15 @@
               <ion-card-content>
                 <form [formGroup]="formGroup">
                   <ion-item lines="full" class="noPadding">
-                    <ion-input formControlName="alias" [label]="'GENERAL.CURRENT_NAME' | translate"
-                      label-placement="stacked">
-                    </ion-input>
+                    <ion-input formControlName="alias" [label]="'GENERAL.CURRENT_NAME' | translate" label-placement="stacked"></ion-input>
                   </ion-item>
                 </form>
                 <ion-row class="ion-justify-content-center">
                   <ion-col size="6" class="ion-text-center">
-                    <ion-button expand="full" (click)="updateAlias(formGroup.controls['alias'].value)"
-                      translate>
-                      GENERAL.APPLY
-                    </ion-button>
+                    <ion-button expand="full" (click)="updateAlias(formGroup.controls['alias'].value)">{{ "GENERAL.APPLY" | translate }}</ion-button>
                   </ion-col>
                   <ion-col size="6" class="ion-text-center">
-                    <ion-button expand="full" (click)="updateAlias('')" translate>
-                      GENERAL.RESET
-                    </ion-button>
+                    <ion-button expand="full" (click)="updateAlias('')">{{ "GENERAL.RESET" | translate }}</ion-button>
                   </ion-col>
                 </ion-row>
               </ion-card-content>

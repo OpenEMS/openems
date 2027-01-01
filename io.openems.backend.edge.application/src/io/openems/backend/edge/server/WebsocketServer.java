@@ -1,17 +1,8 @@
 package io.openems.backend.edge.server;
 
-import static io.openems.common.websocket.WebsocketUtils.getAsOptionalString;
-import static io.openems.common.websocket.WebsocketUtils.getAsOptionalUuid;
-
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-import org.java_websocket.WebSocket;
-import org.java_websocket.drafts.Draft;
-import org.java_websocket.exceptions.InvalidDataException;
-import org.java_websocket.framing.CloseFrame;
-import org.java_websocket.handshake.ClientHandshake;
 import org.slf4j.Logger;
 
 import io.openems.backend.edge.application.BackendEdgeServerApp;
@@ -21,46 +12,28 @@ import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponseSuccess;
 import io.openems.common.logger.ContextLogger;
 import io.openems.common.websocket.AbstractWebsocketServer;
-import io.openems.common.websocket.CommonHttpHeader;
 
 public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
+	private final Logger log;
+	private final OnHandshake onHandshake;
 	private final OnOpen onOpen;
 	private final OnRequest onRequest;
 	private final OnNotification onNotification;
 	private final OnError onError;
 	private final OnClose onClose;
-	private final BackendEdgeServerApp app;
-
-	private final Logger log;
 
 	public WebsocketServer(String name, int port, int poolSize, //
 			BackendEdgeServerApp app, //
 			Runnable connectedEdgesChanged) {
 		super(name, port, poolSize);
 		this.log = new ContextLogger(WebsocketServer.class, name);
-		this.app = app;
+		this.onHandshake = new OnHandshake(name, app);
 		this.onOpen = new OnOpen(connectedEdgesChanged);
 		this.onRequest = new OnRequest(name, app);
 		this.onNotification = new OnNotification(name, app);
-		this.onError = new OnError(this::logError);
+		this.onError = new OnError(name);
 		this.onClose = new OnClose(connectedEdgesChanged);
-	}
-
-	@Override
-	protected WsData onHandshake(WebSocket ws, Draft draft, ClientHandshake request) throws InvalidDataException {
-		final var apikey = getAsOptionalString(request, CommonHttpHeader.APIKEY).orElse(null);
-		final var instanceId = getAsOptionalUuid(request, CommonHttpHeader.INSTANCE_ID).map(UUID::toString)
-				.orElse("N/A");
-		final var edgeId = this.app.getCache().authenticateApikey(apikey);
-		if (edgeId == null) {
-			this.log.error("Handshake rejected. Invalid Apikey [InstanceID={}]", instanceId);
-			throw new InvalidDataException(CloseFrame.POLICY_VALIDATION, "Handshake rejected. Invalid Apikey");
-		}
-		this.log.debug("Handshake accepted [InstanceID={}, EdgeID={}]", instanceId, edgeId);
-		final var wsData = this.createWsData(ws);
-		wsData.setEdgeId(edgeId);
-		return wsData;
 	}
 
 	/**
@@ -106,8 +79,8 @@ public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 	}
 
 	@Override
-	protected WsData createWsData(WebSocket ws) {
-		return new WsData(ws);
+	protected OnHandshake getOnHandshake() {
+		return this.onHandshake;
 	}
 
 	@Override
@@ -137,16 +110,16 @@ public final class WebsocketServer extends AbstractWebsocketServer<WsData> {
 
 	@Override
 	protected void logInfo(Logger log, String message) {
-		log.info("[" + this.getName() + "] " + message);
+		this.log.info(message);
 	}
 
 	@Override
 	protected void logWarn(Logger log, String message) {
-		log.warn("[" + this.getName() + "] " + message);
+		this.log.warn(message);
 	}
 
 	@Override
 	protected void logError(Logger log, String message) {
-		log.error("[" + this.getName() + "] " + message);
+		this.log.error(message);
 	}
 }

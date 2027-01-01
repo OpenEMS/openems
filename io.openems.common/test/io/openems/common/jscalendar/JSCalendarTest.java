@@ -19,11 +19,11 @@ import static java.time.DayOfWeek.TUESDAY;
 import static java.time.DayOfWeek.WEDNESDAY;
 import static java.time.temporal.ChronoUnit.MINUTES;
 import static java.util.UUID.randomUUID;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrowsExactly;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -33,7 +33,7 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonArray;
@@ -50,7 +50,7 @@ import io.openems.common.test.TimeLeapClock;
 import io.openems.common.utils.JsonUtils;
 
 //CHECKSTYLE:OFF
-public class JSCalendarTest {
+class JSCalendarTest {
 	// CHECKSTYLE:ON
 
 	private static final JsonSerializer<JSCalendar.Task<StringPayload>> TASK_SERIALIZER = JSCalendar.Task
@@ -83,7 +83,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_fromStringOrEmpty() {
+	void testTasks_fromStringOrEmpty() {
 		var clock = createDummyClock();
 
 		assertEquals(0, Tasks.fromStringOrEmpty(clock, null).numberOfTasks());
@@ -95,7 +95,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testRecurrence_getNextOccurrence() {
+	void testRecurrence_getNextOccurrence() {
 		final var clock = createDummyClock();
 		{
 			final var daily = RecurrenceRule.create() //
@@ -152,7 +152,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testRecurrence_getOccurrencesBetween() {
+	void testRecurrence_getOccurrencesBetween() {
 		final var clock = createDummyClock();
 		final var sut = RecurrenceRule.create() //
 				.setFrequency(WEEKLY) //
@@ -181,7 +181,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTask_getOccurrencesBetween() {
+	void testTask_getOccurrencesBetween() {
 		final var clock = createDummyClock();
 		{
 			final var sut = JSCalendar.Task.<JsonObject>create() //
@@ -244,13 +244,13 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_getActiveOneTask() {
+	void testTasks_getActiveOneTask() {
 		var tasks = JSCalendar.Tasks.empty();
 		assertNull(tasks.getActiveOneTask());
 	}
 
 	@Test
-	public void testTasks_getOneTasksBetween() {
+	void testTasks_getOneTasksBetween() {
 		{
 			var clock = createDummyClock();
 			var tasks = JSCalendar.Tasks.<StringPayload>create(clock) //
@@ -412,7 +412,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_getOneTasksBetween_Monthly() {
+	void testTasks_getOneTasksBetween_Monthly() {
 		var clock = createDummyClock();
 		{
 			var tasks = JSCalendar.Tasks.<Void>create(clock) //
@@ -484,7 +484,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_getOneTasks_monthly_on_nthOfPeriod() {
+	void testTasks_getOneTasks_monthly_on_nthOfPeriod() {
 		var clock = createDummyClock();
 		{
 			// Every third Sunday of the month at 8pm
@@ -645,7 +645,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testParseSingleTask() throws OpenemsNamedException {
+	void testParseSingleTask() throws OpenemsNamedException {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Tasks.fromStringOrEmpty(clock, """
 				[
@@ -661,7 +661,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testDailyParse() {
+	void testDailyParse() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Tasks.fromStringOrEmpty(clock, """
 				[
@@ -680,7 +680,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testMonthlyParse() {
+	void testMonthlyParse() {
 		var clock = createDummyClock();
 		// Every first sunday of the month at 8pm
 		// TODO Implement "interval" to support "every third month" etc.
@@ -705,7 +705,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testJsonDeserializeAndSerialize() {
+	void testJsonDeserializeAndSerialize() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Tasks.fromStringOrEmpty(clock, """
 				[
@@ -754,7 +754,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testFallbackParse() {
+	void testFallbackParse() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Tasks.fromStringOrEmpty(clock, """
 				[
@@ -782,7 +782,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testSingle() {
+	void testSingle() {
 		var sut = JSCalendar.Task.<StringPayload>create() //
 				.setUid(getNilUuid()) //
 				.setStart("2024-06-17T00:00:00") //
@@ -802,7 +802,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testWeekday() {
+	void testWeekday() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Task.<StringPayload>create() //
 				.setUid(getNilUuid()) //
@@ -858,7 +858,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testWeekend() {
+	void testWeekend() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Task.<StringPayload>create() //
 				.setStart("2020-01-02T00:00:00") //
@@ -909,7 +909,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_getOneTasksBetween2() {
+	void testTasks_getOneTasksBetween2() {
 		var clock = new TimeLeapClock(createDummyClock().instant(), ZoneId.of("Europe/Berlin"));
 		var tasks = JSCalendar.Tasks.<JsonObject>create(clock) //
 				.add(t -> t //
@@ -965,7 +965,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testTasks_withXTask() {
+	void testTasks_withXTask() {
 		final var clock = createDummyClock();
 		final var uid0 = randomUUID();
 		final var tasks0 = JSCalendar.Tasks.<StringPayload>create(clock) //
@@ -1009,7 +1009,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testDailyWithUntil() throws OpenemsNamedException {
+	void testDailyWithUntil() throws OpenemsNamedException {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Task.<JsonObject>create()//
 				.setStart("07:00:00") //
@@ -1030,7 +1030,7 @@ public class JSCalendarTest {
 	}
 
 	@Test
-	public void testUntilDateBeforeStart() {
+	void testUntilDateBeforeStart() {
 		var clock = createDummyClock();
 		var sut = JSCalendar.Task.<JsonObject>create() //
 				.setStart("07:00:00") //

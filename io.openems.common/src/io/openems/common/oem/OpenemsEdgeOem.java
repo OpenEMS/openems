@@ -130,14 +130,7 @@ public interface OpenemsEdgeOem {
 		return null;
 	}
 
-	public record OAuthClientRegistration(String clientId, String clientSecret) {
-	}
-
 	public default String getEntsoeToken() {
-		return null;
-	}
-
-	public default OAuthClientRegistration getRabotChargeCredentials() {
 		return null;
 	}
 

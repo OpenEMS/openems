@@ -25,14 +25,14 @@ import io.openems.edge.common.taskmanager.Priority;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class BridgeModbusTcpImplTest {
+class BridgeModbusTcpImplTest {
 
 	private static final int UNIT_ID = 1;
 	private static final int CYCLE_TIME = 100;
 
 	@Disabled
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final ThrowingRunnable<Exception> sleep = () -> Thread.sleep(CYCLE_TIME);
 
 		var port = findRandomOpenPortOnAllLocalInterfaces();

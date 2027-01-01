@@ -156,7 +156,7 @@
                       <oe-modal-line [class]="line.componentCssClass ?? ''" [lineStyle]="line.style" [name]="line.name"></oe-modal-line>
                     }
                     @case ("time-line") {
-                      <oe-time-line [name]="line.name" [controlName]="line.controlName" [formGroup]="form"></oe-time-line>
+                      <oe-time-line [name]="line.name" [lineStyle]="line.style" [minuteValues]="line.minuteValues" [controlName]="line.controlName" [formGroup]="form"></oe-time-line>
                     }
 
                     @case ("date-time-line") {

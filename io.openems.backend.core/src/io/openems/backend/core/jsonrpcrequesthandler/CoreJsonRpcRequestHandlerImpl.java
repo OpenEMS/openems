@@ -20,8 +20,6 @@ import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonPrimitive;
@@ -48,6 +46,7 @@ import io.openems.common.jsonrpc.base.JsonrpcResponseSuccess;
 import io.openems.common.jsonrpc.request.ComponentJsonApiRequest;
 import io.openems.common.jsonrpc.request.EdgeRpcRequest;
 import io.openems.common.jsonrpc.request.SetGridConnScheduleRequest;
+import io.openems.common.logger.ContextLogger;
 import io.openems.common.logger.DebugLoggable;
 import io.openems.common.session.Role;
 import io.openems.common.types.DebugMode;
@@ -62,7 +61,6 @@ public class CoreJsonRpcRequestHandlerImpl extends AbstractOpenemsBackendCompone
 
 	private static final String ID = "coreJsonRpcRequestHandler0";
 
-	private final Logger log = LoggerFactory.getLogger(JsonRpcRequestHandler.class);
 	private final EdgeRpcRequestHandler edgeRpcRequestHandler;
 
 	@Reference(cardinality = ReferenceCardinality.MANDATORY, policy = ReferencePolicy.DYNAMIC)
@@ -146,7 +144,7 @@ public class CoreJsonRpcRequestHandlerImpl extends AbstractOpenemsBackendCompone
 		case SetGridConnScheduleRequest.METHOD //
 			-> this.handleSetGridConnScheduleRequest(user, request.getId(), SetGridConnScheduleRequest.from(request));
 		default -> {
-			this.logWarn(context, "Unhandled Request: " + request);
+			new ContextLogger(JsonRpcRequestHandler.class, context).warn("Unhandled Request: " + request);
 			throw OpenemsError.JSONRPC_UNHANDLED_METHOD.exception(request.getMethod());
 		}
 		};
@@ -236,36 +234,6 @@ public class CoreJsonRpcRequestHandlerImpl extends AbstractOpenemsBackendCompone
 			}
 		});
 		return result;
-	}
-
-	/**
-	 * Log an info message including the Handler name.
-	 *
-	 * @param context the Logger context, i.e. the name of the parent source
-	 * @param message the Info-message
-	 */
-	protected void logInfo(String context, String message) {
-		this.log.info("[" + context + "] " + message);
-	}
-
-	/**
-	 * Log a warn message including the Handler name.
-	 *
-	 * @param context the Logger context, i.e. the name of the parent source
-	 * @param message the Warn-message
-	 */
-	protected void logWarn(String context, String message) {
-		this.log.warn("[" + context + "] " + message);
-	}
-
-	/**
-	 * Log an error message including the Handler name.
-	 *
-	 * @param context the Logger context, i.e. the name of the parent source
-	 * @param message the Error-message
-	 */
-	protected void logError(String context, String message) {
-		this.log.error("[" + context + "] " + message);
 	}
 
 	@Override

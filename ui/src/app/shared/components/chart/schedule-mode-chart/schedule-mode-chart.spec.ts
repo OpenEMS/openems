@@ -1,7 +1,10 @@
-import { reflectComponentType } from "@angular/core";
+import { reflectComponentType, signal } from "@angular/core";
+import { ChartOptions } from "chart.js";
+import Chart from "chart.js/auto";
 import { Theme } from "src/app/edge/history/shared";
 import { ModeChartComponent } from "src/app/edge/live/common/storage/new-navigation/chart/mode-chart";
-import { createForecastPattern } from "./schedule-mode-chart";
+import { ChartAxis } from "src/app/shared/utils/utils";
+import { createForecastPattern, ScheduleModeChartComponent } from "./schedule-mode-chart";
 
 describe("Storage mode chart", () => {
     it("exposes a standalone component definition", () => {
@@ -10,6 +13,50 @@ describe("Storage mode chart", () => {
         expect(component).not.toBeNull();
         expect(component?.isStandalone).toBeTrue();
         expect(component?.selector).toBe("oe-common-storage-mode-chart");
+    });
+
+    it("initializes Chart.js with an explicit left y-axis even when datasets are empty", () => {
+        const options: ChartOptions = {
+            scales: {},
+            plugins: {
+                legend: {},
+                tooltip: {
+                    callbacks: {},
+                },
+            },
+        };
+        const instance = Object.create(ScheduleModeChartComponent.prototype) as {
+            options: ChartOptions;
+            modeChartHeight: ReturnType<typeof signal<number>>;
+            configureScheduleChartOptions: () => void;
+        };
+        instance.options = options;
+        instance.modeChartHeight = signal(0);
+
+        instance.configureScheduleChartOptions();
+
+        expect(options.scales?.[ChartAxis.LEFT]).toEqual(
+            jasmine.objectContaining({
+                position: "left",
+            }),
+        );
+
+        const canvas = document.body.appendChild(document.createElement("canvas"));
+        let chart: Chart | null = null;
+        try {
+            chart = new Chart(canvas, {
+                type: "bar",
+                data: {
+                    labels: [],
+                    datasets: [],
+                },
+                options,
+            });
+            expect(chart.scales[ChartAxis.LEFT].axis).toBe("y");
+        } finally {
+            chart?.destroy();
+            canvas.remove();
+        }
     });
 });
 

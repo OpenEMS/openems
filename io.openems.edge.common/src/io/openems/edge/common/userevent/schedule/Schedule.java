@@ -12,16 +12,15 @@ import io.openems.common.utils.TimeRangeValues;
 import io.openems.common.utils.TimeSpan;
 import io.openems.edge.common.userevent.ScheduledUserEvent;
 
-public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
+public class Schedule<EVENT extends ScheduledUserEvent> {
 	private final TimeSpan timeSpan;
-	private final TimeRangeValues<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> eventsByTime;
-	private final Map<ScheduledUserEvent.Key, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> events;
-	private final ImmutableList<EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>> eventsByTimeRange;
+	private final TimeRangeValues<EVENT> eventsByTime;
+	private final Map<ScheduledUserEvent.Key, EVENT> events;
+	private final ImmutableList<EventTimeRange<EVENT>> eventsByTimeRange;
 	private final Clock clock;
 
-	public Schedule(TimeSpan timeSpan, TimeRangeValues<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> eventsByTime,
-			Map<ScheduledUserEvent.Key, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> events,
-			ImmutableList<EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>> eventsByTimeRange, Clock clock) {
+	public Schedule(TimeSpan timeSpan, TimeRangeValues<EVENT> eventsByTime, Map<ScheduledUserEvent.Key, EVENT> events,
+			ImmutableList<EventTimeRange<EVENT>> eventsByTimeRange, Clock clock) {
 		this.timeSpan = timeSpan;
 		this.eventsByTime = eventsByTime;
 		this.events = events;
@@ -43,7 +42,7 @@ public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 *
 	 * @return the scheduled events
 	 */
-	public Collection<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> getEvents() {
+	public Collection<EVENT> getEvents() {
 		return this.events.values();
 	}
 
@@ -54,7 +53,7 @@ public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 *
 	 * @return the scheduled events with their time ranges
 	 */
-	public Collection<EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>> getEventsByTimeRange() {
+	public Collection<EventTimeRange<EVENT>> getEventsByTimeRange() {
 		return this.eventsByTimeRange;
 	}
 
@@ -64,7 +63,7 @@ public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @param time the time to look up
 	 * @return the event scheduled at that time, or {@code null} if there is none
 	 */
-	public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getEventAtTime(Instant time) {
+	public EVENT getEventAtTime(Instant time) {
 		return this.eventsByTime.getAt(time);
 	}
 
@@ -74,7 +73,7 @@ public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 * @param key the event key to look up
 	 * @return the event with that key, or {@code null} if there is none
 	 */
-	public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getEventByKey(ScheduledUserEvent.Key key) {
+	public EVENT getEventByKey(ScheduledUserEvent.Key key) {
 		return this.events.get(key);
 	}
 
@@ -84,12 +83,12 @@ public class Schedule<RUN_CONTEXT, ESH_CONTEXT> {
 	 *
 	 * @return the currently active event, or {@code null} if there is none
 	 */
-	public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getActiveEvent() {
+	public EVENT getActiveEvent() {
 		return this.getEventAtTime(Instant.now(this.clock));
 	}
 
-	public record EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>(//
-			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event, //
+	public record EventTimeRange<EVENT extends ScheduledUserEvent>(//
+			EVENT event, //
 			ZonedDateTime startDate, //
 			ZonedDateTime endDate) {
 	}

@@ -18,6 +18,7 @@ public enum StateMachine implements OptionsEnum {
 	LIMIT_CHARGE(7, "Limit charge"), //
 	AVOID_GRID_SELL_LIMIT(8, "Avoid grid-sell limit"), //
 	DISCHARGE_CONSUMPTION(9, "Discharge to consumption"), //
+	FUSE_PROTECTION(10, "Fuse protection"), //
 	;
 
 	private final int value;
