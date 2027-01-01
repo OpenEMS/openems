@@ -4,9 +4,6 @@ import io.openems.common.channel.Level;
 import io.openems.common.channel.Unit;
 import io.openems.common.types.OpenemsType;
 import io.openems.edge.common.channel.Doc;
-import io.openems.edge.common.channel.LongReadChannel;
-import io.openems.edge.common.channel.StateChannel;
-import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 
 public interface Cycle extends OpenemsComponent {
@@ -47,74 +44,6 @@ public interface Cycle extends OpenemsComponent {
 		public Doc doc() {
 			return this.doc;
 		}
-	}
-
-	/**
-	 * Gets the Channel for {@link ChannelId#MEASURED_CYCLE_TIME}.
-	 *
-	 * @return the Channel
-	 */
-	public default LongReadChannel getMeasuredCycleTimeChannel() {
-		return this.channel(ChannelId.MEASURED_CYCLE_TIME);
-	}
-
-	/**
-	 * Gets the Measured Cycle Time in [ms]. See
-	 * {@link ChannelId#MEASURED_CYCLE_TIME}.
-	 *
-	 * @return the Channel {@link Value}
-	 */
-	public default Value<Long> getMeasuredCycleTime() {
-		return this.getMeasuredCycleTimeChannel().value();
-	}
-
-	/**
-	 * Internal method to set the 'nextValue' on
-	 * {@link ChannelId#MEASURED_CYCLE_TIME} Channel.
-	 *
-	 * @param value the next value
-	 */
-	public default void _setMeasuredCycleTime(Long value) {
-		this.getMeasuredCycleTimeChannel().setNextValue(value);
-	}
-
-	/**
-	 * Internal method to set the 'nextValue' on
-	 * {@link ChannelId#MEASURED_CYCLE_TIME} Channel.
-	 *
-	 * @param value the next value
-	 */
-	public default void _setMeasuredCycleTime(long value) {
-		this.getMeasuredCycleTimeChannel().setNextValue(value);
-	}
-
-	/**
-	 * Gets the Channel for {@link ChannelId#IGNORE_DISABLED_CONTROLLER}.
-	 *
-	 * @return the Channel
-	 */
-	public default StateChannel getIgnoreDisabledControllerChannel() {
-		return this.channel(ChannelId.IGNORE_DISABLED_CONTROLLER);
-	}
-
-	/**
-	 * Gets the Ignore Disabled Controller Info State. See
-	 * {@link ChannelId#IGNORE_DISABLED_CONTROLLER}.
-	 *
-	 * @return the Channel {@link Value}
-	 */
-	public default Value<Boolean> getIgnoreDisabledController() {
-		return this.getIgnoreDisabledControllerChannel().value();
-	}
-
-	/**
-	 * Internal method to set the 'nextValue' on
-	 * {@link ChannelId#IGNORE_DISABLED_CONTROLLER} Channel.
-	 *
-	 * @param value the next value
-	 */
-	public default void _setIgnoreDisabledController(boolean value) {
-		this.getIgnoreDisabledControllerChannel().setNextValue(value);
 	}
 
 	/**

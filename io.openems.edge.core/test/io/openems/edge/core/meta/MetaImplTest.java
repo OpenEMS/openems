@@ -20,6 +20,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
 import io.openems.common.jscalendar.GetAllTasks;
+import io.openems.common.jscalendar.GetOneTasks;
 import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.jsonrpc.base.JsonrpcResponse;
@@ -71,6 +72,7 @@ class MetaImplTest {
 						.setGridConnectionPointFuseLimit(32) //
 						.setGridFeedInLimitationType(GridFeedInLimitationType.DYNAMIC_LIMITATION) //
 						.setMaximumGridFeedInLimit(12345) //
+						.setInstalledPvPeakPower(120_000) //
 						.setGridBuySoftLimit(buildJsonArray() //
 								.add(buildJsonObject() //
 										.addProperty("@type", "Task") //
@@ -146,7 +148,7 @@ class MetaImplTest {
 			assertEquals(UID_2, ot.parentTask().uid());
 			assertEquals("2020-01-01T10:00Z", ot.start().toString());
 			assertEquals("PT1H", ot.duration().toString());
-			assertEquals(16170, ot.payload().power());
+			assertEquals(19170, ot.payload().power());
 		}
 		{
 			// from 11:00: fallback task
@@ -159,9 +161,10 @@ class MetaImplTest {
 
 		// Validate Hard Limits
 		assertEquals(22170, sut.getGridLimit().gridBuyHardLimit());
-		assertEquals(16170, sut.getGridLimit().gridBuyHardLimitWithBuffer());
+		assertEquals(19170, sut.getGridLimit().gridBuyHardLimitWithBuffer());
 		assertEquals(12345, sut.getGridLimit().gridSellHardLimit());
 		assertEquals(11728, sut.getGridLimit().gridSellHardLimitWithBuffer());
+		assertEquals(120_000, sut.getInstalledPvPeakPower());
 
 		// Test Live Channels
 		test //
@@ -367,7 +370,7 @@ class MetaImplTest {
 	}
 
 	@Test
-	public void testGetEssDischargeToGridLimitBlockedByConfig() throws Exception {
+	void testGetEssDischargeToGridLimitBlockedByConfig() throws Exception {
 		final var cm = new DummyConfigurationAdmin();
 		cm.getOrCreateEmptyConfiguration(ComponentManager.SINGLETON_SERVICE_PID);
 
@@ -455,7 +458,7 @@ class MetaImplTest {
 		// 11:00 - 12:00: fallback to staticGridBuySoftLimit
 		assertEquals(new GridLimit.Power(10000), tasks.next().payload());
 
-		// JSCalendarApi only exposes raw configured schedule tasks
+		// getAllTasks exposes raw configured schedule tasks
 		final var routes = new JsonApiBuilder();
 		sut.buildJsonApiRoutes(routes);
 		final var allCall = new Call<JsonrpcRequest, JsonrpcResponse>(
@@ -467,6 +470,21 @@ class MetaImplTest {
 		assertEquals(2, all.tasks().size());
 		assertEquals(UID_1, all.tasks().get(0).uid());
 		assertEquals(new GridLimit.Power(14000), all.tasks().get(1).payload());
+
+		// getOneTasks exposes assembled effective limits
+		final var oneTasksCall = new Call<JsonrpcRequest, JsonrpcResponse>(
+				new GenericJsonrpcRequest("getOneTasks", GetOneTasks.Request.serializer()
+						.serialize(new GetOneTasks.Request(clock.now(), clock.now().plusHours(12))).getAsJsonObject()));
+		oneTasksCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
+		routes.handle(oneTasksCall);
+		final var oneTasks = GetOneTasks.Response.serializer(GridLimit.Power.serializer()) //
+				.deserialize(oneTasksCall.getResponse().toJsonObject().get("result")) //
+				.oneTasks().iterator();
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(6000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
+		assertEquals(new GridLimit.Power(10000), oneTasks.next().payload());
 
 		test //
 				.next(new TestCase() //
@@ -482,11 +500,11 @@ class MetaImplTest {
 
 	@ParameterizedTest
 	@CsvSource({ //
-			"-1,16170", // no fixed soft limit -> falls back to hardLimitWithBuffer
-			"-1000,16170", // negative -> normalized to no fixed soft limit
+			"-1,19170", // no fixed soft limit -> falls back to hardLimitWithBuffer
+			"-1000,19170", // negative -> normalized to no fixed soft limit
 			"0,0", // zero buy soft limit
 			"10000,10000", // within hardLimitWithBuffer
-			"20000,16170" // capped at hardLimitWithBuffer
+			"20000,19170" // capped at hardLimitWithBuffer
 	})
 	void testStaticGridBuySoftLimitBoundaries(int configuredLimit, int expectedLimit) throws Exception {
 		final var cm = new DummyConfigurationAdmin();
@@ -504,11 +522,24 @@ class MetaImplTest {
 				.addReference("httpBridgeFactory", factory) //
 				.activate(MyConfig.create() //
 						.setCurrency(EUR) //
-						.setGridConnectionPointFuseLimit(32) // HardLimitWithBuffer = 16,170 W
+						.setGridConnectionPointFuseLimit(32) // HardLimitWithBuffer = 19,170 W
 						.setStaticGridBuySoftLimit(configuredLimit) //
 						.build());
 
 		assertEquals(expectedLimit, sut.getGridLimit().activeGridBuySoftLimit());
+
+		final var routes = new JsonApiBuilder();
+		sut.buildJsonApiRoutes(routes);
+		final var oneTasksCall = new Call<JsonrpcRequest, JsonrpcResponse>(
+				new GenericJsonrpcRequest("getOneTasks", GetOneTasks.Request.serializer()
+						.serialize(new GetOneTasks.Request(clock.now(), clock.now().plusHours(1))).getAsJsonObject()));
+		oneTasksCall.put(EdgeKeys.USER_KEY, DUMMY_GUEST);
+		routes.handle(oneTasksCall);
+		final var oneTask = GetOneTasks.Response.serializer(GridLimit.Power.serializer()) //
+				.deserialize(oneTasksCall.getResponse().toJsonObject().get("result")) //
+				.oneTasks().iterator().next();
+		assertEquals(new GridLimit.Power(expectedLimit), oneTask.payload());
+
 		test //
 				.next(new TestCase() //
 						.output(Meta.ChannelId.GRID_BUY_SOFT_LIMIT, expectedLimit)) //

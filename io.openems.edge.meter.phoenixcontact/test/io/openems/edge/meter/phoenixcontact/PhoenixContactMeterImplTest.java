@@ -2,8 +2,8 @@ package io.openems.edge.meter.phoenixcontact;
 
 import static io.openems.common.types.MeterType.PRODUCTION;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
@@ -12,12 +12,12 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 import io.openems.edge.meter.test.InvertTest;
 
-public class PhoenixContactMeterImplTest {
+class PhoenixContactMeterImplTest {
 
 	private ComponentTest test;
 
-	@Before
-	public void setup() throws Exception {
+	@BeforeEach
+	void setup() throws Exception {
 		this.test = new ComponentTest(new PhoenixContactMeterImpl()) //
 				.addReference("cm", new DummyConfigurationAdmin())
 				.addReference("setModbus", new DummyModbusBridge("modbus0")//
@@ -70,7 +70,7 @@ public class PhoenixContactMeterImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //
@@ -87,7 +87,7 @@ public class PhoenixContactMeterImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //

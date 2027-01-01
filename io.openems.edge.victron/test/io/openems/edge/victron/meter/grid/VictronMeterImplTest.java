@@ -13,7 +13,7 @@ import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.ess.test.DummyPower;
 
-public class VictronMeterImplTest {
+class VictronMeterImplTest {
 
 	private static final String METER_ID = "meter0";
 	private static final String MODBUS_ID = "modbus0";
@@ -35,7 +35,7 @@ public class VictronMeterImplTest {
 	private static final ChannelAddress FREQUENCY = new ChannelAddress(METER_ID, "Frequency");
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new VictronMeterImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addReference("power", new DummyPower()) //
@@ -102,13 +102,13 @@ public class VictronMeterImplTest {
 	}
 
 	@Test
-	public void testMeterType() throws Exception {
+	void testMeterType() throws Exception {
 		var meter = new VictronMeterImpl();
 		assertEquals(MeterType.GRID, meter.getMeterType());
 	}
 
 	@Test
-	public void testChannelIds() {
+	void testChannelIds() {
 		var channelIds = VictronMeter.ChannelId.values();
 		assertNotNull(channelIds);
 	}

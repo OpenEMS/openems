@@ -2,20 +2,20 @@ package io.openems.edge.meter.artemes.am2;
 
 import static io.openems.common.types.MeterType.GRID;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterArtemesAM2ImplTest {
+class MeterArtemesAM2ImplTest {
 
 	private ComponentTest basis;
 
-	@Before
-	public void setup() throws Exception {
+	@BeforeEach
+	void setup() throws Exception {
 		this.basis = new ComponentTest(new MeterArtemesAM2Impl()) //
 				.addReference("cm", new DummyConfigurationAdmin()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")//
@@ -83,7 +83,7 @@ public class MeterArtemesAM2ImplTest {
 	}
 
 	@Test
-	public void invertTest() throws Exception {
+	void invertTest() throws Exception {
 		this.basis.activate(//
 				MyConfig.create() //
 						.setId("meter0") //
@@ -95,7 +95,7 @@ public class MeterArtemesAM2ImplTest {
 	}
 
 	@Test
-	public void nonInvertTest() throws Exception {
+	void nonInvertTest() throws Exception {
 		this.basis.activate(//
 				MyConfig.create() //
 						.setId("meter0") //

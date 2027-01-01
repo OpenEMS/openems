@@ -9,6 +9,13 @@ import com.ghgande.j2mod.modbus.msg.ModbusResponse;
 import com.ghgande.j2mod.modbus.net.AbstractModbusListener;
 
 public abstract class CustomRequest extends ModbusRequest {
+
+	protected final BatteryUpdateProtocol protocol;
+
+	protected CustomRequest(BatteryUpdateProtocol protocol) {
+		this.protocol = protocol;
+	}
+
 	@Override
 	public ModbusResponse createResponse(AbstractModbusListener listener) {
 		throw new UnsupportedOperationException();

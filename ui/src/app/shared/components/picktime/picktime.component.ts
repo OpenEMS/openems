@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import { FormGroup, FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { IonicModule } from "@ionic/angular";
 import { v4 as uuidv4 } from "uuid";
 import { CommonUiModule } from "../../common-ui.module";
+import { FormUtils } from "../../utils/form/form.utils";
 
 @Component({
     selector: "oe-time-line",
@@ -13,6 +14,8 @@ import { CommonUiModule } from "../../common-ui.module";
     styles: [
         `
             .datetime-button {
+                justify-content: flex-end;
+
                 &::part(native) {
                     background-color: var(--ion-color-toolbar-primary);
                 }
@@ -23,26 +26,46 @@ import { CommonUiModule } from "../../common-ui.module";
             }
 
             .picker-opts {
-                --background: none;
+                --background: transparent;
+                --wheel-highlight-background: transparent;
+            }
+
+            .button-grid {
+                width: max-content;
+                margin: 0 auto;
+                background: transparent;
             }
         `,
     ],
 })
 export class TimeLineComponent {
-    @Input({ required: true }) public formGroup!: FormGroup;
+    public readonly formGroup = input.required<FormGroup>();
 
-    @Input({ required: true }) public controlName!: string;
+    public readonly controlName = input.required<string>();
 
-    @Input() public name!: string;
+    public readonly name = input<string>("");
 
-    protected readonly spinnerId: string = uuidv4();
+    public readonly lineStyle = input<{ name?: Partial<CSSStyleDeclaration> }>();
 
-    public onTimeChange(value: string | null): void {
-        if (value == null) {
+    public readonly minuteValues = input<string>();
+
+    private readonly spinnerId: string = uuidv4();
+
+    private get controlValue(): string | null {
+        const value = FormUtils.findFormControlSafely(this.formGroup(), this.controlName())?.value;
+        return typeof value === "string" ? value : null;
+    }
+
+    private onTimeChange(value: string | string[] | null | undefined): void {
+        if (typeof value !== "string") {
             return;
         }
 
-        this.formGroup.get(this.controlName)?.setValue(value);
-        this.formGroup.get(this.controlName)?.markAsDirty();
+        const control = FormUtils.findFormControlSafely(this.formGroup(), this.controlName());
+        if (control == null) {
+            return;
+        }
+        control.setValue(value);
+        control.markAsDirty();
     }
 }

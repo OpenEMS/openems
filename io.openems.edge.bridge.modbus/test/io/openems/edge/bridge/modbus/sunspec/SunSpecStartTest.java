@@ -16,10 +16,10 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.AbstractComponentTest;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SunSpecStartTest {
+class SunSpecStartTest {
 
 	@Test
-	public void testDefaultStartBehaviour() throws Exception {
+	void testDefaultStartBehaviour() throws Exception {
 		final var sut = new DummySunSpecComponent(List.of(//
 				SunSpecModelEntry.create(DefaultSunSpecModel.S_1) //
 						.setRequired(true) //
@@ -80,7 +80,7 @@ public class SunSpecStartTest {
 	}
 
 	@Test
-	public void testNotAllRequiredModelsRead() throws Exception {
+	void testNotAllRequiredModelsRead() throws Exception {
 		final var sut = new DummySunSpecComponent(List.of(//
 				SunSpecModelEntry.create(DefaultSunSpecModel.S_1) //
 						.setRequired(true) //
@@ -140,7 +140,7 @@ public class SunSpecStartTest {
 	}
 
 	@Test
-	public void testReinitializeSunSpecChannels() throws Exception {
+	void testReinitializeSunSpecChannels() throws Exception {
 		final var sut = new DummySunSpecComponent(List.of(//
 				SunSpecModelEntry.create(DefaultSunSpecModel.S_1) //
 						.setRequired(true) //
@@ -241,7 +241,7 @@ public class SunSpecStartTest {
 	}
 
 	@Test
-	public void testReinitializeSunSpecChannelsDuplicatedModels() throws Exception {
+	void testReinitializeSunSpecChannelsDuplicatedModels() throws Exception {
 		final var sut = new DummySunSpecComponent(List.of(//
 				SunSpecModelEntry.create(DefaultSunSpecModel.S_1) //
 						.setRequired(true) //

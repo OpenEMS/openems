@@ -10,13 +10,13 @@ import io.openems.edge.bridge.modbus.test.DummyModbusBridge;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.test.InvertTest;
 
-public class MeterSocomecThreephaseImplTest {
+class MeterSocomecThreephaseImplTest {
 
 	private MeterSocomecThreephaseImpl meter;
 	private ComponentTest test;
 
 	@BeforeEach
-	public void setup() throws Exception {
+	void setup() throws Exception {
 		this.meter = new MeterSocomecThreephaseImpl();
 		this.test = new ComponentTest(this.meter) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0")//
@@ -105,7 +105,7 @@ public class MeterSocomecThreephaseImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedCountisE23_E24_E27_E28();
 		this.test.next(InvertTest.testEnergyInvert(false));
@@ -113,7 +113,7 @@ public class MeterSocomecThreephaseImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //
@@ -127,37 +127,37 @@ public class MeterSocomecThreephaseImplTest {
 	}
 
 	@Test
-	public void testCountisE14() throws Exception {
+	void testCountisE14() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedCountisE14();
 	}
 
 	@Test
-	public void testCountisE23_E24_E27_E28() throws Exception {
+	void testCountisE23_E24_E27_E28() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedCountisE23_E24_E27_E28();
 	}
 
 	@Test
-	public void testCountisE34_E44() throws Exception {
+	void testCountisE34_E44() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedCountisE34_E44();
 	}
 
 	@Test
-	public void testDirisA10() throws Exception {
+	void testDirisA10() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedDirisA10();
 	}
 
 	@Test
-	public void testDirisA14() throws Exception {
+	void testDirisA14() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedDirisA14();
 	}
 
 	@Test
-	public void testDirisB30() throws Exception {
+	void testDirisB30() throws Exception {
 		this.activateNonInvert();
 		this.meter.identifiedDirisB30();
 	}
@@ -210,7 +210,7 @@ public class MeterSocomecThreephaseImplTest {
 	}
 
 	@Test
-	public void testCountisE47_E48() throws Exception {
+	void testCountisE47_E48() throws Exception {
 		var test = setupE47_E48(false);
 		final var sut = (MeterSocomecThreephaseImpl) test.sut;
 		sut.identifiedCountisE47_E48();
@@ -219,7 +219,7 @@ public class MeterSocomecThreephaseImplTest {
 	}
 
 	@Test
-	public void testCountisE47_E48Invert() throws Exception {
+	void testCountisE47_E48Invert() throws Exception {
 		var test = setupE47_E48(true);
 		final var sut = (MeterSocomecThreephaseImpl) test.sut;
 		sut.identifiedCountisE47_E48();

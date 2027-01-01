@@ -3,7 +3,7 @@ package io.openems.edge.controller.generic.jsonlogic;
 import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.SET_ACTIVE_POWER_EQUALS;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.SOC;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.sum.DummySum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -11,10 +11,10 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ControllerGenericJsonLogicImplTest {
+class ControllerGenericJsonLogicImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerGenericJsonLogicImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummySum()) //

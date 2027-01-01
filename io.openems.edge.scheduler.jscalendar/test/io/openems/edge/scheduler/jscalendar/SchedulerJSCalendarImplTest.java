@@ -10,15 +10,15 @@ import static java.time.DayOfWeek.THURSDAY;
 import static java.time.DayOfWeek.TUESDAY;
 import static java.time.DayOfWeek.WEDNESDAY;
 import static java.time.temporal.ChronoUnit.MINUTES;
-import static org.junit.Assert.assertArrayEquals;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar;
@@ -31,11 +31,11 @@ import io.openems.edge.scheduler.api.Scheduler;
 import io.openems.edge.scheduler.jscalendar.Utils.Payload;
 
 //CHECKSTYLE:OFF
-public class SchedulerJSCalendarImplTest {
+class SchedulerJSCalendarImplTest {
 	// CHECKSTYLE:ON
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock(); // Starts on a WEDNESDAY
 		final var tasks = JSCalendar.Tasks.<Payload>create(clock) //
 				.add(t -> t //

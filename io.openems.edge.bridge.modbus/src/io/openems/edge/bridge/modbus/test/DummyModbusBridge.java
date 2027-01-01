@@ -16,6 +16,8 @@ import com.ghgande.j2mod.modbus.msg.ModbusRequest;
 import com.ghgande.j2mod.modbus.msg.ModbusResponse;
 import com.ghgande.j2mod.modbus.net.AbstractModbusListener;
 import com.ghgande.j2mod.modbus.procimg.ProcessImage;
+import com.ghgande.j2mod.modbus.procimg.SimpleDigitalIn;
+import com.ghgande.j2mod.modbus.procimg.SimpleDigitalOut;
 import com.ghgande.j2mod.modbus.procimg.SimpleProcessImage;
 import com.ghgande.j2mod.modbus.procimg.SimpleRegister;
 
@@ -188,6 +190,56 @@ public class DummyModbusBridge extends AbstractModbusBridge implements BridgeMod
 			var b = ModbusRecordFloat32.toByteArray(value);
 			this.withRegister(startAddress++, b[0], b[1]);
 			this.withRegister(startAddress++, b[2], b[3]);
+		}
+		return this;
+	}
+
+	/**
+	 * Sets the value of a FC1Coil.
+	 *
+	 * @param address the Coil address
+	 * @param value   the value
+	 * @return myself
+	 */
+	public DummyModbusBridge withCoil(int address, boolean value) {
+		return this.withProcessImage(pi -> pi.addDigitalOut(address, new SimpleDigitalOut(value)));
+	}
+
+	/**
+	 * Sets the values of FC1Coils.
+	 *
+	 * @param startAddress the start Coil address
+	 * @param values       the values
+	 * @return myself
+	 */
+	public DummyModbusBridge withCoils(int startAddress, boolean... values) {
+		for (var value : values) {
+			this.withCoil(startAddress++, value);
+		}
+		return this;
+	}
+
+	/**
+	 * Sets the value of a FC2DiscreteInput.
+	 *
+	 * @param address the Discrete-Input address
+	 * @param value   the value
+	 * @return myself
+	 */
+	public DummyModbusBridge withInput(int address, boolean value) {
+		return this.withProcessImage(pi -> pi.addDigitalIn(address, new SimpleDigitalIn(value)));
+	}
+
+	/**
+	 * Sets the values of FC2DiscreteInputs.
+	 *
+	 * @param startAddress the start Discrete-Input address
+	 * @param values       the values
+	 * @return myself
+	 */
+	public DummyModbusBridge withInputs(int startAddress, boolean... values) {
+		for (var value : values) {
+			this.withInput(startAddress++, value);
 		}
 		return this;
 	}

@@ -1,18 +1,18 @@
 package io.openems.edge.predictor.lstm.train;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import java.util.ArrayList;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.lstm.common.HyperParameters;
 
-public class MakeModelTest {
+class MakeModelTest {
 
 	@Test
-	public void testGenerateInitialWeightMatrixOriginal() {
+	void testGenerateInitialWeightMatrixOriginal() {
 		// Result should be
 		// [
 		// [1.0, 1.0, 1.0],

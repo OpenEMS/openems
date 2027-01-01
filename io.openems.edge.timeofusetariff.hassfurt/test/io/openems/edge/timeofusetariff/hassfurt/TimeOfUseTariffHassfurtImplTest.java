@@ -2,18 +2,18 @@ package io.openems.edge.timeofusetariff.hassfurt;
 
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.edge.timeofusetariff.hassfurt.TimeOfUseTariffHassfurtImpl.parsePrices;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpFactory;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class TimeOfUseTariffHassfurtImplTest {
+class TimeOfUseTariffHassfurtImplTest {
 
 	private static final String STROM_FLEX_PRO_STRING = """
 				{
@@ -187,7 +187,7 @@ public class TimeOfUseTariffHassfurtImplTest {
 			""";
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ComponentTest(new TimeOfUseTariffHassfurtImpl()) //
 				.addReference("httpBridgeFactory",
@@ -202,7 +202,7 @@ public class TimeOfUseTariffHassfurtImplTest {
 	}
 
 	@Test
-	public void nonEmptyStringTest() throws OpenemsNamedException {
+	void nonEmptyStringTest() throws OpenemsNamedException {
 		// Parsing with custom data
 		var prices = parsePrices(STROM_FLEX_STRING, TariffType.STROM_FLEX); //
 
@@ -222,7 +222,7 @@ public class TimeOfUseTariffHassfurtImplTest {
 	}
 
 	@Test
-	public void emptyStringTest() {
+	void emptyStringTest() {
 		assertThrows(OpenemsNamedException.class, () -> {
 			parsePrices("", TariffType.STROM_FLEX);
 		});

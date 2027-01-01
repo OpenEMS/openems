@@ -14,10 +14,10 @@ import io.openems.edge.ess.core.power.EssPowerImpl;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.ess.test.DummyMetaEss;
 
-public class PowerDistributionHandlerV2ConservationIntegrationTest {
+class PowerDistributionHandlerV2ConservationIntegrationTest {
 
 	@Test
-	public void testClusterForcedDischargeRedistributesThroughApplyPower() throws Exception {
+	void testClusterForcedDischargeRedistributesThroughApplyPower() throws Exception {
 		var pa = new AtomicInteger();
 		var pc = new AtomicInteger();
 		var pb = new AtomicInteger();

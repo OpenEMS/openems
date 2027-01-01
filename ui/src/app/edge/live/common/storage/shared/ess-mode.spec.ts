@@ -1,10 +1,12 @@
 import { GetSchedule } from "src/app/shared/components/edge/config-components/energy/getSchedule";
 import { Component, DummyConfig } from "src/app/shared/components/edge/edgeconfig.spec";
+import { NavigationTree } from "src/app/shared/components/navigation/shared";
 import { TestContext, TestingUtils } from "src/app/shared/components/shared/testing/utils.spec";
 import { TimeOfUseTariffUtils, Utils } from "src/app/shared/utils/utils";
 import globalEn from "src/assets/i18n/en.json";
 import { ModeChartComponent } from "../new-navigation/chart/mode-chart";
 import { EssMode, EssModeSource, SharedEssModes } from "./ess-mode";
+import { SharedStorage } from "./shared";
 
 describe("Storage mode translations", () => {
     let testContext: TestContext;
@@ -47,6 +49,10 @@ describe("Storage mode translations", () => {
         expect(legacyLabel(TimeOfUseTariffUtils.State.ChargeGrid)).toBe("Charge from grid");
         expect(getSingleModeLabel(EssMode.DelayCharge)).toBe("Delayed charging");
         expect(legacyLabel(TimeOfUseTariffUtils.State.DelayCharge)).toBe("Delay charge");
+        expect(getSingleModeLabel(EssMode.ForceCharge)).toBe("Manual charging");
+        expect(getSingleModeLabel(EssMode.ForceDischarge)).toBe("Manual discharging");
+        expect(getSingleModeLabel(EssMode.FuseProtection)).toBe("Fuse protection");
+        expect(legacyLabel(TimeOfUseTariffUtils.State.FuseProtection)).toBe("Fuse protection");
     });
 
     it("uses single controller labels in chart when active in beta", () => {
@@ -78,9 +84,89 @@ describe("Storage mode translations", () => {
 
         expect(datasets.map((dataset) => dataset.label)).toEqual(["Charge from grid"]);
     });
+
+    it("includes force charge and force discharge in mode chart with grid charge/discharge colors", () => {
+        const source = SharedEssModes.getSource(config("BETA", true));
+        if (source == null) {
+            throw new Error("Expected an active mode source");
+        }
+
+        const chargeDatasets = ModeChartComponent.getDatasets(
+            schedule(source, EssMode.ForceCharge),
+            source,
+            testContext.translate,
+        );
+        const dischargeDatasets = ModeChartComponent.getDatasets(
+            schedule(source, EssMode.ForceDischarge),
+            source,
+            testContext.translate,
+        );
+        const definitions = SharedEssModes.getModeDefinitions(testContext.translate);
+
+        expect(chargeDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Manual charging", color: definitions[EssMode.ChargeFromGrid100].color },
+        ]);
+        expect(dischargeDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Manual discharging", color: definitions[EssMode.DischargeToGrid].color },
+        ]);
+    });
+
+    it("includes fuse protection in mode chart with fuse protection color", () => {
+        const singleSource = SharedEssModes.getSource(config("BETA", true));
+        const legacySource = SharedEssModes.getSource(config("STABLE", true));
+        if (singleSource == null || legacySource == null) {
+            throw new Error("Expected active mode sources");
+        }
+
+        const singleDatasets = ModeChartComponent.getDatasets(
+            schedule(singleSource, EssMode.FuseProtection),
+            singleSource,
+            testContext.translate,
+        );
+        const legacyDatasets = ModeChartComponent.getDatasets(
+            schedule(legacySource, TimeOfUseTariffUtils.State.FuseProtection),
+            legacySource,
+            testContext.translate,
+        );
+        const definitions = SharedEssModes.getModeDefinitions(testContext.translate);
+
+        expect(singleDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Fuse protection", color: definitions[EssMode.FuseProtection].color },
+        ]);
+        expect(legacyDatasets.map((d) => ({ label: d.label, color: d.color }))).toEqual([
+            { label: "Fuse protection", color: definitions[EssMode.FuseProtection].color },
+        ]);
+    });
+
+    it("shows time-of-use tariff in storage navigation when no single controller is installed", () => {
+        const edgeConfig = config("STABLE", null, true);
+        const storageTree = new NavigationTree(
+            ...SharedStorage.getNavigationTree(DummyConfig.dummyEdge({}), testContext.translate, edgeConfig),
+        );
+
+        expect(storageTree.children.some((child) => child.id === "ctrlTimeOfUse0")).toBeTrue();
+    });
+
+    it("hides time-of-use tariff in storage navigation when disabled", () => {
+        const edgeConfig = config("STABLE", null, false);
+        const storageTree = new NavigationTree(
+            ...SharedStorage.getNavigationTree(DummyConfig.dummyEdge({}), testContext.translate, edgeConfig),
+        );
+
+        expect(storageTree.children.some((child) => child.id === "ctrlTimeOfUse0")).toBeFalse();
+    });
+
+    it("hides time-of-use tariff in storage navigation when single controller is active in beta", () => {
+        const edgeConfig = config("BETA", true, true);
+        const storageTree = new NavigationTree(
+            ...SharedStorage.getNavigationTree(DummyConfig.dummyEdge({}), testContext.translate, edgeConfig),
+        );
+
+        expect(storageTree.children.some((child) => child.id === "ctrlTimeOfUse0")).toBeFalse();
+    });
 });
 
-function config(environment: "BETA" | "STABLE", singleEnabled: boolean | null) {
+function config(environment: "BETA" | "STABLE", singleEnabled: boolean | null, timeOfUseEnabled: boolean = true) {
     const components: Component[] = [
         {
             id: "_meta",
@@ -92,16 +178,13 @@ function config(environment: "BETA" | "STABLE", singleEnabled: boolean | null) {
             id: "ctrlTimeOfUse0",
             alias: "Time of use",
             factory: { id: "Controller.Ess.Time-Of-Use-Tariff", natureIds: [] },
-            properties: { enabled: true },
+            properties: { enabled: timeOfUseEnabled },
         },
     ];
     if (singleEnabled != null) {
-        components.push({
-            id: "ctrlSingle0",
-            alias: "Single",
-            factory: { id: "Ess.Controller.Single", natureIds: [] },
-            properties: { enabled: singleEnabled },
-        });
+        components.push(
+            DummyConfig.Component.ESS_CONTROLLER_SINGLE("ctrlSingle0", "Single", { enabled: singleEnabled }),
+        );
     }
     return DummyConfig.from(...components);
 }

@@ -1,26 +1,26 @@
 package io.openems.backend.metadata.odoo.odoo;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.common.session.Role;
 
-public class OdooUserRoleTest {
+class OdooUserRoleTest {
 
 	@Test
-	public void testGetter() {
+	void testGetter() {
 		var role = OdooUserRole.INSTALLER;
 		assertEquals("installer", role.getOdooRole());
-		assertNotNull("OdooGroups should not be null", role.getOdooGroups());
-		assertNotNull("OdooIds should not be null", role.toOdooIds());
+		assertNotNull(role.getOdooGroups(), "OdooGroups should not be null");
+		assertNotNull(role.toOdooIds(), "OdooIds should not be null");
 	}
 
 	@Test
-	public void testGetRoleFromString() throws OpenemsException {
+	void testGetRoleFromString() throws OpenemsException {
 		assertEquals(OdooUserRole.ADMIN, OdooUserRole.getRole("admin"));
 		assertEquals(OdooUserRole.ADMIN, OdooUserRole.getRole("Admin"));
 
@@ -38,7 +38,7 @@ public class OdooUserRoleTest {
 	}
 
 	@Test
-	public void testGetRoleFromRole() throws OpenemsException {
+	void testGetRoleFromRole() throws OpenemsException {
 		assertEquals(OdooUserRole.ADMIN, OdooUserRole.getRole(Role.ADMIN));
 		assertEquals(OdooUserRole.INSTALLER, OdooUserRole.getRole(Role.INSTALLER));
 		assertEquals(OdooUserRole.OWNER, OdooUserRole.getRole(Role.OWNER));

@@ -38,7 +38,8 @@ public final class OnOpenHandler implements Runnable {
 		try {
 			var error = this.onOpen.apply(this.ws, this.handshake);
 			if (error != null) {
-				this.logWarn.accept(this.log, "Error during OnOpen of " + generateWsDataString(this.ws));
+				this.logWarn.accept(this.log,
+						"Error during OnOpen of " + generateWsDataString(this.ws) + ": " + error.name());
 			}
 
 		} catch (WebsocketNotConnectedException e) {

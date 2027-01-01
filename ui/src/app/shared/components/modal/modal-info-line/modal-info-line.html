@@ -5,7 +5,7 @@
         <ion-icon [color]="icon()?.color ?? 'primary'" [name]="icon()?.name ?? 'information-outline'" [size]="icon()?.size ?? 'small'"> </ion-icon>
       </ion-col>
     }
-    <ion-col [size]="!icon() ? 12 : 11">
+    <ion-col [size]="!icon() ? 12 : 11" class="ion-no-padding">
       @if (html() !== null && html() !== undefined) {
         <div [style]="lineStyle()">
           <span [innerHtml]="html()"></span>

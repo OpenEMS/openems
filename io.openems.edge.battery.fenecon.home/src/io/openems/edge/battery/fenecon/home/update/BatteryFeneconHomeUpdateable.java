@@ -138,6 +138,10 @@ public class BatteryFeneconHomeUpdateable implements Updateable {
 	}
 
 	private void executeUpdateInternal(ProgressHistory progressHistory) throws Exception {
+		if (this.batteryData.isBatteryTypeUnknown()) {
+			throw new Exception("Battery hardware type is unknown. Firmware update is not allowed.");
+		}
+
 		if (!(this.bridgeModbus instanceof BridgeModbusSerial serialBridge)) {
 			throw new Exception("No serial modbus bridge.");
 		}
@@ -157,12 +161,16 @@ public class BatteryFeneconHomeUpdateable implements Updateable {
 		final var updateFileContent = this.downloadUpdateFile(updateParams);
 		progress.setPercentage(2);
 
+		final var batteryType = this.batteryData.getBatteryType();
+		final var protocol = batteryType.updateProtocol;
+		this.log.info("Using update protocol {} for battery type {}", protocol, batteryType);
+
 		serialBridge.stop();
 		try {
 			progress.sleep(15000, 3, 5, "Waiting for modbus bridge to stop");
 
 			try (final var updateHandler = new UpdateHandler(serialBridge.getPortName(), serialBridge.getBaudrate(),
-					this.modbusId, this.log)) {
+					this.modbusId, protocol, this.log)) {
 				this.updateBattery(updateHandler, updateFileContent, updateParams, progress.subProgress(6, 96));
 			}
 
@@ -290,7 +298,7 @@ public class BatteryFeneconHomeUpdateable implements Updateable {
 	}
 
 	private GetUpdateState.UpdateState calculateAvailableUpdatesStatus() {
-		if (!this.batteryData.isBatteryRunning()) {
+		if (!this.batteryData.isBatteryRunning() || this.batteryData.isBatteryTypeUnknown()) {
 			return new GetUpdateState.UpdateState.Unknown();
 		}
 

@@ -4,17 +4,17 @@ import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.ALLOWED_CHAR
 import static io.openems.edge.ess.api.ManagedSymmetricEss.ChannelId.ALLOWED_DISCHARGE_POWER;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.MAX_CELL_VOLTAGE;
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.MIN_CELL_VOLTAGE;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.channel.Channel;
 import io.openems.edge.common.channel.ChannelUtils;
@@ -27,7 +27,7 @@ import io.openems.edge.controller.ess.sohcycle.ControllerEssSohCycleImpl;
 import io.openems.edge.controller.ess.sohcycle.MyConfig;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 
-public class ContextTest {
+class ContextTest {
 
 	private static final String ESS_ID = "ess0";
 	private static final String CONTROLLER_ID = "ctrl0";
@@ -39,8 +39,8 @@ public class ContextTest {
 	private Config config;
 	private Clock clock;
 
-	@Before
-	public void setup() {
+	@BeforeEach
+	void setup() {
 		this.controller = new ControllerEssSohCycleImpl();
 		this.ess = new DummyManagedSymmetricEss(ESS_ID) //
 				.withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //
@@ -54,7 +54,7 @@ public class ContextTest {
 	}
 
 	@Test
-	public void testRefreshMeasurementChargingVoltageRange_Reset() {
+	void testRefreshMeasurementChargingVoltageRange_Reset() {
 		// Arrange
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 		TestUtils.withValue(this.ess, MIN_CELL_VOLTAGE, 3250);
@@ -76,15 +76,16 @@ public class ContextTest {
 	}
 
 	@Test
-	public void testCalculateCellVoltageDelta_AfterRefresh() {
+	void testCalculateCellVoltageDelta_AfterRefresh() {
 		// Test scenario: after at least one refresh call with defined minCellVoltage,
-		// calculateCellVoltageDelta() returns non-null non-negative delta when maxCellVoltage is defined
+		// calculateCellVoltageDelta() returns non-null non-negative delta when
+		// maxCellVoltage is defined
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// Initially, delta should be null (baseline not captured)
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3300);
 		var deltaBefore = context.calculateCellVoltageDelta();
-		assertNull("Delta should be null before refresh", deltaBefore);
+		assertNull(deltaBefore, "Delta should be null before refresh");
 
 		// Refresh baseline from ESS
 		TestUtils.withValue(this.ess, MIN_CELL_VOLTAGE, 3200);
@@ -92,11 +93,11 @@ public class ContextTest {
 
 		// After refresh, delta should be non-null and >= 0
 		var deltaAfter = context.calculateCellVoltageDelta();
-		assertEquals("Delta should be 100 mV after refresh", Integer.valueOf(100), deltaAfter);
+		assertEquals(Integer.valueOf(100), deltaAfter, "Delta should be 100 mV after refresh");
 	}
 
 	@Test
-	public void testCalculateCellVoltageDeltaWithReason_BothValuesPresent() {
+	void testCalculateCellVoltageDeltaWithReason_BothValuesPresent() {
 		// Test: calculateCellVoltageDeltaWithReason uses stored max voltages
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
@@ -109,12 +110,12 @@ public class ContextTest {
 		var result = context.calculateCellVoltageDeltaWithReason();
 
 		// Verify: delta should be 100 mV (3300 - 3200)
-		assertEquals("Delta should be 100 mV", Integer.valueOf(100), result.delta());
-		assertEquals("Error should be NONE", BatteryBalanceError.NONE, result.error());
+		assertEquals(Integer.valueOf(100), result.delta(), "Delta should be 100 mV");
+		assertEquals(BatteryBalanceError.NONE, result.error(), "Error should be NONE");
 	}
 
 	@Test
-	public void testCalculateCellVoltageDeltaWithReason_MissingMaxVoltage() {
+	void testCalculateCellVoltageDeltaWithReason_MissingMaxVoltage() {
 		// Test: when max voltage is not stored, should return MAX_VOLTAGE_UNDEFINED
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
@@ -126,12 +127,13 @@ public class ContextTest {
 		var result = context.calculateCellVoltageDeltaWithReason();
 
 		// Verify: delta should be null with MAX_VOLTAGE_UNDEFINED error
-		assertNull("Delta should be null when max voltage is missing", result.delta());
-		assertEquals("Error should be MAX_VOLTAGE_UNDEFINED", BatteryBalanceError.MAX_VOLTAGE_UNDEFINED, result.error());
+		assertNull(result.delta(), "Delta should be null when max voltage is missing");
+		assertEquals(BatteryBalanceError.MAX_VOLTAGE_UNDEFINED, result.error(),
+				"Error should be MAX_VOLTAGE_UNDEFINED");
 	}
 
 	@Test
-	public void testCalculateCellVoltageDeltaWithReason_MissingMinVoltage() {
+	void testCalculateCellVoltageDeltaWithReason_MissingMinVoltage() {
 		// Test: when min voltage is not stored, should return BASELINE_MIN_MISSING
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
@@ -143,12 +145,12 @@ public class ContextTest {
 		var result = context.calculateCellVoltageDeltaWithReason();
 
 		// Verify: delta should be null with BASELINE_MIN_MISSING error
-		assertNull("Delta should be null when min voltage is missing", result.delta());
-		assertEquals("Error should be BASELINE_MIN_MISSING", BatteryBalanceError.BASELINE_MIN_MISSING, result.error());
+		assertNull(result.delta(), "Delta should be null when min voltage is missing");
+		assertEquals(BatteryBalanceError.BASELINE_MIN_MISSING, result.error(), "Error should be BASELINE_MIN_MISSING");
 	}
 
 	@Test
-	public void testCalculateCellVoltageDeltaWithReason_NegativeDelta() {
+	void testCalculateCellVoltageDeltaWithReason_NegativeDelta() {
 		// Test: when stored max < stored min (unusual scenario)
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
@@ -160,13 +162,14 @@ public class ContextTest {
 		var result = context.calculateCellVoltageDeltaWithReason();
 
 		// Verify: delta should be null with DELTA_NEGATIVE error
-		assertNull("Delta should be null when max < min", result.delta());
-		assertEquals("Error should be DELTA_NEGATIVE", BatteryBalanceError.DELTA_NEGATIVE, result.error());
+		assertNull(result.delta(), "Delta should be null when max < min");
+		assertEquals(BatteryBalanceError.DELTA_NEGATIVE, result.error(), "Error should be DELTA_NEGATIVE");
 	}
 
 	@Test
-	public void testRefreshMeasurementChargingVoltageRange_TracksMaxOfMaxVoltage() {
-		// Test: verify that refreshMeasurementChargingVoltageRange tracks the maximum MAX_CELL_VOLTAGE
+	void testRefreshMeasurementChargingVoltageRange_TracksMaxOfMaxVoltage() {
+		// Test: verify that refreshMeasurementChargingVoltageRange tracks the maximum
+		// MAX_CELL_VOLTAGE
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// First refresh with max voltage 3300
@@ -174,44 +177,48 @@ public class ContextTest {
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3300);
 		context.refreshMeasurementChargingVoltageRange();
 
-		assertEquals("Stored min should be 3200", Integer.valueOf(3200), context.getMeasurementChargingMaxMinVoltage());
-		assertEquals("Stored max should be 3300", Integer.valueOf(3300), context.getMeasurementChargingMaxVoltage());
+		assertEquals(Integer.valueOf(3200), context.getMeasurementChargingMaxMinVoltage(), "Stored min should be 3200");
+		assertEquals(Integer.valueOf(3300), context.getMeasurementChargingMaxVoltage(), "Stored max should be 3300");
 
 		// Second refresh with higher max voltage
 		TestUtils.withValue(this.ess, MIN_CELL_VOLTAGE, 3210);
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3310);
 		context.refreshMeasurementChargingVoltageRange();
 
-		assertEquals("Stored min should be updated to 3210", Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage());
-		assertEquals("Stored max should be updated to 3310", Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage());
+		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(),
+				"Stored min should be updated to 3210");
+		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(),
+				"Stored max should be updated to 3310");
 
 		// Third refresh with lower max voltage (should not update)
 		TestUtils.withValue(this.ess, MIN_CELL_VOLTAGE, 3190);
 		TestUtils.withValue(this.ess, MAX_CELL_VOLTAGE, 3290);
 		context.refreshMeasurementChargingVoltageRange();
 
-		assertEquals("Stored min should remain 3210", Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage());
-		assertEquals("Stored max should remain 3310", Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage());
+		assertEquals(Integer.valueOf(3210), context.getMeasurementChargingMaxMinVoltage(),
+				"Stored min should remain 3210");
+		assertEquals(Integer.valueOf(3310), context.getMeasurementChargingMaxVoltage(),
+				"Stored max should remain 3310");
 	}
 
 	@Test
-	public void testResetMeasurementChargingMaxVoltage() {
+	void testResetMeasurementChargingMaxVoltage() {
 		// Test: verify that resetMeasurementChargingMaxVoltage clears the max voltage
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// Set max voltage
 		context.setMeasurementChargingMaxVoltage(3300);
-		assertEquals("Stored max should be 3300", Integer.valueOf(3300), context.getMeasurementChargingMaxVoltage());
+		assertEquals(Integer.valueOf(3300), context.getMeasurementChargingMaxVoltage(), "Stored max should be 3300");
 
 		// Reset
 		context.resetMeasurementChargingMaxVoltage();
 
 		// Verify it's cleared
-		assertNull("Stored max should be null after reset", context.getMeasurementChargingMaxVoltage());
+		assertNull(context.getMeasurementChargingMaxVoltage(), "Stored max should be null after reset");
 	}
 
 	@Test
-	public void testResetControllerClearsStateAndDiagnostics() {
+	void testResetControllerClearsStateAndDiagnostics() {
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// Prime internal state and channels
@@ -251,7 +258,7 @@ public class ContextTest {
 	}
 
 	@Test
-	public void testPreparePrechargePowerCapabilitySemantics() {
+	void testPreparePrechargePowerCapabilitySemantics() {
 		var context = new Context(this.controller, this.config, this.clock, this.ess);
 
 		// Undefined discharge power is neither blocked nor available.
@@ -261,19 +268,19 @@ public class ContextTest {
 
 		// Explicit zero means discharge and charge are blocked.
 		TestUtils.withValue(this.ess, ALLOWED_DISCHARGE_POWER, 0);
-		assertTrue("Explicit 0 W means discharge is blocked", context.isDischargeBlocked());
+		assertTrue(context.isDischargeBlocked(), "Explicit 0 W means discharge is blocked");
 		assertFalse(context.isDischargeAvailable());
 
 		TestUtils.withValue(this.ess, ALLOWED_CHARGE_POWER, 0);
-		assertTrue("Explicit 0 W means charging is blocked", context.isChargeBlocked());
+		assertTrue(context.isChargeBlocked(), "Explicit 0 W means charging is blocked");
 
 		// Positive discharge power is available; negative charge power is not blocked.
 		TestUtils.withValue(this.ess, ALLOWED_DISCHARGE_POWER, 1000);
-		assertFalse("Positive value means discharge is not blocked", context.isDischargeBlocked());
-		assertTrue("Defined positive value means discharge is available", context.isDischargeAvailable());
+		assertFalse(context.isDischargeBlocked(), "Positive value means discharge is not blocked");
+		assertTrue(context.isDischargeAvailable(), "Defined positive value means discharge is available");
 
 		TestUtils.withValue(this.ess, ALLOWED_CHARGE_POWER, -1000);
-		assertFalse("Negative value means charging is not blocked", context.isChargeBlocked());
+		assertFalse(context.isChargeBlocked(), "Negative value means charging is not blocked");
 	}
 
 	private void updateAllChannels() {

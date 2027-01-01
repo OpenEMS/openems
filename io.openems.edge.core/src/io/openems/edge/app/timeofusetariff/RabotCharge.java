@@ -1,7 +1,9 @@
 package io.openems.edge.app.timeofusetariff;
 
 import static io.openems.edge.app.common.props.CommonProps.defaultDef;
+import static io.openems.edge.core.appmanager.TranslationUtil.translate;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
@@ -22,8 +24,10 @@ import io.openems.common.utils.JsonUtils;
 import io.openems.edge.app.common.props.CommonProps;
 import io.openems.edge.app.timeofusetariff.RabotCharge.Property;
 import io.openems.edge.common.component.ComponentManager;
+import io.openems.edge.common.user.User;
 import io.openems.edge.core.appmanager.AbstractOpenemsApp;
 import io.openems.edge.core.appmanager.AbstractOpenemsAppWithProps;
+import io.openems.edge.core.appmanager.AppAssistant;
 import io.openems.edge.core.appmanager.AppConfiguration;
 import io.openems.edge.core.appmanager.AppDef;
 import io.openems.edge.core.appmanager.AppDescriptor;
@@ -49,8 +53,7 @@ import io.openems.edge.core.appmanager.validator.ValidatorConfig;
     "image": base64,
     "properties":{
     	"CTRL_ESS_TIME_OF_USE_TARIFF_ID": "ctrlEssTimeOfUseTariff0",
-    	"TIME_OF_USE_TARIFF_PROVIDER_ID": "timeOfUseTariff0",
-    	"ACCESS_TOKEN": {token}
+    	"TIME_OF_USE_TARIFF_PROVIDER_ID": "timeOfUseTariff0"
     },
     "appDescriptor": {
     	"websiteUrl": {@link AppDescriptor#getWebsiteUrl()}
@@ -126,6 +129,20 @@ public class RabotCharge extends AbstractOpenemsAppWithProps<RabotCharge, Proper
 					.addTask(Tasks.persistencePredictor("_sum/UnmanagedConsumptionActivePower")) //
 					.build();
 		};
+	}
+
+	@Override
+	protected List<AppAssistant.AppConfigurationStep> configurationSteps(User user) {
+		final var language = user.getLanguage();
+		final var bundle = AbstractOpenemsApp.getTranslationBundle(language);
+
+		return List.of(//
+				AppAssistant.AppConfigurationStep.createOAuthStep() //
+						.setOAuthName(this.getShortName(language)) //
+						.setComponentIdPropertyPath(Property.TIME_OF_USE_TARIFF_PROVIDER_ID) //
+						.setHelperText(translate(bundle, "App.TimeOfUseTariff.RabotCharge.oauth.helptext")) //
+						.build() //
+		);
 	}
 
 	@Override

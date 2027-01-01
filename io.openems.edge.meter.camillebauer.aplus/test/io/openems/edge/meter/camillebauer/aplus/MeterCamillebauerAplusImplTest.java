@@ -6,8 +6,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.common.test.TimeLeapClock;
@@ -19,14 +19,14 @@ import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.meter.test.InvertTest;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-public class MeterCamillebauerAplusImplTest {
+class MeterCamillebauerAplusImplTest {
 
 	private ComponentTest test;
 	private ComponentManager cma;
 	private TimeLeapClock clock;
 
-	@Before
-	public void setup() throws Exception {
+	@BeforeEach
+	void setup() throws Exception {
 		this.clock = new TimeLeapClock(Instant.ofEpochSecond(1577836800) /* starts at 1. January 2020 00:00:00 */,
 				ZoneOffset.UTC);
 		this.cma = new DummyComponentManager(this.clock);
@@ -86,7 +86,7 @@ public class MeterCamillebauerAplusImplTest {
 	}
 
 	@Test
-	public void invertTest() throws Exception {
+	void invertTest() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //
@@ -100,7 +100,7 @@ public class MeterCamillebauerAplusImplTest {
 	}
 
 	@Test
-	public void nonInvertTest() throws Exception {
+	void nonInvertTest() throws Exception {
 		this.test.activate(//
 				MyConfig.create() //
 						.setId("meter0") //

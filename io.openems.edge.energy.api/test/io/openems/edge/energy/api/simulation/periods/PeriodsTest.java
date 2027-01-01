@@ -14,16 +14,16 @@ import com.google.common.collect.ImmutableList;
 
 import io.openems.edge.energy.api.simulation.GlobalOptimizationContext.Period;
 
-public class PeriodsTest {
+class PeriodsTest {
 
 	private static final ZonedDateTime BASE_TIME = ZonedDateTime.parse("2026-01-01T00:00:00Z");
 
 	@Nested
 	@DisplayName("of()")
-	public class OfTest {
+	class OfTest {
 
 		@Test
-		public void shouldCreatePeriods() {
+		void shouldCreatePeriods() {
 			final var periods = ImmutableList.<Period>of(//
 					new Period.Quarter(0, time(0, 0), null, completeData()), //
 					new Period.Quarter(1, time(0, 15), null, completeData()), //
@@ -37,7 +37,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldCreatePeriods_whenSinglePeriod() {
+		void shouldCreatePeriods_whenSinglePeriod() {
 			final var periods = ImmutableList.<Period>of(//
 					new Period.Quarter(0, time(0, 0), null, completeData()));
 
@@ -48,7 +48,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldThrowException_whenNull() {
+		void shouldThrowException_whenNull() {
 			final var exception = assertThrows(NullPointerException.class, () -> {
 				Periods.of(null);
 			});
@@ -56,7 +56,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldCreateEmpty_whenEmpty() {
+		void shouldCreateEmpty_whenEmpty() {
 			final var periods = ImmutableList.<Period>of();
 
 			final var result = Periods.of(periods);
@@ -65,7 +65,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldThrowException_whenDuplicatedTimestamps() {
+		void shouldThrowException_whenDuplicatedTimestamps() {
 			final var t0 = time(0, 0);
 			final var periods = ImmutableList.<Period>of(//
 					new Period.Quarter(0, t0, null, completeData()), //
@@ -78,7 +78,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldThrowException_whenGapInTimestamps() {
+		void shouldThrowException_whenGapInTimestamps() {
 			final var t0 = time(0, 0);
 			final var t1 = time(0, 30); // 15 min gap
 			final var periods = ImmutableList.<Period>of(//
@@ -92,7 +92,7 @@ public class PeriodsTest {
 		}
 
 		@Test
-		public void shouldThrowException_whenPeriodDataIsInconsistent() {
+		void shouldThrowException_whenPeriodDataIsInconsistent() {
 			final var periods = ImmutableList.<Period>of(//
 					new Period.Quarter(0, time(0, 0), null, completeData()), //
 					new Period.Quarter(1, time(0, 15), null, incompleteData()));

@@ -1,17 +1,17 @@
 package io.openems.edge.predictor.api.mlcore.transformer;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class MinMaxScalerTest {
+class MinMaxScalerTest {
 
 	@Test
-	public void testTransformSeries_ShouldScaleToZeroOne_WhenNoArgsConstructor() {
+	void testTransformSeries_ShouldScaleToZeroOne_WhenNoArgsConstructor() {
 		var index = List.of(0, 1, 2);
 		var values = List.of(10.0, 20.0, 30.0);
 		var series = new Series<>(index, values);
@@ -25,7 +25,7 @@ public class MinMaxScalerTest {
 	}
 
 	@Test
-	public void testTransformSeries_ShouldScaleToCustomMax() {
+	void testTransformSeries_ShouldScaleToCustomMax() {
 		var index = List.of(0, 1, 2);
 		var values = List.of(0.0, 50.0, 100.0);
 		var series = new Series<>(index, values);
@@ -39,7 +39,7 @@ public class MinMaxScalerTest {
 	}
 
 	@Test
-	public void testTransformSeries_ShouldScaleToCustomRange() {
+	void testTransformSeries_ShouldScaleToCustomRange() {
 		var index = List.of(0, 1, 2);
 		var values = List.of(5.0, 15.0, 25.0);
 		var series = new Series<>(index, values);
@@ -53,7 +53,7 @@ public class MinMaxScalerTest {
 	}
 
 	@Test
-	public void testTransformSeries_ShouldHandleSingleValue() {
+	void testTransformSeries_ShouldHandleSingleValue() {
 		var index = List.of(0);
 		var values = List.of(42.0);
 		var series = new Series<>(index, values);

@@ -20,7 +20,8 @@ public enum OpenemsError {
 	/*
 	 * Generic error.
 	 */
-	GENERIC(1, "%s"),
+	GENERIC(1, "%s"), //
+	INTERNAL_SERVER_ERROR(2, "An internal server error occurred"), //
 	/*
 	 * Common errors. 1000-1999
 	 */
@@ -31,6 +32,7 @@ public enum OpenemsError {
 	COMMON_USER_UNDEFINED(1004, "User [%s] is not defined"), //
 	COMMON_ROLE_UNDEFINED(1005, "Access to this resource [%s] is denied. Role for User [%s] is not defined"), //
 	COMMON_SERVICE_NOT_AVAILABLE(1006, "This service is currently not available. Please try again later"), //
+	COMMON_ENTITY_NOT_FOUND(1007, "Entity [%s] with ID [%s] not found"), //
 	/*
 	 * Edge errors. 2000-2999
 	 */
@@ -83,6 +85,17 @@ public enum OpenemsError {
 	BACKEND_EDGE_NOT_CONNECTED(3000, "Edge [%s] is not connected"), //
 	BACKEND_UI_TOKEN_MISSING(3001, "Token for UI connection is missing"), //
 	BACKEND_NO_UI_WITH_TOKEN(3002, "No open connection with Token [%s]"), //
+	BACKEND_ODOO_ERROR(3003, "An error occurred while communicating with Odoo"), //
+	BACKEND_AUTH_SERVICE_ERROR(3004, "An error occurred while authenticating with Auth Service"), //
+	BACKEND_RABOT_NO_PENDING_LINK_FLOW(3005, "No pending rabot customer link flow for edge [%s]"), //
+	BACKEND_RABOT_CUSTOMER_ALREADY_BOUND(3006, "Rabot customer [%s] is already bound to another edge"), //
+	BACKEND_RABOT_LINK_FLOW_NOT_VERIFIED(3007, "Rabot customer link flow of edge [%s] is not verified"), //
+
+	/*
+	 * LUOX errors. 3100-3199
+	 */
+	LUOX_TOKEN_VALIDATION_FAILED(3100, "LUOX token validation failed"), //
+
 	/*
 	 * JSON-RPC Request/Response/Notification. 4000-4999
 	 */

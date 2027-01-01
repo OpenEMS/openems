@@ -1,15 +1,15 @@
 package io.openems.edge.ess.core.power.v1.solver.nearequal;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class NearEqualSolverTest {
+class NearEqualSolverTest {
 
 	@Test
-	public void solverTest() {
+	void solverTest() {
 		double[] essUpperLimit = { 10000, 10000, 10000, 1900 };
 		double[] essLowerLimit = { 0, 0, 0, 1800 };
 		double setValue = 50000;

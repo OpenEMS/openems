@@ -1,12 +1,12 @@
 package io.openems.common.utils;
 
 import static io.openems.common.utils.ReflectionUtils.invokeMethodWithoutArgumentsViaReflection;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-public class ReflectionUtilsTest {
+class ReflectionUtilsTest {
 
 	private static class ParentClass {
 
@@ -27,7 +27,7 @@ public class ReflectionUtilsTest {
 	}
 
 	@Test
-	public void testInvokeMethodWithoutArgumentsViaReflection() {
+	void testInvokeMethodWithoutArgumentsViaReflection() {
 		final var instance = new ChildClass();
 		assertEquals("parent", invokeMethodWithoutArgumentsViaReflection(ParentClass.class, instance, "parentMethod"));
 		assertEquals("child", invokeMethodWithoutArgumentsViaReflection(ChildClass.class, instance, "childMethod"));

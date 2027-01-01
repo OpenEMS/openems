@@ -110,8 +110,8 @@ public interface Validator {
 	}
 
 	/**
-	 * Checks the current status of an {@link OpenemsApp} for the given
-	 * {@link User} and throws an exception if the app can not be installed.
+	 * Checks the current status of an {@link OpenemsApp} for the given {@link User}
+	 * and throws an exception if the app can not be installed.
 	 *
 	 * @param openemsApp the {@link OpenemsApp} to check
 	 * @param language   the current {@link Language}

@@ -29,23 +29,22 @@ import io.openems.edge.common.userevent.schedule.Schedule;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 import io.openems.edge.common.userevent.schedule.impl.EshScheduleTemplateImpl;
 
-public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext>
-		implements UserEvents<RUN_CONTEXT, ESH_CONTEXT>, Disposable {
+public abstract class UserEventManager<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext>
+		implements UserEvents<EVENT>, Disposable {
 
 	private final Logger log = LoggerFactory.getLogger(UserEventManager.class);
 
 	protected final Clock clock;
-	private final List<UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> eventDefinitions;
+	private final List<UserEventDefinition<EVENT, SCHEDULE_CONTEXT>> eventDefinitions;
 	private final AtomicBoolean isScheduleUpdatePending = new AtomicBoolean(true);
 	private ExecutorService scheduleUpdateExecutor;
 
-	private final EventEmitter<Schedule<RUN_CONTEXT, ESH_CONTEXT>> onUpdatedSchedule = new EventEmitter<>();
+	private final EventEmitter<Schedule<EVENT>> onUpdatedSchedule = new EventEmitter<>();
 	private final Map<ScheduledUserEvent.Key, Instant> eventCompletions = new ConcurrentHashMap<>();
 	private List<StoredUserEvent> storedEvents = List.of();
 	private ActiveData active;
 
-	protected UserEventManager(Clock clock,
-			List<UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> eventDefinitions) {
+	protected UserEventManager(Clock clock, List<UserEventDefinition<EVENT, SCHEDULE_CONTEXT>> eventDefinitions) {
 		this.clock = clock;
 		this.eventDefinitions = eventDefinitions;
 		this.scheduleUpdateExecutor = Executors
@@ -84,18 +83,18 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	}
 
 	@Override
-	public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getActiveEvent() {
+	public EVENT getActiveEvent() {
 		var active = this.active;
 		return (active != null) ? active.schedule.getActiveEvent() : null;
 	}
 
 	@Override
-	public Schedule<RUN_CONTEXT, ESH_CONTEXT> getActiveSchedule() {
+	public Schedule<EVENT> getActiveSchedule() {
 		var active = this.active;
 		return (active != null) ? active.schedule : null;
 	}
 
-	public Subscribable<Schedule<RUN_CONTEXT, ESH_CONTEXT>> getOnUpdatedSchedule() {
+	public Subscribable<Schedule<EVENT>> getOnUpdatedSchedule() {
 		return this.onUpdatedSchedule;
 	}
 
@@ -104,11 +103,11 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	 *
 	 * @return the configured event definitions
 	 */
-	public List<UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> getEventDefinitions() {
+	public List<UserEventDefinition<EVENT, SCHEDULE_CONTEXT>> getEventDefinitions() {
 		return this.eventDefinitions;
 	}
 
-	private UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> getEventDefinitionByKey(String key) {
+	private UserEventDefinition<EVENT, SCHEDULE_CONTEXT> getEventDefinitionByKey(String key) {
 		for (var def : this.eventDefinitions) {
 			if (def.getKey().equals(key)) {
 				return def;
@@ -151,7 +150,7 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	}
 
 	@Override
-	public void completeEvent(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+	public void completeEvent(EVENT event) {
 		this.eventCompletions.put(event.getKey(), this.clock.instant());
 		this.updateSchedule();
 	}
@@ -170,9 +169,8 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 		return new ActiveData(schedule, scheduleBuilder);
 	}
 
-	private ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> createScheduleBuilder(
-			SCHEDULE_CONTEXT scheduleContext) {
-		final var scheduleBuilder = new ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>(this.clock);
+	private ScheduleBuilder<EVENT, SCHEDULE_CONTEXT> createScheduleBuilder(SCHEDULE_CONTEXT scheduleContext) {
+		final var scheduleBuilder = new ScheduleBuilder<EVENT, SCHEDULE_CONTEXT>(this.clock);
 
 		for (var completedEntry : this.eventCompletions.entrySet()) {
 			scheduleBuilder.addCompletedEvent(completedEntry.getKey(), completedEntry.getValue());
@@ -197,14 +195,13 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	}
 
 	@Override
-	public UserEventsEsh<RUN_CONTEXT, ESH_CONTEXT> createEshSnapshot(ESH_CONTEXT eshContext,
-			List<ScheduleBuilder.PeriodInfo> periods) {
+	public UserEventsEsh<EVENT> createEshSnapshot(List<ScheduleBuilder.PeriodInfo> periods) {
 		final var active = this.active;
 		if (active == null) {
-			return new UserEventsEsh<>(eshContext, new EshScheduleTemplateImpl<>(periods));
+			return new UserEventsEsh<>(new EshScheduleTemplateImpl<>(periods));
 		}
 
-		return new UserEventsEsh<>(eshContext, active.scheduleBuilder.buildEshTemplate(periods, active.schedule));
+		return new UserEventsEsh<>(active.scheduleBuilder.buildEshTemplate(periods, active.schedule));
 	}
 
 	/**
@@ -216,34 +213,32 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	 *
 	 * @return a snapshot of the current user events
 	 */
-	public UserEvents<RUN_CONTEXT, ESH_CONTEXT> createSnapshot() {
+	public UserEvents<EVENT> createSnapshot() {
 		final var active = this.active;
 
 		return new UserEvents<>() {
 			@Override
-			public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> getActiveEvent() {
+			public EVENT getActiveEvent() {
 				return active != null ? active.schedule.getActiveEvent() : null;
 			}
 
 			@Override
-			public Schedule<RUN_CONTEXT, ESH_CONTEXT> getActiveSchedule() {
+			public Schedule<EVENT> getActiveSchedule() {
 				return active != null ? active.schedule : null;
 			}
 
 			@Override
-			public void completeEvent(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+			public void completeEvent(EVENT event) {
 				UserEventManager.this.completeEvent(event);
 			}
 
 			@Override
-			public UserEventsEsh<RUN_CONTEXT, ESH_CONTEXT> createEshSnapshot(ESH_CONTEXT eshContext,
-					List<ScheduleBuilder.PeriodInfo> periods) {
+			public UserEventsEsh<EVENT> createEshSnapshot(List<ScheduleBuilder.PeriodInfo> periods) {
 				if (active == null) {
-					return new UserEventsEsh<>(eshContext, new EshScheduleTemplateImpl<>(periods));
+					return new UserEventsEsh<>(new EshScheduleTemplateImpl<>(periods));
 				}
 
-				return new UserEventsEsh<>(eshContext,
-						active.scheduleBuilder.buildEshTemplate(periods, active.schedule));
+				return new UserEventsEsh<>(active.scheduleBuilder.buildEshTemplate(periods, active.schedule));
 			}
 		};
 	}
@@ -261,11 +256,10 @@ public abstract class UserEventManager<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEX
 	protected abstract TimeSpan buildTimeSpan();
 
 	private class ActiveData {
-		private final Schedule<RUN_CONTEXT, ESH_CONTEXT> schedule;
-		private final ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> scheduleBuilder;
+		private final Schedule<EVENT> schedule;
+		private final ScheduleBuilder<EVENT, SCHEDULE_CONTEXT> scheduleBuilder;
 
-		public ActiveData(Schedule<RUN_CONTEXT, ESH_CONTEXT> schedule,
-				ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> scheduleBuilder) {
+		public ActiveData(Schedule<EVENT> schedule, ScheduleBuilder<EVENT, SCHEDULE_CONTEXT> scheduleBuilder) {
 			this.schedule = schedule;
 			this.scheduleBuilder = scheduleBuilder;
 		}

@@ -84,7 +84,7 @@ final class GridModeStabilityFilter {
 
 		if (Objects.equals(this.additionalRegistersState.meterCommunicateStatus, MeterCommunicateStatus.NG.getValue())
 				|| Duration.between(this.pendingOffGridSince, this.clock.instant())
-				.compareTo(OFF_GRID_STABILITY_DURATION) >= 0) {
+						.compareTo(OFF_GRID_STABILITY_DURATION) >= 0) {
 			return this.confirmOffGridImmediately();
 		}
 		return this.lastOutput;

@@ -633,62 +633,6 @@ public interface BatteryFeneconHome extends Battery, ModbusComponent, OpenemsCom
 				.text("Number of towers of the built system")//
 				.onChannelChange(BatteryFeneconHomeImpl::updateBatteryProtection)),
 
-		TOWER_4_BMS_SOFTWARE_VERSION(Doc.of(OpenemsType.STRING)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms software version of fifth tower")),
-
-		TOWER_4_BMS_SOFTWARE_VERSION_MAJ(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Major software version of fifth tower")),
-
-		TOWER_4_BMS_SOFTWARE_VERSION_MIN(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Minor software version of fifth tower")),
-
-		TOWER_3_BMS_SOFTWARE_VERSION(Doc.of(OpenemsType.STRING)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms software version of fourth tower")),
-
-		TOWER_3_BMS_SOFTWARE_VERSION_MAJ(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Major software version of fourth tower")),
-
-		TOWER_3_BMS_SOFTWARE_VERSION_MIN(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Minor software version of fourth tower")),
-
-		TOWER_2_BMS_SOFTWARE_VERSION(Doc.of(OpenemsType.STRING)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms software version of third tower")),
-
-		TOWER_2_BMS_SOFTWARE_VERSION_MAJ(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Major software version of third tower")),
-
-		TOWER_2_BMS_SOFTWARE_VERSION_MIN(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Minor software version of third tower")),
-
-		TOWER_1_BMS_SOFTWARE_VERSION(Doc.of(OpenemsType.STRING)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms software version of second tower")),
-
-		TOWER_1_BMS_SOFTWARE_VERSION_MAJ(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Major software version of second tower")),
-
-		TOWER_1_BMS_SOFTWARE_VERSION_MIN(new IntegerDoc()//
-				.unit(Unit.NONE)//
-				.accessMode(AccessMode.READ_ONLY)//
-				.text("Bms Minor software version of second tower")),
-
 		TOWER_0_BMS_SOFTWARE_VERSION(Doc.of(OpenemsType.STRING)//
 				.accessMode(AccessMode.READ_ONLY)//
 				.text("Bms software version of first tower")),
@@ -712,7 +656,7 @@ public interface BatteryFeneconHome extends Battery, ModbusComponent, OpenemsCom
 		 * <p>
 		 * NOTE that Modbus Bit is inverted: 1: is-not-started; 0: is-started
 		 */
-		BMS_CONTROL(Doc.of(OpenemsType.BOOLEAN)),
+		BMS_CONTROL(Doc.of(OpenemsType.BOOLEAN)), //
 
 		STATE_MACHINE(Doc.of(State.values())//
 				.text("Current State of State-Machine")), //
@@ -728,12 +672,12 @@ public interface BatteryFeneconHome extends Battery, ModbusComponent, OpenemsCom
 				.text("Low min voltage fault - Battery stopped "
 						+ "| Batterie wurde wegen zu niedrigem Ladezustand abgeschaltet. Bitte kontaktieren Sie Ihren Installateur")),
 
-		EMS_POWER_CONSUMPTION(Doc.of(OpenemsType.INTEGER)//)
+		EMS_POWER_CONSUMPTION(Doc.of(OpenemsType.INTEGER)//
 				.unit(Unit.MILLIAMPERE)//
 				.accessMode(AccessMode.READ_ONLY)//
 				.text("Power consumption of HV BOX for EMS power supply")),
 
-		EMS_OFF_GRID(Doc.of(OpenemsType.BOOLEAN)//)
+		EMS_OFF_GRID(Doc.of(OpenemsType.BOOLEAN)//
 				.accessMode(AccessMode.READ_ONLY)//
 				.text("Indicates if the HV BOX is operating in off-grid mode")),
 
@@ -856,6 +800,14 @@ public interface BatteryFeneconHome extends Battery, ModbusComponent, OpenemsCom
 	public default IntegerReadChannel getRackNumberOfBatteryBcuChannel() {
 		return this.channel(ChannelId.RACK_NUMBER_OF_BATTERY_BCU);
 	}
+
+	/**
+	 * Returns whether the battery hardware type could not be identified as a known
+	 * {@link BatteryFeneconHomeHardwareType}.
+	 * 
+	 * @return true if the hardware type is unknown
+	 */
+	boolean isHardwareTypeUnknown();
 
 	/**
 	 * Gets the Channel for {@link ChannelId#NUMBER_OF_TOWERS}.

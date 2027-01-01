@@ -190,6 +190,7 @@ class TestTranslations {
 					.addProperty("PLACE_NAME", "") //
 					.addProperty("GRID_FEED_IN_LIMITATION_TYPE", GridFeedInLimitationType.NO_LIMITATION) //
 					.addProperty("MAXIMUM_GRID_FEED_IN_LIMIT", 0) //
+					.addProperty("INSTALLED_PV_PEAK_POWER", 120_000) //
 					.addProperty("POSTCODE", "12345") //
 					.addProperty("LATITUDE", -1) //
 					.addProperty("LONGITUDE", -1) //

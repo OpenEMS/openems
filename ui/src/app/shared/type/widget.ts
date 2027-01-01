@@ -22,6 +22,8 @@ export enum WidgetNature {
 }
 
 export enum WidgetFactory {
+    "Battery.Fenecon.F2B.Cluster.Serial",
+    "Battery.Fenecon.F2B.Fisker",
     "Controller.Api.ModbusRtu.ReadWrite",
     "Controller.Api.ModbusTcp.ReadWrite",
     "Controller.Asymmetric.PeakShaving",
@@ -64,6 +66,9 @@ export enum WidgetFactory {
     "Evse.Controller.Cluster",
     "Evse.Controller.Single",
     "Evse.ElectricVehicle.Generic",
+    "Fenecon.Dess.PvMeter",
+    "Fenecon.Mini.PvMeter",
+    "Fenecon.Pro.PvMeter",
     "GoodWe.Charger-PV1",
     "GoodWe.Charger.Mppt.Two-String",
     "GoodWe.Grid-Meter",
@@ -73,6 +78,7 @@ export enum WidgetFactory {
     "Meter.Microcare.SDM630",
     "Meter.Socomec.Threephase",
     "Scheduler.JSCalendar",
+    "Simulator.ProductionMeter.Acting",
     "SolarEdge.PV-Inverter",
     "System.Fenecon.Industrial.L",
     "System.Fenecon.Industrial.M",
@@ -130,9 +136,9 @@ export class Widgets {
                     case "Consumption":
                         if (config.hasMeter() == true || config.hasProducer() == true || config.hasStorage() == true) {
                             return true;
-                        } else {
-                            return false;
                         }
+                        return false;
+
                     case "Storage":
                         return config.hasStorage();
                     case "Common_Production":

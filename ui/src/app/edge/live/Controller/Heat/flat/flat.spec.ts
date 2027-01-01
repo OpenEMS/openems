@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormBuilder } from "@angular/forms";
 import { ActivatedRoute, Router } from "@angular/router";
 import { ModalController } from "@ionic/angular";
-import { TranslateModule } from "@ngx-translate/core";
+import { provideTranslateService, TranslatePipe } from "@ngx-translate/core";
 import { DataService } from "src/app/shared/components/shared/dataservice";
 import { Service } from "src/app/shared/service/service";
 import { UserService } from "src/app/shared/service/user.service";
@@ -136,8 +136,9 @@ describe("ControllerHeatComponent", () => {
         beforeEach(async () => {
             await TestBed.configureTestingModule({
                 declarations: [ControllerHeatComponent],
-                imports: [TranslateModule.forRoot()],
+                imports: [TranslatePipe],
                 providers: [
+                    provideTranslateService(),
                     FormBuilder,
                     { provide: ActivatedRoute, useValue: {} },
                     {

@@ -9,6 +9,10 @@ public class FinishedEvStopHandler extends StateHandler<EvseSingleState, Context
 
 	@Override
 	public EvseSingleState runAndGetNextState(Context context) {
+		if (!context.actions.abilities().isReadyForCharging() || !context.actions.abilities().isEvConnected()) {
+			return EvseSingleState.UNDEFINED;
+		}
+
 		// Allow charge with minimum power
 		context.applyMinSetPointActions();
 

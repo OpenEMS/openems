@@ -63,13 +63,7 @@ public class SnowStateMachine {
 	 * @throws PredictionException if weather data is unavailable
 	 */
 	public void run() throws PredictionException {
-		List<QuarterlyWeatherSnapshot> forecast;
-		try {
-			forecast = this.weather.getQuarterlyWeatherForecast(daysToQuarters(2 /* days */));
-		} catch (OpenemsException e) {
-			throw new PredictionException(PredictionError.NO_WEATHER_DATA, e);
-		}
-
+		final var forecast = getWeatherForecast(this.weather);
 		this.currentState = switch (this.currentState) {
 		case NORMAL -> {
 			if (isSnowFalling(forecast) && willSnowStay(forecast)) {
@@ -100,6 +94,21 @@ public class SnowStateMachine {
 
 	public ZonedDateTime getSnowStart() {
 		return this.snowStart;
+	}
+
+	private static List<QuarterlyWeatherSnapshot> getWeatherForecast(Weather weather) throws PredictionException {
+		List<QuarterlyWeatherSnapshot> forecast;
+		try {
+			forecast = weather.getQuarterlyWeatherForecast(daysToQuarters(2 /* days */));
+		} catch (OpenemsException e) {
+			throw new PredictionException(PredictionError.NO_WEATHER_DATA, e);
+		}
+
+		if (forecast == null || forecast.isEmpty()) {
+			throw new PredictionException(PredictionError.NO_WEATHER_DATA, "Weather data is null or empty");
+		}
+
+		return forecast;
 	}
 
 	private static boolean isSnowFalling(List<QuarterlyWeatherSnapshot> forecast) {

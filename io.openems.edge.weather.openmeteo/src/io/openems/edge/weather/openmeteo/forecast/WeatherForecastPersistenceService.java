@@ -41,12 +41,12 @@ public class WeatherForecastPersistenceService {
 	 */
 	public void startHourlyPersistenceJob() {
 		this.updateWeatherForecastChannels();
-		
+
 		if (this.scheduler != null) {
 			this.deactivateHourlyPersistenceJob();
 		}
 		this.scheduler = Executors.newSingleThreadScheduledExecutor();
-		
+
 		long initialDelay = this.computeInitialDelayToNextFullHour();
 		this.scheduler.scheduleAtFixedRate(//
 				this::updateWeatherForecastChannels, //

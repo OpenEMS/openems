@@ -38,10 +38,10 @@ import io.openems.edge.common.channel.ChannelId;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class AbstractOpenemsSunSpecComponentTest {
+class AbstractOpenemsSunSpecComponentTest {
 
 	@Test
-	public void testPreprocessModbusElements() throws OpenemsException {
+	void testPreprocessModbusElements() throws OpenemsException {
 		var elements = new ArrayList<ModbusElement>();
 		var startAddress = 0;
 		for (var point : DefaultSunSpecModel.S_701.points()) {
@@ -62,12 +62,12 @@ public class AbstractOpenemsSunSpecComponentTest {
 	private static final int UNIT_ID = 1;
 
 	@BeforeEach
-	public void changeLogLevel() {
+	void changeLogLevel() {
 		java.lang.System.setProperty("org.ops4j.pax.logging.DefaultServiceLog.level", "INFO");
 	}
 
 	@Test
-	public void testReadFromModbus() throws Exception {
+	void testReadFromModbus() throws Exception {
 		var sut = new DummySunSpecComponent();
 		new ComponentTest(sut) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
@@ -160,7 +160,7 @@ public class AbstractOpenemsSunSpecComponentTest {
 	// Disabled because of timing issues in CI
 	@Disabled
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		var port = findRandomOpenPortOnAllLocalInterfaces();
 		ModbusSlave slave = null;
 		try {

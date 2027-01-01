@@ -1,16 +1,16 @@
 package io.openems.common.types;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.JsonUtils;
 
-public class EdgeConfigDiffTest {
+class EdgeConfigDiffTest {
 
 	@Test
-	public void testNotDifferent() {
+	void testNotDifferent() {
 		var config1 = EdgeConfig.empty();
 		var config2 = EdgeConfig.empty();
 		var diff = EdgeConfigDiff.diff(config1, config2);
@@ -18,7 +18,7 @@ public class EdgeConfigDiffTest {
 	}
 
 	@Test
-	public void testDifferent() {
+	void testDifferent() {
 		var config1 = new EdgeConfig.ActualEdgeConfig.Builder() //
 				.addComponent("foo0", new EdgeConfig.Component("foo0", "", "Component.Foo", JsonUtils.buildJsonObject() //
 						.add("ip", null) //

@@ -4,7 +4,7 @@ import static io.openems.edge.controller.io.channelsinglethreshold.ControllerIoC
 import static io.openems.edge.ess.api.SymmetricEss.ChannelId.SOC;
 import static io.openems.edge.io.test.DummyInputOutput.ChannelId.INPUT_OUTPUT0;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.DummyComponentManager;
@@ -12,10 +12,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.io.test.DummyInputOutput;
 
-public class ControllerIoChannelSingleThresholdImplTest {
+class ControllerIoChannelSingleThresholdImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerIoChannelSingleThresholdImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.addComponent(new DummyManagedSymmetricEss("ess0")) //
@@ -39,7 +39,7 @@ public class ControllerIoChannelSingleThresholdImplTest {
 	}
 
 	@Test
-	public void testAboveThreshold() throws Exception {
+	void testAboveThreshold() throws Exception {
 		// When input value is above threshold, output is switched ON
 		new ControllerTest(new ControllerIoChannelSingleThresholdImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -63,7 +63,7 @@ public class ControllerIoChannelSingleThresholdImplTest {
 	}
 
 	@Test
-	public void testFallbackOutputOff() throws Exception {
+	void testFallbackOutputOff() throws Exception {
 		// When no input value is available and fallbackOutput=false, output stays OFF
 		new ControllerTest(new ControllerIoChannelSingleThresholdImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
@@ -87,7 +87,7 @@ public class ControllerIoChannelSingleThresholdImplTest {
 	}
 
 	@Test
-	public void testFallbackOutputOn() throws Exception {
+	void testFallbackOutputOn() throws Exception {
 		// When no input value is available and fallbackOutput=true, output stays ON
 		new ControllerTest(new ControllerIoChannelSingleThresholdImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //

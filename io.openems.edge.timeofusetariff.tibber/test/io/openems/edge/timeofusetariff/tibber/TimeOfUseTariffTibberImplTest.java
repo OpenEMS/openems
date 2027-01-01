@@ -1,13 +1,13 @@
 package io.openems.edge.timeofusetariff.tibber;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.ComponentTest;
 
-public class TimeOfUseTariffTibberImplTest {
+class TimeOfUseTariffTibberImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new TimeOfUseTariffTibberImpl();
 		new ComponentTest(sut) //
 				.activate(MyConfig.create() //

@@ -25,10 +25,10 @@ import io.openems.edge.evcs.test.DummyManagedEvcs;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 import io.openems.edge.timeofusetariff.test.DummyTariffManager;
 
-public class SumImplTest {
+class SumImplTest {
 
 	@Test
-	public void test() throws OpenemsException, Exception {
+	void test() throws OpenemsException, Exception {
 		final var clock = createDummyClock();
 		final var sut = new SumImpl();
 		final var grid = new DummyElectricityMeter("meter0") //
@@ -125,7 +125,7 @@ public class SumImplTest {
 	}
 
 	@Test
-	public void testDebugLog() throws OpenemsException, Exception {
+	void testDebugLog() throws OpenemsException, Exception {
 		final var sut = new SumImpl();
 		assertEquals("State:Ok", sut.debugLog());
 

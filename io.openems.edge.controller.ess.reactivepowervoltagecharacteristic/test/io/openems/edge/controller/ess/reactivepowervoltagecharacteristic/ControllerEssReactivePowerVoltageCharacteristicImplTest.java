@@ -16,10 +16,10 @@ import io.openems.edge.controller.test.ControllerTest;
 import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 import io.openems.edge.meter.test.DummyElectricityMeter;
 
-public class ControllerEssReactivePowerVoltageCharacteristicImplTest {
+class ControllerEssReactivePowerVoltageCharacteristicImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		new ControllerTest(new ControllerEssReactivePowerVoltageCharacteristicImpl())//
 				.addReference("componentManager", new DummyComponentManager(clock)) //

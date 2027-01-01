@@ -1,10 +1,11 @@
 package io.openems.common.types;
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public record HttpStatus(int code, String description) {
+public record HttpStatus(int code, String description) implements Serializable {
 	// 1xx Informational
 	public static final HttpStatus CONTINUE = new HttpStatus(100, "Continue");
 	public static final HttpStatus SWITCHING_PROTOCOLS = new HttpStatus(101, "Switching Protocols");

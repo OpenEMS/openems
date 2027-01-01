@@ -21,7 +21,7 @@ import io.openems.edge.ess.test.DummyManagedSymmetricEss;
 /**
  * Parameterized test for calculateSoh scenarios.
  */
-public class ContextCalculateSohParamTest {
+class ContextCalculateSohParamTest {
 
 	private static final String ESS_ID = "ess0";
 	private static final String CONTROLLER_ID = "ctrl0";
@@ -46,7 +46,7 @@ public class ContextCalculateSohParamTest {
 	}
 
 	@BeforeEach
-	public void setup() {
+	void setup() {
 		this.controller = new ControllerEssSohCycleImpl();
 		this.clock = Clock.fixed(Instant.parse("2000-01-01T00:00:00.00Z"), ZoneOffset.UTC);
 		this.config = MyConfig.create() //
@@ -58,8 +58,7 @@ public class ContextCalculateSohParamTest {
 
 	@ParameterizedTest(name = "[{index}] measuredCapacityWh={0}, essCapacity={1}, expectedSoh={2}")
 	@MethodSource("data")
-	public void testCalculateSoh(Long measuredCapacityWh, Integer essCapacity, Integer expectedSoh,
-			Float expectedSohRaw) {
+	void testCalculateSoh(Long measuredCapacityWh, Integer essCapacity, Integer expectedSoh, Float expectedSohRaw) {
 		// Arrange
 		this.ess = new DummyManagedSymmetricEss(ESS_ID) //
 				.withMaxApparentPower(DEFAULT_MAX_APPARENT_POWER) //

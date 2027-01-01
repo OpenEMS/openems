@@ -19,7 +19,7 @@ import io.openems.edge.common.channel.WriteChannel;
 import io.openems.edge.common.channel.internal.AbstractReadChannel;
 import io.openems.edge.common.taskmanager.Priority;
 
-public class ModbusTest<TASK extends Task, ELEMENT extends ModbusElement, CHANNEL extends Channel<?>>
+class ModbusTest<TASK extends Task, ELEMENT extends ModbusElement, CHANNEL extends Channel<?>>
 		extends DummyModbusComponent {
 
 	private static final String CHANNEL_ID = "CHANNEL";

@@ -22,7 +22,6 @@ import org.osgi.service.metatype.annotations.Designate;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 
-import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
 import io.openems.edge.common.component.ComponentManager;
@@ -44,6 +43,7 @@ import io.openems.edge.controller.evse.scheduler.EvseEnergyScheduler.Optimizatio
 import io.openems.edge.controller.evse.single.ControllerEvseSingle;
 import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.controller.evse.single.Params;
+import io.openems.edge.controller.evse.userevent.EvseUserEvent;
 import io.openems.edge.controller.evse.userevent.EvseUserEventManager;
 import io.openems.edge.energy.api.EnergySchedulable;
 import io.openems.edge.energy.api.handler.DifferentModes.Modes.JointModes.JointMode;
@@ -73,13 +73,13 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 	private EshWithDifferentModes<JointMode<Mode>, OptimizationContext, ClusterScheduleContext> energyScheduleHandler;
 	private PowerDistributionRamp powerDistributionRamp;
 
-	private final Consumer<Schedule<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext>> onSingleScheduleUpdate = _ -> {
+	private final Consumer<Schedule<EvseUserEvent>> onSingleScheduleUpdate = _ -> {
 		Optional.ofNullable(this.energyScheduleHandler).ifPresent(esh -> esh
 				.triggerReschedule("ControllerEvseClusterImpl::onSingleScheduleUpdate()", OPTIMIZE_CURRENT_PERIOD));
 	};
 
 	// TODO sort by configuration
-	private List<ControllerEvseSingle> ctrls = new CopyOnWriteArrayList<ControllerEvseSingle>();
+	private List<ControllerEvseSingle> ctrls = new CopyOnWriteArrayList<>();
 
 	@Reference(name = "ctrls", cardinality = MULTIPLE, policy = DYNAMIC, policyOption = GREEDY, //
 			target = "(&(id=${config.ctrl_ids})(enabled=true))")
@@ -113,7 +113,7 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 	}
 
 	@Activate
-	private void activate(ComponentContext context, Config config) throws OpenemsNamedException {
+	private void activate(ComponentContext context, Config config) {
 		super.activate(context, config.id(), config.alias(), config.enabled());
 		this.config = config;
 		this.powerDistributionRamp = new LimitIncreaseByPercentageRamp(
@@ -124,6 +124,7 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 				() -> new EvseEnergyScheduler.ClusterEshConfig(//
 						this.config.distributionStrategy(), //
 						this.config.logVerbosity(), //
+						this.config.surplusEssHasPriority(), //
 						this.config.enabled() //
 								? this.ctrls.stream() //
 										.collect(ImmutableMap.toImmutableMap(//
@@ -149,19 +150,26 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 		for (var ctrl : this.ctrls) {
 			var p = ctrl.getParams();
 			if (p != null) {
-				int chargedWhSinceLastCycle = ctrl.getCommandsForCluster().increaseChargeSessionEnergy();
-				params.add(this.runEvent(p, eshMode, chargedWhSinceLastCycle));
+				var chargedWhSinceLastCycle = ctrl.getCommandsForCluster().increaseChargeSessionEnergy();
+				var activeEvent = p.userEvents().getActiveEvent();
+
+				params.add(this.runEvent(p, eshMode, activeEvent));
+
+				if (activeEvent != null) {
+					activeEvent.trackChargedEnergy(chargedWhSinceLastCycle,
+							this.getEventScheduleEditor(activeEvent, p));
+				}
 			}
 		}
 
 		var distributionManager = new EvsePowerDistributionManager(params.build(), this.config.distributionStrategy(),
 				this.powerDistributionRamp, this.config.logVerbosity(),
-				new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum), this.componentManager.getClock());
+				new EvsePowerDistributionManager.SumExcessPowerSupplier(this.sum, this.config.surplusEssHasPriority()),
+				this.componentManager.getClock());
 		distributionManager.runAndApply(this.ctrls);
 	}
 
-	private RunParams runEvent(Params params, JointMode<Mode> eshModes, int chargedWhSinceLastCycle) {
-		var activeEvent = params.userEvents().getActiveEvent();
+	private RunParams runEvent(Params params, JointMode<Mode> eshModes, EvseUserEvent activeEvent) {
 		if (activeEvent == null) {
 			return new RunParams(params, params.mode(), RunParams.Options.empty());
 		}
@@ -170,24 +178,27 @@ public class ControllerEvseClusterImpl extends AbstractOpenemsComponent
 		var context = new EvseUserEventManager.RunContext(//
 				eshMode, //
 				params.mode(), //
-				chargedWhSinceLastCycle, //
 				params.createApplySetPointForAllPhases(), //
 				params.combinedAbilities().chargePointAbilities().isEvConnected() //
 		);
 		if (activeEvent.isExecutionPossible(context)) {
-			activeEvent.run(context, new ScheduleEditor() {
-				@Override
-				public void markEventAsCompleted() {
-					params.userEvents().completeEvent(activeEvent);
-					params.chargeSession().markUserEventAsCompleted(activeEvent.getKey());
-				}
-			});
+			activeEvent.run(context, this.getEventScheduleEditor(activeEvent, params));
 		}
 
 		final var targetMode = context.getModeToApply() != null //
 				? context.getModeToApply()
 				: params.mode();
 		return new RunParams(params, targetMode, RunParams.Options.empty());
+	}
+
+	private ScheduleEditor getEventScheduleEditor(EvseUserEvent userEvent, Params params) {
+		return new ScheduleEditor() {
+			@Override
+			public void markEventAsCompleted() {
+				params.userEvents().completeEvent(userEvent);
+				params.chargeSession().markUserEventAsCompleted(userEvent.getKey());
+			}
+		};
 	}
 
 	@Override

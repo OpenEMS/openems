@@ -1,6 +1,7 @@
 package io.openems.backend.core.timedatamanager;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -8,8 +9,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.Map;
 import java.util.Set;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
@@ -20,7 +21,7 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.timedata.Resolution;
 import io.openems.common.types.ChannelAddress;
 
-public class QueryHistoricEnergyPerPeriodTest {
+class QueryHistoricEnergyPerPeriodTest {
 
 	private TimedataManager timedataManager;
 
@@ -28,8 +29,8 @@ public class QueryHistoricEnergyPerPeriodTest {
 	private static final ChannelAddress CHANNEL_2 = new ChannelAddress("comp1", "Channel2");
 	private static final ChannelAddress CHANNEL_UNDEFINED = new ChannelAddress("some0", "RandomChannel");
 
-	@Before
-	public void before() {
+	@BeforeEach
+	void before() {
 		final var timedata0 = DummyTimedata.create() //
 				.setId("timedata0") //
 				.setQueryHistoricEnergyPerPeriodFromPredefinedData(Map.of(//
@@ -59,7 +60,7 @@ public class QueryHistoricEnergyPerPeriodTest {
 	}
 
 	@Test
-	public void testFirstResult() throws Exception {
+	void testFirstResult() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to, Set.of(CHANNEL_1),
@@ -70,16 +71,16 @@ public class QueryHistoricEnergyPerPeriodTest {
 		assertEquals(new JsonPrimitive(50), entry.get(CHANNEL_1));
 	}
 
-	@Test(expected = OpenemsNamedException.class)
-	public void testNoneAreAvailable() throws Exception {
+	@Test
+	void testNoneAreAvailable() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
-		this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to, Set.of(CHANNEL_UNDEFINED),
-				new Resolution(1, ChronoUnit.DAYS));
+		assertThrows(OpenemsNamedException.class, () -> this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from,
+				to, Set.of(CHANNEL_UNDEFINED), new Resolution(1, ChronoUnit.DAYS)));
 	}
 
 	@Test
-	public void testFirstResultFillMissing() throws Exception {
+	void testFirstResultFillMissing() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 3, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to, Set.of(CHANNEL_1),
@@ -95,7 +96,7 @@ public class QueryHistoricEnergyPerPeriodTest {
 	}
 
 	@Test
-	public void testFirstPossibleResult() throws Exception {
+	void testFirstPossibleResult() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to,
@@ -109,7 +110,7 @@ public class QueryHistoricEnergyPerPeriodTest {
 	}
 
 	@Test
-	public void testOnlySecondAvailable() throws Exception {
+	void testOnlySecondAvailable() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to, Set.of(CHANNEL_2),
@@ -122,7 +123,7 @@ public class QueryHistoricEnergyPerPeriodTest {
 	}
 
 	@Test
-	public void testSomeChannelsAreAvailable() throws Exception {
+	void testSomeChannelsAreAvailable() throws Exception {
 		final var from = ZonedDateTime.of(2000, 1, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var to = ZonedDateTime.of(2000, 1, 2, 0, 0, 0, 0, ZoneId.of("UTC"));
 		final var result = this.timedataManager.queryHistoricEnergyPerPeriod("edge0", from, to,

@@ -27,7 +27,7 @@ import io.openems.common.timedata.XlsxExportDetailData.XlsxExportDataEntry.Histo
 import io.openems.common.types.ChannelAddress;
 import io.openems.common.types.CurrencyConfig;
 
-public class CreateXlxsTest {
+class CreateXlxsTest {
 
 	private static SortedMap<ChannelAddress, JsonElement> getMockedEnergyData() {
 		return ImmutableSortedMap.<ChannelAddress, JsonElement>naturalOrder() //

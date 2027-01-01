@@ -8,10 +8,9 @@ import io.openems.edge.common.userevent.schedule.EshSchedule;
 import io.openems.edge.common.userevent.schedule.EshScheduleTemplate;
 import io.openems.edge.common.userevent.schedule.ScheduleBuilder;
 
-public class EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>
-		implements EshScheduleTemplate<RUN_CONTEXT, ESH_CONTEXT> {
+public class EshScheduleTemplateImpl<EVENT extends ScheduledUserEvent> implements EshScheduleTemplate<EVENT> {
 	private final List<ScheduleBuilder.PeriodInfo> periodInfos;
-	private final List<EventTemplate<RUN_CONTEXT, ESH_CONTEXT>> eventInstances = new ArrayList<>();
+	private final List<EventTemplate<EVENT>> eventInstances = new ArrayList<>();
 	protected final int[][] eventsByPeriod;
 
 	public EshScheduleTemplateImpl(List<ScheduleBuilder.PeriodInfo> periodInfos) {
@@ -37,12 +36,10 @@ public class EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>
 	 * @param eventFactoryData  the data passed to the event factory
 	 * @return the index of the added event template
 	 */
-	public int addEventInstance(ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> baseEventInstance,
-			ScheduleBuilder.EventFactory<RUN_CONTEXT, ESH_CONTEXT, ?> eventFactory,
+	public int addEventInstance(EVENT baseEventInstance, ScheduleBuilder.EventFactory<EVENT, ?> eventFactory,
 			ScheduleBuilder.EventFactoryData eventFactoryData) {
 		int index = this.eventInstances.size();
-		var eshUserEvent = new EventTemplate<RUN_CONTEXT, ESH_CONTEXT>(index, baseEventInstance, eventFactory,
-				eventFactoryData);
+		var eshUserEvent = new EventTemplate<EVENT>(index, baseEventInstance, eventFactory, eventFactoryData);
 		this.eventInstances.add(eshUserEvent);
 		return index;
 	}
@@ -62,13 +59,13 @@ public class EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>
 	 *
 	 * @return the existing event instances
 	 */
-	public List<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> getBaseEventInstances() {
+	public List<EVENT> getBaseEventInstances() {
 		return this.eventInstances.stream() //
 				.map(EventTemplate::baseEventInstance) //
 				.toList();
 	}
 
-	protected List<EventTemplate<RUN_CONTEXT, ESH_CONTEXT>> getEventInstances() {
+	protected List<EventTemplate<EVENT>> getEventInstances() {
 		return this.eventInstances;
 	}
 
@@ -80,14 +77,14 @@ public class EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>
 	}
 
 	@Override
-	public EshSchedule<RUN_CONTEXT, ESH_CONTEXT> createSchedule() {
+	public EshSchedule<EVENT> createSchedule() {
 		return new EshScheduleImpl<>(this);
 	}
 
-	protected record EventTemplate<RUN_CONTEXT, ESH_CONTEXT>(//
+	protected record EventTemplate<EVENT extends ScheduledUserEvent>(//
 			int index, //
-			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> baseEventInstance, //
-			ScheduleBuilder.EventFactory<RUN_CONTEXT, ESH_CONTEXT, ?> eventFactory, //
+			EVENT baseEventInstance, //
+			ScheduleBuilder.EventFactory<EVENT, ?> eventFactory, //
 			ScheduleBuilder.EventFactoryData eventFactoryData) {
 
 		/**
@@ -96,7 +93,7 @@ public class EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>
 		 *
 		 * @return the created event instance
 		 */
-		public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> create() {
+		public EVENT create() {
 			var instance = this.eventFactory.createEvent(this.eventFactoryData);
 			if (this.baseEventInstance != null) {
 				instance.applyStateFromExistingEvent(this.baseEventInstance);

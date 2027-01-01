@@ -96,6 +96,7 @@ export class CommonProductionDetailsComponent extends AbstractFormlyComponent {
 
         return {
             title: this.translate.instant("EDGE.HISTORY.PHASE_ACCURATE"),
+            useCiFont: true,
             helpKey: "REDIRECT.COMMON_PRODUCTION",
             lines: lines,
             component: new EdgeConfig.Component(),

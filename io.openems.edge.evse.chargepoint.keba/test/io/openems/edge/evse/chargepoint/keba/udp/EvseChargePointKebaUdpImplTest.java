@@ -7,20 +7,20 @@ import static io.openems.edge.evse.chargepoint.keba.common.KebaUdpTest.prepareKe
 import static io.openems.edge.evse.chargepoint.keba.common.KebaUdpTest.testKebaUdpChannels;
 import static io.openems.edge.evse.chargepoint.keba.common.enums.LogVerbosity.DEBUG_LOG;
 import static io.openems.edge.meter.api.PhaseRotation.L2_L3_L1;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Ignore;
-import org.junit.Test;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.type.Phase.SingleOrThreePhase;
 
-public class EvseChargePointKebaUdpImplTest {
+class EvseChargePointKebaUdpImplTest {
 
 	// Ignored, because this test sometimes fails for unknown reason
-	@Ignore
+	@Disabled
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new EvseKebaUdpImpl();
 		final var tc = new TestCase() //
 				.activateStrictMode();

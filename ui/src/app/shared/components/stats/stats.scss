@@ -1,0 +1,144 @@
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.stats-card {
+    --background: var(--ion-background-color-card-header, var(--ion-color-step-100, var(--ion-background-color)));
+    display: grid;
+    grid-column: span 2;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    contain: none;
+    min-width: 0;
+    margin: 0;
+    box-shadow: none;
+    border: 1px solid var(--ion-color-step-100, transparent);
+    border-radius: 1em;
+}
+
+.stats-card-accent {
+    border-top-width: 3px;
+}
+
+.stats-card:last-child:nth-child(odd) {
+    grid-column: 2 / span 2;
+}
+
+.stats-card ion-card-header {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 4px;
+    padding: 16px 16px 4px;
+}
+
+.stats-title {
+    grid-row: 1;
+    min-width: 0;
+    font-size: large;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.stats-card ion-badge {
+    grid-row: 2;
+    align-self: start;
+    justify-self: end;
+    max-width: 100%;
+    line-height: 1.2;
+    border-radius: 1rem;
+    color: var(--ion-text-color);
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.stats-card ion-card-content {
+    grid-row: 3;
+    min-width: 0;
+    padding: 4px 16px 16px;
+}
+
+.stats-value-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.25rem;
+}
+
+.stats-value {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 2em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+
+.stats-value-line ion-note,
+.stats-value-label {
+    color: var(--ion-text-description-color);
+}
+
+.stats-value-label {
+    display: block;
+    text-align: center;
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 992px) {
+    .stats-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .stats-card:last-child:nth-child(odd) {
+        grid-column: span 2;
+    }
+
+    .stats-card:last-child:nth-child(3n + 1) {
+        grid-column: 3 / span 2;
+    }
+
+    .stats-card:nth-last-child(2):nth-child(3n + 1) {
+        grid-column: 2 / span 2;
+    }
+
+    .stats-card:last-child:nth-child(3n + 2) {
+        grid-column: 4 / span 2;
+    }
+}
+
+@media (max-width: 767px) {
+    .stats-grid {
+        margin-block-start: 12px;
+    }
+
+    .stats-card ion-card-header {
+        padding: 8px 8px 4px;
+    }
+
+    .stats-title {
+        font-size: 0.8rem;
+    }
+
+    .stats-card ion-badge {
+        --padding-start: 5px;
+        --padding-end: 5px;
+        font-size: 0.65rem;
+    }
+
+    .stats-card ion-card-content {
+        padding: 4px 8px 8px;
+    }
+
+    .stats-value {
+        font-size: 1.35em;
+    }
+
+    .stats-card ion-note {
+        font-size: 0.75rem;
+    }
+}

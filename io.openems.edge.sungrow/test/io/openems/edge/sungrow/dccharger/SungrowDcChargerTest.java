@@ -6,10 +6,10 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.sungrow.ess.EssSungrowImpl;
 
-public class SungrowDcChargerTest {
+class SungrowDcChargerTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new SungrowDcChargerImpl()) //
 				.addReference("ess", new EssSungrowImpl()) //
 				.activate(MyConfig.create() //
