@@ -70,8 +70,7 @@ public class WebsocketClient extends AbstractWebsocketClient<WsData> {
 				new ContextLogger(OnNotification.class, this.getName()), //
 				this.app);
 		this.onRequest = new OnRequest(name, this.app);
-		this.onError = new OnError(//
-				this::logError);
+		this.onError = new OnError(name);
 	}
 
 	private static void updateHeader(//
@@ -119,7 +118,7 @@ public class WebsocketClient extends AbstractWebsocketClient<WsData> {
 					var response = getAsJsonObject(getAsJsonObject(r.getResult(), "payload"), "result");
 					result.complete(new GenericJsonrpcResponseSuccess(request.id, response));
 				} catch (OpenemsNamedException e) {
-					this.logError(this.log, e.getMessage());
+					this.log.error(e.getMessage());
 					result.completeExceptionally(e);
 				}
 			} else {

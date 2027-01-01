@@ -54,6 +54,7 @@ public class InfluxConnector {
 	private final Logger log = LoggerFactory.getLogger(InfluxConnector.class);
 
 	protected final QueryProxy queryProxy;
+	protected final String componentId;
 	private final URI url;
 	private final String org;
 	private final String apiKey;
@@ -89,6 +90,7 @@ public class InfluxConnector {
 	public InfluxConnector(String componentId, QueryLanguageConfig queryLanguage, URI url, String org, String apiKey,
 			String bucket, String tag, boolean isReadOnly, int poolSize, int maxQueueSize,
 			Consumer<BadRequestException> onWriteError, boolean safeWrite, WriteParameters... parameters) {
+		this.componentId = componentId;
 		this.queryProxy = QueryProxy.from(queryLanguage, tag);
 		this.url = url;
 		this.org = org;

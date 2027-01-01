@@ -13,7 +13,6 @@ import org.osgi.service.component.annotations.ConfigurationPolicy;
 import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 
@@ -36,7 +35,7 @@ import io.openems.common.types.ChannelAddress;
 )
 public class TimedataDummy extends AbstractOpenemsBackendComponent implements Timedata {
 
-	private final Logger log = LoggerFactory.getLogger(TimedataDummy.class);
+	private final Logger log = AbstractOpenemsBackendComponent.getComponentLogger(this);
 	private final Map<String, EdgeCache> edgeCacheMap = new HashMap<>();
 
 	private Config config;
@@ -48,12 +47,12 @@ public class TimedataDummy extends AbstractOpenemsBackendComponent implements Ti
 	@Activate
 	private void activate(Config config) throws OpenemsException {
 		this.config = config;
-		this.logInfo(this.log, "Activate");
+		this.log.info("Activate");
 	}
 
 	@Deactivate
 	private void deactivate() {
-		this.logInfo(this.log, "Deactivate");
+		this.log.info("Deactivate");
 	}
 
 	@Override
@@ -96,14 +95,14 @@ public class TimedataDummy extends AbstractOpenemsBackendComponent implements Ti
 	public SortedMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>> queryHistoricData(String edgeId,
 			ZonedDateTime fromDate, ZonedDateTime toDate, Set<ChannelAddress> channels, Resolution resolution)
 			throws OpenemsNamedException {
-		this.logWarn(this.log, "I do not support querying historic data");
+		this.log.warn("I do not support querying historic data");
 		return new TreeMap<>();
 	}
 
 	@Override
 	public SortedMap<ChannelAddress, JsonElement> queryHistoricEnergy(String edgeId, ZonedDateTime fromDate,
 			ZonedDateTime toDate, Set<ChannelAddress> channels) throws OpenemsNamedException {
-		this.logWarn(this.log, "I do not support querying historic energy");
+		this.log.warn("I do not support querying historic energy");
 		return new TreeMap<>();
 	}
 
@@ -111,7 +110,7 @@ public class TimedataDummy extends AbstractOpenemsBackendComponent implements Ti
 	public SortedMap<ZonedDateTime, SortedMap<ChannelAddress, JsonElement>> queryHistoricEnergyPerPeriod(String edgeId,
 			ZonedDateTime fromDate, ZonedDateTime toDate, Set<ChannelAddress> channels, Resolution resolution)
 			throws OpenemsNamedException {
-		this.logWarn(this.log, "I do not support querying historic energy per period");
+		this.log.warn("I do not support querying historic energy per period");
 		return new TreeMap<>();
 	}
 

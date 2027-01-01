@@ -5,15 +5,14 @@ import static io.openems.common.websocket.WebsocketUtils.getAsStringOrNull;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.concurrent.TimeUnit;
-import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.Handshakedata;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.backend.authentication.api.AuthUserPasswordAuthenticationService;
+import io.openems.backend.common.component.AbstractOpenemsBackendComponent;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.common.exceptions.OpenemsError;
@@ -21,18 +20,17 @@ import io.openems.common.utils.ErrorUtils;
 
 public class OnOpen implements io.openems.common.websocket.OnOpen {
 
-	private final Logger log = LoggerFactory.getLogger(OnOpen.class);
+	private final Logger log;
 	private final Supplier<Metadata> metadata;
 	private final Supplier<AuthUserPasswordAuthenticationService> userAuthService;
-	private final BiConsumer<Logger, String> logInfo;
 
 	public OnOpen(//
 			Supplier<Metadata> metadata, //
 			Supplier<AuthUserPasswordAuthenticationService> userAuthService, //
-			BiConsumer<Logger, String> logInfo) {
+			Backend2BackendWebsocket parent) {
 		this.metadata = metadata;
 		this.userAuthService = userAuthService;
-		this.logInfo = logInfo;
+		this.log = AbstractOpenemsBackendComponent.getComponentLogger(OnOpen.class, parent);
 	}
 
 	@Override
@@ -88,7 +86,7 @@ public class OnOpen implements io.openems.common.websocket.OnOpen {
 
 		WsData wsData = ws.getAttachment();
 		wsData.setUser(user);
-		this.logInfo.accept(this.log, "User [" + user.getName() + "] logged in");
+		this.log.info("User [" + user.getName() + "] logged in");
 
 		return null; // No error
 	}
