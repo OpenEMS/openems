@@ -59,18 +59,34 @@ describe("functional-guards", () => {
         }
     });
 
-    it("hasEdgeRole warns with component SELECTOR and navigates back when role is insufficient", async () => {
+    it("hasEdgeRole emits false, warns with component SELECTOR and navigates back when role is insufficient", async () => {
         serviceSpy.getCurrentEdge.and.resolveTo({ role: Role.GUEST } as Awaited<ReturnType<Service["getCurrentEdge"]>>);
         const guard = hasEdgeRole(Role.ADMIN);
 
-        TestBed.runInInjectionContext(() => guard(createRoute("oe-admin-page"), createState("/admin")));
-        await Promise.resolve();
-        await Promise.resolve();
+        const result = TestBed.runInInjectionContext(() => guard(createRoute("oe-admin-page"), createState("/admin")));
 
+        expect(isObservable(result)).toBeTrue();
+        if (isObservable(result)) {
+            expect(await firstValueFrom(result)).toBeFalse();
+        }
         expect(warnSpy).toHaveBeenCalledWith(
             "Routing Failed. Reason: User not allowed to access [component:oe-admin-page]",
         );
         expect(locationSpy.back).toHaveBeenCalledTimes(1);
+    });
+
+    it("hasEdgeRole emits true without warning when role is sufficient", async () => {
+        serviceSpy.getCurrentEdge.and.resolveTo({ role: Role.ADMIN } as Awaited<ReturnType<Service["getCurrentEdge"]>>);
+        const guard = hasEdgeRole(Role.ADMIN);
+
+        const result = TestBed.runInInjectionContext(() => guard(createRoute("oe-admin-page"), createState("/admin")));
+
+        expect(isObservable(result)).toBeTrue();
+        if (isObservable(result)) {
+            expect(await firstValueFrom(result)).toBeTrue();
+        }
+        expect(warnSpy).not.toHaveBeenCalled();
+        expect(locationSpy.back).not.toHaveBeenCalled();
     });
 
     it("hasUserRole warns with state url when component SELECTOR is missing and navigates back", () => {

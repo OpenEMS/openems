@@ -2,7 +2,7 @@ import { Location } from "@angular/common";
 import { inject, Injector, runInInjectionContext } from "@angular/core";
 import { toObservable } from "@angular/core/rxjs-interop";
 import { ActivatedRouteSnapshot, CanActivateFn, createUrlTreeFromSnapshot, GuardResult, RedirectCommand, Router, RouterStateSnapshot, } from "@angular/router";
-import { concatMap, filter, first, firstValueFrom, from, isObservable, reduce, takeWhile } from "rxjs";
+import { concatMap, filter, first, firstValueFrom, from, isObservable, map, reduce, takeWhile } from "rxjs";
 import { environment } from "src/environments";
 import { User, UserSettingsMap } from "../jsonrpc/shared";
 import { UserService } from "../service/user.service";
@@ -45,16 +45,15 @@ export const anyOf = (...guards: CanActivateFn[]): CanActivateFn => {
  * Determines if user is allowed to navigate to route, dependent on edge role
  *
  * @param role The minimum role to have
- * @returns True, if edge.role equals requiredTole (provided in {@link Route.data} )
+ * @returns An Observable emitting true if the edge role is at least the required role, false otherwise
  */
-export const hasEdgeRole = (role: Role) => {
+export const hasEdgeRole = (role: Role): CanActivateFn => {
     return (route: ActivatedRouteSnapshot, state: RouterStateSnapshot) => {
         const location = inject(Location);
         const service = inject(Service);
-        service.getCurrentEdge().then((edge) => {
-            if (edge) {
+        return from(service.getCurrentEdge()).pipe(
+            map((edge) => {
                 const roleIsAtLeast = Role.isAtLeast(edge.role, role);
-
                 if (!roleIsAtLeast) {
                     console.warn(
                         `Routing Failed. Reason: User not allowed to access [component:${getRouteTargetName(route, state)}]`,
@@ -62,11 +61,8 @@ export const hasEdgeRole = (role: Role) => {
                     location.back();
                 }
                 return roleIsAtLeast;
-            }
-            return false;
-        });
-
-        return true;
+            }),
+        );
     };
 };
 
