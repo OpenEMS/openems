@@ -1,5 +1,7 @@
 package io.openems.edge.thermometer.channel;
 
+import static io.openems.edge.common.channel.ChannelUtils.setValue;
+
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
@@ -88,8 +90,8 @@ public class ThermometerChannelImpl extends AbstractOpenemsComponent
 	}
 
 	/**
-	 * Reads the source Channel, converts its value to [0.1 °C] and applies it to the
-	 * {@link Thermometer.ChannelId#TEMPERATURE} Channel.
+	 * Reads the source Channel, converts its value to [0.1 °C] and applies it to
+	 * the {@link Thermometer.ChannelId#TEMPERATURE} Channel.
 	 */
 	private void updateTemperature() {
 		// Resolve the source Channel-Address
@@ -97,9 +99,9 @@ public class ThermometerChannelImpl extends AbstractOpenemsComponent
 		try {
 			address = ChannelAddress.fromString(this.config.sourceChannelAddress());
 		} catch (OpenemsNamedException e) {
-			this._setSourceChannelNotFound(true);
-			this._setWrongSourceUnit(false);
-			this._setTemperature((Integer) null);
+			setValue(this, ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true);
+			setValue(this, ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false);
+			setValue(this, Thermometer.ChannelId.TEMPERATURE, null);
 			return;
 		}
 
@@ -108,19 +110,19 @@ public class ThermometerChannelImpl extends AbstractOpenemsComponent
 		try {
 			channel = this.componentManager.getChannel(address);
 		} catch (IllegalArgumentException | OpenemsNamedException e) {
-			this._setSourceChannelNotFound(true);
-			this._setWrongSourceUnit(false);
-			this._setTemperature((Integer) null);
+			setValue(this, ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, true);
+			setValue(this, ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false);
+			setValue(this, Thermometer.ChannelId.TEMPERATURE, null);
 			return;
 		}
-		this._setSourceChannelNotFound(false);
+		setValue(this, ThermometerChannel.ChannelId.SOURCE_CHANNEL_NOT_FOUND, false);
 
 		// Read the source value
 		final var value = channel.value().get();
 		if (!(value instanceof Number number)) {
 			// No (numeric) value available -> pass through 'undefined'
-			this._setWrongSourceUnit(false);
-			this._setTemperature((Integer) null);
+			setValue(this, ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false);
+			setValue(this, Thermometer.ChannelId.TEMPERATURE, null);
 			return;
 		}
 
@@ -143,15 +145,15 @@ public class ThermometerChannelImpl extends AbstractOpenemsComponent
 
 		if (scaleToDegree == null) {
 			// Source unit is not a temperature unit -> cannot convert
-			this._setWrongSourceUnit(true);
-			this._setTemperature((Integer) null);
+			setValue(this, ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, true);
+			setValue(this, Thermometer.ChannelId.TEMPERATURE, null);
 			return;
 		}
-		this._setWrongSourceUnit(false);
+		setValue(this, ThermometerChannel.ChannelId.WRONG_SOURCE_UNIT, false);
 
 		// Convert to [0.1 °C] (the Thermometer TEMPERATURE unit) and apply
 		final var factor = Math.pow(10, scaleToDegree + 1);
-		this._setTemperature((int) Math.round(number.doubleValue() * factor));
+		setValue(this, Thermometer.ChannelId.TEMPERATURE, (int) Math.round(number.doubleValue() * factor));
 	}
 
 	@Override

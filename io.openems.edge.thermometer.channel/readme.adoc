@@ -1,6 +1,6 @@
 = Thermometer Channel
 
-Exposes the value of any OpenEMS link:../io.openems.edge.thermometer.api[Thermometer] Channel as a dedicated Thermometer component.
+Exposes the value of any OpenEMS Channel as a dedicated link:../io.openems.edge.thermometer.api[Thermometer] component.
 
 This makes a temperature that is only available as a Channel of some other Component (e.g. a battery module temperature, an inverter sensor, a Modbus register) usable wherever a `Thermometer` component is required - for example as floor or ambient thermometer in the link:../io.openems.edge.controller.io.heating.room[Controller IO Heating Room].
 
