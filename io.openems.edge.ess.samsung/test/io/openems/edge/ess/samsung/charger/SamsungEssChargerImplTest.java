@@ -1,6 +1,6 @@
 package io.openems.edge.ess.samsung.charger;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.bridge.http.dummy.DummyBridgeHttpBundle;
 import io.openems.common.types.MeterType;
@@ -9,10 +9,10 @@ import io.openems.edge.bridge.http.cycle.dummy.DummyCycleSubscriber;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class SamsungEssChargerImplTest {
+class SamsungEssChargerImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new SamsungEssChargerImpl()) //
 				.addReference("httpBridgeFactory", DummyBridgeHttpBundle.of().factory()) //
 				.addReference("httpBridgeCycleServiceDefinition",

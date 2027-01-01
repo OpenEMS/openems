@@ -7,14 +7,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-public class PeriodDataTest {
+class PeriodDataTest {
 
 	@Nested
 	@DisplayName("hasConsistentValuePresence()")
-	public class HasConsistentValuePresenceTest {
+	class HasConsistentValuePresenceTest {
 
 		@Test
-		public void shouldReturnTrue_whenBothHaveAllFieldsPresent() {
+		void shouldReturnTrue_whenBothHaveAllFieldsPresent() {
 			final var a = allOptionalFieldsPresent();
 			final var b = allOptionalFieldsPresentVariant();
 
@@ -24,7 +24,7 @@ public class PeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnTrue_whenBothEmpty() {
+		void shouldReturnTrue_whenBothEmpty() {
 			final var a = noOptionalFieldsPresent();
 			final var b = noOptionalFieldsPresent();
 
@@ -34,7 +34,7 @@ public class PeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnFalse_whenOneMismatch() {
+		void shouldReturnFalse_whenOneMismatch() {
 			final var a = allOptionalFieldsPresent();
 			final var b = missingOneOptionalField();
 
@@ -44,7 +44,7 @@ public class PeriodDataTest {
 		}
 
 		@Test
-		public void shouldReturnFalse_whenMultipleMismatches() {
+		void shouldReturnFalse_whenMultipleMismatches() {
 			final var a = allOptionalFieldsPresent();
 			final var b = noOptionalFieldsPresent();
 

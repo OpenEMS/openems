@@ -12,10 +12,10 @@ import io.openems.common.jsonrpc.base.GenericJsonrpcRequest;
 import io.openems.edge.common.jsonrpc.request.ExecuteSystemRestartRequest;
 import io.openems.edge.common.jsonrpc.request.ExecuteSystemRestartRequest.Type;
 
-public class ExecuteSystemResponseTest {
+class ExecuteSystemResponseTest {
 
 	@Test
-	public void testParse() throws OpenemsNamedException {
+	void testParse() throws OpenemsNamedException {
 		var sut = ExecuteSystemRestartRequest.from(new GenericJsonrpcRequest("executeSystemRestart", buildJsonObject() //
 				.addProperty("type", "soft") //
 				.build()));
@@ -28,7 +28,7 @@ public class ExecuteSystemResponseTest {
 	}
 
 	@Test
-	public void testParseFailed() throws OpenemsNamedException {
+	void testParseFailed() throws OpenemsNamedException {
 		assertThrows(OpenemsException.class,
 				() -> ExecuteSystemRestartRequest.from(new GenericJsonrpcRequest("executeSystemRestart",
 						buildJsonObject() //

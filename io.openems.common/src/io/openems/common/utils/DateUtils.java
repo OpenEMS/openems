@@ -41,6 +41,48 @@ public class DateUtils {
 	}
 
 	/**
+	 * Checks if an {@link Instant} is between two other {@link Instant Instants},
+	 * inclusive of the start and exclusive of the end.
+	 * 
+	 * @param instant       the {@link Instant} to check
+	 * @param fromInclusive the start {@link Instant}, inclusive
+	 * @param toExclusive   the end {@link Instant}, exclusive
+	 * @return true if the instant is between fromInclusive and toExclusive, false
+	 *         otherwise
+	 */
+	public static boolean isBetween(Instant instant, Instant fromInclusive, Instant toExclusive) {
+		return !instant.isBefore(fromInclusive) && instant.isBefore(toExclusive);
+	}
+
+	/**
+	 * Checks if a {@link ZonedDateTime} is between two other {@link ZonedDateTime
+	 * ZonedDateTimes}, inclusive of the start and exclusive of the end.
+	 *
+	 * @param dateTime      the {@link ZonedDateTime} to check
+	 * @param fromInclusive the start {@link ZonedDateTime}, inclusive
+	 * @param toExclusive   the end {@link ZonedDateTime}, exclusive
+	 * @return true if the dateTime is between fromInclusive and toExclusive, false
+	 *         otherwise
+	 */
+	public static boolean isBetween(ZonedDateTime dateTime, ZonedDateTime fromInclusive, ZonedDateTime toExclusive) {
+		return isBetween(dateTime.toInstant(), fromInclusive.toInstant(), toExclusive.toInstant());
+	}
+
+	/**
+	 * Checks if a {@link LocalTime} is between two other {@link LocalTime
+	 * LocalTimes}, inclusive of the start and exclusive of the end.
+	 *
+	 * @param time          the {@link LocalTime} to check
+	 * @param fromInclusive the start {@link LocalTime}, inclusive
+	 * @param toExclusive   the end {@link LocalTime}, exclusive
+	 * @return true if the time is between fromInclusive and toExclusive, false
+	 *         otherwise
+	 */
+	public static boolean isBetween(LocalTime time, LocalTime fromInclusive, LocalTime toExclusive) {
+		return !time.isBefore(fromInclusive) && time.isBefore(toExclusive);
+	}
+
+	/**
 	 * Rounds a {@link ZonedDateTime} down to given minutes.
 	 *
 	 * @param d       the {@link ZonedDateTime}

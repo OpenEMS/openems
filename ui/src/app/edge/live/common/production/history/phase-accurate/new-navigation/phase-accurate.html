@@ -1,5 +1,5 @@
 @if (isInitialized && componentType) {
-  <oe-navigation-view>
+  <oe-navigation-view [headerTitle]="'EDGE.HISTORY.PHASE_ACCURATE' | translate">
     <ion-buttons header class="ion-justify-content-center">
       <div #ref><ng-content select="[custom-pickdate]"></ng-content></div>
       @if (!ref.children.length) {

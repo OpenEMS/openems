@@ -131,15 +131,22 @@ export namespace StringUtils {
      * @param index The index to split
      * @param replacement The replacement for the given index
      * @param splitBy The delimiter to split the path by (default is "/")
-     * @returns The modified path with the segment replaced, or null if the path is null.
+     * @param orElse The fallback string to return if the path is null
+     * @returns The modified path with the segment replaced, or `orElse` if the path is null.
      */
-    export function replaceSegmentOrElse(
-        path: string | null,
-        index: number,
-        replacement: string,
-        orElse: string,
-        splitBy: string = "/",
-    ): string {
+    export function replaceSegmentOrElse({
+        path,
+        index,
+        replacement,
+        splitBy = "/",
+        orElse,
+    }: {
+        path: string | null;
+        index: number;
+        replacement: string;
+        splitBy?: string;
+        orElse: string;
+    }): string {
         const result = StringUtils.replaceSegment(path, index, replacement, splitBy);
 
         if (result == null) {

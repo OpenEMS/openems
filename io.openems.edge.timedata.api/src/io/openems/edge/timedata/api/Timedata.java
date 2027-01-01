@@ -38,7 +38,8 @@ public interface Timedata extends CommonTimedataService, OpenemsComponent {
 	 * Gets the latest known value for the given {@link ChannelAddress}.
 	 *
 	 * @param channelAddress the ChannelAddress to be queried
-	 * @return the latest known value or Empty
+	 * @return the latest known value or Empty; the future completes exceptionally
+	 *         on read error
 	 */
 	public CompletableFuture<Optional<Object>> getLatestValue(ChannelAddress channelAddress);
 

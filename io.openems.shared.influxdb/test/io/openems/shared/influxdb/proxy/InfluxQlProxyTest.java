@@ -1,11 +1,11 @@
 package io.openems.shared.influxdb.proxy;
 
 import static io.openems.shared.influxdb.proxy.InfluxQlProxy.parseToJsonElement;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
@@ -13,10 +13,10 @@ import com.google.gson.JsonPrimitive;
 
 import io.openems.shared.influxdb.proxy.InfluxQlProxy.Average;
 
-public class InfluxQlProxyTest {
+class InfluxQlProxyTest {
 
 	@Test
-	public void testAverage() {
+	void testAverage() {
 		final var average = new Average();
 
 		JsonElement last = JsonNull.INSTANCE;
@@ -35,7 +35,7 @@ public class InfluxQlProxyTest {
 	}
 
 	@Test
-	public void testParseToJsonElement() {
+	void testParseToJsonElement() {
 		assertEquals(123.456, parseToJsonElement("123.456").getAsNumber());
 		assertEquals(123L, parseToJsonElement("123").getAsNumber());
 		assertEquals(" 123 ", parseToJsonElement(" 123 ").getAsString());

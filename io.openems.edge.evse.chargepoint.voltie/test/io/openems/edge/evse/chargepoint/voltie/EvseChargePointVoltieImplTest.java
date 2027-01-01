@@ -42,7 +42,7 @@ import io.openems.edge.evse.chargepoint.voltie.enums.ChargeStopReason;
 import io.openems.edge.evse.chargepoint.voltie.enums.EvseState;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class EvseChargePointVoltieImplTest {
+class EvseChargePointVoltieImplTest {
 
 	/** Modbus exception 0x03 (illegal data value), the charger's rejection. */
 	private static final ExecuteState REJECTED = new ExecuteState.Error(new ModbusSlaveException(3));
@@ -131,7 +131,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut) //
 				.next(new TestCase(), 8) //
@@ -188,7 +188,7 @@ public class EvseChargePointVoltieImplTest {
 	 * Priority.LOW, so the bridge executes exactly one of them per Cycle.
 	 */
 	@Test
-	public void testNoHighPriorityReadTasks() throws Exception {
+	void testNoHighPriorityReadTasks() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut) //
 				.next(new TestCase(), 8) //
@@ -206,7 +206,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testChargePointAbilities() throws Exception {
+	void testChargePointAbilities() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut) //
 				.next(new TestCase(), 8) //
@@ -224,7 +224,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testApplySetPoint() throws Exception {
+	void testApplySetPoint() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var test = prepareTest(sut) //
 				.next(new TestCase(), 8);
@@ -249,7 +249,7 @@ public class EvseChargePointVoltieImplTest {
 	 * The value is written once per intended state change instead.
 	 */
 	@Test
-	public void testChargingEnableIsWrittenOnce() throws Exception {
+	void testChargingEnableIsWrittenOnce() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge();
 		final var test = prepareTest(sut, bridge, false) //
@@ -281,7 +281,7 @@ public class EvseChargePointVoltieImplTest {
 	 * disabled rejects every write.
 	 */
 	@Test
-	public void testChargingEnableIsRepeatedAfterARejectedWrite() throws Exception {
+	void testChargingEnableIsRepeatedAfterARejectedWrite() throws Exception {
 		final var clock = createDummyClock();
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut, createDummyModbusBridge(), false, clock) //
@@ -308,7 +308,7 @@ public class EvseChargePointVoltieImplTest {
 	 * would never be started. The enable is written once the vehicle is connected.
 	 */
 	@Test
-	public void testChargingEnableIsWrittenWhenAVehicleIsPluggedIn() throws Exception {
+	void testChargingEnableIsWrittenWhenAVehicleIsPluggedIn() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge() //
 				.withRegisters(0x000A, new int[] { 0x0001 }) // state A, not connected
@@ -346,7 +346,7 @@ public class EvseChargePointVoltieImplTest {
 	 * unplugged, so it is written again for the next vehicle.
 	 */
 	@Test
-	public void testChargingEnableIsRepeatedAfterAnUnplugBeforeConfirmation() throws Exception {
+	void testChargingEnableIsRepeatedAfterAnUnplugBeforeConfirmation() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge() //
 				.withRegisters(0x000A, new int[] { 0x0002 }) // state B, connected
@@ -372,7 +372,7 @@ public class EvseChargePointVoltieImplTest {
 	 * to 0 - is a new situation and is written again.
 	 */
 	@Test
-	public void testChargingEnableIsRepeatedWhenTheChargerLeavesTheState() throws Exception {
+	void testChargingEnableIsRepeatedWhenTheChargerLeavesTheState() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge();
 		final var test = prepareTest(sut, bridge, false) //
@@ -405,7 +405,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testPhaseSwitch() throws Exception {
+	void testPhaseSwitch() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge();
 		final var test = prepareTest(sut, bridge, false) //
@@ -471,7 +471,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testPhaseSwitchRejectionCallback() throws Exception {
+	void testPhaseSwitchRejectionCallback() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var test = prepareTest(sut) //
 				.next(new TestCase(), 8);
@@ -495,7 +495,7 @@ public class EvseChargePointVoltieImplTest {
 	 * must not disable phase switching.
 	 */
 	@Test
-	public void testPhaseSwitchIsNotDisabledByATransientFailure() throws Exception {
+	void testPhaseSwitchIsNotDisabledByATransientFailure() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var test = prepareTest(sut) //
 				.next(new TestCase(), 8);
@@ -519,7 +519,7 @@ public class EvseChargePointVoltieImplTest {
 	 * situation, so the next session may try again.
 	 */
 	@Test
-	public void testPhaseSwitchIsOfferedAgainAfterAnUnplug() throws Exception {
+	void testPhaseSwitchIsOfferedAgainAfterAnUnplug() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge();
 		final var test = prepareTest(sut, bridge, false) //
@@ -540,7 +540,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testPhaseSwitchRejectionFallback() throws Exception {
+	void testPhaseSwitchRejectionFallback() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		final var bridge = createDummyModbusBridge();
 		final var test = prepareTest(sut, bridge, false) //
@@ -583,7 +583,7 @@ public class EvseChargePointVoltieImplTest {
 	 * A for its full 600 s phase-switch timeout.
 	 */
 	@Test
-	public void testPhaseSwitchingUnsupportedByHardware() throws Exception {
+	void testPhaseSwitchingUnsupportedByHardware() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut, createDummyModbusBridgeWithoutCapabilities(), false) //
 				.next(new TestCase(), 8) //
@@ -602,7 +602,7 @@ public class EvseChargePointVoltieImplTest {
 	 * any configuration.
 	 */
 	@Test
-	public void testPhaseSwitchingSupportedByHardware() throws Exception {
+	void testPhaseSwitchingSupportedByHardware() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut) //
 				.next(new TestCase(), 8) //
@@ -618,7 +618,7 @@ public class EvseChargePointVoltieImplTest {
 	 * three phases carry current while the register reports one loaded phase.
 	 */
 	@Test
-	public void testPhasesInUseComesFromTheRegister() throws Exception {
+	void testPhasesInUseComesFromTheRegister() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut, createDummyModbusBridge() //
 				.withRegisters(0x001A, new int[] { 1 }), false) //
@@ -632,7 +632,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testOutdatedFirmware() throws Exception {
+	void testOutdatedFirmware() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		// Firmware build 352 serves a shorter status area (up to 0x0018): only the
 		// probe registers are provided; the full blocks must never be read
@@ -659,7 +659,7 @@ public class EvseChargePointVoltieImplTest {
 	}
 
 	@Test
-	public void testReadOnly() throws Exception {
+	void testReadOnly() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut, createDummyModbusBridge(), true) //
 				.next(new TestCase(), 8) //
@@ -678,7 +678,7 @@ public class EvseChargePointVoltieImplTest {
 	 * readOnly is switched off at runtime.
 	 */
 	@Test
-	public void testReadOnlyStillRegistersWriteTasks() throws Exception {
+	void testReadOnlyStillRegistersWriteTasks() throws Exception {
 		final var sut = new EvseChargePointVoltieImpl();
 		prepareTest(sut, createDummyModbusBridge(), true) //
 				.next(new TestCase(), 8) //

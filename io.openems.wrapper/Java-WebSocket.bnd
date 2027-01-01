@@ -1,8 +1,11 @@
+# NOTE: lib/Java-WebSocket.jar is a manually patched build (FEMS backports), not the
+# org.java-websocket:Java-WebSocket artifact from Maven Central. Do not replace it
+# with the upstream jar and do not declare it in cnf/pom.xml.
+
 Bundle-Name: Java-WebSocket
 Bundle-Description: Java-WebSocket
 Bundle-DocURL: https://github.com/TooTallNate/Java-WebSocket
 Bundle-License: https://opensource.org/license/MIT
-Bundle-Version: 1.6.0
 
 Include-Resource: \
 	@lib/Java-WebSocket.jar,\

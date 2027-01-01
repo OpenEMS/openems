@@ -168,8 +168,8 @@ public final class AppUtils {
 							.setGridBuyHardLimit(grid.maxBuyPower()) //
 							.setGridSellHardLimit(grid.maxSellPower()) //
 							.setGridSellHardLimitWithBuffer(grid.maxSellPowerWithBuffer()) //
-							.setFuseCurrent(50) //
-							.setGridBuySoftLimit(grid.gridBuySoftLimit()));
+							.setGridBuySoftLimit(grid.gridBuySoftLimit()) //
+							.setFuseCurrent(50));
 			final var ess = json.getObject("ess", Ess.serializer());
 			final var sum = new DummySum() //
 					.withEssSoc(ess.currentEnergy() * 100 / ess.totalEnergy()) //

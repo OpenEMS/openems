@@ -3,20 +3,20 @@ package io.openems.edge.timeofusetariff.api;
 import static io.openems.common.test.TestUtils.createDummyClock;
 import static io.openems.common.utils.JsonUtils.parseToJsonArray;
 import static io.openems.edge.timeofusetariff.api.AncillaryCosts.parseSchedule;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertThrows;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
 
-public class ParseScheduleTest {
+class ParseScheduleTest {
 
 	@Test
-	public void testValidSchedule_parsesCorrectly() throws Exception {
+	void testValidSchedule_parsesCorrectly() throws Exception {
 		final var json = """
 				[
 				  {
@@ -50,7 +50,7 @@ public class ParseScheduleTest {
 	}
 
 	@Test
-	public void testOverlapBetweenLowAndHighTariff_throwsException() throws OpenemsNamedException {
+	void testOverlapBetweenLowAndHighTariff_throwsException() throws OpenemsNamedException {
 		final var json = """
 				[
 				  {
@@ -81,7 +81,7 @@ public class ParseScheduleTest {
 	}
 
 	@Test
-	public void testInvalidTimeFormat_throwsException() throws OpenemsNamedException {
+	void testInvalidTimeFormat_throwsException() throws OpenemsNamedException {
 		final var json = """
 				[
 				  {
@@ -109,7 +109,7 @@ public class ParseScheduleTest {
 	}
 
 	@Test
-	public void testFromAfterTo_throwsException() throws OpenemsNamedException {
+	void testFromAfterTo_throwsException() throws OpenemsNamedException {
 		final var json = """
 				[
 				  {
@@ -138,7 +138,7 @@ public class ParseScheduleTest {
 	}
 
 	@Test
-	public void testUnexpectedTariff_throwsException() throws OpenemsNamedException {
+	void testUnexpectedTariff_throwsException() throws OpenemsNamedException {
 		final var json = """
 				[
 				  {

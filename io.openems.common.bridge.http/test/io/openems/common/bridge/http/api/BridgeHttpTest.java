@@ -20,7 +20,7 @@ import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.function.ThrowingFunction;
 import io.openems.common.utils.JsonUtils;
 
-public class BridgeHttpTest {
+class BridgeHttpTest {
 
 	private DummyEndpointFetcher fetcher;
 	private BridgeHttpImpl bridgeHttp;

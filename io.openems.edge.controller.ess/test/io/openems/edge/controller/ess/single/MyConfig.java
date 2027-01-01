@@ -57,6 +57,11 @@ class MyConfig extends AbstractComponentConfig implements Config {
 		return this.builder.dischargeToGridEnabled;
 	}
 
+	@Override
+	public String jsCalendar() {
+		return this.builder.jsCalendar;
+	}
+
 	static Builder create() {
 		return new Builder();
 	}
@@ -72,6 +77,7 @@ class MyConfig extends AbstractComponentConfig implements Config {
 		private boolean gridSellOptimization = true;
 		private boolean surplusChargeObjectiveEnabled = true;
 		private boolean dischargeToGridEnabled = false;
+		private String jsCalendar = "[]";
 
 		private Builder() {
 		}
@@ -123,6 +129,11 @@ class MyConfig extends AbstractComponentConfig implements Config {
 
 		Builder setDischargeToGridEnabled(boolean enabled) {
 			this.dischargeToGridEnabled = enabled;
+			return this;
+		}
+
+		Builder setJsCalendar(String jsCalendar) {
+			this.jsCalendar = jsCalendar;
 			return this;
 		}
 

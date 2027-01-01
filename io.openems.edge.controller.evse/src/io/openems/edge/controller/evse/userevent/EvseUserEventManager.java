@@ -16,8 +16,7 @@ import io.openems.edge.controller.evse.single.ChargeSession;
 import io.openems.edge.controller.evse.single.Mode;
 import io.openems.edge.evse.api.common.ApplySetPoint;
 
-public class EvseUserEventManager extends
-		UserEventManager<EvseUserEventManager.RunContext, EvseUserEventManager.EshContext, EvseUserEventManager.ScheduleContext> {
+public class EvseUserEventManager extends UserEventManager<EvseUserEvent, EvseUserEventManager.ScheduleContext> {
 
 	/**
 	 * Creates a new instance of the EvseUserEventManager with the provided tasks
@@ -85,17 +84,15 @@ public class EvseUserEventManager extends
 	public static class RunContext {
 		private final Mode eshMode;
 		private final Mode baseMode;
-		private final int chargedWhSinceLastCycle;
 		private final ApplySetPoint.Ability applySetPointForAllPhases;
 		private final boolean isEvConnected;
 
 		private Mode modeToApply;
 
-		public RunContext(Mode eshMode, Mode baseMode, int chargedWhSinceLastCycle,
-				ApplySetPoint.Ability applySetPointForAllPhases, boolean isEvConnected) {
+		public RunContext(Mode eshMode, Mode baseMode, ApplySetPoint.Ability applySetPointForAllPhases,
+				boolean isEvConnected) {
 			this.eshMode = eshMode;
 			this.baseMode = baseMode;
-			this.chargedWhSinceLastCycle = chargedWhSinceLastCycle;
 			this.applySetPointForAllPhases = applySetPointForAllPhases;
 			this.isEvConnected = isEvConnected;
 		}
@@ -106,10 +103,6 @@ public class EvseUserEventManager extends
 
 		public Mode getBaseMode() {
 			return this.baseMode;
-		}
-
-		public int getChargedWhSinceLastCycle() {
-			return this.chargedWhSinceLastCycle;
 		}
 
 		public ApplySetPoint.Ability getApplySetPointForAllPhases() {

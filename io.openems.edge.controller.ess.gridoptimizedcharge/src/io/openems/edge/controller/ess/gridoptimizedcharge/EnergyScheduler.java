@@ -31,6 +31,19 @@ public class EnergyScheduler {
 						.map(mode -> new ModeConfig(mode, true))//
 						.collect(Collectors.toSet()))//
 
+				.setSimulatorBeforeControllers((period, gsc, coc, _, ef, mode) -> {
+					if (mode != EssMode.LIMIT_CHARGE || !modes.contains(mode)) {
+						return;
+					}
+
+					final var chargePower = coc.surplusChargeTarget().chargePowerLimit(period.time().toLocalDateTime(),
+							gsc.goc.ess().totalEnergy(), gsc.ess.getInitialEnergy());
+
+					ef.reserveEssSurplusCharge(chargePower == null //
+							? ef.getEssMaxCharge() //
+							: period.duration().convertPowerToEnergy(chargePower));
+				})//
+
 				.setSimulator((period, gsc, coc, _, ef, mode) -> {
 					if (mode != EssMode.LIMIT_CHARGE || !modes.contains(mode)) {
 						return;

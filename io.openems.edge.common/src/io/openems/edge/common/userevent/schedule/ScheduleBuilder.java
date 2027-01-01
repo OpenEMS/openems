@@ -29,12 +29,12 @@ import io.openems.edge.common.userevent.UserEventDefinition;
 import io.openems.edge.common.userevent.context.UserEventScheduleContext;
 import io.openems.edge.common.userevent.schedule.impl.EshScheduleTemplateImpl;
 
-public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
+public class ScheduleBuilder<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
 
 	private final Clock clock;
 	private final Map<ScheduledUserEvent.Key, Instant> eventCompletions = new HashMap<>();
-	private final List<PlannedEvent<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> oneTimeEvents = new ArrayList<>();
-	private JSCalendar.Tasks<JSCalendarEventPayload<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> calendarTasks;
+	private final List<PlannedEvent<EVENT, SCHEDULE_CONTEXT>> oneTimeEvents = new ArrayList<>();
+	private JSCalendar.Tasks<JSCalendarEventPayload<EVENT, SCHEDULE_CONTEXT>> calendarTasks;
 
 	public ScheduleBuilder(Clock clock) {
 		this.clock = clock;
@@ -60,7 +60,7 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 	 * @param eventFactory    the factory used to create each event
 	 */
 	public void scheduleRepeatingEvent(LocalTime start, LocalTime end, JSCalendar.RecurrenceRule[] recurrenceRules,
-			EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> eventFactory) {
+			EventFactory<EVENT, SCHEDULE_CONTEXT> eventFactory) {
 		this.addCalendarTask(new JSCalendar.Task<>(UUID.randomUUID(), null, this.getTodayWithTime(start),
 				Duration.between(start, end), ImmutableList.copyOf(recurrenceRules),
 				new JSCalendarEventPayload.Event<>(eventFactory)));
@@ -74,12 +74,12 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 	 * @param eventFactory the factory used to create the event
 	 */
 	public void scheduleOneTimeEvent(LocalDateTime start, LocalDateTime end,
-			EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> eventFactory) {
+			EventFactory<EVENT, SCHEDULE_CONTEXT> eventFactory) {
 		this.oneTimeEvents.add(new PlannedEvent<>(start.atZone(this.clock.getZone()), end.atZone(this.clock.getZone()),
 				new JSCalendarEventPayload.Event<>(eventFactory)));
 	}
 
-	protected List<PlannedEvent<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> buildPlannedEvents(TimeSpan timeSpan) {
+	protected List<PlannedEvent<EVENT, SCHEDULE_CONTEXT>> buildPlannedEvents(TimeSpan timeSpan) {
 		final var jsCalendarTasks = Streams.stream(//
 				this.calendarTasks
 						.getOneTasksBetween(timeSpan.getStartInclusive().atZone(this.clock.getZone()),
@@ -90,8 +90,9 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		final var oneTimeTasks = this.oneTimeEvents.stream().filter(t -> t.timeSpan().overlapsWith(timeSpan));
 
 		return Streams.concat(jsCalendarTasks, oneTimeTasks) //
-				.sorted(Comparator.comparingInt((PlannedEvent<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> e) -> e
-						.payload().eventFactory().getEventPriority()).reversed())
+				.sorted(Comparator.comparingInt(
+						(PlannedEvent<EVENT, SCHEDULE_CONTEXT> e) -> e.payload().eventFactory().getEventPriority())
+						.reversed())
 				.toList();
 	}
 
@@ -108,15 +109,13 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 	 *                         schedule
 	 * @return the schedule for the requested time span
 	 */
-	public Schedule<RUN_CONTEXT, ESH_CONTEXT> build(TimeSpan timeSpan,
-			Schedule<RUN_CONTEXT, ESH_CONTEXT> previousSchedule) {
+	public Schedule<EVENT> build(TimeSpan timeSpan, Schedule<EVENT> previousSchedule) {
 		final var duration = DurationUnit.ofMinutes(15);
-		final var valuesBuilder = TimeRangeValues.<ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>>builder(timeSpan,
-				duration, ScheduledUserEvent.class);
+		final var valuesBuilder = TimeRangeValues.<EVENT>builder(timeSpan, duration, ScheduledUserEvent.class);
 
 		final var plannedEvents = this.buildPlannedEvents(timeSpan);
-		final var createdEvents = new HashMap<ScheduledUserEvent.Key, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>>();
-		final var eventsByTimeRange = new EventTimeRangeBuilder<RUN_CONTEXT, ESH_CONTEXT>(this.clock);
+		final var createdEvents = new HashMap<ScheduledUserEvent.Key, EVENT>();
+		final var eventsByTimeRange = new EventTimeRangeBuilder<EVENT>(this.clock);
 
 		for (var task : plannedEvents) {
 			final var event = task.payload().eventFactory().createEvent(new EventFactoryData(task.start(), task.end()));
@@ -164,18 +163,16 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 	 *                     or {@code null} if there is no live schedule
 	 * @return the schedule template for the given periods
 	 */
-	public EshScheduleTemplate<RUN_CONTEXT, ESH_CONTEXT> buildEshTemplate(List<PeriodInfo> periods,
-			Schedule<RUN_CONTEXT, ESH_CONTEXT> liveSchedule) {
+	public EshScheduleTemplate<EVENT> buildEshTemplate(List<PeriodInfo> periods, Schedule<EVENT> liveSchedule) {
 		final var timeSpan = TimeSpan.rangeByTimeSpans(periods.stream().map(PeriodInfo::timeSpan).toList());
 		final var plannedEvents = this.buildPlannedEvents(timeSpan);
 
-		final var eshScheduleTemplate = new EshScheduleTemplateImpl<RUN_CONTEXT, ESH_CONTEXT>(periods);
-		final var createdEvents = new ArrayList<EshEventDetails<RUN_CONTEXT, ESH_CONTEXT>>();
+		final var eshScheduleTemplate = new EshScheduleTemplateImpl<EVENT>(periods);
+		final var createdEvents = new ArrayList<EshEventDetails<EVENT>>();
 
 		for (var task : plannedEvents) {
 			final var eventFactoryData = new EventFactoryData(task.start(), task.end());
-			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> baseEventInstance = task.payload().eventFactory()
-					.createEvent(eventFactoryData);
+			EVENT baseEventInstance = task.payload().eventFactory().createEvent(eventFactoryData);
 
 			if (this.eventCompletions.containsKey(baseEventInstance.getKey())) {
 				// Event has been completed - skip it in esh schedule
@@ -211,8 +208,7 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		return eshScheduleTemplate;
 	}
 
-	private void addCalendarTask(
-			JSCalendar.Task<JSCalendarEventPayload<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>> task) {
+	private void addCalendarTask(JSCalendar.Task<JSCalendarEventPayload<EVENT, SCHEDULE_CONTEXT>> task) {
 		this.calendarTasks = this.calendarTasks.withAddedTask(task);
 	}
 
@@ -221,13 +217,12 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		return today.atTime(time);
 	}
 
-	private record EshEventDetails<RUN_CONTEXT, ESH_CONTEXT>(
-			ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> baseEventInstance, TimeSpan timeSpan, int index) {
+	private record EshEventDetails<EVENT extends ScheduledUserEvent>(EVENT baseEventInstance, TimeSpan timeSpan,
+			int index) {
 	}
 
-	private static record PlannedEvent<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext>(
-			ZonedDateTime start, ZonedDateTime end,
-			JSCalendarEventPayload<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> payload) {
+	private static record PlannedEvent<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext>(
+			ZonedDateTime start, ZonedDateTime end, JSCalendarEventPayload<EVENT, SCHEDULE_CONTEXT> payload) {
 
 		private TimeSpan timeSpan() {
 			return TimeSpan.between(this.start.toInstant(), this.end.toInstant());
@@ -235,14 +230,14 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 
 	}
 
-	public static interface EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
+	public static interface EventFactory<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
 
 		/**
 		 * Returns the definition of events created by this factory.
 		 *
 		 * @return the event definition
 		 */
-		UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> getEventDefinition();
+		UserEventDefinition<EVENT, SCHEDULE_CONTEXT> getEventDefinition();
 
 		/**
 		 * Returns the priority used to order events created by this factory.
@@ -257,7 +252,7 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		 * @param data the event start and end times
 		 * @return the created event
 		 */
-		ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> createEvent(EventFactoryData data);
+		EVENT createEvent(EventFactoryData data);
 
 		/**
 		 * Creates an event factory from an event definition, priority, and supplier.
@@ -267,20 +262,16 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		 *                            values indicate higher priority.
 		 * @param eventSupplier       the function that creates an event from its timing
 		 *                            data
-		 * @param <RUN_CONTEXT>       the type of the run context associated with the
-		 *                            event
-		 * @param <ESH_CONTEXT>       the type of the ESH context associated with the
-		 *                            event
+		 * @param <EVENT>             the type of the events created by the factory
 		 * @param <SCHEDULE_CONTEXT>  the type of the schedule context associated with
 		 *                            the event
 		 * @return the configured event factory
 		 */
-		public static <RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext> EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> of(//
-				UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> userEventDefinition, //
+		public static <EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext> EventFactory<EVENT, SCHEDULE_CONTEXT> of(//
+				UserEventDefinition<EVENT, SCHEDULE_CONTEXT> userEventDefinition, //
 				int eventPriority, //
-				Function<EventFactoryData, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> eventSupplier) {
-			return new DefaultEventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT>(userEventDefinition,
-					eventPriority, eventSupplier);
+				Function<EventFactoryData, EVENT> eventSupplier) {
+			return new DefaultEventFactory<EVENT, SCHEDULE_CONTEXT>(userEventDefinition, eventPriority, eventSupplier);
 		}
 	}
 
@@ -290,22 +281,21 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 	public record EventFactoryData(ZonedDateTime start, ZonedDateTime end) {
 	}
 
-	public static class DefaultEventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext>
-			implements EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> {
-		private final UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> userEventDefinition;
+	public static class DefaultEventFactory<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext>
+			implements EventFactory<EVENT, SCHEDULE_CONTEXT> {
+		private final UserEventDefinition<EVENT, SCHEDULE_CONTEXT> userEventDefinition;
 		private final int eventPriority;
-		private Function<EventFactoryData, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> eventSupplier;
+		private Function<EventFactoryData, EVENT> eventSupplier;
 
-		private DefaultEventFactory(UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> userEventDefinition,
-				int eventPriority,
-				Function<EventFactoryData, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT>> eventSupplier) {
+		private DefaultEventFactory(UserEventDefinition<EVENT, SCHEDULE_CONTEXT> userEventDefinition, int eventPriority,
+				Function<EventFactoryData, EVENT> eventSupplier) {
 			this.userEventDefinition = userEventDefinition;
 			this.eventPriority = eventPriority;
 			this.eventSupplier = eventSupplier;
 		}
 
 		@Override
-		public UserEventDefinition<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> getEventDefinition() {
+		public UserEventDefinition<EVENT, SCHEDULE_CONTEXT> getEventDefinition() {
 			return this.userEventDefinition;
 		}
 
@@ -315,28 +305,27 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 		}
 
 		@Override
-		public ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> createEvent(EventFactoryData data) {
+		public EVENT createEvent(EventFactoryData data) {
 			return this.eventSupplier.apply(data);
 		}
 	}
 
 	// CHECKSTYLE:OFF
-	public sealed interface JSCalendarEventPayload<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
-		EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> eventFactory();
+	public sealed interface JSCalendarEventPayload<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext> {
+		EventFactory<EVENT, SCHEDULE_CONTEXT> eventFactory();
 		// CHECKSTYLE:ON
 
-		record Event<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends UserEventScheduleContext>(
-				EventFactory<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> eventFactory)
-				implements JSCalendarEventPayload<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT> {
+		record Event<EVENT extends ScheduledUserEvent, SCHEDULE_CONTEXT extends UserEventScheduleContext>(
+				EventFactory<EVENT, SCHEDULE_CONTEXT> eventFactory)
+				implements JSCalendarEventPayload<EVENT, SCHEDULE_CONTEXT> {
 		}
 	}
 
-	private static class EventTimeRangeBuilder<RUN_CONTEXT, ESH_CONTEXT> {
+	private static class EventTimeRangeBuilder<EVENT extends ScheduledUserEvent> {
 		private final Clock clock;
-		private final ImmutableList.Builder<Schedule.EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>> result = ImmutableList
-				.builder();
+		private final ImmutableList.Builder<Schedule.EventTimeRange<EVENT>> result = ImmutableList.builder();
 
-		private ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> currentEvent;
+		private EVENT currentEvent;
 		private Instant currentStartDate;
 		private Instant lastTrackedTime;
 
@@ -344,7 +333,7 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 			this.clock = clock;
 		}
 
-		public void trackEvent(Instant time, ScheduledUserEvent<RUN_CONTEXT, ESH_CONTEXT> event) {
+		public void trackEvent(Instant time, EVENT event) {
 			this.lastTrackedTime = time;
 
 			if (this.currentEvent == event) {
@@ -368,7 +357,7 @@ public class ScheduleBuilder<RUN_CONTEXT, ESH_CONTEXT, SCHEDULE_CONTEXT extends 
 			this.currentEvent = null;
 		}
 
-		public ImmutableList<Schedule.EventTimeRange<RUN_CONTEXT, ESH_CONTEXT>> build() {
+		public ImmutableList<Schedule.EventTimeRange<EVENT>> build() {
 			this.addCurrentEvent();
 			return this.result.build();
 		}

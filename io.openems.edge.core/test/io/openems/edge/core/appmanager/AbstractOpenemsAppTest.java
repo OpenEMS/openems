@@ -6,10 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonPrimitive;
 
-public class AbstractOpenemsAppTest {
+class AbstractOpenemsAppTest {
 
 	@Test
-	public void test() {
+	void test() {
 		assertTrue(ComponentUtilImpl.equals(new JsonPrimitive(true), new JsonPrimitive(true)));
 		assertTrue(ComponentUtilImpl.equals(new JsonPrimitive(true), new JsonPrimitive("true")));
 	}

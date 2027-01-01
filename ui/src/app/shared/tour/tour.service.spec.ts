@@ -1,7 +1,7 @@
 import { Injector, computed, runInInjectionContext, signal } from "@angular/core";
 import { TestBed } from "@angular/core/testing";
 import { DefaultUrlSerializer, Router } from "@angular/router";
-import { TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { DeviceDetectorService } from "ngx-device-detector";
 import { DefaultTypes } from "src/app/shared/type/defaulttypes";
 import { environment } from "src/environments";
@@ -48,6 +48,8 @@ const THEME_TOUR_STEP: TourStep = {
     handbookUrl: "https://docs.example.com/{language}/cockpit.html",
 };
 
+const THEME_MOBILE_TOUR_STEP: TourStep = { ...THEME_TOUR_STEP, id: "mobile-intro" };
+
 let themeTourSteps: TourStep[] = [THEME_TOUR_STEP];
 
 class ThemeNavigationTour implements NavigationTour {
@@ -56,7 +58,7 @@ class ThemeNavigationTour implements NavigationTour {
     }
 
     public getMobileSteps(): TourStep[] {
-        return themeTourSteps;
+        return [THEME_MOBILE_TOUR_STEP];
     }
 }
 
@@ -111,8 +113,8 @@ describe("TourService", () => {
             load: jasmine.createSpy("load").and.resolveTo(ThemeNavigationTour),
         };
         TestBed.configureTestingModule({
-            imports: [TranslateModule.forRoot()],
             providers: [
+                provideTranslateService(),
                 TourService,
                 { provide: Router, useValue: router },
                 { provide: Service, useValue: { currentEdge: () => currentEdge } },
@@ -183,7 +185,16 @@ describe("TourService", () => {
         expect(service.isActive()).toBe(true);
     });
 
-    it("does not start the tour on tablets and smartphones yet", async () => {
+    it("starts the mobile tour on smartphones with the bottom navigation", async () => {
+        navigationPosition.set("bottom");
+        service.startNavigationTour();
+        await flushMicrotasks();
+
+        expect(service.activeStep()?.id).toBe(THEME_MOBILE_TOUR_STEP.id);
+    });
+
+    it("does not start the tour on tablets yet", async () => {
+        // Tablets get the side menu navigation without being desktops
         deviceService.isDesktop.and.returnValue(false);
 
         service.startNavigationTour();
@@ -192,11 +203,27 @@ describe("TourService", () => {
         expect(service.isActive()).toBe(false);
     });
 
-    it("reports the tour as available only on desktops with the side menu navigation", () => {
+    it("does not start the tour if the navigation was disabled while the tour was loading", async () => {
+        service.startNavigationTour();
+        navigationPosition.set("disabled");
+        await flushMicrotasks();
+
+        expect(service.isActive()).toBe(false);
+    });
+
+    it("uses the steps of the layout shown once the tour has loaded", async () => {
+        service.startNavigationTour();
+        navigationPosition.set("bottom");
+        await flushMicrotasks();
+
+        expect(service.activeStep()?.id).toBe(THEME_MOBILE_TOUR_STEP.id);
+    });
+
+    it("reports the tour as available on desktops with the side menu and on smartphones", () => {
         expect(service.canStartNavigationTour()).toBe(true);
 
         navigationPosition.set("bottom");
-        expect(service.canStartNavigationTour()).toBe(false);
+        expect(service.canStartNavigationTour()).toBe(true);
 
         navigationPosition.set("left");
         deviceService.isDesktop.and.returnValue(false);
@@ -215,8 +242,8 @@ describe("TourService", () => {
         expect(service.isActive()).toBe(false);
     });
 
-    it("does not start the tour without the side menu navigation", async () => {
-        for (const position of ["bottom", "disabled", null] as const) {
+    it("does not start the tour without the new navigation", async () => {
+        for (const position of ["disabled", null] as const) {
             navigationPosition.set(position);
             service.startNavigationTour();
             await flushMicrotasks();

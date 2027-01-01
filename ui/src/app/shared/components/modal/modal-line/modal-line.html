@@ -67,7 +67,7 @@
           @if (control.type === "BUTTON") {
             <td [style.width]="100 - (leftColumnWidth ?? 50) + '%'" [formGroup]="formGroup" class="align_right">
               @if (control.button?.icon) {
-                <ion-button slot="end" button (click)="control.button.callback()">
+                <ion-button slot="end" button [disabled]="control.button.disabled === true" (click)="control.button.callback()">
                   {{ control.button.name }}
                   <ion-icon slot="start" [name]="control.button.icon.name"></ion-icon>
                 </ion-button>

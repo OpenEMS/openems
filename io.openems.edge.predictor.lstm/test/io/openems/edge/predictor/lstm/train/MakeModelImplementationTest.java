@@ -2,7 +2,6 @@
 //
 //import java.io.IOException;
 //
-//import org.junit.Test;
 //
 //import io.openems.edge.predictor.lstm.common.DeletModels;
 //import io.openems.edge.predictor.lstm.common.GetObject;

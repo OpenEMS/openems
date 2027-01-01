@@ -1,11 +1,11 @@
 // @ts-strict-ignore
-import { ChangeDetectionStrategy, Component, effect, inject, OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, computed, inject, OnDestroy, OnInit } from "@angular/core";
 import { Meta, Title } from "@angular/platform-browser";
 import { Router } from "@angular/router";
 import { SplashScreen } from "@capacitor/splash-screen";
 import { MenuController, ModalController, NavController, Platform, ToastController } from "@ionic/angular";
 import { Subject, Subscription } from "rxjs";
-import { filter, takeUntil } from "rxjs/operators";
+import { takeUntil } from "rxjs/operators";
 import { environment } from "../environments";
 import { PlatFormService } from "./platform.service";
 import { NavigationService } from "./shared/components/navigation/service/navigation.service";
@@ -28,18 +28,28 @@ export class AppComponent implements OnInit, OnDestroy {
     public enableSideMenu: boolean;
     public isSystemLogEnabled: boolean = false;
 
-    protected isUserAllowedToSeeOverview: boolean = false;
-    protected isUserAllowedToSeeDashboard: boolean = false;
-    protected isUserAllowedToSeeFooter: boolean = false;
-    protected isHistoryDetailView: boolean = false;
-    protected latestIncident: { message: string | null; id: string } | null = null;
-
     protected isSmartphone: boolean = false;
 
     private readonly tutorialTargetId = TutorialTargetId;
     private ngUnsubscribe: Subject<void> = new Subject<void>();
     private readonly userService: UserService = inject(UserService);
     private subscription: Subscription = new Subscription();
+
+    private readonly isUserAllowedToSeeOverview = computed(() => {
+        const user = this.userService.currentUser();
+        if (user === null) {
+            return false;
+        }
+        return UserPermission.isUserAllowedToSeeOverview(user);
+    });
+
+    private readonly isUserAllowedToSeeDashboard = computed(() => {
+        const user = this.userService.currentUser();
+        if (user === null) {
+            return false;
+        }
+        return UserPermission.isUserAllowedToSeeDashboard(user);
+    });
 
     constructor(
         private platform: Platform,
@@ -60,25 +70,6 @@ export class AppComponent implements OnInit, OnDestroy {
         service.setLang(Language.getCurrentLanguage());
 
         this.isSmartphone = this.service.getIsSmartphoneResolution();
-
-        this.subscription.add(
-            this.service.metadata.pipe(filter((metadata) => !!metadata)).subscribe((metadata) => {
-                this.isUserAllowedToSeeOverview = UserPermission.isUserAllowedToSeeOverview(metadata.user);
-                this.isUserAllowedToSeeDashboard = UserPermission.isUserAllowedToSeeDashboard(metadata.user);
-                this.isUserAllowedToSeeFooter = UserPermission.isUserAllowedToSeeFooter(metadata.user);
-            }),
-        );
-
-        effect(() => {
-            const url = this.routeService.currentUrl();
-            if (url == null) {
-                return;
-            }
-
-            // Hide footer for history detail views
-            const segments = url.split("/");
-            this.isHistoryDetailView = segments.slice(0, -1).includes("history") && !segments.includes("export");
-        });
 
         this.subscription.add(
             // The new navigation maintains its own parent-child history, so handle back presses here first.

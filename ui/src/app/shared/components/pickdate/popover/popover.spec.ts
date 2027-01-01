@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { By } from "@angular/platform-browser";
 import { IonicModule } from "@ionic/angular";
 import { FORMLY_CONFIG } from "@ngx-formly/core";
-import { TranslateLoader, TranslateModule, TranslateService } from "@ngx-translate/core";
+import { provideTranslateLoader, provideTranslateService, TranslateService } from "@ngx-translate/core";
 import { PlatFormService } from "src/app/platform.service";
 import { RouteService } from "src/app/shared/service/route/route.service";
 import { Service } from "src/app/shared/shared";
@@ -19,15 +19,12 @@ describe("PickdatePopover", () => {
     beforeEach(async () => {
         await TestBed.configureTestingModule({
             declarations: [PickDatePopoverComponent],
-            imports: [
-                TranslateModule.forRoot({
-                    loader: { provide: TranslateLoader, useClass: MyTranslateLoader },
+            imports: [IonicModule.forRoot(), PickdateModule],
+            providers: [
+                provideTranslateService({
+                    loader: provideTranslateLoader(MyTranslateLoader),
                     fallbackLang: Language.DEFAULT.key,
                 }),
-                IonicModule.forRoot(),
-                PickdateModule,
-            ],
-            providers: [
                 PlatFormService,
                 TranslateService,
                 {

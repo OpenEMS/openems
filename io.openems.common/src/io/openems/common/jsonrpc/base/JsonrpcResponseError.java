@@ -102,6 +102,12 @@ public class JsonrpcResponseError extends JsonrpcResponse {
 		this.params = (JsonArray) JsonUtils.getAsJsonElement(exception.getParams());
 	}
 
+	public JsonrpcResponseError(UUID id, OpenemsError.OpenemsNamedRuntimeException exception) {
+		super(id);
+		this.openemsError = exception.getError();
+		this.params = (JsonArray) JsonUtils.getAsJsonElement(exception.getParams());
+	}
+
 	@Override
 	public JsonObject toJsonObject() {
 		final var paramsArr = this.getParamsAsObjectArray();

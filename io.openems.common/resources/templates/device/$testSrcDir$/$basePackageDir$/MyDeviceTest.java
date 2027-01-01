@@ -1,14 +1,14 @@
 package $basePackageName$;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 
-public class MyDeviceTest {
+class MyDeviceTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ComponentTest(new MyDeviceImpl()) //
 				.activate(MyConfig.create() //
 						.setId("component0") //

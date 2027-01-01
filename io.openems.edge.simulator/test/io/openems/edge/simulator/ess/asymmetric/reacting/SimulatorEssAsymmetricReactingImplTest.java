@@ -9,7 +9,7 @@ import io.openems.edge.ess.test.DummyPower;
 import io.openems.edge.ess.test.ManagedSymmetricEssTest;
 import io.openems.edge.simulator.datasource.csv.direct.SimulatorDatasourceCsvDirectImplTest;
 
-public class SimulatorEssAsymmetricReactingImplTest {
+class SimulatorEssAsymmetricReactingImplTest {
 
 	@Test
 	void test() throws OpenemsException, Exception {

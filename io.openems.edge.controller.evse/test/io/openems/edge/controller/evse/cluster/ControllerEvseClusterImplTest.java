@@ -13,6 +13,7 @@ import java.util.function.IntConsumer;
 import org.junit.jupiter.api.Test;
 
 import io.openems.common.utils.FunctionUtils;
+import io.openems.edge.common.sum.Sum;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.controller.evse.single.ControllerEvseSingle;
 import io.openems.edge.controller.evse.single.EvseSingleState;
@@ -215,6 +216,90 @@ class ControllerEvseClusterImplTest {
 						.onBeforeProcessImage(() -> sut.clock().leap(2, ChronoUnit.HOURS)) //
 						.input(singleSut.chargePoint().id(), ElectricityMeter.ChannelId.ACTIVE_POWER, 1000) //
 						.output(single.id(), ControllerEvseSingle.ChannelId.ACTUAL_MODE, Mode.ZERO)) //
+				.deactivate();
+	}
+
+	@Test
+	void testSurplusEssHasPriorityRuntimeModification() throws Exception {
+		final var sut = generateClusterSut(c -> c //
+				.setSurplusEssHasPriority(false), //
+				c -> c //
+						.setMode(Mode.SURPLUS) //
+						.setLogVerbosity(LogVerbosity.NONE));
+		final var clock = sut.clock();
+		final var singleSut = sut.singles()[0];
+		final var chargePoint = singleSut.chargePoint();
+		final IntConsumer assertSetPoint = value -> assertEquals(value,
+				chargePoint.getLastChargePointActions().applySetPoint().value());
+
+		chargePoint.withChargePointAbilities(ChargePointAbilities.create() //
+				.setApplySetPoint(new ApplySetPoint.Ability.MilliAmpere(THREE_PHASE, 6000, 16000)) //
+				.setIsEvConnected(true) //
+				.setIsReadyForCharging(true) //
+				.build());
+		singleSut.electricVehicle().withElectricVehicleAbilities(ElectricVehicleAbilities.create() //
+				.setCanInterrupt(true) //
+				.setSinglePhaseLimitInMilliAmpere(6000, 32000) //
+				.setThreePhaseLimitInMilliAmpere(6000, 16000) //
+				.build());
+
+		// Reach CHARGING state with full surplus (15 kW) and surplusEssHasPriority =
+		// false
+		sut.test() //
+				.next(new TestCase("UNDEFINED") //
+						.timeleap(clock, 1, ChronoUnit.SECONDS) //
+						.input("_sum", Sum.ChannelId.ESS_SOC, 80) //
+						.input("_sum", Sum.ChannelId.ESS_DISCHARGE_POWER, -10000) //
+						.input("_sum", Sum.ChannelId.GRID_ACTIVE_POWER, -5000) //
+						.input(chargePoint.id(), EvseChargePoint.ChannelId.IS_READY_FOR_CHARGING, true)) //
+				.next(new TestCase("EV_CONNECTED") //
+						.timeleap(clock, 1, ChronoUnit.SECONDS) //
+						.output(singleSut.ctrlSingle().id(), ControllerEvseSingle.ChannelId.STATE_MACHINE,
+								EvseSingleState.EV_CONNECTED)) //
+				.next(new TestCase("Add power consumption after initial charge delay") //
+						.timeleap(clock, 20, ChronoUnit.SECONDS) //
+						.input(chargePoint.id(), ElectricityMeter.ChannelId.ACTIVE_POWER, 4140)) //
+				.next(new TestCase("Enter CHARGING") //
+						.timeleap(clock, 1, ChronoUnit.SECONDS) //
+						.output(singleSut.ctrlSingle().id(), ControllerEvseSingle.ChannelId.STATE_MACHINE,
+								EvseSingleState.CHARGING)) //
+				.next(new TestCase("Ramp up to 16 A with ESS priority disabled") //
+						.timeleap(clock, 60, ChronoUnit.SECONDS) //
+						.onAfterControllersCallbacks(() -> assertSetPoint.accept(16000)));
+
+		// Enable surplusEssHasPriority via OSGi Deactivate/Activate lifecycle: excess
+		// drops to 4140 - (-5000) - 200 = 8940 W -> 12957 mA
+		sut.test() //
+				.deactivate() //
+				.activate(MyConfig.create() //
+						.setId("ctrlEvseCluster0") //
+						.setDistributionStrategy(DistributionStrategy.EQUAL_POWER) //
+						.setSurplusEssHasPriority(true) //
+						.setCtrlIds("ctrlEvseSingle0") //
+						.setLogVerbosity(io.openems.edge.controller.evse.cluster.LogVerbosity.NONE) //
+						.build()) //
+				.next(new TestCase("Initial cycle after reactivating with ESS priority enabled") //
+						.timeleap(clock, 1, ChronoUnit.SECONDS)) //
+				.next(new TestCase("Reduced set-point after enabling ESS priority") //
+						.timeleap(clock, 60, ChronoUnit.SECONDS) //
+						.onAfterControllersCallbacks(() -> assertSetPoint.accept(12957)));
+
+		// Disable surplusEssHasPriority again via OSGi Deactivate/Activate: excess
+		// returns to 19140 W -> ramps back up to 16 A
+		sut.test() //
+				.deactivate() //
+				.activate(MyConfig.create() //
+						.setId("ctrlEvseCluster0") //
+						.setDistributionStrategy(DistributionStrategy.EQUAL_POWER) //
+						.setSurplusEssHasPriority(false) //
+						.setCtrlIds("ctrlEvseSingle0") //
+						.setLogVerbosity(io.openems.edge.controller.evse.cluster.LogVerbosity.NONE) //
+						.build()) //
+				.next(new TestCase("Initial cycle after reactivating with ESS priority disabled") //
+						.timeleap(clock, 1, ChronoUnit.SECONDS)) //
+				.next(new TestCase("Full set-point restored after disabling ESS priority") //
+						.timeleap(clock, 60, ChronoUnit.SECONDS) //
+						.onAfterControllersCallbacks(() -> assertSetPoint.accept(16000))) //
 				.deactivate();
 	}
 }

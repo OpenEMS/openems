@@ -11,7 +11,9 @@ import io.openems.common.channel.Unit;
 import io.openems.edge.common.channel.BooleanReadChannel;
 import io.openems.edge.common.channel.Doc;
 import io.openems.edge.common.channel.EnumReadChannel;
+import io.openems.edge.common.channel.IntegerReadChannel;
 import io.openems.edge.common.channel.IntegerWriteChannel;
+import io.openems.edge.common.channel.value.Value;
 import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.evse.chargepoint.mennekes.enums.PhaseSwitchMode;
 
@@ -89,6 +91,42 @@ public interface Mennekes extends OpenemsComponent {
 	 */
 	default IntegerWriteChannel getApplyCurrentLimitChannel() {
 		return this.channel(ChannelId.SET_CURRENT_LIMIT);
+	}
+
+	/**
+	 * Gets the Channel for {@link ChannelId#HEMS_MIN_POWER}.
+	 *
+	 * @return the Channel
+	 */
+	default IntegerReadChannel getHemsMinPowerChannel() {
+		return this.channel(ChannelId.HEMS_MIN_POWER);
+	}
+
+	/**
+	 * Gets the {@link ChannelId#HEMS_MIN_POWER} value in [W].
+	 *
+	 * @return the {@link Value}
+	 */
+	default Value<Integer> getHemsMinPower() {
+		return this.getHemsMinPowerChannel().value();
+	}
+
+	/**
+	 * Gets the Channel for {@link ChannelId#HEMS_MAX_POWER}.
+	 *
+	 * @return the Channel
+	 */
+	default IntegerReadChannel getHemsMaxPowerChannel() {
+		return this.channel(ChannelId.HEMS_MAX_POWER);
+	}
+
+	/**
+	 * Gets the {@link ChannelId#HEMS_MAX_POWER} value in [W].
+	 *
+	 * @return the {@link Value}
+	 */
+	default Value<Integer> getHemsMaxPower() {
+		return this.getHemsMaxPowerChannel().value();
 	}
 
 	/**

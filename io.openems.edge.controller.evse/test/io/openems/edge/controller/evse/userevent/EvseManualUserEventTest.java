@@ -47,6 +47,6 @@ class EvseManualUserEventTest {
 	}
 
 	private static EvseUserEventManager.RunContext createRunContext(boolean isEvConnected) {
-		return new EvseUserEventManager.RunContext(Mode.SURPLUS, Mode.SURPLUS, 0, null, isEvConnected);
+		return new EvseUserEventManager.RunContext(Mode.SURPLUS, Mode.SURPLUS, null, isEvConnected);
 	}
 }

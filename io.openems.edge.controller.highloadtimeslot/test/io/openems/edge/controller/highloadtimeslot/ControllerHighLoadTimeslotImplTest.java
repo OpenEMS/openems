@@ -2,15 +2,15 @@ package io.openems.edge.controller.highloadtimeslot;
 
 import static io.openems.edge.controller.highloadtimeslot.WeekdayFilter.EVERDAY;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.edge.common.test.DummyComponentManager;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerHighLoadTimeslotImplTest {
+class ControllerHighLoadTimeslotImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		new ControllerTest(new ControllerHighLoadTimeslotImpl()) //
 				.addReference("componentManager", new DummyComponentManager()) //
 				.activate(MyConfig.create() //

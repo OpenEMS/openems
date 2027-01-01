@@ -14,10 +14,10 @@ import io.openems.edge.battery.protection.BatteryProtectionTest;
 import io.openems.edge.common.linecharacteristic.PolyLine;
 import io.openems.edge.common.test.DummyComponentManager;
 
-public class MaxCurrentHandlerTest {
+class MaxCurrentHandlerTest {
 
 	@Test
-	public void testGetMinCellVoltageToPercentLimit() {
+	void testGetMinCellVoltageToPercentLimit() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		ChargeMaxCurrentHandler sut = ChargeMaxCurrentHandler
@@ -35,7 +35,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testGetMaxCellVoltageToPercentLimit() {
+	void testGetMaxCellVoltageToPercentLimit() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		ChargeMaxCurrentHandler sut = ChargeMaxCurrentHandler
@@ -48,7 +48,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testDischargeOpenUpLimit() {
+	void testDischargeOpenUpLimit() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		DischargeMaxCurrentHandler sut = DischargeMaxCurrentHandler
@@ -68,7 +68,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testChargeOpenUpLimit() {
+	void testChargeOpenUpLimit() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		ChargeMaxCurrentHandler sut = ChargeMaxCurrentHandler
@@ -108,7 +108,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testForceDischarge() {
+	void testForceDischarge() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		ChargeMaxCurrentHandler sut = ChargeMaxCurrentHandler.create(cm, 40) //
@@ -137,7 +137,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testMaxIncreasePerSecond() {
+	void testMaxIncreasePerSecond() {
 		final TimeLeapClock clock = new TimeLeapClock(Instant.parse("2020-01-01T01:00:00.00Z"), ZoneOffset.UTC);
 		final DummyComponentManager cm = new DummyComponentManager(clock);
 		ChargeMaxCurrentHandler sut = ChargeMaxCurrentHandler.create(cm, 40) //
@@ -159,7 +159,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testChargeVoltageToPercent() {
+	void testChargeVoltageToPercent() {
 		PolyLine p = BatteryProtectionTest.CHARGE_VOLTAGE_TO_PERCENT;
 		assertEquals(0.1, p.getValue(2500), 0.001);
 		assertEquals(0.1, p.getValue(3000), 0.001);
@@ -173,7 +173,7 @@ public class MaxCurrentHandlerTest {
 	}
 
 	@Test
-	public void testChargeTemperatureToPercent() {
+	void testChargeTemperatureToPercent() {
 		PolyLine p = BatteryProtectionTest.CHARGE_TEMPERATURE_TO_PERCENT;
 		assertEquals(0, p.getValue(-20), 0.001);
 		assertEquals(0, p.getValue(Math.nextDown(-10)), 0.001);

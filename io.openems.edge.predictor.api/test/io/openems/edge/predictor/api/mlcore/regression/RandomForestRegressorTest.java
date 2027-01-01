@@ -1,19 +1,19 @@
 package io.openems.edge.predictor.api.mlcore.regression;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.tribuo.regression.rtree.impurity.MeanSquaredError;
 
 import io.openems.edge.predictor.api.mlcore.datastructures.DataFrame;
 import io.openems.edge.predictor.api.mlcore.datastructures.Series;
 
-public class RandomForestRegressorTest {
+class RandomForestRegressorTest {
 
 	@Test
-	public void testFitAndPredict_ShouldReturnPredictionsMatchingTargetCount() {
+	void testFitAndPredict_ShouldReturnPredictionsMatchingTargetCount() {
 		var featureNames = List.of("feature1");
 		var features = List.of(//
 				List.of(1.0), //

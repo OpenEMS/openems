@@ -128,7 +128,6 @@ public interface Field {
 
 		// Configuration
 		OPENEMS_CONFIG("openems_config", false), //
-		OPENEMS_CONFIG_COMPONENTS("openems_config_components", false), //
 
 		// Product
 		STOCK_PRODUCTION_LOT_ID("stock_production_lot_id", false), //

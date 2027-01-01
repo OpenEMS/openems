@@ -66,6 +66,9 @@
     --ion-color-header-contrast: #fff;
     --ion-color-active-percentagebar: var(--ion-color-primary);
     --ion-card-border: var(--ion-color-primary);
+
+    --ion-color-text-dark-contrast: var(--ion-color-primary);
+    --ion-color-tab-button: #fff;
 }
 
 :root[data-theme="light"] {
@@ -182,6 +185,8 @@
         var(--ion-skeleton-mid) 50%,
         var(--ion-skeleton-end) 100%
     );
+
+    --ion-color-text-primary: grey;
 }
 
 :root[data-theme="dark"] {
@@ -298,4 +303,6 @@
         var(--ion-skeleton-mid) 50%,
         var(--ion-skeleton-end) 100%
     );
+
+    --ion-color-text-primary: #fff;
 }

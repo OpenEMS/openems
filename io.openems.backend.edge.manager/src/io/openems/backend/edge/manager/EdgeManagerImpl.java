@@ -5,8 +5,6 @@ import static java.util.stream.Collectors.joining;
 import static java.util.stream.Collectors.toMap;
 import static java.util.stream.Collectors.toUnmodifiableMap;
 import static org.osgi.service.component.annotations.ReferenceCardinality.OPTIONAL;
-import static org.osgi.service.component.annotations.ReferencePolicy.DYNAMIC;
-import static org.osgi.service.component.annotations.ReferencePolicyOption.GREEDY;
 
 import java.util.Map;
 import java.util.Objects;
@@ -43,13 +41,12 @@ import io.openems.backend.common.edge.EdgeCache;
 import io.openems.backend.common.edge.EdgeManager;
 import io.openems.backend.common.edge.subscription.SubscriptionManager;
 import io.openems.backend.common.jsonrpc.syncable.SyncableRepository;
-import io.openems.backend.common.metadata.AppCenterMetadata;
 import io.openems.backend.common.metadata.Metadata;
 import io.openems.backend.common.metadata.User;
 import io.openems.backend.common.timedata.TimedataManager;
 import io.openems.backend.common.uiwebsocket.UiWebsocket;
+import io.openems.backend.edge.manager.requesthandler.OnRequestHandler;
 import io.openems.backend.metrics.prometheus.DebugExecutor;
-import io.openems.backend.oauthregistry.OAuthRegistry;
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jsonrpc.base.GenericJsonrpcResponseSuccess;
@@ -97,12 +94,6 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 	@Reference
 	protected volatile Metadata metadata;
 
-	@Reference(cardinality = OPTIONAL, policy = DYNAMIC, policyOption = GREEDY)
-	protected volatile AppCenterMetadata.EdgeData appCenterMetadata;
-
-	@Reference
-	protected OAuthRegistry oAuthRegistry;
-
 	@Reference
 	protected volatile TimedataManager timedataManager;
 
@@ -117,6 +108,9 @@ public class EdgeManagerImpl extends AbstractOpenemsBackendComponent
 
 	@Reference
 	protected SubscriptionManager subscriptionManager;
+
+	@Reference
+	protected OnRequestHandler onRequestHandler;
 
 	protected volatile SecretTokenVerifier tokenVerifier;
 

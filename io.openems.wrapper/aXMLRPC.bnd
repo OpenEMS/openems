@@ -1,11 +1,10 @@
 Bundle-Name: aXMLRPC
 Bundle-Description: aXMLRPC is a Java library with a lightweight XML-RPC client. 
 Bundle-DocURL: https://github.com/gturri/aXMLRPC
-Bundle-License: https://opensource.org/licenses/MIT
-Bundle-Version: 1.17.0
+Bundle-License: https://opensource.org/license/MIT
 
 Include-Resource: \
-	@aXMLRPC-1.17.0.jar,\
+	@aXMLRPC-*.jar,\
 
 Export-Package: \
 	de.timroes.axmlrpc,\

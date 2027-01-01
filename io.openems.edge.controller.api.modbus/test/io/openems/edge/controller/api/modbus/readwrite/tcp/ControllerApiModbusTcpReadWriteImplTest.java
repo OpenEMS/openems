@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.temporal.ChronoUnit;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import io.openems.common.test.DummyConfigurationAdmin;
 import io.openems.edge.common.test.AbstractComponentTest.TestCase;
@@ -19,10 +19,10 @@ import io.openems.edge.controller.api.modbus.ModbusApi;
 import io.openems.edge.controller.api.modbus.MyTcpConfig;
 import io.openems.edge.controller.test.ControllerTest;
 
-public class ControllerApiModbusTcpReadWriteImplTest {
+class ControllerApiModbusTcpReadWriteImplTest {
 
 	@Test
-	public void test() throws Exception {
+	void test() throws Exception {
 		final var clock = createDummyClock();
 		var sut = new ControllerApiModbusTcpReadWriteImpl(); //
 
@@ -57,7 +57,7 @@ public class ControllerApiModbusTcpReadWriteImplTest {
 	}
 
 	@Test
-	public void testTimedataChannels() {
+	void testTimedataChannels() {
 		var controller = new ControllerApiModbusTcpReadWriteImpl(); //
 		boolean channelNotFound = controller.channels().stream().noneMatch(//
 				ch -> ch.channelId().id().equals("CumulatedActiveTime") //
@@ -66,7 +66,7 @@ public class ControllerApiModbusTcpReadWriteImplTest {
 	}
 
 	@Test
-	public void testAddFalseComponents() {
+	void testAddFalseComponents() {
 		var controller = new ControllerApiModbusTcpReadWriteImpl(); //
 		controller.addComponent(new DummyCycle(1000)); //
 		controller.getComponentNoModbusApiFaultChannel().nextProcessImage(); //

@@ -42,15 +42,14 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 	/**
 	 * Creates a new MQTT 5 connection handler.
 	 *
-	 * @param config   the configuration
-	 * @param host     the broker host
-	 * @param port     the broker port
-	 * @param clientId the client ID
-	 * @param useSsl   whether to use SSL
+	 * @param config    the configuration
+	 * @param serverUri the broker URI (e.g. tcp://localhost:1883 or
+	 *                  ssl://localhost:8883)
+	 * @param clientId  the client ID
 	 */
-	public Mqtt5ConnectionHandler(Config config, String host, int port, String clientId, boolean useSsl) {
+	public Mqtt5ConnectionHandler(Config config, String serverUri, String clientId) {
 		this.config = config;
-		this.serverUri = (useSsl ? "ssl://" : "tcp://") + host + ":" + port;
+		this.serverUri = serverUri;
 		this.clientId = clientId;
 	}
 
@@ -60,9 +59,6 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 		this.shouldReconnect = true;
 
 		try {
-			this.client = new MqttAsyncClient(this.serverUri, this.clientId);
-			this.client.setCallback(this);
-
 			var options = new MqttConnectionOptions();
 			options.setCleanStart(this.config.cleanSession());
 			options.setKeepAliveInterval(this.config.keepAliveInterval());
@@ -83,15 +79,19 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 				options.setWill(this.config.lwtTopic(), willMessage);
 			}
 
-			this.client.connect(options).waitForCompletion(30000);
-			this.log.info("Connected to MQTT broker using MQTT 5.0: {}", this.serverUri);
-			callback.onConnected();
+			this.connectAndWait(options);
 
 		} catch (MqttException e) {
 			this.log.error("MQTT 5.0 connection failed: {}", e.getMessage());
 			callback.onConnectionFailed(e.getMessage());
 			this.scheduleReconnect();
 		}
+	}
+
+	void connectAndWait(MqttConnectionOptions options) throws MqttException {
+		this.client = new MqttAsyncClient(this.serverUri, this.clientId);
+		this.client.setCallback(this);
+		this.client.connect(options).waitForCompletion(30000);
 	}
 
 	private void scheduleReconnect() {
@@ -250,19 +250,11 @@ public class Mqtt5ConnectionHandler implements MqttConnectionHandler, MqttCallba
 
 	@Override
 	public void connectComplete(boolean reconnect, String serverUri) {
+		// Paho can complete a connection after waitForCompletion() has timed out.
+		// Notify the bridge only here so it restores its subscriptions once.
 		this.log.info("{}connected to MQTT broker: {}", reconnect ? "Re" : "", serverUri);
 		if (this.connectionCallback != null) {
 			this.connectionCallback.onConnected();
-		}
-		// Re-subscribe to all topics after reconnect
-		if (reconnect) {
-			for (var entry : this.subscriptions.entrySet()) {
-				try {
-					this.client.subscribe(entry.getKey(), 1); // Default QoS 1
-				} catch (MqttException e) {
-					this.log.error("Failed to re-subscribe to {}: {}", entry.getKey(), e.getMessage());
-				}
-			}
 		}
 	}
 

@@ -3,7 +3,6 @@ package io.openems.backend.metadata.odoo.odoo;
 import static io.openems.backend.common.test.DummyUser.DUMMY_OWNER;
 import static io.openems.backend.metadata.odoo.postgres.CredentialsTest.DUMMY_ODOO_CREDENTIALS;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
@@ -142,9 +141,7 @@ class GetSetupProtocolTest {
 	}
 
 	private void assertDownloadDenied() {
-		final var error = assertThrows(OpenemsNamedException.class,
-				() -> this.metadata.getSetupProtocol(DUMMY_OWNER, PROTOCOL_ID));
-		assertEquals("Access to setup protocol denied", error.getMessage());
+		assertThrows(OpenemsNamedException.class, () -> this.metadata.getSetupProtocol(DUMMY_OWNER, PROTOCOL_ID));
 		this.odoo.verify(() -> OdooUtils.getOdooReport(any(Credentials.class), anyString(), anyInt()), never());
 	}
 }

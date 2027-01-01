@@ -60,18 +60,42 @@ public sealed interface GridLimit {
 	JSCalendar.Tasks<Power> gridBuySoftLimit();
 
 	/**
-	 * Gets the currently active Grid-Buy-Soft-Limit in [W]; limited by the
-	 * Grid-Buy-Hard-Limit.
+	 * Gets the currently active Grid-Buy-Soft-Limit in [W]; clamped to
+	 * {@code [0, gridBuyHardLimit()]}.
 	 *
 	 * @return the active Grid-Buy-Soft-Limit in [W]
 	 */
 	public default int activeGridBuySoftLimit() {
-		final var hardLimit = this.gridBuyHardLimit();
+		final var hardLimit = Math.max(0, this.gridBuyHardLimit());
 		return Optional.ofNullable(this.gridBuySoftLimit().getActiveOneTask()) //
 				.map(JSCalendar.Tasks.OneTask::payload) //
 				.map(Power::power) //
-				.map(softLimit -> Math.min(softLimit, hardLimit)) //
+				.map(softLimit -> Math.clamp(softLimit, 0, hardLimit)) //
 				.orElse(hardLimit);
+	}
+
+	/**
+	 * Reason why a Grid-Buy-Limit is currently active.
+	 */
+	public enum GridBuyLimitReason {
+		/**
+		 * Limited by the physical fuse rating with safety buffer (per-phase or total).
+		 */
+		FUSE_PROTECTION,
+		/**
+		 * Limited by a stricter static or dynamic soft limit.
+		 */
+		SOFT_LIMIT,
+	}
+
+	/**
+	 * Effective Grid-Buy-Limit in [W] with its {@link GridBuyLimitReason}.
+	 *
+	 * @param power  the effective Grid-Buy-Limit in [W] (may be negative under
+	 *               phase asymmetry)
+	 * @param reason the {@link GridBuyLimitReason}
+	 */
+	public record ActiveGridBuyLimit(int power, GridBuyLimitReason reason) {
 	}
 
 	/**
@@ -204,7 +228,7 @@ public sealed interface GridLimit {
 		@Override
 		public synchronized int gridBuyHardLimitWithBuffer() {
 			final var gridBuyHardLimit = this.gridBuyHardLimit();
-			final var buffer = max(Math.round(gridBuyHardLimit * 0.10F), 6000);
+			final var buffer = max(Math.round(gridBuyHardLimit * 0.10F), 3000);
 			return Math.max(0, gridBuyHardLimit - buffer);
 		}
 
@@ -214,12 +238,13 @@ public sealed interface GridLimit {
 			final var src = this.gridBuySoftLimit;
 			final var result = JSCalendar.Tasks.<Power>create(src.clock);
 
-			// Make sure each value is <= Static Grid-Buy Soft-Limit and Grid-Buy-Hard-Limit
+			// Make sure each value is in [0, maxSoftLimit]
 			src.tasks.stream() //
 					.map(t -> {
-						return t.payload().power() > maxSoftLimit //
+						final int clamped = Math.clamp(t.payload().power(), 0, maxSoftLimit);
+						return clamped != t.payload().power() //
 								? JSCalendar.Task.createFrom(t) //
-										.setPayload(new Power(maxSoftLimit)) //
+										.setPayload(new Power(clamped)) //
 										.build()
 								: t;
 					}) //
@@ -321,6 +346,56 @@ public sealed interface GridLimit {
 			int gridSellHardLimit, int gridSellHardLimitWithBuffer, //
 			boolean isEssDischargeToGridAllowed, int essDischargeToGridLimit //
 	) implements GridLimit {
+
+		/**
+		 * Gets the active Grid-Buy-Limit in [W] and its {@link GridBuyLimitReason},
+		 * combining {@link #activeGridBuySoftLimit()} with the per-phase
+		 * {@link #gridBuyHardLimitWithBuffer()} (falls back to the total limit if any
+		 * phase value is null).
+		 *
+		 * @param gridActivePower   total grid active power in [W]
+		 * @param gridActivePowerL1 grid active power on L1 in [W], or null
+		 * @param gridActivePowerL2 grid active power on L2 in [W], or null
+		 * @param gridActivePowerL3 grid active power on L3 in [W], or null
+		 * @return the effective {@link ActiveGridBuyLimit}
+		 */
+		public ActiveGridBuyLimit activeGridBuyLimit(//
+				int gridActivePower, //
+				Integer gridActivePowerL1, //
+				Integer gridActivePowerL2, //
+				Integer gridActivePowerL3) {
+			final int hardLimitWithBuffer = this.gridBuyHardLimitWithBuffer();
+			final int softLimit = this.activeGridBuySoftLimit();
+			if (gridActivePowerL1 == null || gridActivePowerL2 == null || gridActivePowerL3 == null) {
+				return selectUpperBuyLimit(softLimit, hardLimitWithBuffer);
+			}
+
+			// A symmetric 3-phase ESS shifts every phase equally by delta / 3.
+			// Upper bound: keep the most loaded phase <= +hardLimitWithBuffer / 3.
+			final int maxPhasePower = Math.max(gridActivePowerL1, Math.max(gridActivePowerL2, gridActivePowerL3));
+			final int asymmetryPenalty = Math.max(0, maxPhasePower * 3 - gridActivePower);
+			final int maxGridPowerForBuyFuse = hardLimitWithBuffer - asymmetryPenalty;
+
+			// Lower bound: do not push the lowest-loaded phase below -hardLimitWithBuffer /
+			// 3 (reverse fuse overload). If it is already below that limit, allow 0 W extra
+			// discharge without raising the buy limit above the current grid power.
+			final int minPhasePower = Math.min(gridActivePowerL1, Math.min(gridActivePowerL2, gridActivePowerL3));
+			final int reverseFuseHeadroom = Math.max(0, minPhasePower * 3 + hardLimitWithBuffer);
+			final int minGridPowerForReverseFuse = gridActivePower - reverseFuseHeadroom;
+
+			final var upperBound = selectUpperBuyLimit(softLimit, maxGridPowerForBuyFuse);
+			if (minGridPowerForReverseFuse > upperBound.power()) {
+				return new ActiveGridBuyLimit(minGridPowerForReverseFuse, GridBuyLimitReason.FUSE_PROTECTION);
+			}
+			return upperBound;
+		}
+
+		private static ActiveGridBuyLimit selectUpperBuyLimit(int softLimit, int fuseBuyLimit) {
+			if (softLimit < fuseBuyLimit) {
+				return new ActiveGridBuyLimit(softLimit, GridBuyLimitReason.SOFT_LIMIT);
+			}
+			return new ActiveGridBuyLimit(fuseBuyLimit, GridBuyLimitReason.FUSE_PROTECTION);
+		}
 	}
 
 	public record Power(int power) {

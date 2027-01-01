@@ -59,9 +59,10 @@ public class PreparePrechargeHandler extends StateHandler<StateMachine.State, Co
 
 		if (this.isTimedOut(context)) {
 			context.requestZeroBatteryPower();
-			context.logInfo(log, String.format(
-					"PREPARE_PRECHARGE: discharge remained unavailable for %d minutes; aborting SoH cycle",
-					EssSohCycleConstants.PREPARE_PRECHARGE_TIMEOUT_MINUTES));
+			context.logInfo(log,
+					String.format(
+							"PREPARE_PRECHARGE: discharge remained unavailable for %d minutes; aborting SoH cycle",
+							EssSohCycleConstants.PREPARE_PRECHARGE_TIMEOUT_MINUTES));
 			return StateMachine.State.ERROR_ABORT;
 		}
 
@@ -74,8 +75,8 @@ public class PreparePrechargeHandler extends StateHandler<StateMachine.State, Co
 	 * {@link EssSohCycleConstants#PREPARE_PRECHARGE_TIMEOUT_MINUTES} minutes.
 	 *
 	 * <p>
-	 * If {@link #enteredAt} was never set (e.g. {@code onEntry} was not called,
-	 * as is the case for an initial State), timing starts lazily.
+	 * If {@link #enteredAt} was never set (e.g. {@code onEntry} was not called, as
+	 * is the case for an initial State), timing starts lazily.
 	 *
 	 * @param context the state machine context
 	 * @return {@code true} if the total timeout has elapsed

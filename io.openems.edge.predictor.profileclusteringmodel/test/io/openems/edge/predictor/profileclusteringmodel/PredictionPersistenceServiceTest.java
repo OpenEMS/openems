@@ -10,11 +10,11 @@ import java.time.Instant;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import io.openems.common.test.TimeLeapClock;
 import io.openems.common.types.ChannelAddress;
@@ -23,8 +23,8 @@ import io.openems.edge.predictor.api.prediction.Prediction;
 import io.openems.edge.predictor.profileclusteringmodel.PredictionPersistenceService.ChannelMapping;
 import io.openems.edge.timedata.test.DummyTimedata;
 
-@RunWith(MockitoJUnitRunner.class)
-public class PredictionPersistenceServiceTest {
+@ExtendWith(MockitoExtension.class)
+class PredictionPersistenceServiceTest {
 
 	private static ChannelAddress CHANNEL_1H_AHEAD = new ChannelAddress("predictor0", "Channel1hAhead");
 	private static ChannelAddress CHANNEL_6H_AHEAD = new ChannelAddress("predictor0", "Channel6hAhead");
@@ -35,8 +35,8 @@ public class PredictionPersistenceServiceTest {
 	private List<ChannelMapping> channelMappings;
 
 	@SuppressWarnings("unchecked")
-	@Before
-	public void setUp() {
+	@BeforeEach
+	void setUp() {
 		var channel1hAhead = mock(Channel.class);
 		var channel6hAhead = mock(Channel.class);
 		when(this.parent.getPrediction1hAheadChannel()).thenReturn(channel1hAhead);
@@ -57,7 +57,7 @@ public class PredictionPersistenceServiceTest {
 	}
 
 	@Test
-	public void testShiftPredictionToRealizedChannel_ShouldSetRealizedValues() {
+	void testShiftPredictionToRealizedChannel_ShouldSetRealizedValues() {
 		var clock = new TimeLeapClock();
 		var now = roundDownToQuarter(ZonedDateTime.now(clock));
 		var timedata = new DummyTimedata("timedata0");
@@ -73,7 +73,7 @@ public class PredictionPersistenceServiceTest {
 	}
 
 	@Test
-	public void testUpdatePredictionAheadChannels_ShouldSetPredictionAheadValues() {
+	void testUpdatePredictionAheadChannels_ShouldSetPredictionAheadValues() {
 		var clock = new TimeLeapClock();
 		var now = roundDownToQuarter(Instant.now(clock));
 		Integer[] values = new Integer[6 /* hours */ * 4 /* quarters */ + 1 /* buffer */];

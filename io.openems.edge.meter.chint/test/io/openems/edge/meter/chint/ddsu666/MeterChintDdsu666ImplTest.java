@@ -15,12 +15,12 @@ import io.openems.edge.common.test.AbstractComponentTest.TestCase;
 import io.openems.edge.common.test.ComponentTest;
 import io.openems.edge.meter.api.ElectricityMeter;
 
-public class MeterChintDdsu666ImplTest {
+class MeterChintDdsu666ImplTest {
 
 	private ComponentTest testBasis;
 
 	@BeforeEach
-	public void setup() throws OpenemsException, Exception {
+	void setup() throws OpenemsException, Exception {
 		this.testBasis = new ComponentTest(new MeterChintDdsu666Impl()) //
 				.addReference("setModbus", new DummyModbusBridge("modbus0") //
 						.withRegisters(0x0006, //
@@ -40,7 +40,7 @@ public class MeterChintDdsu666ImplTest {
 	}
 
 	@Test
-	public void testNonInvert() throws Exception {
+	void testNonInvert() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //
@@ -84,7 +84,7 @@ public class MeterChintDdsu666ImplTest {
 	}
 
 	@Test
-	public void testInvert() throws Exception {
+	void testInvert() throws Exception {
 		this.testBasis //
 				.activate(MyConfig.create() //
 						.setId("meter0") //
