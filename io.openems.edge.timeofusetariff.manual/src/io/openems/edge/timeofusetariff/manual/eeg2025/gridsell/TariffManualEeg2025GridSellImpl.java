@@ -17,7 +17,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.oem.OpenemsEdgeOem;
@@ -56,7 +55,7 @@ import io.openems.edge.timeofusetariff.api.TimeOfUsePrices;
 public class TariffManualEeg2025GridSellImpl extends AbstractTariffComponent implements TariffManualEeg2025GridSell,
 		OpenemsComponent, TariffGridSell, TariffComponent, TariffProvider, Tariff, EventHandler {
 
-	private final Logger log = LoggerFactory.getLogger(TariffManualEeg2025GridSellImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private ComponentManager componentManager;
@@ -116,7 +115,7 @@ public class TariffManualEeg2025GridSellImpl extends AbstractTariffComponent imp
 			CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS).execute(() -> {
 				synchronized (this) {
 					if (this.activated && !this.spotTariffTracker.areProvidersAvailable()) {
-						this.logInfo(this.log,
+						this.log.info(
 								"No spot tariff providers available, enabling deprecated direct entso-e provider");
 						this.enableDeprecatedDirectEntsoeProvider();
 					}
@@ -168,7 +167,7 @@ public class TariffManualEeg2025GridSellImpl extends AbstractTariffComponent imp
 			return this.oem.getEntsoeToken();
 		}
 
-		this.logError(this.log, "No entso-e security token available");
+		this.log.error("No entso-e security token available");
 		return null;
 	}
 

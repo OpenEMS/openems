@@ -2,17 +2,16 @@ package io.openems.edge.controller.api.websocket;
 
 import org.java_websocket.WebSocket;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsException;
+import io.openems.edge.common.component.OpenemsComponent;
 
 public class OnError implements io.openems.common.websocket.OnError {
 
-	private final Logger log = LoggerFactory.getLogger(OnError.class);
-	private final ControllerApiWebsocketImpl parent;
+	private final Logger log;
 
 	public OnError(ControllerApiWebsocketImpl parent) {
-		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(OnError.class, parent);
 	}
 
 	@Override
@@ -21,14 +20,14 @@ public class OnError implements io.openems.common.websocket.OnError {
 		WsData wsData = ws.getAttachment();
 		var user = wsData.getUser();
 
-		String logMessage;
+		final String logMessage;
 		if (user.isPresent()) {
 			logMessage = "User [" + user.get().getName() + "] error: ";
 		} else {
 			logMessage = "Unknown User [" + wsData.getSessionToken() + "] error: ";
 		}
 
-		this.parent.logWarn(this.log, logMessage + ex.getMessage());
+		this.log.warn(logMessage + ex.getMessage());
 	}
 
 }

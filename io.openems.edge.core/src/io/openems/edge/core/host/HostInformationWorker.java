@@ -6,9 +6,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.worker.AbstractWorker;
+import io.openems.edge.common.component.OpenemsComponent;
 
 /**
  * This Worker constantly checks host informations like free disk space, ram
@@ -22,7 +22,7 @@ public class HostInformationWorker extends AbstractWorker {
 	private static final int CYCLES_FOR_CPU_TEMPERATURE_UPDATE = 3;
 	private static final int CYCLES_FOR_CPU_LOAD_UPDATE = 3;
 
-	private final Logger log = LoggerFactory.getLogger(HostInformationWorker.class);
+	private final Logger log;
 
 	private final HostImpl parent;
 
@@ -30,6 +30,7 @@ public class HostInformationWorker extends AbstractWorker {
 
 	public HostInformationWorker(HostImpl parent) {
 		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(HostInformationWorker.class, parent);
 	}
 
 	@Override
@@ -53,7 +54,7 @@ public class HostInformationWorker extends AbstractWorker {
 		try {
 			func.run();
 		} catch (Exception e) {
-			this.parent.logError(this.log, "Error while updating host information '" + name + "': " + e.getMessage());
+			this.log.error("Error while updating host information '{}': {}", name, e.getMessage());
 		}
 	}
 
@@ -69,7 +70,7 @@ public class HostInformationWorker extends AbstractWorker {
 				var store = Files.getFileStore(root);
 				totalUsableSpace += store.getUsableSpace();
 			} catch (IOException e) {
-				this.parent.logInfo(this.log, "Unable to query disk space: " + e.getMessage());
+				this.log.info("Unable to query disk space: " + e.getMessage());
 			}
 		}
 		return totalUsableSpace;

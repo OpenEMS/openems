@@ -29,7 +29,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -77,7 +76,7 @@ public class EvseAlpitronicImpl extends EvseAlpitronic implements EvseChargePoin
 	private static final int MAX_FIRMWARE_VERSION_READ_ERRORS = 5;
 	private static final SemanticVersion FALLBACK_FIRMWARE_VERSION = new SemanticVersion(2, 5, 0);
 
-	private final Logger log = LoggerFactory.getLogger(EvseAlpitronicImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	protected ConfigurationAdmin cm;
@@ -195,8 +194,8 @@ public class EvseAlpitronicImpl extends EvseAlpitronic implements EvseChargePoin
 			var version = SemanticVersion.fromNullable(major, minor, patch).orElse(FALLBACK_FIRMWARE_VERSION);
 			this.configureProtocolForVersion(version);
 		}).exceptionally(e -> {
-			this.logInfo(this.log, "Firmware version detection failed; fallback to " + FALLBACK_FIRMWARE_VERSION
-					+ ". Reason: " + e.getMessage());
+			this.log.info("Firmware version detection failed; fallback to {}. Reason: {}", //
+					FALLBACK_FIRMWARE_VERSION, e.getMessage());
 			this.configureProtocolForVersion(FALLBACK_FIRMWARE_VERSION);
 			return null;
 		});
@@ -214,7 +213,7 @@ public class EvseAlpitronicImpl extends EvseAlpitronic implements EvseChargePoin
 		this.addCalculatePowerListeners();
 
 		this.protocolConfigured = true;
-		this.logInfo(this.log, "Detected Alpitronic firmware version: " + version);
+		this.log.info("Detected Alpitronic firmware version: " + version);
 	}
 
 	private void addProtocolTasksForVersion(SemanticVersion version) {

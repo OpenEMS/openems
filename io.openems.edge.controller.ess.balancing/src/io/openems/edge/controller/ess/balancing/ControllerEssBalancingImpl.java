@@ -17,7 +17,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -50,7 +49,7 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 		implements Controller, OpenemsComponent, ModbusSlave, ControllerEssBalancing, EssRunControl,
 		EssController.WithSetPoint<EmptyOptimizationContext, EmptyScheduleContext> {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssBalancingImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference(//
 			policy = STATIC, policyOption = GREEDY, cardinality = MANDATORY, //
@@ -93,7 +92,7 @@ public class ControllerEssBalancingImpl extends AbstractOpenemsComponent
 		}
 
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!this.ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!this.ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 

@@ -16,7 +16,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -85,7 +84,7 @@ public class FroniusGen24BatteryImpl extends AbstractOpenemsSunSpecComponent
 			.put(S160SunSpecModel.S_160, Priority.HIGH) //
 			.build();
 
-	private final Logger log = LoggerFactory.getLogger(FroniusGen24BatteryImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Config config;
 
@@ -153,7 +152,7 @@ public class FroniusGen24BatteryImpl extends AbstractOpenemsSunSpecComponent
 	@Override
 	protected void onSunSpecInitializationCompleted() {
 
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 
 		this.mapFirstPointToChannel(Battery.ChannelId.SOC, DIRECT_1_TO_1, DefaultSunSpecModel.S124.CHA_STATE);
 
@@ -282,8 +281,8 @@ public class FroniusGen24BatteryImpl extends AbstractOpenemsSunSpecComponent
 		} else {
 			// CUSTOM preset or invalid module count - use manually configured values
 			if (preset != BatteryPreset.CUSTOM) {
-				this.logWarn(this.log, "Battery preset [" + preset.getName() + "] does not support [" + modules
-						+ "] modules. Falling back to CUSTOM values.");
+				this.log.warn("Battery preset [{}] does not support [{}] modules. Falling back to CUSTOM values.",
+						preset.getName(), modules);
 			}
 			this._setChargeMaxVoltage(Math.max(1, this.config.chargeMaxVoltage()));
 			this._setDischargeMinVoltage(Math.max(1, this.config.dischargeMinVoltage()));

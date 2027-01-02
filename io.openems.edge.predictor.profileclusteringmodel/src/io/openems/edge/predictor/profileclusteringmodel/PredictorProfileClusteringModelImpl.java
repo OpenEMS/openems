@@ -22,7 +22,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.annotations.VisibleForTesting;
 
@@ -66,7 +65,7 @@ public class PredictorProfileClusteringModelImpl extends AbstractPredictor
 	private static final int NO_INITIAL_DELAY = 0;
 	private static final int MINUTES_PER_QUARTER = 15;
 
-	private final Logger log = LoggerFactory.getLogger(PredictorProfileClusteringModelImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
 	@Reference
@@ -176,9 +175,7 @@ public class PredictorProfileClusteringModelImpl extends AbstractPredictor
 		this.currentModels = bundle;
 		this.currentProfile = null;
 		this._setTrainingState(TrainingState.SUCCESSFUL);
-		this.logInfo(this.log, String.format(//
-				"Training succeeded [%s]", //
-				TrainingState.SUCCESSFUL.getName()));
+		this.log.info("Training succeeded [{}]", TrainingState.SUCCESSFUL.getName());
 	}
 
 	@Override

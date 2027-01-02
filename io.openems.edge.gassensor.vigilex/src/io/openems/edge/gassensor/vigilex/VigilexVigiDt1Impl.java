@@ -18,7 +18,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -55,7 +54,7 @@ public class VigilexVigiDt1Impl extends AbstractOpenemsModbusComponent
 	private static final int VOC_SETPOINT_MIN = 150;
 	private static final int VOC_SETPOINT_MAX = 500;
 
-	private final Logger log = LoggerFactory.getLogger(VigilexVigiDt1Impl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Override
 	@Reference(//
@@ -89,16 +88,16 @@ public class VigilexVigiDt1Impl extends AbstractOpenemsModbusComponent
 
 	private void validateConfig(Config config) {
 		if (config.hydrogen_re1_low_setpoint() >= config.hydrogen_re1_high_setpoint()) {
-			this.logWarn(this.log, "H2 RE1: low setpoint must be < high setpoint, skipping");
+			this.log.warn("H2 RE1: low setpoint must be < high setpoint, skipping");
 		}
 		if (config.hydrogen_re2_low_setpoint() >= config.hydrogen_re2_high_setpoint()) {
-			this.logWarn(this.log, "H2 RE2: low setpoint must be < high setpoint, skipping");
+			this.log.warn("H2 RE2: low setpoint must be < high setpoint, skipping");
 		}
 		if (config.voc_re1_low_setpoint() >= config.voc_re1_high_setpoint()) {
-			this.logWarn(this.log, "VOC RE1: low setpoint must be < high setpoint, skipping");
+			this.log.warn("VOC RE1: low setpoint must be < high setpoint, skipping");
 		}
 		if (config.voc_re2_low_setpoint() >= config.voc_re2_high_setpoint()) {
-			this.logWarn(this.log, "VOC RE2: low setpoint must be < high setpoint, skipping");
+			this.log.warn("VOC RE2: low setpoint must be < high setpoint, skipping");
 		}
 	}
 
@@ -112,7 +111,7 @@ public class VigilexVigiDt1Impl extends AbstractOpenemsModbusComponent
 			try {
 				this.applySetpoints(this.config);
 			} catch (OpenemsNamedException e) {
-				this.logWarn(this.log, "Failed to apply setpoints: " + e.getMessage());
+				this.log.warn("Failed to apply setpoints: " + e.getMessage());
 			}
 		}
 		}
@@ -148,8 +147,8 @@ public class VigilexVigiDt1Impl extends AbstractOpenemsModbusComponent
 	private void applySetpoint(VigilexVigiDt1.ChannelId channelId, int value, int min, int max)
 			throws OpenemsNamedException {
 		if (value < min || value > max) {
-			this.logWarn(this.log, "Setpoint [" + channelId.id() + "] value [" + value + "] out of range (" + min + "…"
-					+ max + "). Skipping write.");
+			this.log.warn("Setpoint [{}] value [{}] out of range ({}…{}). Skipping write.", //
+					channelId.id(), value, min, max);
 			return;
 		}
 		setWriteValueIfNotRead((IntegerWriteChannel) this.channel(channelId), value);

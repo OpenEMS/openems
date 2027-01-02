@@ -19,7 +19,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 
@@ -58,7 +57,7 @@ public class IoShellyPro1PmImpl extends IoGen2ShellyBaseImpl
 		implements IoShellyPro1Pm, ShellyMeteredSwitch, ShellySwitch, IoGen2ShellyBase, DigitalOutput, SinglePhaseMeter,
 		ElectricityMeter, OpenemsComponent, TimedataProvider, EventHandler {
 
-	private final Logger log = LoggerFactory.getLogger(IoShellyPro1PmImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private MeterType meterType = null;
 	private Phase.SinglePhase phase = null;
@@ -138,7 +137,7 @@ public class IoShellyPro1PmImpl extends IoGen2ShellyBaseImpl
 		setValue(this, IoGen2ShellyBase.ChannelId.SLAVE_COMMUNICATION_FAILED, error != null);
 
 		if (error != null) {
-			this.logWarn(this.log, "Failed to fetch status from shelly: " + error.getMessage());
+			this.log.warn("Failed to fetch status from shelly: " + error.getMessage());
 			this.handler.resetSwitchData();
 			return;
 		}
@@ -152,7 +151,7 @@ public class IoShellyPro1PmImpl extends IoGen2ShellyBaseImpl
 			this.handler.processSwitchData(JsonUtils.getAsJsonObject(response, "switch:0"));
 
 		} catch (Exception e) {
-			this.logWarn(this.log, "Error while parsing response: " + e.getMessage());
+			this.log.warn("Error while parsing response: " + e.getMessage());
 			this.handler.resetSwitchData();
 		}
 	}

@@ -8,7 +8,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.channel.PersistencePriority;
@@ -35,7 +34,7 @@ public class SimulatorIoDigitalInputOutputImpl extends AbstractOpenemsComponent
 
 	public static final String CHANNEL_NAME = "INPUT_OUTPUT%d";
 
-	private final Logger log = LoggerFactory.getLogger(SimulatorIoDigitalInputOutputImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private BooleanWriteChannel[] writeChannels = {};
 	private BooleanReadChannel[] readChannels = {};
@@ -65,11 +64,10 @@ public class SimulatorIoDigitalInputOutputImpl extends AbstractOpenemsComponent
 
 			// default to OFF
 			channel.setNextValue(false);
-			this.logInfo(this.log, "Creating simulated DigitalOutput [" + channel.address() + "]");
+			this.log.info("Creating simulated DigitalOutput [{}]", channel.address());
 			// register listener for write-events on the channel to set its new value
 			channel.onSetNextWrite(value -> {
-				this.logInfo(this.log,
-						"DigitalOutput [" + channel.address() + "] was turned " + (value ? "ON" : "OFF"));
+				this.log.info("DigitalOutput [{}] was turned {}", channel.address(), (value ? "ON" : "OFF"));
 				channel.setNextValue(value);
 			});
 			this.readChannels[i] = channel;

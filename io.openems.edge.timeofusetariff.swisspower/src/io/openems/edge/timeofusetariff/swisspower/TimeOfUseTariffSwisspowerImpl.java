@@ -26,7 +26,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableSortedMap;
 
@@ -72,7 +71,7 @@ public class TimeOfUseTariffSwisspowerImpl extends AbstractOpenemsComponent
 	private static final int INTERNAL_ERROR = -1; // parsing, handle exception...
 	private static final int DEFAULT_READ_TIMEOUT = 200;
 
-	private final Logger log = LoggerFactory.getLogger(TimeOfUseTariffSwisspowerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final AtomicReference<TimeOfUsePrices> prices = new AtomicReference<>(TimeOfUsePrices.EMPTY_PRICES);
 
 	private String accessToken = null;
@@ -118,13 +117,13 @@ public class TimeOfUseTariffSwisspowerImpl extends AbstractOpenemsComponent
 
 		this.accessToken = config.accessToken();
 		if (this.accessToken == null) {
-			this.logError(this.log, "Please configure personal Access token to access Swisspower API");
+			this.log.error("Please configure personal Access token to access Swisspower API");
 			return;
 		}
 
 		this.meteringCode = config.meteringCode();
 		if (this.meteringCode == null) {
-			this.logError(this.log, "Please configure meteringCode to access Swisspower API");
+			this.log.error("Please configure meteringCode to access Swisspower API");
 			return;
 		}
 
@@ -206,7 +205,7 @@ public class TimeOfUseTariffSwisspowerImpl extends AbstractOpenemsComponent
 		final var globalCurrency = this.meta.getCurrency().getJavaCurrency();
 		final double exchangeRate;
 		if (globalCurrency == null) {
-			this.logWarn(this.log, "Global currency is not configured. Using exchange rate 1.0.");
+			this.log.warn("Global currency is not configured. Using exchange rate 1.0.");
 			exchangeRate = 1.0;
 		} else {
 			exchangeRate = this.currencyExchange.getExchangeRate(swissPowerCurrency, globalCurrency).orElse(1.);

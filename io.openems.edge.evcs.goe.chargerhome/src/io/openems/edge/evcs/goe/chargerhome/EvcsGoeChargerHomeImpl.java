@@ -13,7 +13,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -44,7 +43,7 @@ import io.openems.edge.meter.api.PhaseRotation;
 public class EvcsGoeChargerHomeImpl extends AbstractManagedEvcsComponent
 		implements EvcsGoeChargerHome, ManagedEvcs, Evcs, OpenemsComponent, EventHandler {
 
-	private final Logger log = LoggerFactory.getLogger(EvcsGoeChargerHomeImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private EvcsPower evcsPower;
@@ -224,7 +223,7 @@ public class EvcsGoeChargerHomeImpl extends AbstractManagedEvcsComponent
 	 */
 	public void debugLog(String message) {
 		if (this.config.debugMode()) {
-			this.logInfo(this.log, message);
+			this.log.info(message);
 		}
 	}
 

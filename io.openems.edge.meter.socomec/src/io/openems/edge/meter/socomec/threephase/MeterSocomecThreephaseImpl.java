@@ -16,7 +16,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.channel.AccessMode;
 import io.openems.common.exceptions.OpenemsException;
@@ -45,7 +44,7 @@ import io.openems.edge.meter.socomec.SocomecMeter;
 public class MeterSocomecThreephaseImpl extends AbstractSocomecMeter implements MeterSocomecThreephase, SocomecMeter,
 		ElectricityMeter, ModbusComponent, OpenemsComponent, ModbusSlave {
 
-	private final Logger log = LoggerFactory.getLogger(MeterSocomecThreephaseImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Override
 	@Reference(//
@@ -399,7 +398,7 @@ public class MeterSocomecThreephaseImpl extends AbstractSocomecMeter implements 
 	}
 
 	private void thisIsNotAThreePhaseMeter() {
-		this.logError(this.log, "This is not a threephase meter!");
+		this.log.error("This is not a threephase meter!");
 		this.channel(MeterSocomecThreephase.ChannelId.NOT_A_THREEPHASE_METER).setNextValue(true);
 	}
 

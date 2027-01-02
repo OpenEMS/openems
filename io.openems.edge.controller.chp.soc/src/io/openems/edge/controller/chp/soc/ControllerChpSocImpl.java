@@ -11,7 +11,6 @@ import org.osgi.service.component.annotations.ReferencePolicy;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.exceptions.OpenemsException;
@@ -37,7 +36,7 @@ import io.openems.edge.timedata.api.utils.CalculateActiveTime;
 public class ControllerChpSocImpl extends AbstractOpenemsComponent
 		implements ControllerChpSoc, Controller, OpenemsComponent, TimedataProvider {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerChpSocImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final CalculateActiveTime cumulatedActiveTime = new CalculateActiveTime(this,
 			ControllerChpSoc.ChannelId.CUMULATED_ACTIVE_TIME);
 
@@ -199,11 +198,11 @@ public class ControllerChpSocImpl extends AbstractOpenemsComponent
 			WriteChannel<Boolean> outputChannel = this.componentManager.getChannel(this.outputChannelAddress);
 			var currentValueOpt = outputChannel.value().asOptional();
 			if (!currentValueOpt.isPresent() || currentValueOpt.get() != value) {
-				this.logInfo(this.log, "Set output [" + outputChannel.address() + "] " + value + ".");
+				this.log.info("Set output [{}] {}.", outputChannel.address(), value);
 				outputChannel.setNextWriteValue(value);
 			}
 		} catch (OpenemsException e) {
-			this.logError(this.log, "Unable to set output: [" + this.outputChannelAddress + "] " + e.getMessage());
+			this.log.error("Unable to set output: [{}] {}", this.outputChannelAddress, e.getMessage());
 		}
 	}
 

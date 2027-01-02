@@ -6,7 +6,6 @@ import java.util.Optional;
 import org.osgi.service.component.ComponentContext;
 import org.osgi.service.component.annotations.Deactivate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsException;
 import io.openems.edge.bridge.modbus.sunspec.AbstractOpenemsSunSpecComponent;
@@ -21,7 +20,7 @@ import io.openems.edge.ess.api.SymmetricEss;
 public abstract class AbstractSunSpecEss extends AbstractOpenemsSunSpecComponent
 		implements ManagedSymmetricEss, SymmetricEss, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(AbstractSunSpecEss.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(AbstractSunSpecEss.class, this);
 
 	public AbstractSunSpecEss(Map<SunSpecModel, Priority> activeModels,
 			io.openems.edge.common.channel.ChannelId[] firstInitialChannelIds,
@@ -68,7 +67,7 @@ public abstract class AbstractSunSpecEss extends AbstractOpenemsSunSpecComponent
 
 	@Override
 	protected void onSunSpecInitializationCompleted() {
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 	}
 
 	@Override

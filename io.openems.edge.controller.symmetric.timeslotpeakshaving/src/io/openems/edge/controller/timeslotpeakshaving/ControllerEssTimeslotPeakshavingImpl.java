@@ -21,7 +21,6 @@ import org.osgi.service.component.annotations.Modified;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.InvalidValueException;
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
@@ -45,7 +44,7 @@ public class ControllerEssTimeslotPeakshavingImpl extends AbstractOpenemsCompone
 
 	private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("H:mm");
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssTimeslotPeakshavingImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private ComponentManager componentManager;
@@ -195,7 +194,7 @@ public class ControllerEssTimeslotPeakshavingImpl extends AbstractOpenemsCompone
 	 */
 	private int calculatePeakShavePower(ManagedSymmetricEss ess, ElectricityMeter meter) throws InvalidValueException {
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return 0;
 		}
 

@@ -1,6 +1,7 @@
 package io.openems.edge.common.statemachine;
 
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.openems.edge.common.component.OpenemsComponent;
 
@@ -32,6 +33,20 @@ public class AbstractContext<PARENT extends OpenemsComponent> {
 	 */
 	public PARENT getParent() {
 		return this.parent;
+	}
+
+	/**
+	 * Gets a {@link Logger} for the given class that prefixes all log messages with
+	 * the parent component's id.
+	 *
+	 * @param clazz the class requesting the logger
+	 * @return the logger
+	 */
+	public Logger log(Class<?> clazz) {
+		if (this.parent == null) {
+			return LoggerFactory.getLogger(clazz);
+		}
+		return OpenemsComponent.getComponentLogger(clazz, this.parent);
 	}
 
 	/**

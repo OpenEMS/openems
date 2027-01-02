@@ -23,7 +23,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.annotations.VisibleForTesting;
 
@@ -60,7 +59,7 @@ import io.openems.edge.timedata.api.utils.CalculateEnergyFromPower;
 public class ControllerBraiinsSingleImpl extends AbstractOpenemsComponent implements Controller, ElectricityMeter,
 		ControllerBraiinsSingle, OpenemsComponent, EventHandler, TimedataProvider, ComponentJsonApi, EnergySchedulable {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerBraiinsSingleImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final CalculateEnergyFromPower calculateEnergy = new CalculateEnergyFromPower(this,
 			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY);
 
@@ -183,8 +182,7 @@ public class ControllerBraiinsSingleImpl extends AbstractOpenemsComponent implem
 				this.runFuture.get();
 			} catch (InterruptedException | ExecutionException e) {
 				// Mode change did not work -> retry
-				this.logError(this.log, "Unable to set mode [" + targetMode + "]: " + e.getMessage());
-				e.printStackTrace();
+				this.log.error("Unable to set mode [{}]: {}", targetMode, e.getMessage(), e);
 				this.lastSentMode = null;
 			}
 			this.runFuture = null;

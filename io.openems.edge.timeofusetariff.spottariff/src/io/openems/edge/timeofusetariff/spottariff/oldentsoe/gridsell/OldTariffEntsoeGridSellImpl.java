@@ -15,7 +15,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.bridge.http.api.BridgeHttpFactory;
 import io.openems.common.oem.OpenemsEdgeOem;
@@ -48,7 +47,7 @@ import io.openems.edge.timeofusetariff.api.utils.calculator.PriceCalculatorX;
 public class OldTariffEntsoeGridSellImpl extends AbstractTariffComponent
 		implements OldTariffEntsoeGridSell, OpenemsComponent, TariffGridSell, TariffComponent, TariffProvider, Tariff {
 
-	private final Logger log = LoggerFactory.getLogger(OldTariffEntsoeGridSellImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private Meta meta;
@@ -112,7 +111,7 @@ public class OldTariffEntsoeGridSellImpl extends AbstractTariffComponent
 			return this.oem.getEntsoeToken();
 		}
 
-		this.logError(this.log, "No entso-e security token available");
+		this.log.error("No entso-e security token available");
 		return null;
 	}
 

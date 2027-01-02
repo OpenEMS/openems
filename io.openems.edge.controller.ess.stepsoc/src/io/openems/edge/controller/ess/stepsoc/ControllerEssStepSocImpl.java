@@ -12,7 +12,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.referencetarget.GenerateTargetsFromReferences;
@@ -34,7 +33,7 @@ import io.openems.edge.ess.api.ManagedSymmetricEss;
 public class ControllerEssStepSocImpl extends AbstractOpenemsComponent
 		implements Controller, OpenemsComponent, ControllerEssStepSoc {
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssStepSocImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final StateMachine stateMachine = new StateMachine(UNDEFINED);
 
 	@Reference(target = "(id=${config.ess_id})") //
@@ -87,7 +86,7 @@ public class ControllerEssStepSocImpl extends AbstractOpenemsComponent
 			this._setRunFailed(false);
 		} catch (OpenemsNamedException e) {
 			this._setRunFailed(true);
-			this.logError(this.log, "StateMachine failed: " + e.getMessage());
+			this.log.error("StateMachine failed: " + e.getMessage());
 		}
 	}
 

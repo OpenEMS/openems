@@ -8,7 +8,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.edge.common.component.AbstractOpenemsComponent;
@@ -29,7 +28,7 @@ public class ControllerEssPeakShavingImpl extends AbstractOpenemsComponent
 
 	public static final double DEFAULT_MAX_ADJUSTMENT_RATE = 0.2;
 
-	private final Logger log = LoggerFactory.getLogger(ControllerEssPeakShavingImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	@Reference
 	private ComponentManager componentManager;
@@ -62,7 +61,7 @@ public class ControllerEssPeakShavingImpl extends AbstractOpenemsComponent
 		final ElectricityMeter meter = this.componentManager.getComponent(this.config.meter_id());
 
 		// Check that we are On-Grid (and warn on undefined Grid-Mode)
-		if (!ess.isOnGridOrUndefined(m -> this.logWarn(this.log, m))) {
+		if (!ess.isOnGridOrUndefined(m -> this.log.warn(m))) {
 			return;
 		}
 

@@ -33,7 +33,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.Lists;
@@ -145,14 +144,11 @@ public class SolarEdgeEssImpl extends AbstractSunSpecEss implements SolarEdgeEss
 
 	protected final Set<SolarEdgeCharger> chargers = new HashSet<>();
 
+	private final Logger log = OpenemsComponent.getComponentLogger(SolarEdgeEss.class, this);
 	private final AllowedChargeDischargeHandler allowedChargeDischargeHandler = new AllowedChargeDischargeHandler(this);
 	private final ApplyPowerHandler applyPowerHandler = new ApplyPowerHandler();
 	private final SetPvExportLimitHandler setPvExportLimitHandler = new SetPvExportLimitHandler(this);
-
-	private final Logger log = LoggerFactory.getLogger(SolarEdgeEss.class);
-
 	private final ElementToChannelConverter ignoreMinPower = IgnoreMinPowerConverter.from(this, DIRECT_1_TO_1);
-
 	private final CalculateEnergyFromPower calculateAcChargeEnergy = new CalculateEnergyFromPower(this,
 			SymmetricEss.ChannelId.ACTIVE_CHARGE_ENERGY);
 	private final CalculateEnergyFromPower calculateAcDischargeEnergy = new CalculateEnergyFromPower(this,
@@ -227,7 +223,7 @@ public class SolarEdgeEssImpl extends AbstractSunSpecEss implements SolarEdgeEss
 
 	@Override
 	protected void onSunSpecInitializationCompleted() {
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 
 		this.channel(SolarEdgeEss.ChannelId.WRONG_PHASE_CONFIGURED).setNextValue(
 				this.inverterType == InverterType.SINGLE_PHASE ? this.config.phase() == SingleOrAllPhase.ALL
@@ -642,11 +638,6 @@ public class SolarEdgeEssImpl extends AbstractSunSpecEss implements SolarEdgeEss
 	@Override
 	public String getModbusBridgeId() {
 		return this.config.modbus_id();
-	}
-
-	@Override
-	protected void logInfo(Logger log, String message) {
-		super.logInfo(log, message);
 	}
 
 	/**

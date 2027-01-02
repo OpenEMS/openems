@@ -24,7 +24,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableSortedMap;
 
@@ -62,7 +61,7 @@ public class TimeOfUseTariffGroupeImpl extends AbstractOpenemsComponent
 	private static final DateTimeFormatter DATE_FORMATTER = ISO_OFFSET_DATE_TIME;
 	private static final int INTERNAL_ERROR = -1; // parsing, handle exception...
 
-	private final Logger log = LoggerFactory.getLogger(TimeOfUseTariffGroupeImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final AtomicReference<TimeOfUsePrices> prices = new AtomicReference<>(TimeOfUsePrices.EMPTY_PRICES);
 
 	@Reference
@@ -170,7 +169,7 @@ public class TimeOfUseTariffGroupeImpl extends AbstractOpenemsComponent
 		final var globalCurrency = this.meta.getCurrency().getJavaCurrency();
 		final double exchangeRate;
 		if (globalCurrency == null) {
-			this.logWarn(this.log, "Global currency is not configured. Using exchange rate 1.0.");
+			this.log.warn("Global currency is not configured. Using exchange rate 1.0.");
 			exchangeRate = 1.0;
 		} else {
 			exchangeRate = this.currencyExchange.getExchangeRate(groupeCurrency, globalCurrency).orElse(1.0);

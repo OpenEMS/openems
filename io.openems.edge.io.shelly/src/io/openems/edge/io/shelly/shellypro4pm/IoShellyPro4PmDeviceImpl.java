@@ -13,7 +13,6 @@ import org.osgi.service.component.annotations.Deactivate;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -40,7 +39,7 @@ import io.openems.edge.io.shelly.common.gen2.IoGen2ShellyBaseImpl;
 public class IoShellyPro4PmDeviceImpl extends IoGen2ShellyBaseImpl
 		implements IoShellyPro4PmDevice, IoGen2ShellyBase, OpenemsComponent {
 
-	private final Logger log = LoggerFactory.getLogger(IoShellyPro4PmDeviceImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private Phase.SinglePhase phase;
 	private final CopyOnWriteArrayList<Consumer<Result<JsonObject>>> statusCallbacks = new CopyOnWriteArrayList<>();
@@ -83,7 +82,7 @@ public class IoShellyPro4PmDeviceImpl extends IoGen2ShellyBaseImpl
 		setValue(this, IoGen2ShellyBase.ChannelId.SLAVE_COMMUNICATION_FAILED, error != null);
 
 		if (error != null) {
-			this.logWarn(this.log, "Failed to fetch status from shelly: " + error.getMessage());
+			this.log.warn("Failed to fetch status from shelly: " + error.getMessage());
 
 			var exception = error instanceof Exception ? (Exception) error
 					: new Exception("Failed to fetch status from shelly", error);
@@ -101,7 +100,7 @@ public class IoShellyPro4PmDeviceImpl extends IoGen2ShellyBaseImpl
 			setValue(this, IoGen2ShellyBase.ChannelId.SLAVE_COMMUNICATION_FAILED, false);
 
 		} catch (Exception e) {
-			this.logWarn(this.log, "Error while parsing response: " + e.getMessage());
+			this.log.warn("Error while parsing response: " + e.getMessage());
 			this.statusCallbacks.forEach(x -> x.accept(Result.error(e)));
 		}
 	}

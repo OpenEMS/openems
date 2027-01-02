@@ -3,24 +3,25 @@ package io.openems.edge.controller.api.backend;
 import org.java_websocket.WebSocket;
 import org.java_websocket.handshake.Handshakedata;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError;
 import io.openems.common.jsonrpc.notification.EdgeConfigNotification;
+import io.openems.edge.common.component.OpenemsComponent;
 import io.openems.edge.controller.api.backend.api.BackendEvent;
 
 public class OnOpen implements io.openems.common.websocket.OnOpen {
 
-	private final Logger log = LoggerFactory.getLogger(OnOpen.class);
+	private final Logger log;
 	private final ControllerApiBackendImpl parent;
 
 	public OnOpen(ControllerApiBackendImpl parent) {
 		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(OnOpen.class, parent);
 	}
 
 	@Override
 	public OpenemsError apply(WebSocket ws, Handshakedata handshakedata) {
-		this.parent.logInfo(this.log, "Connected to OpenEMS Backend");
+		this.log.info("Connected to OpenEMS Backend");
 
 		// Immediately send Config
 		var config = this.parent.componentManager.getEdgeConfig();

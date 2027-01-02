@@ -23,7 +23,6 @@ import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.tribuo.regression.rtree.impurity.MeanSquaredError;
 
 import com.google.common.annotations.VisibleForTesting;
@@ -78,7 +77,7 @@ public class PredictorProductionLinearModelImpl extends AbstractPredictor
 	private static final int MINUTES_PER_QUARTER = 15;
 	private static final int HISTORY_QUARTERS = GaussianKernels.SIZE_9.length / 2;
 
-	private final Logger log = LoggerFactory.getLogger(PredictorProductionLinearModelImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
 	@Reference
@@ -230,16 +229,14 @@ public class PredictorProductionLinearModelImpl extends AbstractPredictor
 
 	@Override
 	public void onTrainingStart() {
-		this.logInfo(this.log, "Training started");
+		this.log.info("Training started");
 	}
 
 	@Override
 	public void onTrainingSuccess(ModelBundle bundle) {
 		this.currentModel = bundle;
 		this._setTrainingState(TrainingState.SUCCESSFUL);
-		this.logInfo(this.log, String.format(//
-				"Training succeeded [%s]", //
-				TrainingState.SUCCESSFUL.getName()));
+		this.log.info("Training succeeded [{}]", TrainingState.SUCCESSFUL.getName());
 	}
 
 	@Override
@@ -316,7 +313,7 @@ public class PredictorProductionLinearModelImpl extends AbstractPredictor
 					Set.of(channelAddress), //
 					new Resolution(MINUTES_PER_QUARTER, MINUTES));
 		} catch (OpenemsNamedException e) {
-			this.logWarn(this.log, "Unable to smooth prediction transition: " + e.getMessage());
+			this.log.warn("Unable to smooth prediction transition: " + e.getMessage());
 			return new double[0];
 		}
 

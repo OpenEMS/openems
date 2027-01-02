@@ -4,7 +4,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dalsemi.onewire.OneWireException;
 import com.dalsemi.onewire.adapter.DSPortAdapter;
@@ -15,10 +14,11 @@ import io.openems.common.jsonrpc.base.JsonrpcRequest;
 import io.openems.common.worker.AbstractImmediateWorker;
 import io.openems.edge.bridge.onewire.jsonrpc.GetDeviceResponse;
 import io.openems.edge.bridge.onewire.jsonrpc.GetDevicesRequest;
+import io.openems.edge.common.component.OpenemsComponent;
 
 public class OneWireTaskWorker extends AbstractImmediateWorker {
 
-	private final Logger log = LoggerFactory.getLogger(OneWireTaskWorker.class);
+	private final Logger log;
 	private final CopyOnWriteArrayList<Consumer<DSPortAdapter>> tasks = new CopyOnWriteArrayList<>();
 	private final BridgeOnewireImpl parent;
 	private final String port;
@@ -27,6 +27,7 @@ public class OneWireTaskWorker extends AbstractImmediateWorker {
 
 	public OneWireTaskWorker(BridgeOnewireImpl parent, String port) {
 		this.parent = parent;
+		this.log = OpenemsComponent.getComponentLogger(OneWireTaskWorker.class, parent);
 		this.port = port;
 	}
 
@@ -36,7 +37,7 @@ public class OneWireTaskWorker extends AbstractImmediateWorker {
 		try {
 			adapter = this.getAdapter();
 		} catch (OpenemsException e) {
-			this.parent.logError(this.log, e.getMessage());
+			this.log.error(e.getMessage());
 			Thread.sleep(5000);
 			return;
 		}
@@ -78,7 +79,7 @@ public class OneWireTaskWorker extends AbstractImmediateWorker {
 			try {
 				this._adapter.freePort();
 			} catch (OneWireException e) {
-				this.parent.logError(this.log, e.getMessage());
+				this.log.error(e.getMessage());
 			}
 		}
 		super.deactivate();
@@ -120,7 +121,7 @@ public class OneWireTaskWorker extends AbstractImmediateWorker {
 								adapter.getDeviceContainer(adapter.getAddressAsLong())));
 			}
 		} catch (OneWireException e) {
-			e.printStackTrace();
+			this.log.error(e.getMessage(), e);
 			throw new OpenemsException(e.getMessage());
 		}
 		return response;

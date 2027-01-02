@@ -19,7 +19,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import io.openems.common.exceptions.OpenemsError.OpenemsNamedException;
 import io.openems.common.jscalendar.JSCalendar;
@@ -52,7 +51,7 @@ public class ControllerIoRoomHeatingImpl extends AbstractOpenemsComponent implem
 
 	private static final int MINIMUM_SWITCHING_TIME = 180; // [s]
 
-	private final Logger log = LoggerFactory.getLogger(ControllerIoRoomHeatingImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 	private final CalculateEnergyFromPower calculateEnergy = new CalculateEnergyFromPower(this,
 			ElectricityMeter.ChannelId.ACTIVE_PRODUCTION_ENERGY);
 
@@ -257,8 +256,7 @@ public class ControllerIoRoomHeatingImpl extends AbstractOpenemsComponent implem
 					channel.setNextWriteValue(value);
 				}
 			} catch (OpenemsNamedException e) {
-				this.logError(this.log,
-						"Unable to switch Relay [" + channel.address() + "] " + target.name() + ": " + e.getMessage());
+				this.log.error("Unable to switch Relay [{}] {}: {}", channel.address(), target.name(), e.getMessage());
 			}
 		}
 		return new RelayState(now, target);

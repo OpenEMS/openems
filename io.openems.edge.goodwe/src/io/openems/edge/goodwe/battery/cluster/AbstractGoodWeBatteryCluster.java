@@ -12,7 +12,6 @@ import org.osgi.service.component.ComponentContext;
 import org.osgi.service.event.Event;
 import org.osgi.service.event.EventHandler;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableSortedSet;
 
@@ -30,7 +29,7 @@ import io.openems.edge.common.startstop.StartStoppable;
 public abstract class AbstractGoodWeBatteryCluster extends AbstractOpenemsComponent
 		implements GoodWeBatteryCluster, Battery, OpenemsComponent, EventHandler, StartStoppable {
 
-	private final Logger log = LoggerFactory.getLogger(AbstractGoodWeBatteryCluster.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(AbstractGoodWeBatteryCluster.class, this);
 
 	private final AtomicReference<StartStop> startStopTarget = new AtomicReference<>(StartStop.UNDEFINED);
 
@@ -102,7 +101,7 @@ public abstract class AbstractGoodWeBatteryCluster extends AbstractOpenemsCompon
 					try {
 						battery.setStartStop(target);
 					} catch (OpenemsNamedException e) {
-						this.logError(this.log, e.getMessage());
+						this.log.error(e.getMessage());
 					}
 				});
 	}

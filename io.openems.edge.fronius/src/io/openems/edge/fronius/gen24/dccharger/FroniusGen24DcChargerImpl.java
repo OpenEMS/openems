@@ -21,7 +21,6 @@ import org.osgi.service.event.EventHandler;
 import org.osgi.service.event.propertytypes.EventTopics;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -90,7 +89,7 @@ public class FroniusGen24DcChargerImpl extends AbstractOpenemsSunSpecComponent i
 			.put(S160SunSpecModel.S_160, Priority.HIGH) //
 			.build();
 
-	private final Logger log = LoggerFactory.getLogger(FroniusGen24DcChargerImpl.class);
+	private final Logger log = OpenemsComponent.getComponentLogger(this);
 
 	private final CalculateEnergyFromPower calculateProductionEnergy = new CalculateEnergyFromPower(this, //
 			EssDcCharger.ChannelId.ACTUAL_ENERGY);
@@ -131,7 +130,7 @@ public class FroniusGen24DcChargerImpl extends AbstractOpenemsSunSpecComponent i
 	@Override
 	protected void onSunSpecInitializationCompleted() {
 
-		this.logInfo(this.log, "SunSpec initialization finished. " + this.channels().size() + " Channels available.");
+		this.log.info("SunSpec initialization finished. {} Channels available.", this.channels().size());
 
 		this.mapFirstPointToChannel(FroniusGen24DcCharger.ChannelId.OPERATING_STATE,
 				enumConverter(DefaultSunSpecModel.S103_St.values()), DefaultSunSpecModel.S103.ST);

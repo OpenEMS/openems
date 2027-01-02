@@ -36,6 +36,7 @@ Main stacks: Java 25, Gradle, OSGi/bnd workspace, JUnit 6 (Jupiter), Angular/Ion
 - Implementation classes must explicitly list all parent interfaces of child natures; otherwise OpenEMS nature detection does not work.
 - Channels are the main runtime data exchange mechanism; prefer existing typed `ChannelId` patterns and static imports for channel IDs/constants. Only introduce new channels when genuinely needed for runtime, UI, or persistence APIs; avoid duplicating structured domain models into channels or leaving debug/test channels behind.
 - Prefer `ChannelUtils.setValue(component, ChannelId, value)` (and the matching `ChannelUtils` variants) over generated `_set...()` methods or direct `channel.setNextValue()` calls.
+- For logging conventions (ContextLogger via `getComponentLogger`, log field placement, message format, argument wrapping) see `.github/skills/oe-logging/SKILL.md`.
 - Edge logic is cycle/event driven via `EdgeEventConstants` topics. For controller changes, consider scheduler order, channel interactions, ESS/grid/PV/load energy flow, and production debugging.
 - For `HybridEss`, `ActivePower` includes DC-PV production while `DcDischargePower` is battery-only power: convert DC battery setpoints to AC by adding DC-PV surplus (`max(0, activePower - dcDischargePower) + dcSetPoint`), and read `DcDischargePower` (not `ActivePower`) when displaying battery power.
 - Modbus devices should use the existing `io.openems.edge.bridge.modbus` protocol/register mapping patterns.
