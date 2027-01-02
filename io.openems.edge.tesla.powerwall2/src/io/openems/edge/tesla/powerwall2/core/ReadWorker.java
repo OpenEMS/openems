@@ -84,7 +84,7 @@ public class ReadWorker extends AbstractCycleWorker {
 					battery._setActivePowerL1(Math.round(essActivePower));
 					battery._setActivePowerL2(0);
 					battery._setActivePowerL3(0);
-					battery._setReactivePowerL1(Math.round(essActivePower));
+					battery._setReactivePowerL1(Math.round(essReactivePower));
 					battery._setReactivePowerL2(0);
 					battery._setReactivePowerL3(0);
 					break;
@@ -93,7 +93,7 @@ public class ReadWorker extends AbstractCycleWorker {
 					battery._setActivePowerL2(Math.round(essActivePower));
 					battery._setActivePowerL3(0);
 					battery._setReactivePowerL1(0);
-					battery._setReactivePowerL2(Math.round(essActivePower));
+					battery._setReactivePowerL2(Math.round(essReactivePower));
 					battery._setReactivePowerL3(0);
 					break;
 				case L3:
@@ -102,7 +102,7 @@ public class ReadWorker extends AbstractCycleWorker {
 					battery._setActivePowerL3(Math.round(essActivePower));
 					battery._setReactivePowerL1(0);
 					battery._setReactivePowerL2(0);
-					battery._setReactivePowerL3(Math.round(essActivePower));
+					battery._setReactivePowerL3(Math.round(essReactivePower));
 					break;
 				}
 				battery._setActiveChargeEnergy(Math.round(JsonUtils.getAsFloat(aggBattery, "energy_imported")));
