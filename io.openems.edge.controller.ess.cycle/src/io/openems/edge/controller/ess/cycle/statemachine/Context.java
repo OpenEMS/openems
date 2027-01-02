@@ -27,7 +27,7 @@ public class Context extends AbstractContext<ControllerEssCycleImpl> {
 	protected final Clock clock;
 	protected final LocalDateTime startTime;
 
-	private final Logger log = getLogger(Context.class);
+	private final Logger log = log(Context.class);
 
 	public Context(ControllerEssCycleImpl parent, Config config, Clock clock, ManagedSymmetricEss ess,
 			LocalDateTime startTime) {

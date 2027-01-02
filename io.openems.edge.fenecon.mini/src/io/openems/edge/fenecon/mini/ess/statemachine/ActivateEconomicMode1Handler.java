@@ -9,10 +9,11 @@ public class ActivateEconomicMode1Handler extends StateHandler<State, Context> {
 
 	@Override
 	public State runAndGetNextState(Context context) throws OpenemsNamedException {
-		var ess = context.getParent();
+		final var ess = context.getParent();
+		final var log = context.log(getClass());
 
 		if (ess.getSetupMode() != SetupMode.ON) {
-			context.getLogger(getClass()).info("Activate Debug-Mode: Set Setup-Mode ON");
+			log.info("Activate Debug-Mode: Set Setup-Mode ON");
 			ess.setSetupMode(SetupMode.ON);
 		}
 

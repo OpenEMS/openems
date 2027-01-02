@@ -24,7 +24,18 @@ code.
 - Helper/handler classes with a parent component use `getComponentLogger(X.class, parent)`.
   The constructor parameter stays even if no `parent` field is stored — do not add an
   unused `parent` field just for logging.
-- State machine `AbstractContext` subclasses use `getLogger(X.class)` from the context.
+- State machine `AbstractContext` subclasses use `log(X.class)` from the context.
+  In handlers that log on every path, predefine it at the top of
+  `runAndGetNextState` like the other locals, then call `log.info(...)`:
+
+```java
+		final var log = context.log(getClass());
+```
+
+  Handlers keep the inline `context.log(getClass()).info(...)` at the log site
+  only when a non-logging path repeats continuously over many cycles (e.g. a
+  hysteresis wait that returns the current state), so the logger wrapper is not
+  allocated on every one of those cycles.
 - The logger category is the declaring class (or a deliberately implemented interface,
   e.g. `IoShelly1`). Never use another class's category — if a subclass hierarchy
   shares one logger, pin it to the common superclass (e.g. `AbstractRestApi.class`).

@@ -12,7 +12,7 @@ public class Context extends AbstractContext<PylontechPowercubeM2Battery> {
 
 	protected final IntegerWriteChannel batteryWakeSleepChannel;
 
-	private final Logger log = getLogger(Context.class);
+	private final Logger log = log(Context.class);
 
 	public Context(PylontechPowercubeM2Battery parent, IntegerWriteChannel batteryWakeSleepChannel) {
 		super(parent);
